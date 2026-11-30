@@ -1,0 +1,22 @@
+{
+ "commit": "154bec30311187385a9823a085f4e23b0f792dd7",
+ "worktree": "/tmp/sg-s6-154bec303111",
+ "started": "2026-11-30T07:23:15.399671+00:00",
+ "cutoff": "2026-11-30T13:45:00+05:30",
+ "python": "3.13.18",
+ "node": "v22.23.4",
+ "argv": [
+  "benchmarks/runtime/s6/s6.py",
+  "batch",
+  "154bec3",
+  "--cutoff",
+  "2026-11-30T13:45:00+05:30"
+ ],
+ "runs": [
+  {
+   "run": "01_q05_W1_sqlite_stateguard",
+   "status": "done",
+   "minutes": 1.39
+  }
+ ]
+}
