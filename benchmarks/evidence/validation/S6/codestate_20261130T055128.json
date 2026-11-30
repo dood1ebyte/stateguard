@@ -192,6 +192,16 @@
    "run": "36_q20_W2-coop_tscoop_raw",
    "status": "done",
    "minutes": 0.89
+  },
+  {
+   "run": "37_q01_W1_sqlite_stateguard",
+   "status": "done",
+   "minutes": 1.09
+  },
+  {
+   "run": "38_q01_W1_sqlite_raw",
+   "status": "done",
+   "minutes": 0.45
   }
  ]
 }
