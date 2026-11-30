@@ -162,6 +162,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     executions stay 0.
 
 ### Fixed
+- **Two false failures found by S6 at q = 20% (safety violations, fixed):**
+  - **HTTP relay: "not sent" after an earlier attempt that may have run.** A keyed write's
+    attempt ran (the server crashed after its record). Its next attempts met a lost session
+    (404, not processed), and the relay answered "not sent". The last attempt shows nothing
+    about the earlier one. Any attempt whose outcome was unknown now makes the call UNKNOWN,
+    never "not sent". The new proxy mode `session_404` reproduces it in
+    `tests/examples/test_http_proxy.py`.
+  - **stdio relay: requests left unanswered when it stops.** When the last restart failed,
+    some requests the relay had not answered were never answered: the client saw "Connection
+    closed" on moves that had run. A request whose earlier attempt went UNKNOWN is marked
+    finished in the ledger while it waits for its resend. The exact race is timing-dependent,
+    and was reproduced end to end about 1 time in 7. Before the relay stops, every request
+    it has not answered now gets its one answer: UNKNOWN if it was ever written, "not sent"
+    if not. Tested in `tests/examples/test_relay_stop_answers.py`.
 - **`--keys auto` no longer stops a Node server that is not on the TypeScript SDK 1.x from
   starting.** The preload wraps `@modelcontextprotocol/sdk` 1.x. On a server built on the
   SDK v2 (`@modelcontextprotocol/server`), as the reference servers' current releases are,

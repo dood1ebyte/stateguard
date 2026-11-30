@@ -230,6 +230,8 @@ def unknown_outcome_response(identifier: Any, reason: str) -> dict[str, Any]:
         "stream_cut": "the MCP server's event stream ended before its answer",
         "in_doubt": "an earlier attempt's outcome is unknown, and the last attempt was answered "
         "with an internal error, which does not show that the earlier one did not run",
+        "in_doubt_not_sent": "an earlier attempt's outcome is unknown, and the last attempt was "
+        "not sent (or its session was lost), which does not show that the earlier one did not run",
     }.get(reason, "the relay cannot determine the outcome")
     return {
         "jsonrpc": "2.0",
@@ -1342,7 +1344,7 @@ class Relay:
                 yield sse(state["final"])
                 return
             if attempt.kind != "answer" or attempt.response is None:
-                final_message = self._final(client_id, attempt)
+                final_message = self._final(client_id, attempt, state)
                 self._release(session, client_id, state)
                 state["final"] = final_message
                 yield sse(final_message)
@@ -1414,7 +1416,7 @@ class Relay:
             )
             if attempt.kind in ("not_sent", "unknown", "session_lost", "final"):
                 self._release(session, client_id, state)
-                return self._final(client_id, attempt)
+                return self._final(client_id, attempt, state)
 
     async def _again_after_internal_error(
         self,
@@ -1498,6 +1500,9 @@ class Relay:
         """After a failed attempt: the next attempt, or a final ``Attempt`` to answer from."""
         client_id = message.get("id")
         while True:
+            if attempt.kind == "unknown":
+                # It may have run (S6, q 20%): a later "not sent" settles nothing.
+                state["in_doubt"] = True
             if attempt.kind == "session_lost":
                 if session is None or state["reopened"] >= 2:
                     return Attempt("final", message=None, reason="session_lost")
@@ -1542,7 +1547,16 @@ class Relay:
                 continue
             return attempt
 
-    def _final(self, client_id: Any, attempt: Attempt) -> dict[str, Any]:
+    def _final(
+        self, client_id: Any, attempt: Attempt, state: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        not_sent = attempt.kind == "not_sent" or (
+            attempt.kind == "final" and attempt.reason == "session_lost"
+        )
+        if not_sent and state is not None and state.get("in_doubt"):
+            # The last attempt did not reach the server, but an earlier one may have run (a
+            # crash after its record, then a lost session): never "not sent" (S6 run 25).
+            return unknown_outcome_response(client_id, "in_doubt_not_sent")
         if attempt.kind == "not_sent":
             return not_sent_response(client_id)
         if attempt.kind == "final" and attempt.reason == "session_lost":

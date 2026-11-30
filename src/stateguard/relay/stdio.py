@@ -2584,7 +2584,41 @@ class StdioRelay:
             self._fail_probes()
             self._settle_reconciliations("no probe channel: the relay is stopping")
             self._settle_rereads("the relay is stopping")
+            self._answer_unanswered()
             self._stopped.set()
+
+    def _answer_unanswered(self) -> None:
+        """
+        The relay is stopping: every client request it has not answered gets its one answer
+        now, never "Connection closed". A request never written is "not sent"; any other
+        (written, or waiting between attempts after an UNKNOWN one) is UNKNOWN. A COMPLETED
+        one's answer is already on its way. (S6 run 23: two moves that ran were left with no
+        answer when the last restart failed: false failures to the client.)
+        """
+        if self._client_gone:
+            return
+        for invocation in [*self.ledger.outstanding(), *self.ledger.finished()]:
+            identifier = invocation.request_id
+            if invocation.recorded or identifier is None:
+                continue
+            if invocation.state is ExecutionState.COMPLETED:
+                continue
+            if invocation.state is ExecutionState.PENDING and ExecutionState.SENT not in (
+                invocation.history
+            ):
+                self._answer_not_sent(identifier, "the relay is stopping")
+                continue
+            if invocation.state is not ExecutionState.UNKNOWN:
+                self.ledger.unknown(identifier, "relay_stopping")
+            self._log(
+                "answered_at_stop", category="E", id=identifier, ledger_state=invocation.state.value
+            )
+            with contextlib.suppress(OSError, ValueError):  # the client may be gone too
+                self._send_json(
+                    self._client_out,
+                    self._to_client,
+                    unknown_outcome_response(identifier, "relay_stopping"),
+                )
 
     def _set_link(self, state: str) -> None:
         with self._link_cond:
@@ -3141,6 +3175,7 @@ def unknown_outcome_response(
         "not_sent_unconfirmed": "the relay could not confirm the request was never sent",
         "in_doubt": "an earlier attempt's outcome is unknown, and the last attempt was answered "
         "with an internal error, which does not show that the earlier one did not run",
+        "relay_stopping": "the relay stopped (no server left to ask) before it had an answer",
     }.get(reason, "the relay cannot determine the outcome")
     data: dict[str, Any] = {UNKNOWN_OUTCOME_KEY: "unknown", "io.stateguard/reason": reason}
     message = (

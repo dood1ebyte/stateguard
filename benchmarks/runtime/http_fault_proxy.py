@@ -23,6 +23,8 @@ Modes (the fault fires once per ``--fault-file``; every other request passes):
                      (never executed); ``rpc_internal_error_sse`` the same as an event stream
 ``rpc_nonconformant`` answer a result that says "jsonrpc": "1.0" itself, without
                      forwarding (never executed; protocol category C)
+``session_404``      answer 404 "Session not found" itself, without forwarding: a lost
+                     session (never executed)
 
 Adversarial modes (the taxonomy's J, H, C and B): the call is forwarded and runs; the
 server's answer is then altered (the body re-sent whole, with a Content-Length):
@@ -103,6 +105,7 @@ MODES = (
     "garbage_answer",
     "truncated_answer",
     "nonconformant_answer",
+    "session_404",
     "stale_listing",
     "repeat",
     "random",
@@ -110,10 +113,11 @@ MODES = (
 #: The server-side crash points (random mode): directed for keyed attempts.
 CRASH_POINTS = ("after_begin", "after_effect", "after_record")
 #: What random mode may draw: the cyclable modes, session_loss and the crash points.
-RANDOM_CLASSES = (*(m for m in MODES if m not in ("none", "stale_listing", "repeat", "random")),
+RANDOM_CLASSES = (*(m for m in MODES if m not in ("none", "stale_listing", "repeat", "random",
+                                                   "session_404")),
                   "session_loss", *CRASH_POINTS)
 #: Modes a repeat cycle may use: one request each, not a listing.
-CYCLABLE = tuple(m for m in MODES if m not in ("stale_listing", "repeat"))  # "none": passes
+CYCLABLE = tuple(m for m in MODES if m not in ("stale_listing", "repeat", "random"))  # "none": passes
 #: Modes that alter the server's answer to the faulted call (it runs first).
 ALTERED = ("dup_answer", "garbage_answer", "truncated_answer", "nonconformant_answer")
 

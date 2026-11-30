@@ -299,6 +299,20 @@ def test_a_lost_session_is_reopened_and_the_request_sent_on_it(rig: Rig) -> None
     assert "session_reopened" in rig.events()
 
 
+def test_a_lost_session_after_an_attempt_in_doubt_is_unknown_never_not_sent(rig: Rig) -> None:
+    """
+    S6 run 25 (a safety violation, fixed): the first attempt ran but its answer was lost; every
+    later one met a lost session (404: not processed). The last attempt says nothing about the
+    first, so the call is UNKNOWN, never "not sent" (which would be a false failure).
+    """
+    rig.server(keyed=True)
+    rig.faults_repeat(1, ["http_502_after", "session_404", "session_404", "session_404"])
+    rig.relay("--retry", "auto")
+    answer = _session(rig.relay_url, _add_note(), survive=True)
+    assert _state(answer) == "unknown", answer
+    assert rig.notes() == ["a"]  # it ran once, and the client was not told it did not
+
+
 def test_without_the_relay_a_lost_session_fails_the_call(rig: Rig) -> None:
     rig.server()
     rig.faults("none")
