@@ -57,6 +57,7 @@ class Calls:
         self.tools = [c[0] for c in calls] if tool == "-" else [tool] * len(calls)
         self.arguments = [c[1] for c in calls] if tool == "-" else calls
         self.started = {}
+        self.lost = False  # the session's connection closed: no new call goes on it
         self.naive = naive
         self.seen = {}
         self.inflight = set()
@@ -88,7 +89,11 @@ async def drain(command, tool, calls, wait, concurrency):
             except MCPError as exc:
                 calls.settle(index, _error(exc))
                 if exc.code == CONNECTION_CLOSED and exc.message == "Connection closed":
-                    raise SessionLost from exc
+                    # Not raised here (S6): raising cancels the calls still in flight, and one
+                    # whose answer had already arrived would then be recorded "Connection
+                    # closed" instead of that answer. No new call starts on this session;
+                    # the session ends once its calls have settled.
+                    calls.lost = True
                 return
             except TimeoutError:
                 calls.settle(index, {"status": "timeout"})
@@ -101,6 +106,11 @@ async def drain(command, tool, calls, wait, concurrency):
 
         async with anyio.create_task_group() as tg:
             while calls.todo or calls.inflight:
+                if calls.lost:
+                    if calls.inflight:
+                        await anyio.sleep(0.01)  # let every call on it settle first
+                        continue
+                    raise SessionLost
                 if not calls.todo:
                     await anyio.sleep(0.01)  # a naive resend may still be queued by a settle
                     continue
@@ -137,6 +147,7 @@ def main():
     sessions = 0
     while calls.todo and sessions < 50:
         sessions += 1
+        calls.lost = False
         try:
             anyio.run(drain, command, a.tool, calls, a.wait, a.concurrency)
         except KeyboardInterrupt:

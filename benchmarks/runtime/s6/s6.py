@@ -241,6 +241,8 @@ def stdio_session(sd, run: dict, s: int) -> list[dict]:
         rows.append(_row(run, str(s), c, op="read" if count is None else "write",
                          tool=calls[c][0], success=success, kinds=kinds, told_ok=told_ok,
                          count=count, status=final["status"], code=final.get("code"),
+                         message=(final.get("message") or final.get("error") or "")[:200] or None,
+                         data=final.get("data"), first_status=entry["first"]["status"],
                          latency_s=final.get("latency_s"), faults_hit=hit))
     totals = {"attempts": len(faults), "faults": sum(1 for f in faults if f["drawn"]),
               "client_sessions": seen["sessions"], "wall_s": round(wall, 3)}
@@ -332,6 +334,9 @@ def http_trial(hd, run: dict, t: int) -> list[dict]:
             rows.append(_row(run, f"{t}.{s}", c, op="read" if count is None else "write",
                              tool=calls[c][0], success=success, kinds=kinds, told_ok=told_ok,
                              count=count, status=final["status"], code=final.get("code"),
+                             message=(final.get("message") or final.get("error") or "")[:200]
+                             or None, data=final.get("data"),
+                             first_status=entry["first"]["status"],
                              latency_s=final.get("latency_s"), faults_hit=hit))
     restarts = (base / "supervise.log").read_text().count("start ") - 1 \
         if (base / "supervise.log").exists() else None

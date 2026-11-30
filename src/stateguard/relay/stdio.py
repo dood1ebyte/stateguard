@@ -2601,6 +2601,8 @@ class StdioRelay:
             identifier = invocation.request_id
             if invocation.recorded or identifier is None:
                 continue
+            if isinstance(identifier, str) and identifier.startswith(RETRY_ID_PREFIX):
+                continue  # the relay's own resend: no client is waiting on that id
             if invocation.state is ExecutionState.COMPLETED:
                 continue
             if invocation.state is ExecutionState.PENDING and ExecutionState.SENT not in (

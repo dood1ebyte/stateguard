@@ -56,9 +56,12 @@ def test_requests_left_unanswered_when_the_relay_stops_get_their_one_answer() ->
         ledger.received("answered", "tools/call", "write")  # its answer already went out
         ledger.sent("answered")
         ledger.mark_recorded("answered")
+        ledger.received("stateguard-retry:7", "tools/call", "write")  # the relay's own resend
+        ledger.sent("stateguard-retry:7")
         rig.relay._answer_unanswered()
         answers = _answers(rig)
-        assert set(answers) == {"between", "written", "never"}  # "answered": never two answers
+        # "answered": never two answers; the relay's own resend id: no client sent it.
+        assert set(answers) == {"between", "written", "never"}
         for identifier in ("between", "written"):
             assert answers[identifier]["error"]["data"][STATE] == "unknown", answers[identifier]
         assert answers["never"]["error"]["data"][STATE] == "not_sent", answers["never"]

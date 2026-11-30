@@ -169,11 +169,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     about the earlier one. Any attempt whose outcome was unknown now makes the call UNKNOWN,
     never "not sent". The new proxy mode `session_404` reproduces it in
     `tests/examples/test_http_proxy.py`.
-  - **stdio relay: requests left unanswered when it stops.** When the last restart failed,
-    some requests the relay had not answered were never answered: the client saw "Connection
-    closed" on moves that had run. A request whose earlier attempt went UNKNOWN is marked
-    finished in the ledger while it waits for its resend. The exact race is timing-dependent,
-    and was reproduced end to end about 1 time in 7. Before the relay stops, every request
+  - **stdio (S6 run 23, W1 filesystem): "Connection closed" recorded on moves that had run.**
+    - **Most likely the test client's own error, not StateGuard's.** In the reproduction, the
+      relay had answered the call UNKNOWN: its invocation record follows the flushed answer.
+      Then it stopped, after its last restart failed. Another call's "Connection closed"
+      cancelled the client's tasks before this call's answer was recorded.
+      `benchmarks/runtime/realstdio/multi_client.py` no longer cancels calls still in flight
+      on "Connection closed". Over 2,160 calls of the same configuration there were 0 false
+      failures, against 1–2 per 720 before. The original rows kept no relay audit, so this is
+      shown for the reproduction only.
+    - **Hardening, found while investigating:** before the stdio relay stops, every client
+      request it has not answered now gets its one answer (UNKNOWN if it was ever written,
+      "not sent" if not). Its own resend ids are skipped. This alone did not remove the false
+      failures (`tests/examples/test_relay_stop_answers.py`). Before the relay stops, every request
     it has not answered now gets its one answer: UNKNOWN if it was ever written, "not sent"
     if not. Tested in `tests/examples/test_relay_stop_answers.py`.
 - **`--keys auto` no longer stops a Node server that is not on the TypeScript SDK 1.x from
