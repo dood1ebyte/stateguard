@@ -27,6 +27,11 @@
    "run": "03_q05_W1_memory_stateguard",
    "status": "done",
    "minutes": 2.11
+  },
+  {
+   "run": "04_q05_W1_memory_raw",
+   "status": "done",
+   "minutes": 0.81
   }
  ]
 }
