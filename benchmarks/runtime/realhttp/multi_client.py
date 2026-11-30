@@ -7,6 +7,11 @@ failure, no key). Prints one JSON line: ``{"calls": [{"first", "final", "retried
 the order of the texts given.
 
 usage: multi_client.py URL TOOL TEXTS_JSON [--wait S] [--naive]
+  With TOOL "-" (Phase 2 S6, mixed reads and writes), TEXTS_JSON is a list of [tool, arguments]
+  pairs. Each outcome carries "latency_s", from the call's start to its answer (or its end).
+  --reconnect (S6): a session that cannot be opened (initialize fails, as while a crashed
+  server restarts) is tried again every 0.25 s for up to --wait seconds before the call waiting
+  for it fails, as an application reconnects; without it the waiting call fails at once (R1).
 """
 
 import argparse
@@ -44,9 +49,16 @@ class Calls:
         self.todo = list(enumerate(texts))
         self.naive = naive
         self.seen = {}
+        self.started = None
+        self.handshook = False  # this session finished initialize and tools/list
+        self.waiting_since = None  # when the head call began waiting for a session
 
     def settle(self, outcome):
         """The call at the head of the queue ended with *outcome*."""
+        if self.started is not None:
+            outcome = {**outcome, "latency_s": round(time.monotonic() - self.started, 4)}
+            self.started = None
+        self.waiting_since = None
         index, text = self.todo.pop(0)
         entry = self.seen.setdefault(index, {"first": outcome, "retried": False})
         entry["final"] = outcome
@@ -60,11 +72,14 @@ async def drain(url, tool, calls, wait):
         with anyio.fail_after(20):
             await session.initialize()
             await session.list_tools()
+        calls.handshook = True
         while calls.todo:
             _, text = calls.todo[0]
+            name, arguments = (text[0], text[1]) if tool == "-" else (tool, {"text": text})
+            calls.started = time.monotonic()
             try:
                 with anyio.fail_after(wait):
-                    result = await session.call_tool(tool, {"text": text})
+                    result = await session.call_tool(name, arguments)
             except MCPError as exc:
                 calls.settle(_error(exc))
                 continue
@@ -83,17 +98,27 @@ def main():
     p.add_argument("texts")
     p.add_argument("--wait", type=float, default=8.0)
     p.add_argument("--naive", action="store_true")
+    p.add_argument("--reconnect", action="store_true")
     a = p.parse_args()
     calls = Calls(json.loads(a.texts), a.naive)
     t0 = time.monotonic()
     sessions = 0
     while calls.todo:
         sessions += 1
+        calls.handshook = False
+        if calls.waiting_since is None:
+            calls.waiting_since = time.monotonic()
         try:
             anyio.run(drain, a.url, a.tool, calls, a.wait)
         except KeyboardInterrupt:
             raise
         except BaseException as exc:  # the session broke: the call it broke on ends with it
+            since = calls.waiting_since
+            if a.reconnect and not calls.handshook and since is not None and (
+                time.monotonic() - since < a.wait
+            ):
+                time.sleep(0.25)  # no session yet: try again within the call's wait
+                continue
             if calls.todo:
                 calls.settle(_crash(exc))
     out = {"calls": [calls.seen[i] for i in sorted(calls.seen)], "sessions": sessions,

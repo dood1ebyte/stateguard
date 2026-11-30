@@ -93,8 +93,10 @@ from stateguard.adapters.mcp.idempotency import (
 from stateguard.adapters.mcp.idempotency_async import (
     PointHook,
     Unrecorded,
+    at_point,
     current_key,
     execute_two_phase,
+    with_point_key,
 )
 
 __all__ = ["KeyedTools", "NotExecuted", "Recovery", "current_key"]
@@ -236,18 +238,20 @@ class KeyedTools:
         """The answer to a keyed call: a result, or an ``MCPError`` raised."""
         if name in self._transactional:
             effect = self._transactional[name]
-            if self.on_point is not None:
-                await self.on_point("before_begin", name)
+            await at_point(self.on_point, "before_begin", name, key)
             execution = await anyio.to_thread.run_sync(
-                lambda: self.store.transact(
+                lambda: with_point_key(
                     key,
-                    fingerprint(name, arguments),
-                    lambda db: _dump(effect(db, arguments)),
-                    tool=name,
+                    lambda: self.store.transact(
+                        key,
+                        fingerprint(name, arguments),
+                        lambda db: _dump(effect(db, arguments)),
+                        tool=name,
+                    ),
                 )
             )
-            if execution.outcome is Outcome.EXECUTED and self.on_point is not None:
-                await self.on_point("after_record", name)
+            if execution.outcome is Outcome.EXECUTED:
+                await at_point(self.on_point, "after_record", name, key)
             return _answer(execution, key)
         check = self._recover.get(name)
         answered = await execute_two_phase(

@@ -72,6 +72,11 @@ TEST-ONLY fault injection (labelled faults, never in production):
     STATEGUARD_FAULT_FILE=<path>   the fault fires once per file (whatever the process generation)
     STATEGUARD_FAULT_TOOLS=<list>  tools it applies to (default: the keyed tools)
 
+    STATEGUARD_FAULT=directed      repeatable, per attempt (Phase 2 S6): a point fires for a keyed
+    STATEGUARD_FAULT_DIR=<dir>     call when <dir>/<fault_directive_name(its key)> holds that
+                                   point's name; the file is consumed as it fires. A fault
+                                   injector in front of the server writes it per attempt.
+
 The process kills itself (SIGKILL, as a crash would) at the point;
 ``hang_after_record`` never answers. Without ``STATEGUARD_IDEMPOTENCY_DB`` the
 same points wrap the unmodified handler with no keys at all (``before_*`` =
@@ -81,6 +86,7 @@ without the adapter.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import importlib.metadata
 import importlib.util
@@ -96,8 +102,17 @@ from typing import Any
 import anyio
 
 from stateguard.adapters.mcp.idempotency import IdempotencyStore, Recovery
+from stateguard.adapters.mcp.idempotency_async import point_key
 
 FAULTS = ("before_begin", "after_begin", "after_effect", "after_record", "hang_after_record")
+#: TEST-ONLY: repeatable faults, one attempt at a time, named by a directive file per key.
+DIRECTED = "directed"
+
+
+def fault_directive_name(key: str) -> str:
+    """The directive file's name for *key* under ``STATEGUARD_FAULT_DIR`` (TEST-ONLY)."""
+    return hashlib.sha256(key.encode()).hexdigest()[:32]
+
 
 _ATTACHED = "_stateguard_injected"
 
@@ -111,13 +126,33 @@ class Faults:
 
     def __init__(self, environ: dict[str, str], keyed: list[str]) -> None:
         self.fault = environ.get("STATEGUARD_FAULT")
-        if self.fault is not None and self.fault not in FAULTS:
+        if self.fault is not None and self.fault not in (*FAULTS, DIRECTED):
             raise SystemExit(f"stateguard inject: unknown fault {self.fault}")
         file = environ.get("STATEGUARD_FAULT_FILE")
         self.file = Path(file) if file else None
+        directory = environ.get("STATEGUARD_FAULT_DIR")
+        self.directory = Path(directory) if directory else None
+        if self.fault == DIRECTED and self.directory is None:
+            raise SystemExit("stateguard inject: STATEGUARD_FAULT=directed needs a FAULT_DIR")
         self.tools = set(_list(environ.get("STATEGUARD_FAULT_TOOLS")) or keyed)
 
+    def _directed(self, point: str, tool: str) -> bool:
+        """This attempt's directive names *point*: consume it and fire."""
+        key = point_key()
+        if self.directory is None or key is None or tool not in self.tools:
+            return False
+        path = self.directory / fault_directive_name(key)
+        try:
+            if path.read_text().strip() != point:
+                return False
+            path.unlink()
+        except OSError:  # no directive for this attempt
+            return False
+        return True
+
     def fires(self, point: str, tool: str) -> bool:
+        if self.fault == DIRECTED:
+            return self._directed(point, tool)
         if self.fault != point or self.file is None or tool not in self.tools:
             return False
         if self.file.exists():

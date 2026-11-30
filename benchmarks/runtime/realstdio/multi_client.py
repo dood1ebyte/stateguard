@@ -8,7 +8,9 @@ session (a new process), as an application would reconnect. No call is sent twic
 ``{"calls": [{"first", "final", "retried"}, ...], "sessions": N}`` in the order of the calls.
 
 usage: multi_client.py COMMAND_JSON TOOL CALLS_JSON [--wait S] [--concurrency C] [--naive]
-  CALLS_JSON: a list of argument objects, one per call.
+  CALLS_JSON: a list of argument objects, one per call; with TOOL "-" (Phase 2 S6, mixed
+  reads and writes), a list of [tool, arguments] pairs. Each outcome carries "latency_s", from
+  the call's start to its answer (or its end) on the session it ran on.
 """
 
 import argparse
@@ -50,15 +52,19 @@ def _ok(outcome):
 
 
 class Calls:
-    def __init__(self, calls, naive):
+    def __init__(self, calls, naive, tool="-"):
         self.todo = list(range(len(calls)))
-        self.arguments = calls
+        self.tools = [c[0] for c in calls] if tool == "-" else [tool] * len(calls)
+        self.arguments = [c[1] for c in calls] if tool == "-" else calls
+        self.started = {}
         self.naive = naive
         self.seen = {}
         self.inflight = set()
 
     def settle(self, index, outcome):
         self.inflight.discard(index)
+        if index in self.started:
+            outcome = {**outcome, "latency_s": round(time.monotonic() - self.started.pop(index), 4)}
         entry = self.seen.setdefault(index, {"first": outcome, "retried": False})
         entry["final"] = outcome
         if self.naive and not _ok(outcome) and not entry["retried"]:
@@ -75,9 +81,10 @@ async def drain(command, tool, calls, wait, concurrency):
         limiter = anyio.Semaphore(concurrency)
 
         async def one(index):
+            calls.started[index] = time.monotonic()
             try:
                 with anyio.fail_after(wait):
-                    result = await session.call_tool(tool, calls.arguments[index])
+                    result = await session.call_tool(calls.tools[index], calls.arguments[index])
             except MCPError as exc:
                 calls.settle(index, _error(exc))
                 if exc.code == CONNECTION_CLOSED and exc.message == "Connection closed":
@@ -124,7 +131,7 @@ def main():
     p.add_argument("--concurrency", type=int, default=4)
     p.add_argument("--naive", action="store_true")
     a = p.parse_args()
-    calls = Calls(json.loads(a.calls), a.naive)
+    calls = Calls(json.loads(a.calls), a.naive, a.tool)
     command = json.loads(a.command)
     t0 = time.monotonic()
     sessions = 0

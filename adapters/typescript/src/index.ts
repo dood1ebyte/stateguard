@@ -9,5 +9,5 @@ export { BeginStatus, IdempotencyStore, StoreUnavailable, executionFor } from ".
 export type { Begin, StoreOptions } from "./store.ts";
 export { KeyedExecutor, NotExecuted, Recovery, recoverAbandoned } from "./executor.ts";
 export type { Execution, RecoveryCheck } from "./executor.ts";
-export { KeyedTools, URL_ELICITATION_REQUIRED, answer, currentKey, methodOf } from "./sdk.ts";
+export { KeyedTools, URL_ELICITATION_REQUIRED, answer, currentKey, methodOf, pointKey } from "./sdk.ts";
 export type { Effect, HandlerRegistry, KeyedPoint, PointHook, Recover, RequestHandler, ToolResult } from "./sdk.ts";

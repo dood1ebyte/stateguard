@@ -42,6 +42,23 @@ mode of the cycle (``none`` in the cycle: that one passes); the others pass. Eac
 appends a line to --fault-file:
 ``<mode> <the call's arguments as JSON>``. For concurrency under repeated faults (R1).
 
+Random faults (``--mode random --q Q --seed S --classes C,C,... [--directive-dir D]
+[--server-pidfile P]``; Phase 2 S6): every ``tools/call`` POST (any tool, a relay's resends
+included) is one attempt. Attempt n draws from ``random.Random(f"{S}:{n}")``: a fault with
+probability Q, its class uniform over C, which may also hold:
+
+``session_loss``  answer 404 with a JSON-RPC "Session not found" error, without forwarding:
+                  what a client sees after the server lost its session (never executed)
+``after_begin``, ``after_effect``, ``after_record``  the crash points. On an attempt carrying an
+                  idempotency key they are the server's own (``STATEGUARD_FAULT=directed``: the
+                  point is written to ``D/<fault_directive_name(key)>`` and the call forwarded).
+                  On one without a key: after_begin kills the server (SIGKILL, the pid in P)
+                  before forwarding; the others forward, read the whole answer, then kill it and
+                  drop the answer. A supervisor restarts the server.
+
+Each attempt appends a JSON line to --fault-file: ``{"n", "tool", "drawn", "applied",
+"arguments"}``.
+
 Each request runs on its own connection (``Connection: close`` both ways), so
 a fault ends exactly one exchange. The server's answer is read by its own
 framing (``Content-Length`` or chunks) and passed on with its ``Connection``
@@ -58,11 +75,17 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
+import random
 import re
+import signal
 import sys
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
+
+from stateguard.adapters.mcp.idempotency import IDEMPOTENCY_KEY as KEY_META
+from stateguard.adapters.mcp.inject import fault_directive_name
 
 MODES = (
     "none",
@@ -82,7 +105,13 @@ MODES = (
     "nonconformant_answer",
     "stale_listing",
     "repeat",
+    "random",
 )
+#: The server-side crash points (random mode): directed for keyed attempts.
+CRASH_POINTS = ("after_begin", "after_effect", "after_record")
+#: What random mode may draw: the cyclable modes, session_loss and the crash points.
+RANDOM_CLASSES = (*(m for m in MODES if m not in ("none", "stale_listing", "repeat", "random")),
+                  "session_loss", *CRASH_POINTS)
 #: Modes a repeat cycle may use: one request each, not a listing.
 CYCLABLE = tuple(m for m in MODES if m not in ("stale_listing", "repeat"))  # "none": passes
 #: Modes that alter the server's answer to the faulted call (it runs first).
@@ -101,6 +130,54 @@ class Proxy:
         self.every: int = getattr(args, "every", 0) or 0
         self.cycle: list[str] = [m for m in (getattr(args, "cycle", "") or "").split(",") if m]
         self.calls = 0  # tools/call requests of --tool seen (repeat)
+        self.q: float = getattr(args, "q", 0.0) or 0.0
+        self.seed: str = str(getattr(args, "seed", "0"))
+        self.classes: list[str] = [c for c in (getattr(args, "classes", "") or "").split(",") if c]
+        directive = getattr(args, "directive_dir", None)
+        self.directive_dir = Path(directive) if directive else None
+        pidfile = getattr(args, "server_pidfile", None)
+        self.pidfile = Path(pidfile) if pidfile else None
+
+    def kill_server(self) -> None:
+        """Random mode, a crash point on an unkeyed attempt: SIGKILL the server."""
+        try:
+            os.kill(int(self.pidfile.read_text().strip()), signal.SIGKILL)  # type: ignore[union-attr]
+        except (OSError, ValueError, AttributeError):
+            pass
+
+    def draw(self, message: Any) -> str | None:
+        """Random mode: this attempt's independent draw, and what the proxy does with it."""
+        if not (isinstance(message, dict) and message.get("method") == "tools/call"):
+            return None
+        params = message.get("params") if isinstance(message.get("params"), dict) else {}
+        self.calls += 1
+        n = self.calls
+        rng = random.Random(f"{self.seed}:{n}")
+        drawn = rng.choice(self.classes) if rng.random() < self.q else None
+        meta = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
+        key = meta.get(KEY_META)
+        directive = (
+            self.directive_dir / fault_directive_name(key)
+            if self.directive_dir is not None and isinstance(key, str)
+            else None
+        )
+        if directive is not None:
+            directive.unlink(missing_ok=True)  # an earlier attempt's, never reached
+        applied, noted = drawn, drawn
+        if drawn == "session_loss":
+            applied = noted = "session_404"
+        elif drawn in CRASH_POINTS:
+            if directive is not None:
+                directive.write_text(drawn)
+                applied, noted = None, f"server:{drawn}"
+            else:
+                applied = noted = "crash_before" if drawn == "after_begin" else "crash_after"
+        if self.fault_file is not None:
+            entry = {"n": n, "tool": params.get("name"), "drawn": drawn, "applied": noted,
+                     "arguments": params.get("arguments")}
+            with self.fault_file.open("a") as out:
+                out.write(json.dumps(entry, sort_keys=True) + "\n")
+        return applied
 
     def log(self, line: str) -> None:
         if self.log_file is not None:
@@ -125,6 +202,8 @@ class Proxy:
 
     def pick(self, message: Any) -> str | None:
         """The fault for this POST: in repeat mode the cycle's next one on every K-th call."""
+        if self.mode == "random":
+            return self.draw(message)
         if self.mode != "repeat":
             return self.mode if self.fires(message) else None
         if not self._targets(message):
@@ -175,8 +254,25 @@ class Proxy:
             if stale and self.fault_file is not None:
                 self.fault_file.write_text("stale_listing")
         self.log(f"{method or request_line.split(' ')[0]} {tool or '-'} {fault or 'pass'}")
-        if fault == "kill_before":
+        if fault in ("kill_before", "crash_before"):
+            if fault == "crash_before":
+                self.kill_server()
             client_w.transport.abort()
+            return
+        if fault == "session_404":
+            body = json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": message.get("id") if isinstance(message, dict) else None,
+                    "error": {"code": -32001, "message": "Session not found (TEST-ONLY fault)"},
+                }
+            ).encode()
+            client_w.write(
+                b"HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\n"
+                + f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode()
+                + body
+            )
+            await client_w.drain()
             return
         if fault == "http_503_before":
             client_w.write(
@@ -220,11 +316,13 @@ class Proxy:
         try:
             up_w.write(upstream_head + body)
             await up_w.drain()
-            if fault in ("lost_response", "http_502_after", "hang_after"):
+            if fault in ("lost_response", "http_502_after", "hang_after", "crash_after"):
                 head, response = await _response_head(up_r)
                 async for _ in _body(up_r, response):
                     pass  # the server's whole answer, discarded
-                if fault == "lost_response":
+                if fault in ("lost_response", "crash_after"):
+                    if fault == "crash_after":
+                        self.kill_server()
                     client_w.transport.abort()
                 elif fault == "http_502_after":
                     client_w.write(
@@ -429,7 +527,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--log")
     parser.add_argument("--every", type=int, default=0, help="repeat: fault every K-th call")
     parser.add_argument("--cycle", default="", help="repeat: the modes, comma-separated")
+    parser.add_argument("--q", type=float, default=0.0, help="random: fault probability")
+    parser.add_argument("--seed", default="0", help="random: the run's seed")
+    parser.add_argument("--classes", default="", help="random: the classes, comma-separated")
+    parser.add_argument("--directive-dir", help="random: directed crash points (keyed calls)")
+    parser.add_argument("--server-pidfile", help="random: the server's pid (unkeyed crashes)")
     args = parser.parse_args(argv)
+    if args.mode == "random":
+        classes = [c for c in args.classes.split(",") if c]
+        if not classes or any(c not in RANDOM_CLASSES for c in classes):
+            parser.error(f"random needs --classes of {', '.join(RANDOM_CLASSES)}")
     if args.mode == "repeat":
         cycle = [m for m in args.cycle.split(",") if m]
         if args.every < 1 or not cycle or any(m not in CYCLABLE for m in cycle):

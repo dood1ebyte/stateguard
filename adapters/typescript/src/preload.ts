@@ -48,18 +48,23 @@
  *   STATEGUARD_FAULT=before_begin|after_begin|after_effect|after_record|hang_after_record
  *   STATEGUARD_FAULT_FILE=<path>   the fault fires once per file (whatever the process generation)
  *   STATEGUARD_FAULT_TOOLS=<list>  tools it applies to (default: the keyed tools)
+ *
+ *   STATEGUARD_FAULT=directed      repeatable, per attempt (Phase 2 S6): a point fires for a keyed
+ *   STATEGUARD_FAULT_DIR=<dir>     call when <dir>/<sha256(its key), first 32 hex> holds that
+ *                                  point's name; the file is consumed as it fires.
  * The process kills itself (SIGKILL, as a crash would) at the point; hang_after_record
  * never answers. Without STATEGUARD_IDEMPOTENCY_DB the same points wrap the
  * unmodified handler with no keys at all (before_* = before the handler,
  * after_* = after it): the same faults, for arms without the adapter.
  */
 
-import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { IdempotencyStore } from "./store.ts";
-import { KeyedTools, Recovery, methodOf } from "./sdk.ts";
+import { KeyedTools, Recovery, methodOf, pointKey } from "./sdk.ts";
 import type { KeyedPoint, RequestHandler } from "./sdk.ts";
 
 const FAULTS = ["before_begin", "after_begin", "after_effect", "after_record", "hang_after_record"] as const;
@@ -97,9 +102,11 @@ export function sdkModule(sdkRoot: string, subpath: string): string {
   return join(sdkRoot, exact ? mapped : mapped.replace("*", subpath));
 }
 
-const fault = process.env["STATEGUARD_FAULT"] as Fault | undefined;
-if (fault !== undefined && !FAULTS.includes(fault)) throw new Error(`stateguard preload: unknown fault ${fault}`);
+const fault = process.env["STATEGUARD_FAULT"] as Fault | "directed" | undefined;
+if (fault !== undefined && fault !== "directed" && !FAULTS.includes(fault)) throw new Error(`stateguard preload: unknown fault ${fault}`);
 const faultFile = process.env["STATEGUARD_FAULT_FILE"];
+const faultDir = process.env["STATEGUARD_FAULT_DIR"];
+if (fault === "directed" && faultDir === undefined) throw new Error("stateguard preload: STATEGUARD_FAULT=directed needs STATEGUARD_FAULT_DIR");
 const db = process.env["STATEGUARD_IDEMPOTENCY_DB"];
 const keyedTools = list(process.env["STATEGUARD_KEYED_TOOLS"]);
 const idempotentTools = list(process.env["STATEGUARD_IDEMPOTENT_TOOLS"]);
@@ -134,7 +141,22 @@ function asRecovery(value: unknown): Recovery {
 }
 const faultTools = new Set(list(process.env["STATEGUARD_FAULT_TOOLS"]).length ? list(process.env["STATEGUARD_FAULT_TOOLS"]) : keyedTools);
 
+/** Directed (TEST-ONLY): this attempt's directive names `point`; consume it and fire. */
+function directed(point: Fault, tool: string): boolean {
+  const key = pointKey();
+  if (faultDir === undefined || key === undefined || !faultTools.has(tool)) return false;
+  const path = join(faultDir, createHash("sha256").update(key).digest("hex").slice(0, 32));
+  try {
+    if (readFileSync(path, "utf8").trim() !== point) return false;
+    unlinkSync(path);
+  } catch {
+    return false; // no directive for this attempt
+  }
+  return true;
+}
+
 function fires(point: Fault, tool: string): boolean {
+  if (fault === "directed") return directed(point, tool);
   if (fault !== point || faultFile === undefined || !faultTools.has(tool) || existsSync(faultFile)) return false;
   writeFileSync(faultFile, point);
   return true;

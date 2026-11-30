@@ -47,6 +47,18 @@ export function currentKey(): string | undefined {
   return keyContext.getStore();
 }
 
+/** TEST-ONLY: the key of the keyed call whose fault point is running (all of a keyed call). */
+const pointContext = new AsyncLocalStorage<string>();
+
+/**
+ * TEST-ONLY: the idempotency key of the keyed call at the fault point running now (an
+ * `onPoint` hook, or a transactional effect), or undefined. Directed fault injection
+ * (`STATEGUARD_FAULT=directed`) uses it to crash one key's attempt.
+ */
+export function pointKey(): string | undefined {
+  return pointContext.getStore();
+}
+
 /** SDK 1.x `ErrorCode.UrlElicitationRequired`: the client must supply input and retry. */
 export const URL_ELICITATION_REQUIRED = -32042;
 
@@ -176,7 +188,7 @@ export class KeyedTools {
         return handler(request, extra);
       }
       const args = isRecord(params["arguments"]) ? params["arguments"] : {};
-      return this.#keyedCall(key, name, args, () => handler(request, extra));
+      return pointContext.run(key, () => this.#keyedCall(key, name, args, () => handler(request, extra)));
     };
   }
 

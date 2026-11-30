@@ -32,8 +32,9 @@
  * after_* point after it.
  */
 
-import { randomUUID } from "node:crypto";
-import { existsSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { DatabaseSync } from "node:sqlite";
@@ -46,7 +47,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
-import { IdempotencyStore, KeyedTools } from "../src/index.ts";
+import { IdempotencyStore, KeyedTools, pointKey } from "../src/index.ts";
 import type { KeyedPoint } from "../src/index.ts";
 
 const TOOL = "add_note";
@@ -65,7 +66,24 @@ const fault = process.env["STATEGUARD_FAULT"];
 const faultFile = process.env["STATEGUARD_FAULT_FILE"];
 const faultTools = new Set((process.env["STATEGUARD_FAULT_TOOLS"] ?? TOOL).split(",").map((t) => t.trim()).filter(Boolean));
 
+const faultDir = process.env["STATEGUARD_FAULT_DIR"];
+
+/** Directed (TEST-ONLY, as the preload's): this attempt's directive names `point`. */
+function directed(point: string, tool: string): boolean {
+  const key = pointKey();
+  if (faultDir === undefined || key === undefined || !faultTools.has(tool)) return false;
+  const path = join(faultDir, createHash("sha256").update(key).digest("hex").slice(0, 32));
+  try {
+    if (readFileSync(path, "utf8").trim() !== point) return false;
+    unlinkSync(path);
+  } catch {
+    return false; // no directive for this attempt
+  }
+  return true;
+}
+
 function fires(point: string, tool: string): boolean {
+  if (fault === "directed") return directed(point, tool);
   if (fault !== point || faultFile === undefined || !faultTools.has(tool) || existsSync(faultFile)) return false;
   writeFileSync(faultFile, point);
   return true;

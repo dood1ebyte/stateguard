@@ -16,7 +16,7 @@ import contextlib
 import contextvars
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, TypeVar
 
 import anyio
 
@@ -33,7 +33,15 @@ from stateguard.adapters.mcp.idempotency import (
     recover_abandoned,
 )
 
-__all__ = ["KeyedPoint", "PointHook", "Unrecorded", "current_key", "execute_two_phase"]
+__all__ = [
+    "KeyedPoint",
+    "PointHook",
+    "Unrecorded",
+    "current_key",
+    "execute_two_phase",
+    "point_key",
+    "with_point_key",
+]
 
 #: Where a keyed call stands, for test-only fault injection: before its key is
 #: claimed, after the claim (before the handler runs), after the handler
@@ -49,6 +57,43 @@ _CURRENT_KEY: contextvars.ContextVar[str | None] = contextvars.ContextVar(
 def current_key() -> str | None:
     """The idempotency key of the keyed call this handler is executing, or None."""
     return _CURRENT_KEY.get()
+
+
+#: TEST-ONLY: the key of the keyed call whose fault point (``PointHook``) is running.
+_POINT_KEY: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "stateguard_point_key", default=None
+)
+
+_T = TypeVar("_T")
+
+
+def point_key() -> str | None:
+    """
+    TEST-ONLY: the idempotency key of the keyed call at the fault point running now (a
+    ``PointHook``, or a transactional effect), or None. Directed fault injection
+    (``STATEGUARD_FAULT=directed``) uses it to crash one key's attempt.
+    """
+    return _POINT_KEY.get()
+
+
+def with_point_key(key: str, fn: Callable[[], _T]) -> _T:
+    """Run *fn* (synchronous, for example in a worker thread) with ``point_key()`` = *key*."""
+    token = _POINT_KEY.set(key)
+    try:
+        return fn()
+    finally:
+        _POINT_KEY.reset(token)
+
+
+async def at_point(hook: PointHook | None, where: KeyedPoint, tool: str, key: str) -> None:
+    """Call the fault-point *hook*, if any, with ``point_key()`` = *key*."""
+    if hook is None:
+        return
+    token = _POINT_KEY.set(key)
+    try:
+        await hook(where, tool)
+    finally:
+        _POINT_KEY.reset(token)
 
 
 @dataclass(frozen=True)
@@ -87,8 +132,7 @@ async def execute_two_phase(
     """
 
     async def point(where: KeyedPoint) -> None:
-        if on_point is not None:
-            await on_point(where, tool)
+        await at_point(on_point, where, tool, key)
 
     fp = fingerprint(tool, arguments)
 

@@ -27,6 +27,17 @@ of --tool that reaches the shim, a relay's resends included, gets the cycle's ne
 it passes). The count is kept in ``<fault-file>.count`` across restarts; each fault appends
 ``<mode> <the call's arguments as JSON>`` to --fault-file.
 
+Random faults (``--mode random --q Q --seed S --classes C,C,... [--directive-dir D]``; Phase 2
+S6): every ``tools/call`` that reaches the shim (any tool, a relay's resends included) is one
+attempt. Attempt n (counted in ``<fault-file>.count`` across restarts) draws from
+``random.Random(f"{S}:{n}")``: a fault with probability Q, its class uniform over C. The crash
+points (after_begin, after_effect, after_record) on an attempt carrying an idempotency key are
+the server's own (``STATEGUARD_FAULT=directed``): the shim writes the point into
+``D/<fault_directive_name(key)>`` and forwards the call. On an attempt without a key there is no
+key record, so they are what the injector's fault-only mode does: after_begin kills the server
+before the handler (``kill_before``), the others after it (``lost_exit``). Each attempt appends a
+JSON line to --fault-file: ``{"n", "tool", "drawn", "applied", "arguments"}``.
+
 ``--log`` gets ``call <tool>`` for each call that reached the server, and ``fault <mode>``.
 
     shim.py --mode M --tool T --fault-file F [--log L] -- SERVER ARGV...
@@ -37,11 +48,18 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import subprocess
 import sys
 import threading
 from pathlib import Path
 from typing import IO, Any
+
+from stateguard.adapters.mcp.idempotency import IDEMPOTENCY_KEY as KEY_META
+from stateguard.adapters.mcp.inject import fault_directive_name
+
+#: The server-side crash points (random mode): directed for keyed attempts.
+CRASH_POINTS = ("after_begin", "after_effect", "after_record")
 
 
 def _log(path: Path | None, line: str) -> None:
@@ -60,6 +78,10 @@ def main() -> int:
     parser.add_argument("--slow", type=float, default=5.0)
     parser.add_argument("--every", type=int, default=0)
     parser.add_argument("--cycle", default="")
+    parser.add_argument("--q", type=float, default=0.0)
+    parser.add_argument("--seed", default="0")
+    parser.add_argument("--classes", default="")
+    parser.add_argument("--directive-dir")
     args = parser.parse_args(sys.argv[1:split])
     server_argv = sys.argv[split + 1 :]
     log = Path(args.log) if args.log else None
@@ -99,8 +121,44 @@ def main() -> int:
     cycle = [m for m in args.cycle.split(",") if m]
     counter = Path(f"{flag}.count") if flag is not None else None
 
+    classes = [c for c in args.classes.split(",") if c]
+
+    def draw(message: Any) -> str | None:
+        """Random mode: this attempt's independent draw, and what the shim does with it."""
+        assert counter is not None and flag is not None and classes
+        params = message.get("params") if isinstance(message.get("params"), dict) else {}
+        n = int(counter.read_text()) + 1 if counter.exists() else 1
+        counter.write_text(str(n))
+        rng = random.Random(f"{args.seed}:{n}")
+        drawn = rng.choice(classes) if rng.random() < args.q else None
+        meta = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
+        key = meta.get(KEY_META)
+        directive = (
+            Path(args.directive_dir) / fault_directive_name(key)
+            if args.directive_dir and isinstance(key, str)
+            else None
+        )
+        if directive is not None:
+            directive.unlink(missing_ok=True)  # an earlier attempt's, never reached
+        applied, noted = drawn, drawn
+        if drawn in CRASH_POINTS:
+            if directive is not None:
+                directive.write_text(drawn)
+                applied, noted = None, f"server:{drawn}"  # the server crashes itself there
+            else:
+                applied = noted = "kill_before" if drawn == "after_begin" else "lost_exit"
+        entry = {"n": n, "tool": params.get("name"), "drawn": drawn, "applied": noted,
+                 "arguments": params.get("arguments")}
+        with flag.open("a") as out:
+            out.write(json.dumps(entry, sort_keys=True) + "\n")
+        if drawn is not None:
+            _log(log, f"fault {drawn}")
+        return applied
+
     def pick(message: Any) -> str | None:
         """The fault for this tools/call: once per fault file, or (repeat) every K-th call."""
+        if args.mode == "random":
+            return draw(message)
         if args.mode != "repeat":
             return args.mode if fires(message) else None
         params = message.get("params") if isinstance(message, dict) else None
