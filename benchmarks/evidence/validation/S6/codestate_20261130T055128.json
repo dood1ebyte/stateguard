@@ -17,6 +17,11 @@
    "run": "01_q05_W1_sqlite_stateguard",
    "status": "done",
    "minutes": 1.34
+  },
+  {
+   "run": "02_q05_W1_sqlite_raw",
+   "status": "done",
+   "minutes": 0.71
   }
  ]
 }
