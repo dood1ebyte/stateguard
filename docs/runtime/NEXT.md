@@ -478,6 +478,42 @@ allowed. Early completion or idle capacity never advances the schedule.
   push ran at the same moment from the same checkout. The committer's push carried both
   commits: origin was level (`0 0`), with no divergence, no force and no rebase.
 
+### S6 result (Mon 2026-11-30, 10:56 IST onwards; moved here by the founder): v1 done, v2 in progress
+
+- **S6.0** (`edbf5e9`): PHASE2_PLAN.md §6 committed unchanged as
+  `benchmarks/evidence/validation/S6/PLAN.md`, before any trial.
+- **S6.1** (`89c8479`): the harness, `benchmarks/runtime/s6/`.
+  - Per-attempt random faults: probability q, the class uniform; the seed is the run index.
+  - Crash points that fire repeatedly: `STATEGUARD_FAULT=directed`, TEST-ONLY, in the
+    injector, the preload and both cooperating servers.
+  - Mixed read/write sessions, and the frozen configuration.
+  - A batch that runs from a clean worktree and stops at a run boundary.
+  - Before any run, a harness check found that the HTTP client gave up on every waiting call
+    in milliseconds while a crashed server restarted. It was fixed (`--reconnect`) for raw
+    and StateGuard alike.
+- **S6.2, protocol version 1:** all 54 runs, 11:21–12:26 IST, 0 harness errors
+  (`benchmarks/evidence/validation/S6/RESULTS.md`).
+  - **Claims met (§6.6) in 6 cells, all at q = 1%:** W1 sqlite, W1 memory, W2 tsnotes,
+    W1-coop coop and tscoop, and W2-coop tscoop.
+  - Not met in the other 21 StateGuard cells.
+  - **The safety gate FAILED in runs 23 (W1 filesystem) and 25 (W2 notes), both at q = 20%.**
+    - **Run 25** was an HTTP relay defect: "not sent" after an attempt that may have run. It
+      is fixed and tested (`44b9e54`).
+    - **Run 23:** in a reproduction, the S6 stdio test client lost an UNKNOWN answer the relay
+      had sent. The client is fixed (`154bec3`), and the relay hardened. This is shown for
+      the reproduction only.
+  - **The prediction failed for the cooperating workloads at q = 5% and 20%.** Most of the
+    residual is UNKNOWN. Two sources beyond crash windows:
+    - the stdio restart budget (`--restart 2`);
+    - HTTP resends that give up within 0.2–0.45 s while a crashed server takes 1.5–2 s to
+      restart.
+- **S6.2, protocol version 2** (`02e5d30`, committed before any v2 run): §6 unchanged, on the
+  fixed code (`154bec3`), all 54 runs re-run (`benchmarks/evidence/validation/S6/v2/`).
+  - v2 runs in progress at the time of this commit.
+- **S6.3:** `s6.py analyze` for each version (Wilson, session bootstrap 10,000 with seed
+  20261202, safety, UNKNOWN, p50/p95). v2's RESULTS follow once its runs are complete.
+- **Not done:** S6.3 for v2 (its runs are not complete).
+
 ### S5 starting checklist (Fri 2026-11-27, 09:00 IST)
 
 1. **Check the environment.**
@@ -509,7 +545,7 @@ allowed. Early completion or idle capacity never advances the schedule.
    - The HTTP relay's event-stream drain is always on.
 5. **Track B:** public information only, no contact, never used for rates (PHASE2_PLAN §10–11).
 
-### S6 starting checklist (Wed 2026-12-02, 09:00 IST)
+### S6 starting checklist (written for Wed 2026-12-02; S6 ran on Mon 2026-11-30 instead)
 
 1. **Check the environment.**
    - Run `TZ=Asia/Kolkata date`; check git is `0 0` with origin.
@@ -535,6 +571,65 @@ allowed. Early completion or idle capacity never advances the schedule.
 7. **The observed-mix run:** S2's captures held fewer than 30 observed faults, so it is not run
    (§6.4).
 8. **Never** let Track B (`research/pfi/`) touch the fault mix or the claim rule.
+
+### Wednesday 2026-12-02 starting checklist (S6 v2's remaining runs, then S7)
+
+1. **Check the environment:**
+   - run `TZ=Asia/Kolkata date`;
+   - check git is `0 0` with origin;
+   - check the toolchain, as in the S5 checklist;
+   - check CI on PR #19, including `154bec3`'s run.
+2. **S6 v2 first** (the S7 task's prompt says so):
+   - Find the runs with no `v2/rows/NN_*.jsonl`. A `*.jsonl.partial` is an interrupted run:
+     keep it, labelled, and re-run that run in full.
+   - Continue with `S6_EVIDENCE=$PWD/benchmarks/evidence/validation/S6/v2 .venv/bin/python
+     benchmarks/runtime/s6/s6.py batch 154bec3 --cutoff <ISO> --from <first missing>`, in the
+     background. The batch skips finished runs.
+   - While it runs, do only S7.1 and S7.2, which are light work.
+   - Then run `S6_EVIDENCE=.../v2 s6.py analyze`, write `v2/RESULTS.md` (v1 alongside), and
+     compare the prediction.
+   - Runs still unfinished at 12:30 IST are stopped at a run boundary and reported "not run".
+3. **Then S7**, per its prompt. S7.4 and S7.5 are never cut. Track B never touches S6.
+
+## Handoff (end of S6, Mon 2026-11-30 about 14:00 (in progress) IST)
+
+- **The schedule changed (founder, 2026-11-30):** S6 ran today, and S7 moved to Wed
+  2026-12-02. See the Phase 2 schedule table.
+- **Done:**
+  - S6.0 (`edbf5e9`);
+  - S6.1 (`89c8479`);
+  - S6.2 protocol v1, all 54 runs (rows `b822dda`…; results `ffd8d2b`, `5ae9186`);
+  - the analysis of v1 (S6.3 for v1).
+  See "S6 result".
+- **Safety:**
+  - **The gate FAILED in v1 runs 23 and 25 (q = 20%).**
+    - Run 25: an HTTP relay defect, fixed (`44b9e54`).
+    - Run 23: the S6 stdio test client lost answers. The client is fixed (`154bec3`), and
+      the relay hardened (`44b9e54`, `154bec3`).
+  - Protocol v2 (`02e5d30`) re-runs all 54 runs on the fixed code.
+- **Unfinished:** S6 v2 runs (in progress at the time of this commit) and their analysis.
+- **CI:**
+  - **Run 79** (`89c8479`): 9 of 11 jobs passed. Ubuntu 3.14 and macOS 3.13 failed in
+    `test_a_tool_outside_the_lane_is_not_held`, a race in the test itself. It is fixed in
+    `60f526e`.
+  - **Run 80** (`154bec3`) and the run on `60f526e`: in progress at the time of this commit.
+- **Local tests:**
+  - Not run today: the four full suites. They would have competed with the v2 runs for this
+    4-CPU machine.
+  - Run on the changed code:
+    - every stdio relay test file;
+    - `test_http_proxy.py`;
+    - the directed-fault and stop-answers tests;
+    - TypeScript 74/74;
+    - ruff, format and mypy (both configurations) clean.
+  - The suites are S7.4's final regression.
+- **Blockers:** none.
+- **Exact next action:** Wed 2026-12-02, 09:00 IST, follow "Wednesday 2026-12-02 starting
+  checklist":
+  1. S6 v2's remaining runs, in the background;
+  2. meanwhile S7.1 and S7.2;
+  3. then v2's analysis and results;
+  4. then S7.3–S7.5, with S7.4 and S7.5 never cut.
 
 ## Handoff (end of S5, Fri 2026-11-27 about 10:59 IST)
 
@@ -807,6 +902,7 @@ The queue as it stood before Session 5 (done: items 1–3, and 5):
 One line per session, newest first:
 `YYYY-MM-DD · task · result (tests: N passed / failures) · next`.
 
+- 2026-11-30 · Phase 2 S6 (moved to today by the founder; 10:56–about 14:00 (in progress) IST) · schedule changed (S6 today, S7 Wed 2 Dec; S6 task disabled, S7 task moved); S6.0 plan committed (`edbf5e9`); S6.1 harness with repeatable directed crash points (`89c8479`); v1: all 54 runs, claims met in 6 cells at q 1%, safety gate FAILED in runs 23 and 25 (q 20%); HTTP 'not sent' defect fixed (`44b9e54`), stdio test-client answer loss fixed and relay hardened (`154bec3`); protocol v2 committed (`02e5d30`) and started (in progress) · pushed, level with origin (tests: affected relay test files pass; TypeScript 74/74; ruff, format, mypy clean; full suites not run, to keep the machine free for the runs; CI run 79: 9/11, a test race, fixed `60f526e`) · Wed 2 Dec 09:00 IST: S6 v2 remainder, then S7
 - 2026-11-27 · Phase 2 S5 (09:01–about 10:59 IST) · S4 closed (CI runs 67–71 fixed in `b4dae2b`, run 72 green; B9 and S12 equal to B7 and S10 on S4's final code); S5.1 `stateguard trial` (T1 as predicted, 0 unsafe); S5.2 `doctor`, snippets, O1 10–11 s to the first protected call; S5.3 RCs 0.2.0rc1 / 0.2.0-rc.1 built and verified, not published; S5.4 frozen configuration (`51f07a5`) and B7 `crash_notes` reproduced cell for cell from a clean clone; S5.5 Track B tools and the first GitHub pass (report counts, not rates: 93 reviewed, 63 kept, 30 rejected); M2 (deferral item 2): 0 unsafe, SDK v2 Node servers did not start under `--keys auto`, fixed (`e76475c`: unkeyed); Track B queries for HN, Reddit and Indie Hackers documented, all three not accessible from this environment (logged, not worked around); CI runs 72, 73, 76, 77 green · pushed, level with origin; one push rejected at 09:32 by a race with my own committer, no divergence (tests: Python 3.11.18 / 3.12.3 / 3.13.18 / 3.14.6 each 6790 passed / 0 failed / 0 skipped; TypeScript tsc clean, 74/74; ruff, format, mypy clean) · S6 Wed 2 Dec 09:00 IST
 - 2026-11-25 · Phase 2 S4 (09:01–about 10:31 IST, interrupted) · S3's never-cut items first (CW1, contract §4.5); S4.1 schema-repair safety (SL1 0/12 on 4 servers); S4.2 M1 (10 servers, 0 unsafe); S4.3 `--serialize-tools` (SER1 0/160 lost, against 149/160); S4.4 event-stream drain (NR1 40 → 0 new connections); S3.2 and S3.3 (CW2 0/36); B8 and S11 equal to B7 and S10 · pushed, level with origin; stopped during B9 before the suites, handoff and report, which S5 did (tests: full suites not run; run in S5) · S5 Fri 27 Nov 09:00 IST
 - 2026-11-23 · Phase 2 S3 (09:00–about 09:10 IST, interrupted, cause not recorded) · S3.1 the Python cooperating notes server (`a9d1c7a`); CW1's plan and drivers (`6b0de13`) · pushed, level with origin; no handoff written; finished in S4 (tests: none recorded) · S4 Wed 25 Nov 09:00 IST
