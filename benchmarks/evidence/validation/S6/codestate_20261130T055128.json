@@ -202,6 +202,11 @@
    "run": "38_q01_W1_sqlite_raw",
    "status": "done",
    "minutes": 0.45
+  },
+  {
+   "run": "39_q01_W1_memory_stateguard",
+   "status": "done",
+   "minutes": 0.95
   }
  ]
 }
