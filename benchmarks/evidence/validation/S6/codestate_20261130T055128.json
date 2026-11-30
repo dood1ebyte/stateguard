@@ -157,6 +157,11 @@
    "run": "29_q20_W1-coop_coop_stateguard",
    "status": "done",
    "minutes": 2.14
+  },
+  {
+   "run": "30_q20_W1-coop_coop_raw",
+   "status": "done",
+   "minutes": 1.23
   }
  ]
 }
