@@ -52,6 +52,11 @@
    "run": "08_q05_W2_notes_raw",
    "status": "done",
    "minutes": 0.69
+  },
+  {
+   "run": "09_q05_W2_tsnotes_stateguard",
+   "status": "done",
+   "minutes": 1.18
   }
  ]
 }
