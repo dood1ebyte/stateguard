@@ -132,6 +132,11 @@
    "run": "24_q20_W1_filesystem_raw",
    "status": "done",
    "minutes": 1.2
+  },
+  {
+   "run": "25_q20_W2_notes_stateguard",
+   "status": "done",
+   "minutes": 1.66
   }
  ]
 }
