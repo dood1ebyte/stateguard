@@ -32,6 +32,11 @@
    "run": "04_q05_W1_memory_raw",
    "status": "done",
    "minutes": 0.81
+  },
+  {
+   "run": "05_q05_W1_filesystem_stateguard",
+   "status": "done",
+   "minutes": 1.19
   }
  ]
 }
