@@ -532,8 +532,9 @@ def analyze() -> dict:
             "sessions": len(by_session), "failures": failures, "unresolved": unresolved,
             "failed_resolved": failures - unresolved, "unknown": unknown,
             "residual_rate": failures / n if n else None, "wilson95": [lo, hi],
-            "bootstrap95": [blo, bhi], "safety": safety, "safety_gate": "passed" if gate else
-            "FAILED", "driver_errors": sum("driver_error" in (r.get("kinds") or []) for r in rows),
+            "bootstrap95": [blo, bhi], "safety": safety,
+            "safety_gate": ("passed" if gate else "FAILED") if run["config"] == "stateguard"
+            else "n/a (raw)", "driver_errors": sum("driver_error" in (r.get("kinds") or []) for r in rows),
             "latency_p50_s": _pct(latencies, 0.5), "latency_p95_s": _pct(latencies, 0.95),
             "below_1pct_claim": bool(run["config"] == "stateguard" and gate and hi < 0.01
                                      and bhi < 0.01),
