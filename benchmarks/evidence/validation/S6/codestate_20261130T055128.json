@@ -187,6 +187,11 @@
    "run": "35_q20_W2-coop_tscoop_stateguard",
    "status": "done",
    "minutes": 1.78
+  },
+  {
+   "run": "36_q20_W2-coop_tscoop_raw",
+   "status": "done",
+   "minutes": 0.89
   }
  ]
 }
