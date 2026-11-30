@@ -11,6 +11,7 @@ The subprocess tests (``test_relay_serialize.py``, ``test_http_stream_drain.py``
 from __future__ import annotations
 
 import asyncio
+import queue
 import sys
 import time
 from collections.abc import AsyncIterator
@@ -62,6 +63,20 @@ def _rig(action: ServerAction, mode: RelayMode = RelayMode.AUTO, **kwargs: Any) 
     return rig
 
 
+def _answers(rig: Rig, ids: set[Any], timeout: float) -> dict[Any, dict[str, Any]]:
+    """The answers to *ids*, in any order, within *timeout* seconds."""
+    out: dict[Any, dict[str, Any]] = {}
+    deadline = time.monotonic() + timeout
+    while set(out) != ids and time.monotonic() < deadline:
+        try:
+            message = rig._responses.get(timeout=0.05)
+        except queue.Empty:
+            continue
+        if isinstance(message, dict) and message.get("id") in ids:
+            out[message["id"]] = message
+    return out
+
+
 def _events(rig: Rig, name: str) -> list[dict[str, Any]]:
     return [e for e in rig.audit if e.get("event") == name]
 
@@ -86,8 +101,10 @@ def test_a_tool_outside_the_lane_is_not_held() -> None:
         rig.send(_call("w", "write", 0))
         t0 = time.monotonic()
         rig.send(_call("r", "read", 1))
-        assert rig.wait_for("r", timeout=10) is not None
-        assert rig.wait_for("w", timeout=10) is not None
+        # Both answers, in whichever order they come: Rig.wait_for drops other ids' answers,
+        # so waiting for "r" first lost "w" whenever "w" came first (CI run 79, slow runners).
+        answers = _answers(rig, {"w", "r"}, timeout=10)
+        assert set(answers) == {"w", "r"}, answers
         assert not [e for e in _events(rig, "serialized") if e["id"] == "r"]
         assert time.monotonic() - t0 < 5
     finally:
