@@ -11,7 +11,7 @@ about real-world reliability.
   - `rows/` holds one row per client call;
   - `RESULTS.json` and `RESULTS_TABLE.md` (every run, both dimensions) come from
     `benchmarks/runtime/s6/s6.py analyze`.
-- **Runs:** all 54, in the fixed order, from 10:51 to 12:26 IST. No run was "not run", none
+- **Runs:** all 54, in the fixed order, from 11:21 to 12:26 IST. No run was "not run", none
   was invalid, and there were 0 harness (driver) errors.
 
 ## Summary
