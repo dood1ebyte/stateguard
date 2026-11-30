@@ -142,6 +142,31 @@
    "run": "26_q20_W2_notes_raw",
    "status": "done",
    "minutes": 1.37
+  },
+  {
+   "run": "27_q20_W2_tsnotes_stateguard",
+   "status": "done",
+   "minutes": 1.6
+  },
+  {
+   "run": "28_q20_W2_tsnotes_raw",
+   "status": "done",
+   "minutes": 0.93
+  },
+  {
+   "run": "29_q20_W1-coop_coop_stateguard",
+   "status": "done",
+   "minutes": 2.41
+  },
+  {
+   "run": "30_q20_W1-coop_coop_raw",
+   "status": "done",
+   "minutes": 1.28
+  },
+  {
+   "run": "31_q20_W1-coop_tscoop_stateguard",
+   "status": "not run (cutoff)",
+   "at": "2026-11-30T08:06:33.754516+00:00"
   }
  ]
 }
