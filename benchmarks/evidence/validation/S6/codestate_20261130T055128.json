@@ -182,6 +182,11 @@
    "run": "34_q20_W2-coop_coopnotes_raw",
    "status": "done",
    "minutes": 1.1
+  },
+  {
+   "run": "35_q20_W2-coop_tscoop_stateguard",
+   "status": "done",
+   "minutes": 1.78
   }
  ]
 }
