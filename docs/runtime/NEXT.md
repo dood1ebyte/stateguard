@@ -42,8 +42,16 @@ fires into this conversation (`session_01NykZHSv2cJyQrzsT2GQbv8`), on the reposi
 | S3 | Mon 2026-11-23 | 03:30 | `trig_0157stVvT3YaY66MTtGw8zSD` |
 | S4 | Wed 2026-11-25 | 03:30 | `trig_01B3yXNEdKm8VqBNTLZdNYv7` |
 | S5 | Fri 2026-11-27 | 03:30 | `trig_01JNxhLzF7ggD1XhnTbXavY3` |
-| S6 | Wed 2026-12-02 | 03:30 | `trig_01TffaUVKQLkTE3TVX1cxePN` |
-| S7 | Mon 2026-12-07 | 03:30 | `trig_01GtcNizdnuWpP4CyzBgk2km` |
+| S6 | ~~Wed 2026-12-02~~ **Mon 2026-11-30**, from 10:56 IST | — | `trig_01TffaUVKQLkTE3TVX1cxePN`, **disabled** (S6 run in the conversation) |
+| S7 | ~~Mon 2026-12-07~~ **Wed 2026-12-02** | 03:30 | `trig_01GtcNizdnuWpP4CyzBgk2km` (moved; its prompt says to finish S6's unfinished runs first) |
+
+**Schedule change (founder, Mon 2026-11-30, in this conversation):** "change the schedule and
+start s6 this minute, and keep s7 on wednesday if you cannot finish it today".
+- S6 started at 10:56 IST in that day's window, which ends at 14:00 as usual.
+- S7 moved to Wed 2026-12-02, 09:00 IST.
+- Verified with `update_trigger`:
+  - the S6 task is disabled;
+  - the S7 task fires at 2026-12-02T03:30Z.
 
 **Not part of Phase 2, left untouched:** "StateGuard outreach: daily reply check"
 (`trig_013ZparK8VtEKmw6YVh4ZRtR`) and every Venture Lab task.

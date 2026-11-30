@@ -48,11 +48,15 @@ the branch `claude/serene-bohr-o28snr`.
 | S3 | Mon 2026-11-23 | 09:00–14:00 | see `NEXT.md` |
 | S4 | Wed 2026-11-25 | 09:00–14:00 | see `NEXT.md` |
 | S5 | Fri 2026-11-27 | 09:00–14:00 | see `NEXT.md` |
-| S6 | Wed 2026-12-02 | 09:00–14:00 | see `NEXT.md` |
-| S7 | Mon 2026-12-07 | 09:00–14:00 | see `NEXT.md` |
+| S6 | ~~Wed 2026-12-02~~ **Mon 2026-11-30** | 09:00–14:00 (started 10:56) | run in the conversation (its task disabled) |
+| S7 | ~~Mon 2026-12-07~~ **Wed 2026-12-02** | 09:00–14:00 | see `NEXT.md` |
 
-S7 is ten days after S5. The dates are fixed by the founder and are unchanged by the 2026-11-17
-amendment.
+The dates were fixed by the founder and unchanged by the 2026-11-17 amendment, until **the
+founder's schedule change of Mon 2026-11-30**:
+- S6 starts at once, on Mon 2026-11-30, inside that day's 09:00–14:00 window.
+- S7 moves to Wed 2026-12-02.
+- S6 runs not finished on 2026-11-30 are finished first on 2026-12-02, under the same committed
+  protocol and fixed order. S7 follows, and its S7.4 and S7.5 are never cut.
 
 ---
 
