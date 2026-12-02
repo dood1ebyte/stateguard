@@ -973,6 +973,12 @@ class StdioRelay:
                 self._note_versioned(message)
             except Exception as exc:  # noqa: BLE001 -- fail open; see the module docstring
                 self._internal_error("client message", exc)
+            if (
+                is_request(message, TOOLS_CALL)
+                and not isinstance(message.get("params"), dict)
+                and self._refuse_malformed_call(line, message, identifier)
+            ):
+                continue
             if is_request(message, TOOLS_CALL):
                 if self._serialized(message, identifier):
                     self._enqueue_serial(line, message, identifier)
@@ -991,6 +997,40 @@ class StdioRelay:
             if is_notification(message, "notifications/initialized"):
                 self._handshake_done = True
                 self._discover_tools()
+
+    def _refuse_malformed_call(self, line: bytes, message: Any, identifier: Any) -> bool:
+        """
+        A ``tools/call`` whose ``params`` is not an object fails JSON-RPC validation: answer
+        it ``-32602`` here, "not sent" (it never reaches the server), instead of forwarding
+        it. Forwarded, a server could stay silent or exit on it, and the client got no answer
+        (S7.3 R3, from public report PFI-0001). Shadow only logs it. True when answered.
+        """
+        if identifier is None or not _hashable(identifier):
+            return False
+        if self._shadow:
+            self._log("malformed_call_would_refuse", category="C", id=identifier)
+            return False
+        self._log(
+            "malformed_call_refused",
+            category="C",
+            id=identifier,
+            reason="tools/call params is not an object",
+        )
+        self.ledger.answered_locally(identifier)
+        self._forget(identifier)
+        response = {
+            "jsonrpc": "2.0",
+            "id": identifier,
+            "error": {
+                "code": -32602,
+                "message": "Invalid params: a tools/call's params must be an object. "
+                "StateGuard did not send it to the MCP server.",
+                "data": {UNKNOWN_OUTCOME_KEY: "not_sent"},
+            },
+        }
+        with contextlib.suppress(OSError, ValueError):
+            self._send_json(self._client_out, self._to_client, response)
+        return True
 
     # -- --serialize-tools: one lane, one call at a time -------------------------------
 
@@ -1021,7 +1061,8 @@ class StdioRelay:
         """Admit the lane's calls in arrival order, each once the lane is free."""
         while True:
             line, message, identifier = self._lane_queue.get()
-            tool = message.get("params", {}).get("name")
+            params = message.get("params")
+            tool = params.get("name") if isinstance(params, dict) else None
             started = time.monotonic()
             with self._lane:
                 waited = self._lane_busy()
@@ -2377,7 +2418,8 @@ class StdioRelay:
                 self._send(self._client_out, self._to_client, payload)
                 self._record_invocation(identifier, None, kind="refused")
                 return
-            tool = message.get("params", {}).get("name") if isinstance(message, dict) else None
+            params = message.get("params") if isinstance(message, dict) else None
+            tool = params.get("name") if isinstance(params, dict) else None
             if identifier is not None and _hashable(identifier) and payload != line:
                 with self._retry_lock:  # forwarded changed: the client's own line is the fallback
                     self._repaired[identifier] = (

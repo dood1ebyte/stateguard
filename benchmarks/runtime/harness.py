@@ -310,6 +310,12 @@ class ScriptedServer:
     def _call(
         self, identifier: Any, params: dict[str, Any], message: dict[str, Any], writer: IO[bytes]
     ) -> bool:
+        if not isinstance(params, dict):
+            # A malformed call (S7.3 R3): this fixture answers it -32602, as a server should.
+            writer.write(json.dumps({"jsonrpc": "2.0", "id": identifier, "error": {
+                "code": -32602, "message": "params must be an object"}}).encode() + b"\n")
+            writer.flush()
+            return True
         name, arguments = params.get("name"), params.get("arguments")
         with self._lock:
             call = ServerCall(self._calls, str(name), arguments, message)

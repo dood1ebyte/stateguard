@@ -180,7 +180,7 @@ KEPT = {
     ("py", 3852): ("G", "low", NO, "no", "c", "URI template matching mis-parses one variable form.", "wrong resource matched", NA),
     ("py", 3837): ("G", "low", NO, "no", "c", "A resource template value failing a type check is logged as a crash and answered as an internal error.", "misleading internal errors", NA),
     ("py", 3813): ("B", "medium", NO, "no", "c", "Adding a template ignores the duplicate warning and silently overwrites an existing one.", "a resource silently replaced", NA),
-    ("py", 3807): ("J", "high", UNCLEAR, "yes", "c", "Cancelling a numeric request id also cancels a concurrent request whose id is the same number as a string.", "the wrong call is cancelled", NA),
+    ("py", 3807): ("J", "high", ("recovers", "S7.3 R1: reproduced raw (the server cancelled request '1' when id 1 was cancelled); through the stdio relay the declared read was resent at its deadline and answered ('recovered'); a call that cannot be resent would end UNKNOWN"), "yes", "c", "Cancelling a numeric request id also cancels a concurrent request whose id is the same number as a string.", "the wrong call is cancelled", NA),
     ("py", 3782): ("K", "low", NO, "no", "l", "OAuth scope selection falls back to server-advertised scopes, against the specification.", "wrong scopes requested", NA),
     ("py", 3763): ("C", "low", NO, "no", "c", "The Streamable HTTP server rejects an Mcp-Name header with surrounding whitespace.", "valid requests refused", NA),
     ("py", 3729): ("K", "low", NO, "no", "c", "An OAuth token expiry boundary check fails intermittently.", "intermittent auth failures", NA),

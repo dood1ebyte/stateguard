@@ -185,6 +185,17 @@ SESSION = (
     "the HTTP relay re-initializes an upstream session that answered 404 "
     "(Phase 1 session_loss cells); the client's own handling is not fixed",
 )
+#: S7.3's named controlled reproductions (benchmarks/evidence/s7/REPRO), replacing the S5 basis.
+R3_MALFORMED = (
+    "prevents",
+    "S7.3 R3: the stdio relay answers a tools/call whose params is not an object with -32602, "
+    "'not sent', instead of forwarding it (before the fix the client got no answer)",
+)
+R2_STDOUT = (
+    "detects",
+    "S7.3 R2: a server closing its stdout while running is answered 'outcome unknown' by the "
+    "stdio relay (raw: no answer)",
+)
 NO = ("cannot handle", "inside the SDK or server; a relay in front neither sees nor changes it")
 UNCLEAR = ("unclear", "not reproduced against a relay")
 
@@ -194,7 +205,7 @@ KEPT = {
     ("py", 3894): (
         "C",
         "high",
-        DEADLINE,
+        R3_MALFORMED,
         "yes",
         "c",
         "A stdio server does not answer a request line that fails JSON validation, so the call hangs.",
@@ -274,7 +285,7 @@ KEPT = {
     ("py", 3804): (
         "I",
         "high",
-        LOST,
+        R2_STDOUT,
         "yes",
         "c",
         "The stdio client's requests hang forever when the server closes stdout but keeps running.",
