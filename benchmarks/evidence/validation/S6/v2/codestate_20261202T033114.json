@@ -79,6 +79,11 @@
    "run": "43_q01_W2_notes_stateguard",
    "status": "done",
    "minutes": 1.1
+  },
+  {
+   "run": "44_q01_W2_notes_raw",
+   "status": "done",
+   "minutes": 0.42
   }
  ]
 }
