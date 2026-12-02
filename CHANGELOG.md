@@ -162,6 +162,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     executions stay 0.
 
 ### Fixed
+- **A tools/call whose `params` is not an object is answered `-32602`, "not sent", by the stdio
+  relay** instead of being forwarded (S7.3 reproduction R3, from public report PFI-0001).
+  Before, the call was forwarded untracked: when the server exited on it, the relay stopped
+  without answering. In shadow mode, its client thread crashed reading the call's `params`.
+  Shadow only logs `malformed_call_would_refuse`. Every read of `params` tolerates a
+  non-object (`tests/examples/test_relay_malformed_call.py`).
+- **The stop-time answers (below) never fire in shadow or passthrough mode, or for a request a
+  reconciliation holds.** CI runs 80–82 failed seven tests on every platform: the relay
+  answered on the server's behalf in shadow mode, and answered a request a reconciliation
+  owned.
 - **Two false failures found by S6 at q = 20% (safety violations, fixed):**
   - **HTTP relay: "not sent" after an earlier attempt that may have run.** A keyed write's
     attempt ran (the server crashed after its record). Its next attempts met a lost session
