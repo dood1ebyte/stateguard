@@ -42,6 +42,24 @@ URL forms:
 - Reddit: `https://www.reddit.com/r/<sub>/search/?q=<query>&restrict_sr=1&sort=new`.
 - Indie Hackers: `https://www.indiehackers.com/search?q=<query>`.
 
-**Next passes (S7.1):** a GitHub refresh since S5; MCP clients and agent frameworks on GitHub;
+## S7.1 (written 2026-12-02 at about 09:03 IST, before any of them was run)
+
+**The GitHub refresh:** GH-1 to GH-6 again, with `created:>=2026-11-27` in place of
+`created:>=2026-09-01`. Their ids are GH-1r to GH-6r, for the S5 pass's repositories since that
+pass.
+
+**MCP clients and agent frameworks** (public issue search pages, as GH-1):
+
+| Id | Source | Repository | Query (GitHub issue search) | Why |
+|---|---|---|---|---|
+| GH-7 | GitHub | modelcontextprotocol/inspector | `is:issue timeout created:>=2026-09-01` | the reference client's hangs and lost answers |
+| GH-8 | GitHub | langchain-ai/langchain-mcp-adapters | `is:issue timeout created:>=2026-09-01` | an agent framework's MCP client |
+| GH-9 | GitHub | openai/openai-agents-python | `is:issue mcp timeout created:>=2026-09-01` | an agent framework's MCP client |
+| GH-10 | GitHub | modelcontextprotocol/python-sdk | `is:issue duplicate created:>=2026-09-01` | a call run twice (category C) |
+
+**Other sources:** HN-1 to HN-3, RD-1 to RD-3 and IH-1 are tried again, once each, from this
+session's environment. The outcome is logged.
+
+**Next passes (after Phase 2):** a GitHub refresh since S5; MCP clients and agent frameworks on GitHub;
 then each source above again (PHASE2_PLAN.md section 10). Each new query gets an id here before
 it is run.
