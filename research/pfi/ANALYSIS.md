@@ -70,26 +70,26 @@ evidence exist (README):
      unknown" instead of a hang (Phase 1 hang cells; S6 hang and lost_exit faults).
    - It cannot fix a client's own wait on its own transport, or the legacy SSE transport.
 2. **Losing a session or connection ends everything.**
-   - Examples: PFI-0026, -0041, -0054, -0025, and S7.1's python-sdk 3954.
+   - Examples: PFI-0026, -0041, -0054, -0025, and PFI-0064.
    - **StateGuard recovers the upstream side.** The HTTP relay re-initializes a lost session
      (Phase 1 session_loss cells; S6 session_loss faults), and the stdio relay restarts a dead
      server, within its restart budget.
    - The client-to-relay link is not covered.
 3. **Concurrency and locking in the reference memory server.**
-   - Examples: PFI-0060, -0062, -0063 (critical), S7.1's 5683 and 5689, and a security
+   - Examples: PFI-0060, -0062, -0063 (critical), PFI-0067 and -0068, and a security
      advisory (PFI-0069, critical).
    - `--serialize-tools` prevents concurrent writes through one relay from losing each other
      (SER1: 149/160 lost without it, 0/160 with it). It cannot fix locks between processes,
      or file-permission races. These are **cannot handle**.
 4. **Result integrity.**
-   - Examples: PFI-0010 (1 MiB limit), -0017 (content lost, critical), -0052, and S7.1's 3712
-     and 3709.
+   - Examples: PFI-0010 (1 MiB limit), -0017 (content lost, critical), -0052, and PFI-0092
+     and -0093.
    - These are mostly inside the SDK and beyond any relay. StateGuard's result checks are
      shadow-only and have no Phase 2 evidence, so these stay **unclear** or **cannot handle**.
 5. **Cancellation and request-id handling.**
    - PFI-0087 (high): cancelling numeric id `1` also cancels request `"1"`.
    - PFI-0078 (high): cancelling an agent run drops sibling calls that had already finished.
-   - PFI-0023 and S7.1's -0083 (openai-agents 5054): cancellation not stopping work.
+   - PFI-0023 and PFI-0080: cancellation not stopping work.
    - **This is the most direct link to Track A.** S6 found the same pattern as PFI-0078 in
      its own stdio test client: a sibling's "Connection closed" cancelled a call whose answer
      had already arrived, recording a false failure. That was fixed in `154bec3`.
