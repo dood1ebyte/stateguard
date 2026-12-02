@@ -918,6 +918,11 @@ def build() -> tuple[list[dict], dict]:
 
 
 def main() -> None:
+    """Superseded by s7_triage.py, which writes the corpus from both passes."""
+    import s7_triage  # noqa: PLC0415 -- the corpus holds both passes now
+
+    s7_triage.main()
+    return
     records, log = build()
     (PFI / "corpus.jsonl").write_text(
         "".join(json.dumps(r, sort_keys=True) + "\n" for r in records)

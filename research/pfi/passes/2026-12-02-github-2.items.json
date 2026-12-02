@@ -1,0 +1,1366 @@
+{
+ "items": [
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3954",
+   "labels": [],
+   "state": "open",
+   "queries": [
+    "GH-1r"
+   ],
+   "kept": true,
+   "record": "PFI-0064",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3950",
+   "labels": [],
+   "state": "open",
+   "queries": [
+    "GH-1r",
+    "GH-2r"
+   ],
+   "kept": true,
+   "record": "PFI-0065",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5737",
+   "labels": [],
+   "state": "open",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a write-up, not a defect report"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5736",
+   "labels": [
+    "chore",
+    "dependencies",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "dependencies"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5735",
+   "labels": [],
+   "state": "open",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": true,
+   "record": "PFI-0066",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5731",
+   "labels": [],
+   "state": "open",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a tool description's wording"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5700",
+   "labels": [
+    "chore",
+    "server-everything",
+    "server-memory",
+    "server-sequentialthinking",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "packaging"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5696",
+   "labels": [
+    "enhancement",
+    "server-memory",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a release tracker"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5693",
+   "labels": [
+    "enhancement",
+    "server-memory",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "labelled enhancement"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5689",
+   "labels": [
+    "bug",
+    "server-memory",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": true,
+   "record": "PFI-0067",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5683",
+   "labels": [
+    "chore",
+    "server-memory",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": true,
+   "record": "PFI-0068",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5681",
+   "labels": [
+    "chore",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a release tracker"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5680",
+   "labels": [
+    "bug",
+    "server-memory",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a flaky test"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/servers/issues/5668",
+   "labels": [
+    "bug",
+    "server-memory",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-6r"
+   ],
+   "kept": true,
+   "record": "PFI-0069",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/3111",
+   "labels": [],
+   "state": "open",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "a proposal"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/3107",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": true,
+   "record": "PFI-0070",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/3072",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": true,
+   "record": "PFI-0071",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/3071",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": true,
+   "record": "PFI-0072",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/3035",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a test"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/3029",
+   "labels": [
+    "enhancement",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "labelled enhancement"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/3026",
+   "labels": [
+    "enhancement",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "labelled enhancement"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2866",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a tool's report formatting"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2847",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": true,
+   "record": "PFI-0073",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2842",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": true,
+   "record": "PFI-0074",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2834",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a tool's interrupted-run output"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2748",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "developer tooling"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2744",
+   "labels": [
+    "enhancement",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "labelled enhancement"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2722",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": true,
+   "record": "PFI-0075",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2682",
+   "labels": [
+    "cli",
+    "enhancement",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a release tracker"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2625",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a browser test"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2624",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "developer tooling"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2615",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "an error message's wording"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2605",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "tests"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2580",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a flaky test"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2566",
+   "labels": [
+    "chore",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "repository process"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2557",
+   "labels": [
+    "chore",
+    "dependabot",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "dependencies"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2545",
+   "labels": [
+    "chore",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "repository process"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2531",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": true,
+   "record": "PFI-0076",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/inspector/issues/2517",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-7"
+   ],
+   "kept": true,
+   "record": "PFI-0077",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/openai/openai-agents-python/issues/6091",
+   "labels": [],
+   "state": "open",
+   "queries": [
+    "GH-9"
+   ],
+   "kept": true,
+   "record": "PFI-0078",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/openai/openai-agents-python/issues/5653",
+   "labels": [
+    "enhancement"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-9"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "labelled enhancement"
+  },
+  {
+   "url": "https://github.com/openai/openai-agents-python/issues/5405",
+   "labels": [],
+   "state": "closed",
+   "queries": [
+    "GH-9"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "documentation"
+  },
+  {
+   "url": "https://github.com/openai/openai-agents-python/issues/5343",
+   "labels": [],
+   "state": "closed",
+   "queries": [
+    "GH-9"
+   ],
+   "kept": true,
+   "record": "PFI-0079",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/openai/openai-agents-python/issues/5315",
+   "labels": [],
+   "state": "closed",
+   "queries": [
+    "GH-9"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "a request"
+  },
+  {
+   "url": "https://github.com/openai/openai-agents-python/issues/5054",
+   "labels": [
+    "feature:mcp",
+    "needs-more-info"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-9"
+   ],
+   "kept": true,
+   "record": "PFI-0080",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3962",
+   "labels": [],
+   "state": "closed",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0081",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3944",
+   "labels": [],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "unrelated",
+   "why": "a tracker"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3878",
+   "labels": [
+    "enhancement"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "labelled enhancement"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3863",
+   "labels": [
+    "bug",
+    "spec-2026-07-28",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0082",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3855",
+   "labels": [
+    "bug",
+    "spec-2026-07-28",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0083",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3852",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0084",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3837",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0085",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3813",
+   "labels": [
+    "bug",
+    "v1",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0086",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3807",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0087",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3782",
+   "labels": [],
+   "state": "closed",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0088",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3763",
+   "labels": [
+    "bug",
+    "spec-2026-07-28",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0089",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3729",
+   "labels": [
+    "bug",
+    "v1",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0090",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3713",
+   "labels": [
+    "bug",
+    "v1",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0091",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3712",
+   "labels": [
+    "bug",
+    "v1",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0092",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3709",
+   "labels": [
+    "bug",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0093",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3702",
+   "labels": [
+    "enhancement"
+   ],
+   "state": "closed",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "feature request",
+   "why": "labelled enhancement"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3668",
+   "labels": [
+    "bug",
+    "v1",
+    "v2"
+   ],
+   "state": "open",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": true,
+   "record": "PFI-0094",
+   "classification": "confirmed technical failure"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50724650",
+   "kind": "comment",
+   "queries": [
+    "HN-1",
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50723745",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50716130",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50628702",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50595969",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50589229",
+   "kind": "story",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50549279",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50503982",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50495077",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50456774",
+   "kind": "story",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50447365",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50414901",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50340102",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50244417",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50192366",
+   "kind": "story",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50156290",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50129707",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50034488",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49980399",
+   "kind": "story",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49924943",
+   "kind": "story",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49903653",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49865959",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49850612",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49839832",
+   "kind": "story",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49835255",
+   "kind": "comment",
+   "queries": [
+    "HN-1"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50718120",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50712236",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50711268",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50707369",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50703392",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50703323",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50528034",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "opinion"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50496813",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50373034",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50288550",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50214578",
+   "kind": "story",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50117598",
+   "kind": "story",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50054009",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=50032828",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49996175",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": true,
+   "record": "PFI-0095",
+   "classification": "likely technical failure"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49961209",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49957445",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49911672",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "opinion"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49833185",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49797410",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49770130",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49738572",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49738128",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=49698743",
+   "kind": "comment",
+   "queries": [
+    "HN-3"
+   ],
+   "kept": false,
+   "classification": "unrelated"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3849",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "seen in the S5 pass",
+   "why": "not counted again"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3846",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "seen in the S5 pass",
+   "why": "not counted again"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3808",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "seen in the S5 pass",
+   "why": "not counted again"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3788",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "seen in the S5 pass",
+   "why": "not counted again"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3651",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "closed as a duplicate by the project",
+   "why": "its original was not identified in this pass; not counted"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3648",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "closed as a duplicate by the project",
+   "why": "its original was not identified in this pass; not counted"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3644",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "closed as a duplicate by the project",
+   "why": "its original was not identified in this pass; not counted"
+  },
+  {
+   "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3641",
+   "queries": [
+    "GH-10"
+   ],
+   "kept": false,
+   "classification": "closed as a duplicate by the project",
+   "why": "its original was not identified in this pass; not counted"
+  }
+ ]
+}
