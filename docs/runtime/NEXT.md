@@ -478,6 +478,33 @@ allowed. Early completion or idle capacity never advances the schedule.
   push ran at the same moment from the same checkout. The committer's push carried both
   commits: origin was level (`0 0`), with no divergence, no force and no rebase.
 
+### S7 result (Wed 2026-12-02, 09:01 IST onwards): Phase 2's last session
+
+- **First: S6 v2's runs 31–54**, 09:01–09:21 IST, in the fixed order, with nothing else
+  running.
+  - **v2 is complete: the safety gate passed in all 27 StateGuard runs.**
+  - Claims met in the same 6 cells at q = 1% (`benchmarks/evidence/validation/S6/v2/RESULTS.md`,
+    `77f7edf`).
+- **CI runs 80–82 were red on every platform** (7 tests). The stop-time answers answered on the
+  server's behalf in shadow mode, and answered a request a reconciliation owned.
+  - Fixed in `70b4ecd`. The seven tests pass.
+- **S7.1** (`8079e11`): the GitHub refresh, and MCP clients and frameworks: 62 reviewed, 31
+  kept.
+  - Hacker News through the public Algolia API (robots.txt allows it): 49 reviewed, 1 kept.
+  - Reddit and Indie Hackers refuse this collector (robots.txt) and are logged "not
+    accessible".
+  - The corpus holds 95 records. Report counts, not rates.
+- **S7.2** (`8c64dac`): `research/pfi/ANALYSIS.md`, with the patterns, the capability map, the
+  test-suite gaps and the prioritised gap list.
+- **S7.3** (`b20c27b`): R1–R3 reproduced raw against StateGuard
+  (`benchmarks/evidence/s7/REPRO`).
+  - **R3 exposed a StateGuard defect**, fixed: a malformed tools/call is now answered
+    `-32602`, "not sent". The shadow path's crash on non-object `params` is fixed too, with
+    tests.
+  - Capabilities were updated from the reproductions.
+- **S7.4:** B10 and S13 (B9's and S12's parts on `b20c27b`), and P6 (overhead): in progress at the time of this commit.
+- **S7.5:** `docs/runtime/PHASE2_COMPLETION_REPORT.md`.
+
 ### S6 result (Mon 2026-11-30, 10:56 IST onwards; moved here by the founder): v1 done; v2 runs 1–30 done, 31–54 on Wednesday
 
 - **S6.0** (`edbf5e9`): PHASE2_PLAN.md §6 committed unchanged as
