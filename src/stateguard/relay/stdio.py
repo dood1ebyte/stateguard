@@ -2592,14 +2592,21 @@ class StdioRelay:
         The relay is stopping: every client request it has not answered gets its one answer
         now, never "Connection closed". A request never written is "not sent"; any other
         (written, or waiting between attempts after an UNKNOWN one) is UNKNOWN. A COMPLETED
-        one's answer is already on its way. (S6 run 23: two moves that ran were left with no
-        answer when the last restart failed: false failures to the client.)
+        one's answer is already on its way.
+
+        Never in shadow or passthrough mode: the relay does not answer on the server's behalf
+        there. Never for a request a reconciliation still holds or is answering: that path owns
+        its one answer, and reports it unconfirmed when it cannot finish (CI runs 80-82).
         """
-        if self._client_gone:
+        if self._client_gone or self._shadow or self._passthrough:
             return
+        with self._reconcile_cond:
+            reconciling = set(self._pending_reconcile)
         for invocation in [*self.ledger.outstanding(), *self.ledger.finished()]:
             identifier = invocation.request_id
             if invocation.recorded or identifier is None:
+                continue
+            if _hashable(identifier) and _id_key(identifier) in reconciling:
                 continue
             if isinstance(identifier, str) and identifier.startswith(RETRY_ID_PREFIX):
                 continue  # the relay's own resend: no client is waiting on that id
