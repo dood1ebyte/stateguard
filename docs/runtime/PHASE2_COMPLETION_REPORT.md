@@ -65,7 +65,7 @@ Any production claim needs a later field-validation phase.
 | M1 and M2: compatibility (10 servers; their current releases) | 0 unsafe |
 | SER1: server-memory, 16 concurrent writes | 0/160 lost with `--serialize-tools`; 149/160 without |
 | S6 protocol v1: 27 StateGuard runs | **safety gate FAILED in runs 23 and 25 (q = 20%)**, see 6 |
-| S6 protocol v2: 27 StateGuard runs on the fixed code | TBD_V2_SAFETY |
+| S6 protocol v2: 27 StateGuard runs on the fixed code | **0 safety violations; the gate passed in all 27**, including the re-runs of runs 23 and 25 |
 
 ### 4. The compatibility matrix
 
@@ -99,7 +99,20 @@ Every run on both dimensions is in:
   - **Run 23:** the S6 stdio test client lost an UNKNOWN answer the relay had sent. This is
     shown in a reproduction only. The client is fixed, and the relay hardened.
 
-**Protocol v2** (`154bec3`, §6 unchanged, all 54 runs re-run): TBD_V2_SUMMARY
+**Protocol v2** (`154bec3`, §6 unchanged, all 54 runs re-run): finished 2026-12-02, 09:21 IST.
+- **The safety gate passed in all 27 StateGuard runs.**
+- **Claims met in the same 6 cells at q = 1%**, with Wilson upper bounds from 0.32% (W1-coop
+  coop and tscoop, 0 failures) to 0.97% (W2-coop tscoop).
+- **StateGuard against raw, pooled over servers** (secondary figures, §6.6):
+
+| q | StateGuard residual | UNKNOWN | StateGuard safety violations | raw residual | raw safety violations |
+|---|---|---|---|---|---|
+| 5% | 317 / 10,800 | 274 | 0 | 429 / 5,400 | 61 |
+| 20% | 1,685 / 10,800 | 1,345 | 0 | 1,633 / 5,400 | 223 |
+| 1% | 45 / 10,800 | 44 | 0 | 67 / 5,400 | 8 |
+
+- At q = 20%, StateGuard's pooled residual rate (15.6%) is below raw's (30.2%). Most of
+  StateGuard's residual is UNKNOWN, while raw's failures include 223 safety violations.
 
 **The prediction (§6.9), compared openly:**
 - It held for W1 and W2 at q = 1% in 3 of 5 cells, and at 20% (no claims).
@@ -157,8 +170,8 @@ logs in `research/pfi/passes/`.
   - **By category:** E 15, D 14, C 11, H 9, F 8, J 8, K 8, G 6, B 5, I 5, outside the
     taxonomy 4, Z 2.
   - **By severity:** 3 critical, 21 high, 41 medium, 30 low.
-  - **By StateGuard capability:** cannot handle 75, unclear 10, detects 7, recovers 2,
-    prevents 1.
+  - **By StateGuard capability:** cannot handle 75, unclear 9, detects 6, recovers 3,
+    prevents 2. These counts follow the S7.3 reproductions.
 - **Recurring and high-severity patterns:**
   1. calls that hang or are never answered;
   2. session and connection loss;
@@ -171,7 +184,19 @@ logs in `research/pfi/passes/`.
   - **Partly prevents** pattern 3 within one relay (`--serialize-tools`).
   - **Cannot handle or unclear** for patterns 4 and 5.
 - **Test-suite gaps:** listed in `ANALYSIS.md`.
-- **Reproductions (S7.3):** TBD_REPROS
+- **Reproductions (S7.3), the named points where Tracks A and B meet**
+  (`benchmarks/evidence/s7/REPRO/RESULTS.md`):
+  - **R1, PFI-0087** (cancelling id 1 cancels request "1"): reproduced raw. Through the relay,
+    the wrongly cancelled declared read was resent at its deadline and answered (`recovered`).
+  - **R2, PFI-0009** (a server closes stdout and keeps running): raw gets no answer. The relay
+    answers "outcome unknown".
+  - **R3, PFI-0001** (a tools/call whose params is not an object): reproduced raw (silence).
+    - It **exposed a StateGuard defect**: the relay forwarded the call untracked, and stopped
+      without answering when the server exited; in shadow mode its client thread crashed.
+    - **Fixed in S7.3:** the relay answers `-32602`, "not sent". Tests added.
+  - **Not reproduced, with the reason:** PFI-0078 (inside a client framework, though S6 found
+    and fixed the same pattern in its own test client), PFI-0010 (an SDK limit), the memory
+    server's locks between processes, and PFI-0065 (the SSE transport).
 - **The prioritised engineering-gap list:** `ANALYSIS.md`, "The prioritised gap list".
   1. hangs;
   2. cancellation and id handling;
@@ -184,4 +209,27 @@ logs in `research/pfi/passes/`.
 
 ## Completion against §9
 
-TBD_CRITERIA
+**Track A:**
+
+| # | Criterion | Judgement | Evidence |
+|---|---|---|---|
+| A1 | Packaged relays and `--keys auto`, proven end to end on a clean machine | **Met** | S1's end-to-end test from the wheel; O1, the first protected call in 10–11 s |
+| A2 | CI green on Ubuntu and macOS, or every remaining failure root-caused | TBD_A2 | |
+| A3 | Capture and report; at least 1,000 real-server calls; denominators hold; privacy tests pass | **Met** | C1: 1,200 calls, every check held; the privacy tests are in the suites |
+| A4 | Cooperating crash cells 0/36 under the replay rule; non-cooperating servers unchanged and UNKNOWN | **Met** | CW1, CW2 0/36 on each relay; B9 and S12 unchanged from B7 and S10; B10 and S13 in 8 |
+| A5 | The repair fallback in place; A1/A2 re-run with 0 safety violations | **Met** | S4.1; SL1 0/12 on four servers, 0 unsafe |
+| A6 | The compatibility matrix documented, with 0 safety violations | **Met** | M1 (10 servers, 315 rows) and M2, 0 unsafe |
+| A7 | S6 under the fixed protocol, every result on both dimensions | **Met** | v1 and v2, 54 runs each, every run reported; v1's gate failures root-caused and fixed, v2's gate passed |
+| A8 | Final regression passes; overhead re-measured; every deferral and limitation listed | TBD_A8 | |
+
+**Track B:**
+
+| # | Criterion | Judgement | Evidence |
+|---|---|---|---|
+| B1 | A committed, repeatable workflow (schema, validator, dedup, queries, access log) | **Met** | `research/pfi/` |
+| B2 | GitHub over the documented queries (S5 and the S7 refresh); every other source attempted, accessibility recorded | **Met** | 16 GitHub queries; Hacker News run; Reddit and Indie Hackers refused by their robots.txt, logged |
+| B3 | The corpus deduplicated and classified, with counts (never rates) | **Met** | 95 records, 95 root issues; counts in Track B above |
+| B4 | Patterns, mapped to capabilities, and the test-suite gaps listed | **Met** | `research/pfi/ANALYSIS.md` |
+| B5 | High-value failures reproduced where possible, added to the corpora; the rest documented | **Met** | R1–R3 in `benchmarks/evidence/s7/REPRO` (R3 also in the regression suite); four documented as not reproducible |
+| B6 | A prioritised engineering-gap list | **Met** | `ANALYSIS.md` and Track B above |
+| B7 | Tracks A and B kept apart | **Met** | this report; they meet only in R1–R3 |
