@@ -34,6 +34,8 @@ pytest.importorskip("mcp.server.mcpserver")
 
 import anyio  # noqa: E402
 
+from tests.examples.listeners import wait_listening  # noqa: E402
+
 pytestmark = pytest.mark.integration
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,16 +50,6 @@ def _port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         return int(sock.getsockname()[1])
-
-
-def _wait_for(port: int, timeout: float = 15.0) -> None:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        with socket.socket() as sock:
-            if sock.connect_ex(("127.0.0.1", port)) == 0:
-                return
-        time.sleep(0.05)
-    raise TimeoutError(f"nothing listening on {port}")
 
 
 class Rig:
@@ -78,13 +70,14 @@ class Rig:
     def _listening(self, name: str, port: int) -> None:
         """
         *name* listens on *port* -- its own process, not another one that happens to: a port
-        taken between its choice and the bind would otherwise send the test's traffic elsewhere.
+        taken between its choice and the bind would otherwise send the test's traffic elsewhere
+        (``tests/examples/listeners.py``).
         """
-        _wait_for(port)
-        time.sleep(0.05)
-        if self.procs[name].poll() is not None:
+        try:
+            wait_listening(self.procs[name], port)
+        except RuntimeError as exc:
             log = (self.tmp / f"{name}.log").read_text(errors="replace")[-2000:]
-            raise RuntimeError(f"{name} exited instead of listening on {port}:\n{log}")
+            raise RuntimeError(f"{name} {exc}:\n{log}") from None
 
     def server(
         self, *, keyed: bool = False, resumable: bool = False, slow: float = 0, json: bool = False
@@ -923,7 +916,7 @@ def _ts_server(rig: Rig, *, keyed: bool = True, fault: str | None = None) -> Non
         argv += ["--import", str(PRELOAD)]
     argv += [str(TS_SERVER), str(rig.tmp / "notes.txt"), str(rig.server_port)]
     rig._spawn("server", argv, env)
-    _wait_for(rig.server_port)
+    rig._listening("server", rig.server_port)
 
 
 @needs_node
@@ -1159,7 +1152,7 @@ def test_an_idle_pooled_connection_is_not_reused_after_the_pool_idle_timeout(
             str(accepts),
         ],
     )
-    _wait_for(rig.proxy_port)
+    rig._listening("delay", rig.proxy_port)
     rig.relay("--retry", "auto", "--pool-idle-timeout", pool_idle)
 
     async def body(session: Any) -> Any:

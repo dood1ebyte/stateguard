@@ -32,6 +32,7 @@ import pytest
 pytest.importorskip("mcp")
 
 from stateguard.adapters.mcp.idempotency import IdempotencyStore, Outcome, fingerprint  # noqa: E402
+from tests.examples.listeners import wait_listening  # noqa: E402
 
 pytestmark = pytest.mark.integration
 
@@ -164,14 +165,8 @@ def _port() -> int:
         return int(s.getsockname()[1])
 
 
-def _listening(port: int, timeout: float = 20.0) -> None:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        with socket.socket() as s:
-            if s.connect_ex(("127.0.0.1", port)) == 0:
-                return
-        time.sleep(0.05)
-    raise TimeoutError(port)
+def _listening(proc: subprocess.Popen[bytes], port: int) -> None:
+    wait_listening(proc, port, timeout=20.0)  # proc itself: tests/examples/listeners.py
 
 
 @pytest.mark.parametrize("server", LANGUAGES)
@@ -186,7 +181,7 @@ def test_a_keyed_call_survives_a_crash_at_any_point_over_http(
     env = _crash_env(tmp_path, point)
     servers = [subprocess.Popen(server_cmd, env=env, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL)]  # fmt: skip
-    _listening(server_port)
+    _listening(servers[0], server_port)
     stop = threading.Event()
 
     def supervise() -> None:  # restart the server once when it dies, on the same port
@@ -205,7 +200,7 @@ def test_a_keyed_call_survives_a_crash_at_any_point_over_http(
         env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )  # fmt: skip
     try:
-        _listening(relay_port)
+        _listening(relay, relay_port)
         http = httpx2.Client(timeout=30.0)
         url = f"http://127.0.0.1:{relay_port}/mcp"
         headers = {"accept": "application/json, text/event-stream"}
