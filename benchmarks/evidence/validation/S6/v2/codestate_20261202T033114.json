@@ -24,6 +24,16 @@
    "run": "32_q20_W1-coop_tscoop_raw",
    "status": "done",
    "minutes": 1.12
+  },
+  {
+   "run": "33_q20_W2-coop_coopnotes_stateguard",
+   "status": "done",
+   "minutes": 1.72
+  },
+  {
+   "run": "34_q20_W2-coop_coopnotes_raw",
+   "status": "done",
+   "minutes": 1.04
   }
  ]
 }
