@@ -119,6 +119,11 @@
    "run": "51_q01_W2-coop_coopnotes_stateguard",
    "status": "done",
    "minutes": 1.1
+  },
+  {
+   "run": "52_q01_W2-coop_coopnotes_raw",
+   "status": "done",
+   "minutes": 0.5
   }
  ]
 }
