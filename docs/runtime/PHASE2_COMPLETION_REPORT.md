@@ -55,6 +55,10 @@ Any production claim needs a later field-validation phase.
   attempt whose outcome is unknown (`44b9e54`). The stdio relay answers every unanswered client
   request before it stops (`44b9e54`, `154bec3`, and the CI fix of 2026-12-02: never in shadow
   or passthrough mode, never for a request a reconciliation holds).
+- **Found and fixed by S7.3's reproduction R3** (`b20c27b`, the one named meeting point with
+  Track B for this change): the stdio relay answers a tools/call whose `params` is not an
+  object with `-32602`, "not sent", and never forwards it. Shadow mode only logs it. Before,
+  the call went through untracked, and the shadow path's client thread crashed on it.
 
 ### 3. Safety results
 
@@ -126,11 +130,64 @@ Every run on both dimensions is in:
 
 ### 7. Performance overhead (re-measured: P6)
 
-TBD_P6
+P6 repeats P5's commands on the final code (`b20c27b`): one worker, fault-free, uncontended,
+on 2026-12-02. **The result: P5's figures within their noise, as predicted**
+(`benchmarks/evidence/realhttp/P6/RESULTS.md`).
+
+- **HTTP, extra time per session against raw**, over 20 paired trials on each of everything,
+  notes and tsnotes (raw's own session takes 0.73–0.81 s):
+  - every mean is at most 0.046 s (P5: at most 0.056 s);
+  - the highest 95% upper bound is 0.116 s.
+- **stdio, extra time per call against raw** (sqlite and memory, 480 warm calls and 20 first
+  calls per cell):
+  - **the unkeyed relay adds under 1 ms per call on average** (0.42–0.97 ms);
+  - **a keyed write adds about 4–5 ms warm** (4.4–7.7 ms on the first call), from the key
+    record's write, as in P5;
+  - a keyed read adds 0.56 ms on sqlite and 1.1 ms on memory, as in P5.
+- All 6,000 stdio calls were answered, with 0 session errors.
+
+These are synthetic fault-free figures on one machine, not production latency.
 
 ### 8. Regression and CI
 
-TBD_REGRESSION
+**The matrices on the final relay code** (`b20c27b`, S7.4). Synthetic fault injection on
+pinned servers:
+- **B10** (HTTP, B9's 8 parts): **identical to B9 cell for cell** in every arm, baselines
+  included. 0 unsafe in all 22 StateGuard arm comparisons
+  (`benchmarks/evidence/realhttp/B10/RESULTS.md`).
+- **S13** (stdio, S12's 10 parts): **identical to S12 cell for cell**, with 0 unsafe in all 13
+  StateGuard arm comparisons (`benchmarks/evidence/realstdio/S13/RESULTS.md`).
+- The baselines' unsafe outcomes are unchanged (for example raw: 24 on notes and tsnotes,
+  36 on each stdio server).
+- The non-cooperating crash cells stay unresolved, as before (24/36 keyed on HTTP): the relay
+  surfaces those crash windows as UNKNOWN and cannot close them.
+
+**The test suites** (`5be0a93`, local):
+- **Python 3.11.18, 3.12.3, 3.13.18 and 3.14.6: 6,799 passed, 0 failed, 0 skipped each**,
+  plus the isolation tests (12 passed).
+- **TypeScript:** `tsc` clean, 74/74 tests.
+- **Lint:** ruff, format and mypy (strict; and the mcp 1.x configuration) clean.
+- **The first run failed one test on 3.11 and one on 3.12**, both keyed-write tests in
+  `test_http_proxy.py`. One saw a note too many, the other a note too few.
+  - **Root cause: a test-rig port race, not a StateGuard defect.** The two suites ran side by
+    side, and one rig's chosen port was taken by the other suite's process. The rig's guard
+    accepted that listener, so one test's call reached the other test's server.
+  - It was reproduced deterministically (a rig given a port another process holds).
+  - **Fixed in `5be0a93`, test-only:** the rigs now accept a port only when `lsof` shows
+    their own process listening (`tests/examples/listeners.py`, with tests).
+  - The re-run above is on the fix.
+
+**CI on PR #19** (draft, never merged or marked ready):
+- **Run 79** (`89c8479`): two jobs failed (Ubuntu 3.14 and macOS 3.13) on a race in a stdio
+  relay test itself, which discarded answers while it waited. Fixed in `60f526e`.
+- **Runs 80–82** (`154bec3`, `60f526e`, `6fdf556`): 7 tests failed on every platform. The new
+  stop-time answers acted in shadow mode, and for a request a reconciliation held. That is a
+  relay defect, fixed in `70b4ecd`.
+- **Run 83** (`b20c27b`, the final relay code): all 11 jobs green, on Ubuntu and macOS with
+  Python 3.11–3.14, plus lint, mypy and import isolation.
+- **Run 84** (`5be0a93`, the rig fix): all 11 jobs green.
+- **The session's last commit** (this report's) runs CI as well. Its result was not known
+  when this was written: NEXT.md asks the next reader to check it first.
 
 ### 9. Deferred work and remaining limitations
 
@@ -146,6 +203,22 @@ TBD_REGRESSION
 - **Not published:** the release candidates (A5). **No outside testers:** A6 was withdrawn.
 - **Track B:** Reddit and Indie Hackers refuse automated collection (robots.txt), so Track B
   rests on GitHub and one Hacker News search pass.
+- **The deferral list (PHASE2_PLAN.md §4):**
+  - **Done:** items 1–2 and 4–8:
+    - the event-stream drain and netem (S4.4);
+    - SDK versions beyond the pins (M2);
+    - 10 compatibility servers (M1);
+    - the TypeScript cooperating server (S3.3);
+    - `--serialize-tools` (S4.3);
+    - HTTP `--record` (S2.3);
+    - `stateguard doctor` (S5.2).
+  - **Item 3, partly:** one Hacker News pass. Reddit and Indie Hackers refused collection.
+  - **Not done:** item 9 (reproductions beyond the three highest-priority failures) and item
+    10 (S6's secondary per-fault statistics). S6 reports every run on both dimensions, but no
+    per-fault breakdown.
+- **The test rigs' port check uses `lsof`** (found in S7.4, see 8). Where `lsof` is missing,
+  two test runs side by side on one machine can still exchange traffic. CI runs one suite per
+  runner.
 
 ---
 
@@ -214,13 +287,13 @@ logs in `research/pfi/passes/`.
 | # | Criterion | Judgement | Evidence |
 |---|---|---|---|
 | A1 | Packaged relays and `--keys auto`, proven end to end on a clean machine | **Met** | S1's end-to-end test from the wheel; O1, the first protected call in 10–11 s |
-| A2 | CI green on Ubuntu and macOS, or every remaining failure root-caused | TBD_A2 | |
+| A2 | CI green on Ubuntu and macOS, or every remaining failure root-caused | **Met** | Run 83 (`b20c27b`): all 11 jobs green (Ubuntu and macOS, Python 3.11–3.14; lint, mypy, import isolation). Run 84 (`5be0a93`, the rig fix): all 11 green. Runs 79–82 root-caused and fixed (see 8). PR #19 stays a draft |
 | A3 | Capture and report; at least 1,000 real-server calls; denominators hold; privacy tests pass | **Met** | C1: 1,200 calls, every check held; the privacy tests are in the suites |
 | A4 | Cooperating crash cells 0/36 under the replay rule; non-cooperating servers unchanged and UNKNOWN | **Met** | CW1, CW2 0/36 on each relay; B9 and S12 unchanged from B7 and S10; B10 and S13 in 8 |
 | A5 | The repair fallback in place; A1/A2 re-run with 0 safety violations | **Met** | S4.1; SL1 0/12 on four servers, 0 unsafe |
 | A6 | The compatibility matrix documented, with 0 safety violations | **Met** | M1 (10 servers, 315 rows) and M2, 0 unsafe |
 | A7 | S6 under the fixed protocol, every result on both dimensions | **Met** | v1 and v2, 54 runs each, every run reported; v1's gate failures root-caused and fixed, v2's gate passed |
-| A8 | Final regression passes; overhead re-measured; every deferral and limitation listed | TBD_A8 | |
+| A8 | Final regression passes; overhead re-measured; every deferral and limitation listed | **Met** | B10 = B9 and S13 = S12 cell for cell, 0 unsafe; suites 6,799/6,799 on 3.11–3.14, TypeScript 74/74, lint clean; CI runs 83–84 green; P6 within P5; deferrals and limitations in 9 |
 
 **Track B:**
 

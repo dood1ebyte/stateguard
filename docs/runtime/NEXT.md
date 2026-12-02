@@ -7,6 +7,10 @@ ground truth. Labels: VERIFIED / INFERRED / UNVERIFIED.
 
 ## Phase 2 (2026-11-18 to 12-07): approved by the founder on 2026-11-17
 
+**Status, 2026-12-02: Phase 2 is complete** (S7). Read "Handoff (end of S7 and of Phase 2)"
+and `docs/runtime/PHASE2_COMPLETION_REPORT.md`. **Wait for the founder's instructions; start
+no later phase without them.**
+
 **Source of truth:** `docs/runtime/PHASE2_PLAN.md`. It holds:
 - the plan, and each session's deliverables, acceptance and fallbacks;
 - the deferral list;
@@ -478,7 +482,7 @@ allowed. Early completion or idle capacity never advances the schedule.
   push ran at the same moment from the same checkout. The committer's push carried both
   commits: origin was level (`0 0`), with no divergence, no force and no rebase.
 
-### S7 result (Wed 2026-12-02, 09:01 IST onwards): Phase 2's last session
+### S7 result (Wed 2026-12-02, 09:01 to about 11:45 IST): Phase 2's last session
 
 - **First: S6 v2's runs 31–54**, 09:01–09:21 IST, in the fixed order, with nothing else
   running.
@@ -502,8 +506,28 @@ allowed. Early completion or idle capacity never advances the schedule.
     `-32602`, "not sent". The shadow path's crash on non-object `params` is fixed too, with
     tests.
   - Capabilities were updated from the reproductions.
-- **S7.4:** B10 and S13 (B9's and S12's parts on `b20c27b`), and P6 (overhead): in progress at the time of this commit.
-- **S7.5:** `docs/runtime/PHASE2_COMPLETION_REPORT.md`.
+- **S7.4, the final regression:**
+  - **B10** (HTTP, B9's 8 parts on `b20c27b`): identical to B9 cell for cell, baselines
+    included. 0 unsafe in every StateGuard arm (`benchmarks/evidence/realhttp/B10/RESULTS.md`).
+  - **S13** (stdio, S12's 10 parts): identical to S12 cell for cell, with 0 unsafe
+    (`benchmarks/evidence/realstdio/S13/RESULTS.md`).
+  - **P6** (overhead): within P5's figures (`benchmarks/evidence/realhttp/P6/RESULTS.md`).
+    - HTTP: at most 0.046 s per session on average.
+    - stdio: the unkeyed relay under 1 ms per call; keyed writes about 4–5 ms.
+  - **The first suite run failed one test each on Python 3.11 and 3.12** (two suites side by
+    side). This was a test-rig port race, not a StateGuard defect.
+    - Another suite's process could take a rig's chosen port, and the rig then talked to it.
+      Reproduced deterministically.
+    - Fixed in `5be0a93` (test-only: `tests/examples/listeners.py`, which checks with `lsof`
+      that the rig's own process is the listener).
+  - **Re-run on `5be0a93`:** Python 3.11.18, 3.12.3, 3.13.18 and 3.14.6, 6,799 passed /
+    0 failed / 0 skipped each; isolation 12 passed.
+  - TypeScript `tsc` clean and 74/74. ruff, format and mypy (both configurations) clean.
+  - **CI:** run 83 (`b20c27b`) green on all 11 jobs. Run 84 (`5be0a93`) green on all 11 jobs,
+    macOS included (its `lsof` check ran there). The session's last commit runs CI too: check
+    its result first.
+- **S7.5:** `docs/runtime/PHASE2_COMPLETION_REPORT.md`, with Track A and Track B kept apart,
+  each §9 criterion judged, and the prioritised engineering-gap list.
 
 ### S6 result (Mon 2026-11-30, 10:56 IST onwards; moved here by the founder): v1 done; v2 runs 1–30 done, 31–54 on Wednesday
 
@@ -617,6 +641,37 @@ allowed. Early completion or idle capacity never advances the schedule.
      compare the prediction.
    - Runs still unfinished at 12:30 IST are stopped at a run boundary and reported "not run".
 3. **Then S7**, per its prompt. S7.4 and S7.5 are never cut. Track B never touches S6.
+
+## Handoff (end of S7 and of Phase 2, Wed 2026-12-02 about 11:45 IST)
+
+- **Phase 2 is complete.** S7 was its last scheduled session. The report is
+  `docs/runtime/PHASE2_COMPLETION_REPORT.md`, with Track A and Track B kept apart and each §9
+  criterion judged.
+- **Done today:**
+  - S6 v2 runs 31–54 and v2's results (`77f7edf`): the safety gate passed in all 27
+    StateGuard runs.
+  - The CI fix for runs 80–82 (`70b4ecd`).
+  - S7.1–S7.3 (`8079e11`, `8c64dac`, `b20c27b`). R3 found a relay defect, which was fixed.
+  - S7.4: B10, S13 and P6, the rig fix (`5be0a93`), the suites, TypeScript and lint.
+  - S7.5: the report.
+- **Safety:**
+  - 0 safety violations in every StateGuard configuration today: S6 v2's 27 runs, B10, S13
+    and the reproductions.
+  - The `['a', 'a']` seen in the first 3.12 suite run was traffic from the other suite's rig
+    (the port race above), not a duplicate made by the relay.
+- **Deferred, unfinished or out of scope:**
+  - See the report's section 9: deferral items 9 and 10 were not done, and item 3 only
+    partly.
+  - The engineering gaps are prioritised in `research/pfi/ANALYSIS.md`.
+- **Not done, by the approvals:**
+  - PR #19 stays a draft and unmerged (A2).
+  - Nothing is published (A5).
+  - No outside contact (A6 withdrawn).
+- **No production claim:** every Track A figure is synthetic. A later field-validation phase
+  is needed for any production claim.
+- **Blockers:** none.
+- **Exact next action:** wait for the founder's instructions. No later phase is started
+  without them.
 
 ## Handoff (end of S6, Mon 2026-11-30 about 13:55 IST)
 
@@ -929,6 +984,7 @@ The queue as it stood before Session 5 (done: items 1–3, and 5):
 One line per session, newest first:
 `YYYY-MM-DD · task · result (tests: N passed / failures) · next`.
 
+- 2026-12-02 · Phase 2 S7, its last session (09:01–about 11:45 IST) · S6 v2 runs 31–54 (safety gate passed in all 27 StateGuard runs; claims met in the same 6 cells at q 1%; `77f7edf`); CI runs 80–82 fixed (`70b4ecd`); S7.1 Track B refresh (95 records; counts, not rates; Reddit and Indie Hackers refused by robots.txt); S7.2 `research/pfi/ANALYSIS.md`; S7.3 R1–R3 reproduced, and R3 exposed a relay defect, fixed (`b20c27b`); S7.4 B10 = B9 and S13 = S12 cell for cell, 0 unsafe; P6 within P5; a test-rig port race found and fixed (`5be0a93`, test-only); S7.5 `PHASE2_COMPLETION_REPORT.md` · pushed, level with origin (tests: Python 3.11.18 / 3.12.3 / 3.13.18 / 3.14.6 each 6799 passed / 0 failed / 0 skipped; TypeScript tsc clean, 74/74; ruff, format, mypy clean; CI runs 83 and 84 green) · wait for the founder; no later phase without instructions
 - 2026-11-30 · Phase 2 S6 (moved to today by the founder; 10:56–about 13:55 IST) · schedule changed (S6 today, S7 Wed 2 Dec; S6 task disabled, S7 task moved); S6.0 plan committed (`edbf5e9`); S6.1 harness with repeatable directed crash points (`89c8479`); v1: all 54 runs, claims met in 6 cells at q 1%, safety gate FAILED in runs 23 and 25 (q 20%); HTTP 'not sent' defect fixed (`44b9e54`), stdio test-client answer loss fixed and relay hardened (`154bec3`); protocol v2 committed (`02e5d30`) and runs 1–30 done (v2 runs 1-30 done (15 StateGuard runs): StateGuard safety violations 0) · pushed, level with origin (tests: affected relay test files pass; TypeScript 74/74; ruff, format, mypy clean; full suites not run, to keep the machine free for the runs; CI run 79: 9/11, a test race, fixed `60f526e`) · Wed 2 Dec 09:00 IST: S6 v2 remainder, then S7
 - 2026-11-27 · Phase 2 S5 (09:01–about 10:59 IST) · S4 closed (CI runs 67–71 fixed in `b4dae2b`, run 72 green; B9 and S12 equal to B7 and S10 on S4's final code); S5.1 `stateguard trial` (T1 as predicted, 0 unsafe); S5.2 `doctor`, snippets, O1 10–11 s to the first protected call; S5.3 RCs 0.2.0rc1 / 0.2.0-rc.1 built and verified, not published; S5.4 frozen configuration (`51f07a5`) and B7 `crash_notes` reproduced cell for cell from a clean clone; S5.5 Track B tools and the first GitHub pass (report counts, not rates: 93 reviewed, 63 kept, 30 rejected); M2 (deferral item 2): 0 unsafe, SDK v2 Node servers did not start under `--keys auto`, fixed (`e76475c`: unkeyed); Track B queries for HN, Reddit and Indie Hackers documented, all three not accessible from this environment (logged, not worked around); CI runs 72, 73, 76, 77 green · pushed, level with origin; one push rejected at 09:32 by a race with my own committer, no divergence (tests: Python 3.11.18 / 3.12.3 / 3.13.18 / 3.14.6 each 6790 passed / 0 failed / 0 skipped; TypeScript tsc clean, 74/74; ruff, format, mypy clean) · S6 Wed 2 Dec 09:00 IST
 - 2026-11-25 · Phase 2 S4 (09:01–about 10:31 IST, interrupted) · S3's never-cut items first (CW1, contract §4.5); S4.1 schema-repair safety (SL1 0/12 on 4 servers); S4.2 M1 (10 servers, 0 unsafe); S4.3 `--serialize-tools` (SER1 0/160 lost, against 149/160); S4.4 event-stream drain (NR1 40 → 0 new connections); S3.2 and S3.3 (CW2 0/36); B8 and S11 equal to B7 and S10 · pushed, level with origin; stopped during B9 before the suites, handoff and report, which S5 did (tests: full suites not run; run in S5) · S5 Fri 27 Nov 09:00 IST
