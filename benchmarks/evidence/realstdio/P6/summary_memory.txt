@@ -1,0 +1,13 @@
+3000 calls, 0 session errors, 0 failed calls
+memory  read   first  raw       {'n': 20, 'mean_ms': 8.63, 'median_ms': 7.06, 'p95_ms': 11.33}  
+memory  read   first  sg        {'n': 20, 'mean_ms': 7.54, 'median_ms': 7.31, 'p95_ms': 8.77}  vs raw {'pairs': 20, 'mean_ms': -1.09, 'ci95_ms': [-3.82, 1.65]}
+memory  read   first  sg_keyed  {'n': 20, 'mean_ms': 7.97, 'median_ms': 7.74, 'p95_ms': 9.55}  vs raw {'pairs': 20, 'mean_ms': -0.66, 'ci95_ms': [-3.37, 2.04]}
+memory  read   warm   raw       {'n': 480, 'mean_ms': 1.5, 'median_ms': 1.41, 'p95_ms': 2.3}  
+memory  read   warm   sg        {'n': 480, 'mean_ms': 2.22, 'median_ms': 2.14, 'p95_ms': 2.99}  vs raw {'pairs': 480, 'mean_ms': 0.71, 'ci95_ms': [0.66, 0.77]}
+memory  read   warm   sg_keyed  {'n': 480, 'mean_ms': 2.6, 'median_ms': 2.51, 'p95_ms': 3.7}  vs raw {'pairs': 480, 'mean_ms': 1.1, 'ci95_ms': [1.04, 1.17]}
+memory  write  first  raw       {'n': 20, 'mean_ms': 4.29, 'median_ms': 4.08, 'p95_ms': 5.77}  
+memory  write  first  sg        {'n': 20, 'mean_ms': 5.19, 'median_ms': 4.87, 'p95_ms': 6.95}  vs raw {'pairs': 20, 'mean_ms': 0.9, 'ci95_ms': [0.61, 1.19]}
+memory  write  first  sg_keyed  {'n': 20, 'mean_ms': 11.95, 'median_ms': 11.53, 'p95_ms': 15.53}  vs raw {'pairs': 20, 'mean_ms': 7.66, 'ci95_ms': [6.69, 8.63]}
+memory  write  warm   raw       {'n': 480, 'mean_ms': 2.05, 'median_ms': 1.92, 'p95_ms': 3.09}  
+memory  write  warm   sg        {'n': 480, 'mean_ms': 2.8, 'median_ms': 2.69, 'p95_ms': 3.64}  vs raw {'pairs': 480, 'mean_ms': 0.76, 'ci95_ms': [0.69, 0.83]}
+memory  write  warm   sg_keyed  {'n': 480, 'mean_ms': 6.99, 'median_ms': 6.84, 'p95_ms': 8.88}  vs raw {'pairs': 480, 'mean_ms': 4.95, 'ci95_ms': [4.79, 5.11]}

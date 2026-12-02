@@ -1,0 +1,167 @@
+{
+ "calls": 3000,
+ "session_errors": 0,
+ "failed_calls": 0,
+ "cells": {
+  "sqlite/read/first/raw": {
+   "latency": {
+    "n": 20,
+    "mean_ms": 2.44,
+    "median_ms": 2.09,
+    "p95_ms": 5.23
+   }
+  },
+  "sqlite/read/first/sg": {
+   "latency": {
+    "n": 20,
+    "mean_ms": 3.41,
+    "median_ms": 3.0,
+    "p95_ms": 6.53
+   },
+   "vs_raw": {
+    "pairs": 20,
+    "mean_ms": 0.97,
+    "ci95_ms": [
+     0.18,
+     1.76
+    ]
+   }
+  },
+  "sqlite/read/first/sg_keyed": {
+   "latency": {
+    "n": 20,
+    "mean_ms": 3.21,
+    "median_ms": 2.72,
+    "p95_ms": 6.05
+   },
+   "vs_raw": {
+    "pairs": 20,
+    "mean_ms": 0.76,
+    "ci95_ms": [
+     -0.04,
+     1.57
+    ]
+   }
+  },
+  "sqlite/read/warm/raw": {
+   "latency": {
+    "n": 480,
+    "mean_ms": 1.51,
+    "median_ms": 1.44,
+    "p95_ms": 2.13
+   }
+  },
+  "sqlite/read/warm/sg": {
+   "latency": {
+    "n": 480,
+    "mean_ms": 2.02,
+    "median_ms": 1.95,
+    "p95_ms": 2.62
+   },
+   "vs_raw": {
+    "pairs": 480,
+    "mean_ms": 0.51,
+    "ci95_ms": [
+     0.46,
+     0.55
+    ]
+   }
+  },
+  "sqlite/read/warm/sg_keyed": {
+   "latency": {
+    "n": 480,
+    "mean_ms": 2.07,
+    "median_ms": 2.02,
+    "p95_ms": 2.67
+   },
+   "vs_raw": {
+    "pairs": 480,
+    "mean_ms": 0.56,
+    "ci95_ms": [
+     0.51,
+     0.6
+    ]
+   }
+  },
+  "sqlite/write/first/raw": {
+   "latency": {
+    "n": 20,
+    "mean_ms": 3.74,
+    "median_ms": 3.43,
+    "p95_ms": 5.86
+   }
+  },
+  "sqlite/write/first/sg": {
+   "latency": {
+    "n": 20,
+    "mean_ms": 4.16,
+    "median_ms": 3.9,
+    "p95_ms": 5.0
+   },
+   "vs_raw": {
+    "pairs": 20,
+    "mean_ms": 0.42,
+    "ci95_ms": [
+     -0.25,
+     1.09
+    ]
+   }
+  },
+  "sqlite/write/first/sg_keyed": {
+   "latency": {
+    "n": 20,
+    "mean_ms": 8.09,
+    "median_ms": 7.93,
+    "p95_ms": 9.56
+   },
+   "vs_raw": {
+    "pairs": 20,
+    "mean_ms": 4.35,
+    "ci95_ms": [
+     3.74,
+     4.96
+    ]
+   }
+  },
+  "sqlite/write/warm/raw": {
+   "latency": {
+    "n": 480,
+    "mean_ms": 2.69,
+    "median_ms": 2.58,
+    "p95_ms": 3.65
+   }
+  },
+  "sqlite/write/warm/sg": {
+   "latency": {
+    "n": 480,
+    "mean_ms": 3.18,
+    "median_ms": 3.03,
+    "p95_ms": 4.03
+   },
+   "vs_raw": {
+    "pairs": 480,
+    "mean_ms": 0.49,
+    "ci95_ms": [
+     0.42,
+     0.57
+    ]
+   }
+  },
+  "sqlite/write/warm/sg_keyed": {
+   "latency": {
+    "n": 480,
+    "mean_ms": 6.8,
+    "median_ms": 6.51,
+    "p95_ms": 8.61
+   },
+   "vs_raw": {
+    "pairs": 480,
+    "mean_ms": 4.12,
+    "ci95_ms": [
+     4.0,
+     4.24
+    ]
+   }
+  }
+ }
+}
