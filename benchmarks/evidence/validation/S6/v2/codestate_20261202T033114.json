@@ -1,0 +1,24 @@
+{
+ "commit": "154bec30311187385a9823a085f4e23b0f792dd7",
+ "worktree": "/tmp/sg-s6-154bec303111",
+ "started": "2026-12-02T03:31:14.339210+00:00",
+ "cutoff": "2026-12-02T12:30:00+05:30",
+ "python": "3.13.18",
+ "node": "v22.23.4",
+ "argv": [
+  "benchmarks/runtime/s6/s6.py",
+  "batch",
+  "154bec3",
+  "--cutoff",
+  "2026-12-02T12:30:00+05:30",
+  "--from",
+  "31"
+ ],
+ "runs": [
+  {
+   "run": "31_q20_W1-coop_tscoop_stateguard",
+   "status": "done",
+   "minutes": 1.86
+  }
+ ]
+}
