@@ -69,6 +69,11 @@
    "run": "41_q01_W1_filesystem_stateguard",
    "status": "done",
    "minutes": 0.85
+  },
+  {
+   "run": "42_q01_W1_filesystem_raw",
+   "status": "done",
+   "minutes": 0.48
   }
  ]
 }
