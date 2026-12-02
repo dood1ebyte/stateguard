@@ -99,6 +99,11 @@
    "run": "47_q01_W1-coop_coop_stateguard",
    "status": "done",
    "minutes": 1.02
+  },
+  {
+   "run": "48_q01_W1-coop_coop_raw",
+   "status": "done",
+   "minutes": 0.51
   }
  ]
 }
