@@ -7,9 +7,24 @@ ground truth. Labels: VERIFIED / INFERRED / UNVERIFIED.
 
 ## Phase 2 (2026-11-18 to 12-07): approved by the founder on 2026-11-17
 
-**Status, 2026-12-02: Phase 2 is complete** (S7). Read "Handoff (end of S7 and of Phase 2)"
-and `docs/runtime/PHASE2_COMPLETION_REPORT.md`. **Wait for the founder's instructions; start
-no later phase without them.**
+**Status, 2026-12-04: Phase 3 (developer acquisition) started on the founder's instruction.**
+- The campaign plan, pipeline and ready-to-post drafts live in the founder's private doc,
+  not in this public repository. No prospect data is ever committed here.
+- Done in the repo:
+  - README front door for MCP retry safety and the `docs/start/` landing pages (`ff5c44d`);
+  - a correction: StateGuard forwards a client's own retry, so the README says "never
+    re-sends", not "never runs twice" (`97ae282`).
+- **Blocked on the founder:**
+  - merging this branch into `main` (404 commits behind);
+  - publishing `sguard` 0.2.0 to PyPI (the PyPI name `stateguard` is an unrelated project);
+  - connecting the AgentMail connector.
+- **Product gaps the campaign surfaced**, in priority order:
+  1. a client-retry guard (hold an identical in-flight write);
+  2. keys for Node servers on the TypeScript SDK v2;
+  3. a per-tool "safe to re-issue" check in `stateguard doctor`.
+
+**Phase 2 is complete** (S7). See "Handoff (end of S7 and of Phase 2)" and
+`docs/runtime/PHASE2_COMPLETION_REPORT.md`.
 
 **Source of truth:** `docs/runtime/PHASE2_PLAN.md`. It holds:
 - the plan, and each session's deliverables, acceptance and fallbacks;
