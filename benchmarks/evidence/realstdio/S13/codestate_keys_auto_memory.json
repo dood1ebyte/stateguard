@@ -1,0 +1,27 @@
+{
+ "batch": "S13",
+ "part": "keys_auto_memory",
+ "started": "2026-12-02T04:54:41.430941+00:00",
+ "commit": "b20c27beb6c85ccfe40308281ded7ae5c66b7ab9",
+ "harness_commit": "2460f7717061f0dae52ca167fa89bc12703b3987",
+ "harness_dirty": false,
+ "driver": "../realstdio/driver.py",
+ "driver_args": [
+  "memory",
+  "12",
+  "write/none,write/after_begin,write/after_effect,write/after_record",
+  "sg_keys_auto"
+ ],
+ "trial_offset": "24000",
+ "python": "3.13.18",
+ "mcp": "2.3.0",
+ "node": "v22.23.4",
+ "typescript_sdk": "1.32.1",
+ "typescript_lockfile_sha256": "ffdaebb2f832db1ec9f116eec1b458c2d5b444f8a1f24b56a5173c2788c471cd",
+ "everything_tree_sha256": "823e40005f94f353567c7b9bce56146516c8038ff3a15d44cbeef53b60a99778",
+ "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+ "cpus": 4,
+ "driver_exit": 0,
+ "finished": "2026-12-02T04:54:58.847563+00:00",
+ "everything_tree_sha256_after": "823e40005f94f353567c7b9bce56146516c8038ff3a15d44cbeef53b60a99778"
+}

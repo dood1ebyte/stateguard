@@ -1,0 +1,172 @@
+{
+ "commit": "154bec30311187385a9823a085f4e23b0f792dd7",
+ "worktree": "/tmp/sg-s6-154bec303111",
+ "started": "2026-11-30T07:23:15.399671+00:00",
+ "cutoff": "2026-11-30T13:45:00+05:30",
+ "python": "3.13.18",
+ "node": "v22.23.4",
+ "argv": [
+  "benchmarks/runtime/s6/s6.py",
+  "batch",
+  "154bec3",
+  "--cutoff",
+  "2026-11-30T13:45:00+05:30"
+ ],
+ "runs": [
+  {
+   "run": "01_q05_W1_sqlite_stateguard",
+   "status": "done",
+   "minutes": 1.39
+  },
+  {
+   "run": "02_q05_W1_sqlite_raw",
+   "status": "done",
+   "minutes": 0.76
+  },
+  {
+   "run": "03_q05_W1_memory_stateguard",
+   "status": "done",
+   "minutes": 2.11
+  },
+  {
+   "run": "04_q05_W1_memory_raw",
+   "status": "done",
+   "minutes": 0.81
+  },
+  {
+   "run": "05_q05_W1_filesystem_stateguard",
+   "status": "done",
+   "minutes": 1.19
+  },
+  {
+   "run": "06_q05_W1_filesystem_raw",
+   "status": "done",
+   "minutes": 1.14
+  },
+  {
+   "run": "07_q05_W2_notes_stateguard",
+   "status": "done",
+   "minutes": 1.38
+  },
+  {
+   "run": "08_q05_W2_notes_raw",
+   "status": "done",
+   "minutes": 0.71
+  },
+  {
+   "run": "09_q05_W2_tsnotes_stateguard",
+   "status": "done",
+   "minutes": 1.22
+  },
+  {
+   "run": "10_q05_W2_tsnotes_raw",
+   "status": "done",
+   "minutes": 0.47
+  },
+  {
+   "run": "11_q05_W1-coop_coop_stateguard",
+   "status": "done",
+   "minutes": 1.56
+  },
+  {
+   "run": "12_q05_W1-coop_coop_raw",
+   "status": "done",
+   "minutes": 1.09
+  },
+  {
+   "run": "13_q05_W1-coop_tscoop_stateguard",
+   "status": "done",
+   "minutes": 1.16
+  },
+  {
+   "run": "14_q05_W1-coop_tscoop_raw",
+   "status": "done",
+   "minutes": 0.71
+  },
+  {
+   "run": "15_q05_W2-coop_coopnotes_stateguard",
+   "status": "done",
+   "minutes": 1.43
+  },
+  {
+   "run": "16_q05_W2-coop_coopnotes_raw",
+   "status": "done",
+   "minutes": 0.84
+  },
+  {
+   "run": "17_q05_W2-coop_tscoop_stateguard",
+   "status": "done",
+   "minutes": 1.28
+  },
+  {
+   "run": "18_q05_W2-coop_tscoop_raw",
+   "status": "done",
+   "minutes": 0.52
+  },
+  {
+   "run": "19_q20_W1_sqlite_stateguard",
+   "status": "done",
+   "minutes": 2.24
+  },
+  {
+   "run": "20_q20_W1_sqlite_raw",
+   "status": "done",
+   "minutes": 1.0
+  },
+  {
+   "run": "21_q20_W1_memory_stateguard",
+   "status": "done",
+   "minutes": 5.54
+  },
+  {
+   "run": "22_q20_W1_memory_raw",
+   "status": "done",
+   "minutes": 1.99
+  },
+  {
+   "run": "23_q20_W1_filesystem_stateguard",
+   "status": "done",
+   "minutes": 2.02
+  },
+  {
+   "run": "24_q20_W1_filesystem_raw",
+   "status": "done",
+   "minutes": 1.32
+  },
+  {
+   "run": "25_q20_W2_notes_stateguard",
+   "status": "done",
+   "minutes": 1.82
+  },
+  {
+   "run": "26_q20_W2_notes_raw",
+   "status": "done",
+   "minutes": 1.37
+  },
+  {
+   "run": "27_q20_W2_tsnotes_stateguard",
+   "status": "done",
+   "minutes": 1.6
+  },
+  {
+   "run": "28_q20_W2_tsnotes_raw",
+   "status": "done",
+   "minutes": 0.93
+  },
+  {
+   "run": "29_q20_W1-coop_coop_stateguard",
+   "status": "done",
+   "minutes": 2.41
+  },
+  {
+   "run": "30_q20_W1-coop_coop_raw",
+   "status": "done",
+   "minutes": 1.28
+  },
+  {
+   "run": "31_q20_W1-coop_tscoop_stateguard",
+   "status": "not run (cutoff)",
+   "at": "2026-11-30T08:06:33.754516+00:00"
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+# The batch lock, and a run still being written (S6 commits only finished runs).
+.batch.lock
+rows/*.partial
