@@ -1,6 +1,6 @@
 # StateGuard
 
-> Safe retries for MCP tool calls. StateGuard never runs an uncertain write twice, and it
+> Safe retries for MCP tool calls. StateGuard never re-sends an uncertain write, and it
 > tells the agent "outcome unknown" instead of guessing.
 
 [![CI](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml/badge.svg)](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml)
@@ -85,11 +85,18 @@ command>` checks your machine and one server before you start.
 
 ## What it does not do
 
+- **It does not stop your client from re-sending.** If your framework retries tool calls on
+  its own (CrewAI does by default; the Vercel AI SDK and the OpenAI Agents SDK do when
+  retries are switched on), each retry reaches StateGuard as a new request, and it is
+  forwarded. Turn those retries off for write tools, and set StateGuard's `--answer-timeout`
+  below your client's own timeout: the client then gets "outcome unknown" before it gives
+  up. A client that sends its own idempotency key, reused on every retry, is
+  deduplicated by a keyed server.
 - **It cannot close every crash window.** On a server that keeps no idempotency keys, a
   write interrupted mid-call stays "outcome unknown". Replaying the original result needs a
   keyed server.
-- **Node servers on the TypeScript SDK v2 run unkeyed for now.** StateGuard prevents the
-  duplicate and reports "outcome unknown", but it cannot replay.
+- **Node servers on the TypeScript SDK v2 run unkeyed for now.** StateGuard does not re-send
+  their writes and reports "outcome unknown", but it cannot replay the result.
 - **`--keys auto` needs a plain `python ...` or `node <entry.js>` command.** A server launched
   through `npx` or `uvx` runs unkeyed, and the relay says why.
 - **No production reliability figure exists yet.** Every result below comes from controlled

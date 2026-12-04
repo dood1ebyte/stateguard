@@ -26,8 +26,11 @@ the relay's `--listen` address.
 ## What to expect
 
 - Declared reads and keyed calls are re-sent; nothing else is.
-- On an unkeyed server, a lost write ends as "outcome unknown". Exactly one effect, and the
-  model is not told it failed.
+- On an unkeyed server, a lost write ends as "outcome unknown": StateGuard sends it once, and
+  the model is not told it failed.
+- If the agent or its framework then re-sends the call itself, StateGuard sees a new request
+  and forwards it. Your harness will count that duplicate, and it should: the fix is on the
+  client side (no automatic retries for writes, or a key the client reuses on every retry).
 - On a keyed server, the re-sent call returns the first result.
 
 If your harness finds a case where StateGuard runs a write twice, or reports success or

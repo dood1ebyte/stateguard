@@ -29,6 +29,12 @@ StateGuard does those three things without changing your client or your server. 
 re-sends only declared reads and keyed calls, answers "outcome unknown" for any other lost
 write, and keys Python and Node (TypeScript SDK 1.x) servers with `--keys auto`.
 
+One limit matters here: StateGuard cannot tell your framework's own retry from a new call.
+If the duplicate in your issue came from the framework re-sending (CrewAI's MCP retries,
+`maxRetries` in the Vercel AI SDK, `max_retry_attempts` in the OpenAI Agents SDK), switch
+that off for write tools as well. StateGuard then turns the lost answer into an explicit
+"outcome unknown".
+
 Start in Shadow Mode, which changes nothing and logs what it would have done:
 [the two-minute quick start](../../README.md#try-it-in-two-minutes).
 
