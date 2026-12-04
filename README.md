@@ -1,23 +1,123 @@
 # StateGuard
 
-> Runtime contract reliability SDK for AI system components.
+> Safe retries for MCP tool calls. StateGuard never runs an uncertain write twice, and it
+> tells the agent "outcome unknown" instead of guessing.
 
 [![CI](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml/badge.svg)](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-StateGuard automatically detects and repairs runtime contract failures between AI system
-components — preventing schema drift, field renames, and type mismatches from crashing
-your AI workflows.
+Your agent called `refund_payment`. The response never came back. Did the refund happen?
 
-## Why StateGuard?
+Since the 2026-07-28 revision of the Model Context Protocol, a client whose response stream
+breaks must re-issue the request with a new request ID, and `tools/call` carries no
+idempotency key. For a tool that charges, refunds, books or sends, the re-issue is a second
+effect. Frameworks that stop re-sending fix the duplicate, but they still cannot say whether
+the first call ran. Developers keep reporting both, for example in
+[CrewAI #8932](https://github.com/crewAIInc/crewAI/issues/8932),
+[Vercel AI SDK #25765](https://github.com/vercel/ai/issues/25765),
+[OpenAI Agents SDK #6366](https://github.com/openai/openai-agents-python/issues/6366) and
+[Square's MCP server #31](https://github.com/square/square-mcp-server/issues/31).
 
-LLM tool calls and agent pipelines are wired together by convention, not by a compiler.
-A model returns `temp_celsius` when your schema expects `temperature`, or `"31.5"` where
-you need a `float` — and without a repair layer, that's an unhandled exception in
-production. StateGuard sits between the LLM's output and your typed schema, detects the
-drift, and repairs it automatically wherever it can safely infer the fix — falling back
-to a clear, structured failure when it can't.
+StateGuard sits between the client and the server: as the server's command over stdio, or in
+front of its URL over Streamable HTTP. Neither side changes.
+
+- **Shadow Mode** observes and logs what StateGuard would do. It never changes a call.
+- **Auto Mode** resends a call only when that is safe: a declared read, or a call the server
+  deduplicates by idempotency key. Any other write whose response is lost is never resent.
+  The client gets an explicit "outcome unknown" error instead of a false success or failure.
+- **Keyed servers** return the original result for a re-issued call instead of running it
+  again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x with no
+  code change.
+- **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
+  record of what happened.
+
+## Try it in two minutes
+
+You need [uv](https://docs.astral.sh/uv/). Nothing else is installed: `uvx` fetches
+StateGuard the first time it runs.
+
+**1. Wrap one server in Shadow Mode.** Claude Desktop, Cursor and Claude Code all accept this
+`mcpServers` entry:
+
+```json
+{
+  "mcpServers": {
+    "files": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/dood1ebyte/stateguard",
+               "stateguard", "relay", "stdio", "--shadow",
+               "--audit", "/tmp/stateguard-audit.jsonl",
+               "--", "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
+    }
+  }
+}
+```
+
+**2. Use your client as usual, then see what StateGuard saw:**
+
+```bash
+uvx --from git+https://github.com/dood1ebyte/stateguard \
+  stateguard incidence /tmp/stateguard-audit.jsonl
+```
+
+It counts each request's faults and how each ended: answered, recovered, unresolved or failed.
+
+**3. Protect the server.** Drop `--shadow` and declare which tools are reads and which are
+writes:
+
+```bash
+stateguard relay stdio --retry auto --effects effects.json \
+  --restart 2 --restart-policy after-unknown -- <your server command>
+```
+
+```json
+{"tools": [{"name": "read_text_file", "effect": "read_only"},
+           {"name": "write_file", "effect": "non_idempotent"}]}
+```
+
+Tools you do not declare are never resent. Per-client setup, HTTP servers and `--keys auto`
+are in [the onboarding guide](docs/runtime/ONBOARDING.md). `stateguard doctor -- <server
+command>` checks your machine and one server before you start.
+
+> The PyPI package named `stateguard` is an unrelated project. This one is `sguard`; until
+> 0.2.0 is published there, install it from GitHub as above.
+
+## What it does not do
+
+- **It cannot close every crash window.** On a server that keeps no idempotency keys, a
+  write interrupted mid-call stays "outcome unknown". Replaying the original result needs a
+  keyed server.
+- **Node servers on the TypeScript SDK v2 run unkeyed for now.** StateGuard prevents the
+  duplicate and reports "outcome unknown", but it cannot replay.
+- **`--keys auto` needs a plain `python ...` or `node <entry.js>` command.** A server launched
+  through `npx` or `uvx` runs unkeyed, and the relay says why.
+- **No production reliability figure exists yet.** Every result below comes from controlled
+  tests with injected faults on pinned servers. Field reports are how we will get one.
+
+## Evidence from controlled tests
+
+- **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
+  ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
+- **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard
+  runs, against 292 for a raw client at the same injected fault rates
+  ([Phase 2 report](docs/runtime/PHASE2_COMPLETION_REPORT.md)).
+- **Overhead:** under 1 ms per call for the stdio relay, and about 4 to 5 ms for a keyed
+  write.
+
+## Tell us what happened
+
+Tried it? [Open a field report](https://github.com/dood1ebyte/stateguard/issues/new?template=field-report.yml):
+what you wrapped, what StateGuard saw, and what confused you. A `stateguard report` bundle is
+masked by default. Questions are welcome in
+[Discussions](https://github.com/dood1ebyte/stateguard/discussions).
+
+## Contract repair
+
+StateGuard began as a contract-repair library, and that part is still here. It detects and
+repairs runtime contract failures between AI system components (renamed fields, numbers sent
+as strings, missing defaults) wherever it can infer the fix safely, and fails with a
+structured error when it cannot.
 
 ```python
 from stateguard import ContractGuard
