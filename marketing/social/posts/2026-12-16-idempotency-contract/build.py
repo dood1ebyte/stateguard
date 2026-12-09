@@ -24,7 +24,7 @@ S = [
 
 <span class="c"># result _meta: what the server did</span>
 "io.stateguard/idempotencyOutcome": <span class="k">"replayed"</span></pre>
-<p class="sub">Namespaced in _meta, so unmodified clients and servers are unaffected.</p>''', True),
+<p class="sub">Namespaced in _meta, so unmodified clients and servers are unaffected.</p>''', False),
 
 ('''<h2>Outcomes a client can tell apart</h2>
 <table class="t">
@@ -41,6 +41,6 @@ S = [
 <li>A TypeScript adapter for the TypeScript SDK 1.x</li>
 <li>Limit: a server that advertises keys and does not honour them can still duplicate effects</li>
 <li>Limit: Node servers on the TypeScript SDK v2 still run unkeyed today</li>
-</ul>''', True),
+</ul>''', False),
 ]
 write_post(os.path.dirname(os.path.abspath(__file__)), '19 Oct – 1 Nov 2026', S)

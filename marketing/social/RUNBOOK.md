@@ -27,8 +27,16 @@ this studio works only on branch `claude/stateguard-social`.
   (or `render.js IN.html OUT.jpg`). The renderer warns on overflow.
 - Style: background #0b0f14, text #e8edf2, accent #4ade80, quiet #8aa0b4; Inter and Inter Display.
   Slide types (see `kit/templates/`): cover, bullets, big number, code/config, diagram (flow boxes), table.
-- Any slide with a measured number carries the footer "Controlled tests with injected faults · not
-  production data" (the second element of each slide tuple in build.py is `True`).
+- Every slide that shows a result number carries a footer naming the kind of evidence (the second
+  element of each slide tuple in build.py):
+  - `"fault"` -> "Controlled tests with injected faults · not production data". Only for fault-injection
+    results: the S6 protocol, the B/S matrices, the compatibility matrix, crash and adversarial cells.
+  - `"synthetic"` -> "Synthetic test · not production data". For synthetic probes, calibration corpora
+    and unit-level checks (e.g. the 0/152 opposite-rename probe).
+  - A custom string when neither fits, e.g. "Scripted calls on a pinned real server · not production
+    data" or "Example output from the README · not production data".
+  - `False` -> the repo URL, for slides with no result numbers (versions, dates, protocol codes).
+  Captions use the same wording for the same numbers.
 - Read every rendered JPEG and fix anything cut off, crowded or badly wrapped (use `&#8209;` for a
   non-breaking hyphen).
 - Each post dir has `POST.md`: Instagram caption, LinkedIn commentary, and a sources table for every claim.

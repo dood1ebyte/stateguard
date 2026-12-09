@@ -14,7 +14,7 @@ The fix is a closed lexical rule: opposite words, negating prefixes, negator wor
 
 The same week the relay took shape: it fails open, retries only what the operator declared safe to repeat, treats MCP annotations as hints, and bounds schema $ref expansion so a small tools/list cannot hang it.
 
-All numbers come from controlled tests, not production traffic.
+The numbers come from synthetic tests, not production traffic.
 
 Code and records: github.com/dood1ebyte/stateguard
 
@@ -30,7 +30,7 @@ The most important bug that week was a repair that looks right and means the opp
 
 The relay also took shape: fail-open in the call path, operator-declared effects (annotations are hints only), retries only for tools declared safe to repeat, and a bound on schema $ref expansion.
 
-Controlled tests, not production data. Records: github.com/dood1ebyte/stateguard
+Synthetic tests, not production data. Records: github.com/dood1ebyte/stateguard
 
 #MCP #AIAgents #OpenSource
 

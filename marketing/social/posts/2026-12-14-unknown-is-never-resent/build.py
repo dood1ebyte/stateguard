@@ -22,14 +22,14 @@ S = [
 <li>A known failure on a tool the operator declared safe to repeat<small>A tool error answered by the server, within a one-retry budget.</small></li>
 <li>Never an auth failure<small>401/403 and OAuth errors are classified and never retried.</small></li>
 <li>Never anything undeclared<small>Tools default to "unknown effect".</small></li>
-</ul>''', True),
+</ul>''', False),
 
 ('''<h2>First real capture</h2>
 <ul class="bullets">
 <li>An official reference server (mcp-server-git), relay in shadow mode, 18 scripted calls</li>
 <li>Found: our relay listed tools before the session's initialize<small>An SDK 2.x client probe looked like a stateless session. Invisible in synthetic data.</small></li>
 <li>Fixed: the relay learns the session's era from the server's answers, and sends nothing before the session is ready</li>
-</ul>''', True),
+</ul>''', 'Scripted calls on a pinned real server · not production data'),
 
 ('''<h2>Captures are masked by default</h2>
 <pre class="code"><span class="c"># a one-time code under an ordinary key</span>
@@ -37,6 +37,6 @@ S = [
 
 <span class="c"># what a real capture keeps</span>
 {"code": 100000}</pre>
-<p class="sub">Every number is reduced to sign and order of magnitude, so a PIN or OTP never reaches a capture file. Protocol structure is kept; content is not.</p>''', True),
+<p class="sub">Every number is reduced to sign and order of magnitude, so a PIN or OTP never reaches a capture file. Protocol structure is kept; content is not.</p>''', 'Illustrative value · masking rule from the code'),
 ]
 write_post(os.path.dirname(os.path.abspath(__file__)), '12–18 Oct 2026', S)

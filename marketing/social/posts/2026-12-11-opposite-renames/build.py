@@ -18,7 +18,7 @@ S = [
 <span class="k">FORWARD</span>: Repaired 2 field(s)
   location &lt;- loc  [rename, trust 0.85]
   days  [coerce, trust 1.00]</pre>
-<p class="sub">Every decision comes with its evidence. When the evidence is not decisive, the call is escalated, not guessed.</p>''', True),
+<p class="sub">Every decision comes with its evidence. When the evidence is not decisive, the call is escalated, not guessed.</p>''', 'Example output from the README · not production data'),
 
 ('''<h2>The bug we cared about most</h2>
 <ul class="bullets">
@@ -31,7 +31,7 @@ S = [
 ('''<div class="kicker">After the fix</div>
 <div class="big">0<span class="of"> / 152</span></div>
 <p class="label">opposite-meaning renames forwarded in our synthetic MCP probe. An opposite is now recorded as a contradiction, which can only turn a repair into an escalation.</p>
-<p class="sub">Limit: pairs outside the word list and prefix rules can still slip through. A hold-out set found 4, now covered.</p>''', True),
+<p class="sub">Limit: pairs outside the word list and prefix rules can still slip through. A hold-out set found 4, now covered.</p>''', 'synthetic'),
 
 ('''<h2>Then: a relay in the call path</h2>
 <ul class="bullets">
@@ -40,6 +40,6 @@ S = [
 <li>Retries only what was declared safe to repeat</li>
 <li>Checks tool results, never alters them</li>
 <li>Bounds schema $ref expansion<small>A ~2 KB tools/list schema could otherwise hang a proxy.</small></li>
-</ul>''', True),
+</ul>''', 'synthetic'),
 ]
 write_post(os.path.dirname(os.path.abspath(__file__)), '5–11 Oct 2026', S)
