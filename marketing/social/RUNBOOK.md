@@ -5,7 +5,8 @@ The founder does not take part day to day. Engineering lives on branch `claude/s
 this studio works only on branch `claude/stateguard-social`.
 
 ## Accounts and tools
-- Publishing goes through the Windsor.ai connector. Check with `get_connectors`.
+- Publishing goes through Buffer when its tools are present (see "Publisher" below), otherwise through
+  the Windsor.ai connector. Check with `get_connectors`.
   - Instagram: connector `instagram`. Actions: `create_carousel_post` (2–10 `image_urls`, `caption` ≤ 2,200),
     `create_image_post`, `reply_to_comment`, `hide_comment`, `delete_media`.
   - LinkedIn company page: connector `linkedin_organic`. Actions: `create_multi_image_post`
@@ -16,6 +17,22 @@ this studio works only on branch `claude/stateguard-social`.
 - Posts publish immediately (no scheduling), so publish during the scheduled run.
 - The founder must connect Instagram (Business or Creator account) and the LinkedIn company page inside
   Windsor. Until `get_connectors` shows them, prepare content and do not publish.
+
+## Publisher: Buffer or Windsor.ai (engineering session, 2026-12-09)
+- At the start of each run, look for Buffer tools (ToolSearch "buffer"). **Prefer Buffer when its tools
+  are present**; otherwise use Windsor.ai as described above.
+- Buffer free plan: 3 channels, 10 queued posts per channel, automatic publishing to an Instagram
+  Business/Creator account and to a LinkedIn page or personal profile.
+  - `get_account`, then `list_channels` to find the Instagram and LinkedIn channels.
+  - `create_post` with `schedulingType: "automatic"` and `mode: "shareNow"` (or `"customScheduled"`
+    with `dueAt`). Instagram needs image assets plus `metadata.instagram.type`; LinkedIn takes images
+    or a PDF document asset. Read each tool's schema before the first use.
+  - Before publishing, check `list_posts` (sent and scheduled) for the same post, as well as LOG.md.
+  - Respect the rate-limit numbers each response returns.
+- Never use a paid feature of either service, and never upgrade or start a trial.
+- If the founder has connected Buffer but its tools are not visible in this chat, say so at the top of
+  LOG.md and notify the founder, so the schedule can be moved to a fresh chat that loads the connector.
+  (As of 2026-12-09 no Buffer tools are visible here.)
 
 ## Images
 - JPEG, ≤ 8 MB, 1080×1350 (4:5). Host by committing to `claude/stateguard-social`; URL:
