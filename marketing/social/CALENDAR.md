@@ -1,7 +1,9 @@
 # Backfill calendar
 
 One post per week of engineering history (ISO weeks, Mon–Sun, branch `claude/serene-bohr-o28snr`),
-in order, on Mon/Wed/Fri slots from Fri 2026-12-11. Commit counts are `git log` on that branch by author
+in order, on Mon/Wed/Fri slots. The slot dates below assume the accounts are connected by Fri 2026-12-11;
+the backfill really starts at the first scheduled run after an account is connected in Windsor, and the
+slots shift to begin there, keeping the order (RUNBOOK "Schedule and start of publishing"). Commit counts are `git log` on that branch by author
 date, merges included. Weeks that finish during the backfill (W50 7–13 Dec, W51, W52 …) are appended in
 order; when the newest post covers the last complete week, switch to the recap rhythm in RUNBOOK.md.
 

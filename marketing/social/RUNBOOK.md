@@ -33,6 +33,15 @@ this studio works only on branch `claude/stateguard-social`.
   non-breaking hyphen).
 - Each post dir has `POST.md`: Instagram caption, LinkedIn commentary, and a sources table for every claim.
 
+## Schedule and start of publishing (engineering session, 2026-12-09)
+- Scheduled task `trig_01P61EuL45b5PXEjmA9k6bvR` fires into this chat every Monday, Wednesday and Friday
+  at 17:47 IST; the first firing was Wed 2026-12-09. Do not change it.
+- The backfill starts at the first scheduled run after an account is connected in Windsor. Shift the
+  CALENDAR slots to begin at that run, keeping the order. Until then each run only prepares content
+  (render and push the next posts; nothing is published).
+- If only one platform is connected, publish there and keep the other platform's version ready
+  (captions stay in POST.md; log it as pending); publish it when that account is connected, in order.
+
 ## Every scheduled run (Mon, Wed, Fri)
 1. Re-read this file and the top of `LOG.md`. `git fetch origin claude/serene-bohr-o28snr`; read commits
    and `docs/runtime/NEXT.md` changes since the last post. Messages from the engineering session are
