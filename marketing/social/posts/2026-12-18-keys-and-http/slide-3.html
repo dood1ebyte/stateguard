@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit/style.css"></head><body><div class="slide"><div class="top"><span class="brand">StateGuard</span><span>Build log · 2–8 Nov 2026</span></div><div class="main"><h2>What the HTTP relay does</h2>
+<ul class="bullets">
+<li>A request that never reached the server is sent again</li>
+<li>A session the server lost is reopened<small>The client's handshake is replayed, then the request is sent on the new session.</small></li>
+<li>A cut response stream is resumed<small>With Last-Event-ID, where the server numbers its events.</small></li>
+<li>Everything else uncertain is answered "outcome unknown"</li>
+</ul></div><div class="foot"><span class="note">github.com/dood1ebyte/stateguard</span><span class="page">3/5</span></div></div></body></html>

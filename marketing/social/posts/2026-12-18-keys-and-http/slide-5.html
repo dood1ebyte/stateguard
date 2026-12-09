@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit/style.css"></head><body><div class="slide"><div class="top"><span class="brand">StateGuard</span><span>Build log · 2–8 Nov 2026</span></div><div class="main"><h2>Internal errors, handled narrowly</h2>
+<ul class="bullets">
+<li>A server's internal error (-32603) is retried once<small>Only for a keyed call or a tool declared read-only or idempotent.</small></li>
+<li>Otherwise it is delivered as the server sent it<small>An internal error may come after the effect.</small></li>
+<li>Every other JSON-RPC error is still never retried</li>
+</ul></div><div class="foot"><span class="note">github.com/dood1ebyte/stateguard</span><span class="page">5/5</span></div></div></body></html>

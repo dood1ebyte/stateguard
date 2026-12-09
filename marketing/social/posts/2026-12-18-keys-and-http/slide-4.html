@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit/style.css"></head><body><div class="slide"><div class="top"><span class="brand">StateGuard</span><span>Build log · 2–8 Nov 2026</span></div><div class="main"><h2>A race we found in the connection pool</h2>
+<ul class="bullets">
+<li>The relay reused an idle connection the server was just closing<small>The request was lost unread. To the relay it looked exactly like a crash after execution.</small></li>
+<li>Cause: the pool's idle time equalled the server's keep-alive</li>
+<li>Fix: keep idle connections for less time than the server does</li>
+</ul>
+<pre class="code">stateguard relay http <span class="k">--pool-idle-timeout 1</span> ...</pre></div><div class="foot"><span class="note">github.com/dood1ebyte/stateguard</span><span class="page">4/5</span></div></div></body></html>

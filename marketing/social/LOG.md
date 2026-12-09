@@ -1,8 +1,8 @@
 # Publishing log
 
-**Status (2026-12-09):** Not publishing yet. Windsor shows only an existing Google Business Profile
+**Status (2026-12-09, scheduled run 17:47 IST):** Not publishing yet. Windsor shows only an existing Google Business Profile
 account; Instagram (`instagram`) and the LinkedIn company page (`linkedin_organic`) are not connected.
-Posts 1–3 of the backfill are rendered and pushed. Publishing starts at the first scheduled run
+Posts 1–4 of the backfill are rendered and pushed (post 4 prepared on the Wed 9 Dec run). Publishing starts at the first scheduled run
 (Mon/Wed/Fri 17:47 IST) after an account is connected; the calendar slots shift to begin there.
 No Buffer tools are visible in this chat either (checked 2026-12-09); if Buffer gets connected and its
 tools still do not appear here, the schedule needs to move to a fresh chat (RUNBOOK "Publisher").

@@ -14,7 +14,7 @@ Status key: ready (slides rendered, captions written) · planned (outline only) 
 | 1 | Fri 11 Dec | 5–11 Oct (W41, 54) | Repairing tool calls without guessing | ready |
 | 2 | Mon 14 Dec | 12–18 Oct (W42, 16) | An unknown outcome is never re-sent | ready |
 | 3 | Wed 16 Dec | 19 Oct – 1 Nov (W43–44, 0) | Two quiet weeks in git, one contract on paper | ready |
-| 4 | Fri 18 Dec | 2–8 Nov (W45, 41) | Keys land, and a relay for Streamable HTTP | planned |
+| 4 | Fri 18 Dec | 2–8 Nov (W45, 41) | Keys land, and a relay for Streamable HTTP | ready |
 | 5 | Mon 21 Dec | 9–15 Nov (W46, 99) | Deadlines, crash windows, and Phase 1 closes | planned |
 | 6 | Wed 23 Dec | 16–22 Nov (W47, 39) | From a harness to a command: stateguard relay | planned |
 | 7 | Fri 25 Dec | 23–29 Nov (W48, 87) | Ten public servers, and ten seconds to a protected call | planned |
@@ -43,7 +43,7 @@ Sources: docs/runtime/AUTONOMOUS_RIFR_ENGINEERING.md (2026-10-25), SERVER_IDEMPO
 (2026-10-25), TYPESCRIPT_IDEMPOTENCY_ADAPTER.md (2026-10-26), first committed in `8518d03` (2026-11-02);
 README "What it does not do". Do not use the doc's RIFR/upper-bound percentages (sub-1% rule).
 
-## 4 · Fri 18 Dec · week of 2 November (planned)
+## 4 · Fri 18 Dec · week of 2 November · `posts/2026-12-18-keys-and-http/` (ready; sources in POST.md)
 Story: the contract lands in git; `--keys`-style key injection for Python servers; a Streamable HTTP relay
 with call deadlines and per-invocation records; Phase 1 starts (5 Nov); the stale pooled connection race
 found and fixed (S1); retrying a server's internal error (-32603) only where repeating is safe.
