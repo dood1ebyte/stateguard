@@ -1,0 +1,92 @@
+# Backfill calendar
+
+One post per week of engineering history (ISO weeks, Mon–Sun, branch `claude/serene-bohr-o28snr`),
+in order, on Mon/Wed/Fri slots from Fri 2026-12-11. Commit counts are `git log` on that branch by author
+date, merges included. Weeks that finish during the backfill (W50 7–13 Dec, W51, W52 …) are appended in
+order; when the newest post covers the last complete week, switch to the recap rhythm in RUNBOOK.md.
+
+Status key: ready (slides rendered, captions written) · planned (outline only) · published.
+
+| # | Slot | Period (ISO week, commits) | Headline | Status |
+|---|---|---|---|---|
+| 1 | Fri 11 Dec | 5–11 Oct (W41, 54) | Repairing tool calls without guessing | ready |
+| 2 | Mon 14 Dec | 12–18 Oct (W42, 16) | An unknown outcome is never re-sent | ready |
+| 3 | Wed 16 Dec | 19 Oct – 1 Nov (W43–44, 0) | Two quiet weeks in git, one contract on paper | ready |
+| 4 | Fri 18 Dec | 2–8 Nov (W45, 41) | Keys land, and a relay for Streamable HTTP | planned |
+| 5 | Mon 21 Dec | 9–15 Nov (W46, 99) | Deadlines, crash windows, and Phase 1 closes | planned |
+| 6 | Wed 23 Dec | 16–22 Nov (W47, 39) | From a harness to a command: stateguard relay | planned |
+| 7 | Fri 25 Dec | 23–29 Nov (W48, 87) | Ten public servers, and ten seconds to a protected call | planned |
+| 8 | Mon 28 Dec | 30 Nov – 6 Dec (W49, 141) | A fixed protocol found two bugs; Phase 2 closes | planned |
+| 9 | Wed 30 Dec | 7–13 Dec (W50) | next complete week, if it has real progress | to write |
+
+---
+
+## 1 · Fri 11 Dec · week of 5 October · `posts/2026-12-11-opposite-renames/`
+Slides: cover · code (a repair with its evidence) · bullets (opposite-name renames) · number 0/152 ·
+bullets (the relay: fail open, declared effects, retry only declared-safe, result integrity, $ref bound).
+Sources: `655de5d`, `d42e1e5`, `2bebd39`, `dc67d52`, `384fe2a`, `ad6f041`, `88a5afa`, `b221a53`,
+`e2b1ae6`; docs/runtime/TASKMAP.md M1, M2; README "Tool-call repair". Full table in POST.md.
+
+## 2 · Mon 14 Dec · week of 12 October · `posts/2026-12-14-unknown-is-never-resent/`
+Slides: cover · diagram (lost answer → outcome unknown → no resend; later rule for reads/keyed writes) ·
+bullets (what is still retried; auth never) · bullets (first real capture on the git reference server,
+tools/list-before-initialize bug, fix) · code (number masking).
+Sources: `669e5d6`, `a253fe9`, `00b0581`, `76208b3`, `0aaa3ec`; TASKMAP "Capture 1a findings";
+AUTONOMOUS_RIFR_ENGINEERING.md §4; README. Also in the week, not used: `ec339ab` second ecosystem testbed.
+
+## 3 · Wed 16 Dec · 19 Oct – 1 Nov · `posts/2026-12-16-idempotency-contract/`
+Slides: cover (0 commits; written 25–26 Oct, committed 2 Nov) · bullets (the wall) · code (wire contract
+in _meta) · table (outcomes) · bullets (built, and limits).
+Sources: docs/runtime/AUTONOMOUS_RIFR_ENGINEERING.md (2026-10-25), SERVER_IDEMPOTENCY_CONTRACT.md
+(2026-10-25), TYPESCRIPT_IDEMPOTENCY_ADAPTER.md (2026-10-26), first committed in `8518d03` (2026-11-02);
+README "What it does not do". Do not use the doc's RIFR/upper-bound percentages (sub-1% rule).
+
+## 4 · Fri 18 Dec · week of 2 November (planned)
+Story: the contract lands in git; `--keys`-style key injection for Python servers; a Streamable HTTP relay
+with call deadlines and per-invocation records; Phase 1 starts (5 Nov); the stale pooled connection race
+found and fixed (S1); retrying a server's internal error (-32603) only where repeating is safe.
+Candidate slides: cover · diagram (relay injects key → keyed server replays) · bullets (HTTP relay) ·
+bullets (stale pooled connection: what broke, the fix) · number only if taken from an evidence record.
+Sources: `8518d03`, `6a61f11`, `4d2986e`, `7b88576`, `5f2ebcb`, `ccfa201`, `cbb396a`, `8de3735`,
+`a8ed63d`, `dcf0b0c`, `1852365`; docs/runtime/KEY_INJECTION_AND_HTTP_RELAY.md (2026-11-04);
+PHASE1_ENGINEERING_RECORD.md.
+
+## 5 · Mon 21 Dec · week of 9 November (planned)
+Story: deadlines done right (a keyed call still running past its deadline is waited for; E1 evidence
+12/12 slow keyed successes turned into errors before D10, 0/12 after); the HTTP relay's 30 s default
+deadline; non-conformant answers (duplicate, garbage, truncated) resent only where safe, else unknown
+(D13/D14); overhead: a running stdio relay adds under 1 ms per call; Phase 1 complete on 15 Nov.
+Number candidates (with boundary): E1 12/12 → 0/12 is a before/after on one injected cell; present as a
+bug found and fixed, not as a failure-reduction rate. Overhead "<1 ms per call" (P3/P5).
+Sources: `68b5594`, `18395e8`, `4c2256d`, `c766553`, `279c2a1`, `fccee7c`, `e0a090a`, `8368dfa`,
+`6e0cc36`; docs/runtime/PHASE1_COMPLETION_REPORT.md §1 (synthetic, pinned servers);
+PHASE1_METRICS.md.
+
+## 6 · Wed 23 Dec · week of 16 November (planned)
+Story: Phase 2 plan approved; relays become package commands (`stateguard relay stdio|http`);
+`--keys auto` (keys Python servers and Node servers on TypeScript SDK 1.x with no code change);
+`stateguard capture` and `stateguard report`; regression batches through the packaged commands match the
+earlier matrices cell for cell.
+Candidate slides: cover · code (`stateguard relay stdio --retry auto --keys auto -- …`) · bullets ·
+bullets (capture/report: masked by default).
+Sources: `eb8da57`, `0e606f3`, `def9cc6`, `e719769`, `d568dd1`, `ddf8b9c`, `7edf71c`, `b291562`;
+PHASE2_COMPLETION_REPORT.md §1; KEY_INJECTION_AND_HTTP_RELAY.md.
+
+## 7 · Fri 25 Dec · week of 23 November (planned)
+Story: cooperating servers that commit the effect and its key record in one transaction; compatibility
+matrix: 0 unsafe outcomes in 315 rows on 10 public MCP servers; `stateguard trial` and `stateguard
+doctor`; about 10 s from a clean environment to the first protected call; the SDK v2 finding (Node
+servers on TypeScript SDK v2 now run unkeyed instead of failing to start); release candidates built,
+not published.
+Sources: `a9d1c7a`, `78e7b94`, `09eeee0`, docs/runtime/COMPATIBILITY_MATRIX.md, `c504e38`, `d49df75`,
+`5164bac`, `3a01d27`, `e76475c`, `d2801cd`, `1138033`; PHASE2_COMPLETION_REPORT.md §1–2.
+
+## 8 · Mon 28 Dec · week of 30 November (planned)
+Story: a fixed statistical protocol committed before any run (S6); it found two false failures and they
+were fixed (`44b9e54`, `154bec3`); on the fixed code, 0 safety violations in 27 StateGuard runs against
+292 for a raw client at the same injected fault rates; Phase 2 complete; a README correction: StateGuard
+"never re-sends", it does not promise "never runs twice", because a client's own retry is forwarded.
+Exclude Track B (public report counts) and anything about the campaign.
+Sources: `edbf5e9`, `89c8479`, `44b9e54`, `154bec3`, `02e5d30`, `77f7edf`, `4ab971c`, `ff5c44d`,
+`97ae282`; PHASE2_COMPLETION_REPORT.md (Track A only); README "Evidence from controlled tests" and
+"What it does not do".

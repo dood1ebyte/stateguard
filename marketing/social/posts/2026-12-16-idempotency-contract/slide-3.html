@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit/style.css"></head><body><div class="slide"><div class="top"><span class="brand">StateGuard</span><span>Build log · 19 Oct – 1 Nov 2026</span></div><div class="main"><h2>The wire contract</h2>
+<pre class="code"><span class="c"># tool definition _meta: the server opts in</span>
+"io.stateguard/idempotency": {"version": 1}
+
+<span class="c"># tools/call params._meta: same key on resend</span>
+"io.stateguard/idempotencyKey": "&lt;uuid&gt;"
+
+<span class="c"># result _meta: what the server did</span>
+"io.stateguard/idempotencyOutcome": <span class="k">"replayed"</span></pre>
+<p class="sub">Namespaced in _meta, so unmodified clients and servers are unaffected.</p></div><div class="foot"><span class="note">Controlled tests with injected faults · not production data</span><span class="page">3/5</span></div></div></body></html>

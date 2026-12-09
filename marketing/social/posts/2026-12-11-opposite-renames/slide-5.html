@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit/style.css"></head><body><div class="slide"><div class="top"><span class="brand">StateGuard</span><span>Build log · 5–11 Oct 2026</span></div><div class="main"><h2>Then: a relay in the call path</h2>
+<ul class="bullets">
+<li>Fails open<small>A StateGuard error forwards the original call once, unmodified.</small></li>
+<li>Effects are declared by the operator, never inferred<small>MCP annotations are recorded as hints and never decide a retry.</small></li>
+<li>Retries only what was declared safe to repeat</li>
+<li>Checks tool results, never alters them</li>
+<li>Bounds schema $ref expansion<small>A ~2 KB tools/list schema could otherwise hang a proxy.</small></li>
+</ul></div><div class="foot"><span class="note">Controlled tests with injected faults · not production data</span><span class="page">5/5</span></div></div></body></html>
