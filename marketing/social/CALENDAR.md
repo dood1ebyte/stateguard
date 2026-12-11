@@ -15,7 +15,7 @@ Status key: ready (slides rendered, captions written) · planned (outline only) 
 | 2 | Mon 14 Dec | 12–18 Oct (W42, 16) | An unknown outcome is never re-sent | ready |
 | 3 | Wed 16 Dec | 19 Oct – 1 Nov (W43–44, 0) | Two quiet weeks in git, one contract on paper | ready |
 | 4 | Fri 18 Dec | 2–8 Nov (W45, 41) | Keys land, and a relay for Streamable HTTP | ready |
-| 5 | Mon 21 Dec | 9–15 Nov (W46, 99) | Deadlines, crash windows, and Phase 1 closes | planned |
+| 5 | Mon 21 Dec | 9–15 Nov (W46, 99) | A deadline must never turn a slow success into a failure | ready |
 | 6 | Wed 23 Dec | 16–22 Nov (W47, 39) | From a harness to a command: stateguard relay | planned |
 | 7 | Fri 25 Dec | 23–29 Nov (W48, 87) | Ten public servers, and ten seconds to a protected call | planned |
 | 8 | Mon 28 Dec | 30 Nov – 6 Dec (W49, 141) | A fixed protocol found two bugs; Phase 2 closes | planned |
@@ -53,7 +53,7 @@ Sources: `8518d03`, `6a61f11`, `4d2986e`, `7b88576`, `5f2ebcb`, `ccfa201`, `cbb3
 `a8ed63d`, `dcf0b0c`, `1852365`; docs/runtime/KEY_INJECTION_AND_HTTP_RELAY.md (2026-11-04);
 PHASE1_ENGINEERING_RECORD.md.
 
-## 5 · Mon 21 Dec · week of 9 November (planned)
+## 5 · Mon 21 Dec · week of 9 November · `posts/2026-12-21-deadlines-phase1/` (ready; sources in POST.md)
 Story: deadlines done right (a keyed call still running past its deadline is waited for; E1 evidence
 12/12 slow keyed successes turned into errors before D10, 0/12 after); the HTTP relay's 30 s default
 deadline; non-conformant answers (duplicate, garbage, truncated) resent only where safe, else unknown

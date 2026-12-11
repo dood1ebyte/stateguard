@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit/style.css"></head><body><div class="slide"><div class="top"><span class="brand">StateGuard</span><span>Build log · 9–15 Nov 2026</span></div><div class="main"><h2>The deadline bug</h2>
+<ul class="bullets">
+<li>A slow keyed write hit the relay's deadline<small>The server said "still running". The relay gave up and told the client it failed, while the write went on to succeed.</small></li>
+<li>Fix: while the server says the keyed call is running, wait for it</li>
+<li>Then a default: on HTTP, a recoverable call unanswered after 30 s is sent once more<small>The first attempt stays open. Only keyed calls, declared reads and calls that change nothing.</small></li>
+</ul></div><div class="foot"><span class="note">github.com/dood1ebyte/stateguard</span><span class="page">2/5</span></div></div></body></html>
