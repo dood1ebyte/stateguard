@@ -92,8 +92,10 @@ backfill. Do not repeat or reference them.
 - Each post dir has `POST.md`: Instagram caption, LinkedIn commentary, and a sources table for every claim.
 
 ## Schedule and start of publishing (engineering session, 2026-12-09)
-- Scheduled task `trig_01P61EuL45b5PXEjmA9k6bvR` fires into this chat every Monday, Wednesday and Friday
-  at 17:47 IST; the first firing was Wed 2026-12-09. Do not change it.
+- Scheduled task "StateGuard social: Mon/Wed/Fri post (Buffer)" (`trig_01Tnd59iH78ZkQCtQAwzydjH`) fires
+  into this chat every Monday, Wednesday and Friday at 17:47 IST; its first firing is Mon 2026-12-14.
+  The old task `trig_01P61EuL45b5PXEjmA9k6bvR` (into the earlier studio chat) is disabled. Do not
+  change either task.
 - The backfill starts at the first scheduled run after an account is connected (in Buffer: Mon 14 Dec 2026). Shift the
   CALENDAR slots to begin at that run, keeping the order. Until then each run only prepares content
   (render and push the next posts; nothing is published).
