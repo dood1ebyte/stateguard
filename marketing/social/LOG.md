@@ -1,9 +1,11 @@
 # Publishing log
 
-**Publisher check (2026-12-13):** Buffer tools are NOT visible in this chat. The founder connected
-Buffer on 13 Dec (Instagram "stateguard.doc"), but this session has no Buffer connector, so it cannot
-publish there. Per RUNBOOK "Publisher": the schedule needs to move to a fresh chat that loads the Buffer
-connector. Nothing was published, scheduled or uploaded. LinkedIn is not connected in Buffer or Windsor.
+**Publisher (2026-12-13):** Publishing moved to this chat on 13 Dec, and the Buffer tools are visible
+here. Buffer org "My organization" (free plan); Instagram channel "stateguard.doc" is connected and
+ready (business, automatic publishing). LinkedIn is not connected. The backfill starts with post 1 at the
+next scheduled run, Mon 14 Dec, 17:47 IST (CALENDAR.md). The two August 2026 posts on the account were
+published natively before the backfill and are not part of it. Nothing was published, scheduled or
+uploaded during setup.
 
 **Status (2026-12-11, scheduled run 17:47 IST):** Not publishing yet. Windsor shows only an existing Google Business Profile
 account; Instagram (`instagram`) and the LinkedIn company page (`linkedin_organic`) are not connected.

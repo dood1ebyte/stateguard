@@ -5,8 +5,8 @@ The founder does not take part day to day. Engineering lives on branch `claude/s
 this studio works only on branch `claude/stateguard-social`.
 
 ## Accounts and tools
-- Publishing goes through Buffer when its tools are present (see "Publisher" below), otherwise through
-  the Windsor.ai connector. Check with `get_connectors`.
+- Publishing goes through Buffer (see "Publisher" below). The Windsor.ai connector below is a fallback,
+  used only in a run where the Buffer tools are missing. Check it with `get_connectors`.
   - Instagram: connector `instagram`. Actions: `create_carousel_post` (2–10 `image_urls`, `caption` ≤ 2,200),
     `create_image_post`, `reply_to_comment`, `hide_comment`, `delete_media`.
   - LinkedIn company page: connector `linkedin_organic`. Actions: `create_multi_image_post`
@@ -15,24 +15,57 @@ this studio works only on branch `claude/stateguard-social`.
   - Re-read each action's schema with `list_actions` before its first use in a run.
   - **Never set `is_ai_generated`**: the slides are rendered text graphics.
 - Posts publish immediately (no scheduling), so publish during the scheduled run.
-- The founder must connect Instagram (Business or Creator account) and the LinkedIn company page inside
-  Windsor. Until `get_connectors` shows them, prepare content and do not publish.
+- Windsor fallback only: until `get_connectors` shows Instagram or LinkedIn connected there, do not
+  publish through Windsor.
 
-## Publisher: Buffer or Windsor.ai (engineering session, 2026-12-09)
-- At the start of each run, look for Buffer tools (ToolSearch "buffer"). **Prefer Buffer when its tools
-  are present**; otherwise use Windsor.ai as described above.
-- Buffer free plan: 3 channels, 10 queued posts per channel, automatic publishing to an Instagram
-  Business/Creator account and to a LinkedIn page or personal profile.
-  - `get_account`, then `list_channels` to find the Instagram and LinkedIn channels.
-  - `create_post` with `schedulingType: "automatic"` and `mode: "shareNow"` (or `"customScheduled"`
-    with `dueAt`). Instagram needs image assets plus `metadata.instagram.type`; LinkedIn takes images
-    or a PDF document asset. Read each tool's schema before the first use.
-  - Before publishing, check `list_posts` (sent and scheduled) for the same post, as well as LOG.md.
-  - Respect the rate-limit numbers each response returns.
-- Never use a paid feature of either service, and never upgrade or start a trial.
-- If the founder has connected Buffer but its tools are not visible in this chat, say so at the top of
-  LOG.md and notify the founder, so the schedule can be moved to a fresh chat that loads the connector.
-  (As of 2026-12-09 no Buffer tools are visible here.)
+## Publisher: Buffer (studio chat, 2026-12-13)
+Buffer is the publisher. Windsor.ai (see "Accounts and tools") is a fallback, used only in a run where
+the Buffer tools are missing (ToolSearch "buffer" finds nothing).
+
+**IDs (verified 2026-12-13; re-check with `list_channels` at the start of every run):**
+- Organization "My organization", `6b1ef4ef165f42d624e70aac`, free plan: 3 channels, 10 scheduled posts,
+  timezone Asia/Kolkata.
+- Instagram channel "stateguard.doc", channelId `6b1ef5e0ce80d47a49a22951`, type business, connected,
+  `defaultToReminders: false`.
+- LinkedIn: no channel yet. Publish on LinkedIn only once a LinkedIn channel appears in `list_channels`
+  (the founder may connect a LinkedIn page later; the free plan allows 3 channels). Then read
+  `create_post`'s schema for LinkedIn before the first use.
+- If the channel is missing, disconnected or locked, stop publishing, note it at the top of LOG.md and
+  notify the founder.
+
+**Before publishing:** `list_posts` with status sent, scheduled, sending and error, and LOG.md. If the
+post (same period/headline) is already there, do not publish it again.
+
+**Instagram publishing:**
+1. For each slide, take its raw.githubusercontent.com URL (see "Images") and check it first with
+   `curl -sI`: status 200 and `content-type: image/jpeg`.
+2. `upload_asset` with `organizationId` and `url`. If an asset comes back with status "processing", wait
+   for it with `list_assets` until it is ready.
+3. `create_post` with:
+   - `channelId` `6b1ef5e0ce80d47a49a22951`, `schedulingType: "automatic"`, `mode: "shareNow"`;
+   - `text`: the Instagram caption from the post's POST.md;
+   - `metadata.instagram`: `{type: "post", shouldShareToFeed: true}`;
+   - `assets`: every slide in order as `{image: {id, metadata: {altText}}}` (several images make a
+     carousel).
+4. `get_post` on the returned id: the status must be `sent`. Then log the Buffer post id in LOG.md.
+   If `create_post` fails or times out, never re-send blindly: check `list_posts` first (RUNBOOK
+   "Every scheduled run" step 5).
+
+**Never:**
+- set `isAiGenerated` or `firstComment` (`firstComment` is a paid feature);
+- use the `"notification"` schedulingType;
+- use any paid feature, upgrade, or trial.
+
+**Ignore Buffer's own queue slots** (Tue/Wed/Thu) and its posting goal. We publish with `shareNow`
+during our scheduled Mon/Wed/Fri runs; nothing is queued or scheduled in Buffer.
+
+**Links:** captions link to the GitHub repo, https://github.com/dood1ebyte/stateguard. Never link to
+stateguard.vercel.app: it still describes the older "self-healing contracts" product.
+
+**Earlier posts:** the account has two posts published natively on 4 Aug and 7 Aug 2026, before our
+backfill. Do not repeat or reference them.
+
+- Respect the rate-limit numbers each Buffer response returns.
 
 ## Images
 - JPEG, ≤ 8 MB, 1080×1350 (4:5). Host by committing to `claude/stateguard-social`; URL:
@@ -61,7 +94,7 @@ this studio works only on branch `claude/stateguard-social`.
 ## Schedule and start of publishing (engineering session, 2026-12-09)
 - Scheduled task `trig_01P61EuL45b5PXEjmA9k6bvR` fires into this chat every Monday, Wednesday and Friday
   at 17:47 IST; the first firing was Wed 2026-12-09. Do not change it.
-- The backfill starts at the first scheduled run after an account is connected in Windsor. Shift the
+- The backfill starts at the first scheduled run after an account is connected (in Buffer: Mon 14 Dec 2026). Shift the
   CALENDAR slots to begin at that run, keeping the order. Until then each run only prepares content
   (render and push the next posts; nothing is published).
 - If only one platform is connected, publish there and keep the other platform's version ready
