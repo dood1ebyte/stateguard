@@ -7,8 +7,9 @@ scheduled in Buffer with `customScheduled` for Mon/Wed/Fri at 20:30 IST by the S
 part 1 Mon 14 Dec, part 2 Wed 16 Dec, part 3 Fri 18 Dec (CALENDAR.md).
 
 **Moved (2026-12-14, afternoon):** the engineering session moved part 1 to Mon 14 Dec and part 2 to Wed 16
-Dec, 20:30 IST, from the founder's chat; verified here with `list_posts`. Part 3 is ready in
-`posts/2026-12-18-v2-retry-contract/`; the engineering session schedules it for Fri 18 Dec.
+Dec, 20:30 IST, from the founder's chat; verified here with `list_posts`. Part 3 (`posts/2026-12-18-v2-retry-contract/`, commit `3bce41e`)
+was scheduled for Fri 18 Dec by the engineering session and verified here with `get_post`. Next: the Sunday
+20 Dec run makes parts 4–6 for Mon 21, Wed 23 and Fri 25.
 
 **Scheduled (2026-12-14):** posts 1 and 2 were scheduled in Buffer from the founder's chat (via the
 engineering session) and verified here with `get_post`: status scheduled, captions identical to POST.md at
@@ -35,3 +36,4 @@ Google Business Profile already uses it, so publishing may be blocked once the t
 |---|---|---|---|---|---|
 | 2026-12-14 20:30 (scheduled; moved from 16 Dec on 14 Dec) | Instagram (Buffer) | post `6b1f3dd3409ff95798a1b8ca`; assets `6b1f3d1e199b1d116ca2531f`, `6b1f3d1f2fc1563b904b120b`, `6b1f3d1f2fc1563b904b120c` | Build story part 1 (5–11 Oct) | posts/2026-12-16-v2-no-guesswork | POST.md table |
 | 2026-12-16 20:30 (scheduled; moved from 18 Dec on 14 Dec) | Instagram (Buffer) | post `6b1f3debcc218f1d97da1ddc`; assets `6b1f3d20485fe0072f212543`, `6b1f3d2175ca88f1d01cf8ef`, `6b1f3d2227e599f27e684f28` | Build story part 2 (12–18 Oct) | posts/2026-12-18-v2-never-resent | POST.md table |
+| 2026-12-18 20:30 (scheduled) | Instagram (Buffer) | post `6b1fed190a021c62ff80e4c5`; assets `6b1fe81b3c13640550bd82a4`, `6b1fe81c837639eb1ffec74c`, `6b1fe81d91c80d7725b9da15` | Build story part 3 (retry contract) | posts/2026-12-18-v2-retry-contract | POST.md table |
