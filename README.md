@@ -336,16 +336,22 @@ what refuses versus warns, and the limitations are documented in
 `pydantic>=2.0,<3.0` if you install the `pydantic` extra, and `mcp>=2.0` only
 if you want to run the example MCP proxy.
 
+Until 0.2.0 is published to PyPI, install from GitHub:
+
 ```bash
-pip install "sguard[pydantic]"
+pip install "sguard[pydantic] @ git+https://github.com/dood1ebyte/stateguard"
 ```
+
+> `pip install sguard` from PyPI currently installs 0.1.0, an older release without
+> `stateguard relay`. For the relay alone, `uvx` as in [Try it in two minutes](#try-it-in-two-minutes)
+> needs no install at all.
 
 > The brackets must be quoted — on zsh and many Linux shells, an unquoted
 > `pip install sguard[pydantic]` is interpreted as a glob pattern and
 > fails with `no matches found`. The quoted form works in zsh, bash,
 > PowerShell, and `cmd.exe` alike.
 
-The core package (`pip install sguard`) has **zero runtime dependencies**.
+The core package (`sguard` without extras) has **zero runtime dependencies**.
 Pydantic is an optional extra — the only adapter that needs a dependency;
 the JSON Schema and MCP adapters use the standard library alone.
 

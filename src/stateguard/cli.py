@@ -690,7 +690,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(
         prog="stateguard",
-        description="StateGuard — runtime contract repair for AI tool outputs.",
+        description=(
+            "StateGuard — safe retries for MCP tool calls, and contract repair for AI tool outputs."
+        ),
     )
     parser.add_argument(
         "--version",
