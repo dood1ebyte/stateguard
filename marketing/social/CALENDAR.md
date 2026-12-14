@@ -10,6 +10,9 @@ After the backfill (from the week of 4 Jan): Mon and Wed are explainers (the pro
 works, what it does NOT do, how to try it), Fri is a recap of the week's real progress. A quiet week is
 said honestly, never padded.
 
+Public framing: posts 1–9 are "The StateGuard build story, part N" (RUNBOOK "Caption voice"). Week and
+date wording stays internal to this file.
+
 The sections below the table are the outlines written for Style v1 (5 slides). Their sources stay valid;
 each post is rebuilt in Style v2 (3 slides) in a new `posts/<due-date>-v2-<slug>/` dir.
 
@@ -18,8 +21,8 @@ Style v2) · planned (outline only) · published.
 
 | # | Slot (20:30 IST) | Period (ISO week, commits) | Headline | Status |
 |---|---|---|---|---|
-| 1 | Wed 16 Dec | 5–11 Oct (W41, 54) | No guesswork: fix it or flag it | ready (`posts/2026-12-16-v2-no-guesswork/`) |
-| 2 | Fri 18 Dec | 12–18 Oct (W42, 16) | An unknown outcome is never re-sent | ready (`posts/2026-12-18-v2-never-resent/`) |
+| 1 | Wed 16 Dec | 5–11 Oct (W41, 54) | Build story part 1: no guesswork, fix it or flag it | ready (`posts/2026-12-16-v2-no-guesswork/`) |
+| 2 | Fri 18 Dec | 12–18 Oct (W42, 16) | Build story part 2: an unknown outcome is never re-sent | ready (`posts/2026-12-18-v2-never-resent/`) |
 | 3 | Mon 21 Dec | 19 Oct – 1 Nov (W43–44, 0) | Two quiet weeks in git, one contract on paper | v1 draft |
 | 4 | Wed 23 Dec | 2–8 Nov (W45, 41) | Keys land, and a relay for Streamable HTTP | v1 draft |
 | 5 | Fri 25 Dec | 9–15 Nov (W46, 99) | A deadline must never turn a slow success into a failure | v1 draft |

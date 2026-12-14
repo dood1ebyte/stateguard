@@ -106,11 +106,23 @@ backfill. Do not repeat or reference them.
 ## Caption voice (founder, 2026-12-14; replaces all older caption guidance)
 - Captions are progress reports, like a short build-log blog entry, in the first person plural ("we").
   Calm, plain and specific.
-- Opening line: "Progress update: week of <date>" for build-log posts. Explainer posts open with
-  "Notes: <topic>".
+- Build-story posts (CALENDAR 1–9, the internal "backfill"):
+  - Title line "The StateGuard build story, part N". No week or date headers. Mention a month only
+    where the story needs it, never "two months ago" and the like. Never mention delay, backlog,
+    catching up, or that a post is late. "Backfill" never appears in public text.
+  - Part 1 explains the series.
+  - Each part ends with one line on how that step still shapes StateGuard today (true and sourced),
+    then "Next in the series: …".
+  - The last part closes the series ("That brings the story up to today…") and says regular progress
+    updates follow.
+  - Slides use the kicker "The build story · Part N".
+  - Length 150–280 words.
+- Regular posts after the series: "Progress update: <short topic>", posted within days of the work.
+  Explainers: "Notes: <topic>".
 - Order: what we worked on → what changed, concretely → one honest limit or open question →
-  "Next: …" → "Code and test records: link in bio." → hashtags.
-- 120–250 words. Short paragraphs. Every claim is in the post's sources table. Numbers carry their
+  "Next: …" (build story: the "still today" line, then "Next in the series: …") →
+  "Code and test records: link in bio." → hashtags.
+- 120–250 words (build story 150–280). Short paragraphs. Every claim is in the post's sources table. Numbers carry their
   evidence kind ("in our synthetic tests").
 - Never: emojis, exclamation marks, hype words (game-changer, revolutionary, insane, 10x and the like),
   slang, rhetorical-question or teaser openers, or "you won't believe"-style hooks.

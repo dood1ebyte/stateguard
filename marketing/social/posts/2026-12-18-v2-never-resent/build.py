@@ -17,7 +17,7 @@ cover = ("""
   letter-spacing:.2em; color: rgba(255,240,230,.8); text-transform:uppercase; }
 """, """
 <div class="bg"></div>
-<div class="kicker">Build log · week of 12 Oct</div>
+<div class="kicker">The build story · Part 2</div>
 <div class="echo anton e4">Sent</div><div class="echo anton e3">Sent</div><div class="echo anton e2">Sent</div><div class="echo anton e1">Sent</div>
 <div class="q anton">twice?</div>
 <div class="sub" style="top:1070px">The answer never came back.<br>Did the write run?</div>

@@ -1,6 +1,7 @@
 # Publishing log
 
-**Schedule (2026-12-14):** Style v2 slides and progress-report captions (founder). 3 posts a week,
+**Schedule (2026-12-14):** Style v2 slides and progress-report captions (founder). Posts 1–9 run as "The StateGuard build
+story, part N". 3 posts a week,
 scheduled in Buffer with `customScheduled` for Mon/Wed/Fri at 20:30 IST by the Sunday weekly run
 (task "StateGuard social: Sunday weekly prep (Buffer)", Sundays 16:13 IST). Post 1 is due Wed 16 Dec,
 post 2 Fri 18 Dec, post 3 Mon 21 Dec (CALENDAR.md).

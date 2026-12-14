@@ -28,7 +28,7 @@ cover = ("""
   letter-spacing:.2em; color: rgba(255,240,230,.8); text-transform:uppercase; }
 """, """
 <div class="bg"></div><div class="halo"></div><div class="disk"></div>
-<div class="kicker">Build log · week of 5 Oct</div>
+<div class="kicker">The build story · Part 1</div>
 <div class="word w1">NO GUESSWORK</div><div class="word w2">NO GUESSWORK</div>
 <div class="sub" style="top:1010px">When an AI agent's tool call breaks, StateGuard fixes it only when the evidence is clear.</div>
 <div class="vignette"></div>
@@ -45,13 +45,13 @@ number = ("""
 .big { position:absolute; left:64px; top:720px; font-size:300px; line-height:1;
   background: linear-gradient(180deg, #ffffff 0%, #ffd9c4 45%, #ff7a3a 100%); -webkit-background-clip:text; color:transparent;
   filter: drop-shadow(0 0 40px rgba(255,100,40,.45)); }
-.biglabel { position:absolute; left:72px; top:1050px; font-size:36px; line-height:1.3; color: rgba(244,241,238,.92); width:760px; }
+.biglabel { position:absolute; left:72px; top:1050px; font-size:36px; line-height:1.3; color: rgba(244,241,238,.92); width:900px; }
 """, """
 <div class="bg"></div>
 <div class="head anton">Looks right.<br><span class="orange">Means the<br>opposite.</span></div>
 <div class="pairs"><div class="pair">max_price <b>&rarr;</b> min_price</div><div class="pair">unlock <b>&rarr;</b> lock</div></div>
 <div class="big anton">0/152</div>
-<div class="biglabel">opposite-meaning renames let through after this week's fix</div>
+<div class="biglabel">opposite-meaning renames let through after the fix</div>
 <div class="foot">Synthetic test · not production data</div>
 """)
 door = ("""
