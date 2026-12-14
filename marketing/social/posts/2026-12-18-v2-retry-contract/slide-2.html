@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit2/base.css">
+<style>
+.bg { position:absolute; inset:0; background:
+  radial-gradient(circle at 90% 100%, rgba(255,90,30,.45) 0%, rgba(160,40,12,.25) 30%, transparent 55%),
+  radial-gradient(circle at 0% 0%, rgba(80,60,200,.16) 0%, transparent 40%), #07080d; }
+.head { position:absolute; top:200px; left:72px; font-size:120px; }
+.code { position:absolute; top:520px; left:72px; right:72px; background: rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.14); border-radius:24px; padding:30px 36px;
+  font: 500 28px/1.5 "JetBrains Mono"; color: rgba(244,241,238,.9); }
+.code .k { color:#ff8a55; }
+.code .c { color: rgba(244,241,238,.5); }
+.chips { position:absolute; top:800px; left:72px; right:72px; display:flex; flex-wrap:wrap; gap:16px;
+  font: 500 30px "JetBrains Mono"; }
+.chip { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:12px 28px; }
+.hot { border-color: rgba(255,106,43,.8); color:#ff8a55; background: rgba(255,106,43,.10); }
+.note { position:absolute; left:72px; right:72px; top:1000px; font-size:34px; line-height:1.35; color: rgba(244,241,238,.85); }
+</style></head><body><div class="slide">
+
+<div class="bg"></div>
+<div class="head anton">One key<br><span class="orange">per call.</span></div>
+<div class="code"><span class="c">// tools/call params._meta</span><br><span class="k">"io.stateguard/idempotencyKey"</span>: "…"<br><span class="c">// a resend keeps the same key</span></div>
+<div class="chips"><span class="chip">executed</span><span class="chip">replayed</span><span class="chip hot">in_doubt</span><span class="chip">rejected_mismatch</span></div>
+<div class="note">An in_doubt call is never run again automatically.</div>
+<div class="foot">github.com/dood1ebyte/stateguard</div>
+
+<div class="logo"><svg viewBox="0 0 100 100"><defs><linearGradient id="bar" x1="0" x2="1">
+<stop offset="0" stop-color="#47d6c4"/><stop offset="1" stop-color="#8b7cf6"/></linearGradient></defs>
+<path d="M70.5,29.4 A32,32 0 1,0 70.5,70.6" fill="none" stroke="#f4f1ee" stroke-width="15" stroke-linecap="round"/>
+<rect x="50" y="43" width="42" height="14" rx="7" fill="url(#bar)"/></svg><span>StateGuard</span></div>
+<div class="tag">Swipe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<path d="M6 6 L18 18 M18 8 L18 18 L8 18"/></svg></div>
+<div class="grain"></div></div></body></html>

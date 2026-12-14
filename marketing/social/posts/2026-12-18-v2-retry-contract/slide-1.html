@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit2/base.css">
+<style>
+.bg { position:absolute; inset:0; background:
+  radial-gradient(ellipse 60% 45% at 50% 44%, rgba(255,106,43,.50) 0%, rgba(170,45,14,.25) 45%, rgba(0,0,0,0) 75%), #07080d; }
+.shield { position:absolute; left:390px; top:300px; width:300px; height:360px; }
+.kicker { position:absolute; top:230px; left:0; right:0; text-align:center; font: 500 24px "JetBrains Mono";
+  letter-spacing:.2em; color: rgba(255,240,230,.8); text-transform:uppercase; }
+.h { position:absolute; left:0; right:0; top:740px; text-align:center; font-size:140px; }
+</style></head><body><div class="slide">
+
+<div class="bg"></div>
+<div class="kicker">The build story · Part 3</div>
+<svg class="shield" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4ec"/><stop offset="1" stop-color="#ffb27a"/></linearGradient>
+    <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <path d="M150 20 L270 65 L270 170 C270 250 215 310 150 340 C85 310 30 250 30 170 L30 65 Z" fill="none" stroke="url(#sg)" stroke-width="14" stroke-linejoin="round" filter="url(#gl)"/>
+  <circle cx="150" cy="160" r="34" fill="none" stroke="#ff6a2b" stroke-width="12"/>
+  <path d="M150 194 L150 262 M150 232 L178 232 M150 252 L170 252" stroke="#ff6a2b" stroke-width="12" stroke-linecap="round" fill="none"/>
+</svg>
+<div class="h anton">Same key.<br><span class="orange">Same answer.</span></div>
+<div class="sub" style="top:1060px">A contract that lets a server spot a repeat.</div>
+<div class="vignette"></div>
+
+<div class="logo"><svg viewBox="0 0 100 100"><defs><linearGradient id="bar" x1="0" x2="1">
+<stop offset="0" stop-color="#47d6c4"/><stop offset="1" stop-color="#8b7cf6"/></linearGradient></defs>
+<path d="M70.5,29.4 A32,32 0 1,0 70.5,70.6" fill="none" stroke="#f4f1ee" stroke-width="15" stroke-linecap="round"/>
+<rect x="50" y="43" width="42" height="14" rx="7" fill="url(#bar)"/></svg><span>StateGuard</span></div>
+<div class="tag">Swipe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<path d="M6 6 L18 18 M18 8 L18 18 L8 18"/></svg></div>
+<div class="grain"></div></div></body></html>

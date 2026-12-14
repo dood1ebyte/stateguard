@@ -6,7 +6,7 @@ branch `claude/serene-bohr-o28snr`), in order, in Style v2 with captions in the 
 counts are `git log` on that branch by author date, merges included. Weeks that finish during the
 backfill (W50 7–13 Dec, W51, W52 …) are appended in order.
 
-After the backfill (from the week of 4 Jan): Mon and Wed are explainers (the problem, how StateGuard
+After the backfill (from Mon 4 Jan): Mon and Wed are explainers (the problem, how StateGuard
 works, what it does NOT do, how to try it), Fri is a recap of the week's real progress. A quiet week is
 said honestly, never padded.
 
@@ -21,39 +21,39 @@ Style v2) · planned (outline only) · published.
 
 | # | Slot (20:30 IST) | Period (ISO week, commits) | Headline | Status |
 |---|---|---|---|---|
-| 1 | Wed 16 Dec | 5–11 Oct (W41, 54) | Build story part 1: no guesswork, fix it or flag it | scheduled `6b1f3dd3409ff95798a1b8ca` (`posts/2026-12-16-v2-no-guesswork/`) |
-| 2 | Fri 18 Dec | 12–18 Oct (W42, 16) | Build story part 2: an unknown outcome is never re-sent | scheduled `6b1f3debcc218f1d97da1ddc` (`posts/2026-12-18-v2-never-resent/`) |
-| 3 | Mon 21 Dec | 19 Oct – 1 Nov (W43–44, 0) | Two quiet weeks in git, one contract on paper | v1 draft |
-| 4 | Wed 23 Dec | 2–8 Nov (W45, 41) | Keys land, and a relay for Streamable HTTP | v1 draft |
-| 5 | Fri 25 Dec | 9–15 Nov (W46, 99) | A deadline must never turn a slow success into a failure | v1 draft |
-| 6 | Mon 28 Dec | 16–22 Nov (W47, 39) | From a harness to a command: stateguard relay | planned |
-| 7 | Wed 30 Dec | 23–29 Nov (W48, 87) | Ten public servers, and ten seconds to a protected call | planned |
-| 8 | Fri 1 Jan | 30 Nov – 6 Dec (W49, 141) | A fixed protocol found two bugs; Phase 2 closes | planned |
-| 9 | Mon 4 Jan | 7–13 Dec (W50) | next complete week, if it has real progress | to write |
+| 1 | Mon 14 Dec | 5–11 Oct (W41, 54) | Build story part 1: no guesswork, fix it or flag it | scheduled `6b1f3dd3409ff95798a1b8ca` (`posts/2026-12-16-v2-no-guesswork/`) |
+| 2 | Wed 16 Dec | 12–18 Oct (W42, 16) | Build story part 2: an unknown outcome is never re-sent | scheduled `6b1f3debcc218f1d97da1ddc` (`posts/2026-12-18-v2-never-resent/`) |
+| 3 | Fri 18 Dec | 19 Oct – 1 Nov (W43–44, 0) | Build story part 3: the contract for safe retries | ready (`posts/2026-12-18-v2-retry-contract/`), scheduling by engineering session |
+| 4 | Mon 21 Dec | 2–8 Nov (W45, 41) | Keys land, and a relay for Streamable HTTP | v1 draft |
+| 5 | Wed 23 Dec | 9–15 Nov (W46, 99) | A deadline must never turn a slow success into a failure | v1 draft |
+| 6 | Fri 25 Dec | 16–22 Nov (W47, 39) | From a harness to a command: stateguard relay | planned |
+| 7 | Mon 28 Dec | 23–29 Nov (W48, 87) | Ten public servers, and ten seconds to a protected call | planned |
+| 8 | Wed 30 Dec | 30 Nov – 6 Dec (W49, 141) | A fixed protocol found two bugs; Phase 2 closes | planned |
+| 9 | Fri 1 Jan | 7–13 Dec (W50) | next complete week, if it has real progress | to write |
 
 ---
 
-## 1 · Wed 16 Dec · week of 5 October · `posts/2026-12-11-opposite-renames/`
+## 1 · Mon 14 Dec · week of 5 October · `posts/2026-12-11-opposite-renames/`
 Slides: cover · code (a repair with its evidence) · bullets (opposite-name renames) · number 0/152 ·
 bullets (the relay: fail open, declared effects, retry only declared-safe, result integrity, $ref bound).
 Sources: `655de5d`, `d42e1e5`, `2bebd39`, `dc67d52`, `384fe2a`, `ad6f041`, `88a5afa`, `b221a53`,
 `e2b1ae6`; docs/runtime/TASKMAP.md M1, M2; README "Tool-call repair". Full table in POST.md.
 
-## 2 · Fri 18 Dec · week of 12 October · `posts/2026-12-14-unknown-is-never-resent/`
+## 2 · Wed 16 Dec · week of 12 October · `posts/2026-12-14-unknown-is-never-resent/`
 Slides: cover · diagram (lost answer → outcome unknown → no resend; later rule for reads/keyed writes) ·
 bullets (what is still retried; auth never) · bullets (first real capture on the git reference server,
 tools/list-before-initialize bug, fix) · code (number masking).
 Sources: `669e5d6`, `a253fe9`, `00b0581`, `76208b3`, `0aaa3ec`; TASKMAP "Capture 1a findings";
 AUTONOMOUS_RIFR_ENGINEERING.md §4; README. Also in the week, not used: `ec339ab` second ecosystem testbed.
 
-## 3 · Mon 21 Dec · 19 Oct – 1 Nov · `posts/2026-12-16-idempotency-contract/`
+## 3 · Fri 18 Dec · 19 Oct – 1 Nov · `posts/2026-12-16-idempotency-contract/`
 Slides: cover (0 commits; written 25–26 Oct, committed 2 Nov) · bullets (the wall) · code (wire contract
 in _meta) · table (outcomes) · bullets (built, and limits).
 Sources: docs/runtime/AUTONOMOUS_RIFR_ENGINEERING.md (2026-10-25), SERVER_IDEMPOTENCY_CONTRACT.md
 (2026-10-25), TYPESCRIPT_IDEMPOTENCY_ADAPTER.md (2026-10-26), first committed in `8518d03` (2026-11-02);
 README "What it does not do". Do not use the doc's RIFR/upper-bound percentages (sub-1% rule).
 
-## 4 · Wed 23 Dec · week of 2 November · `posts/2026-12-18-keys-and-http/` (ready; sources in POST.md)
+## 4 · Mon 21 Dec · week of 2 November · `posts/2026-12-18-keys-and-http/` (ready; sources in POST.md)
 Story: the contract lands in git; `--keys`-style key injection for Python servers; a Streamable HTTP relay
 with call deadlines and per-invocation records; Phase 1 starts (5 Nov); the stale pooled connection race
 found and fixed (S1); retrying a server's internal error (-32603) only where repeating is safe.
@@ -63,7 +63,7 @@ Sources: `8518d03`, `6a61f11`, `4d2986e`, `7b88576`, `5f2ebcb`, `ccfa201`, `cbb3
 `a8ed63d`, `dcf0b0c`, `1852365`; docs/runtime/KEY_INJECTION_AND_HTTP_RELAY.md (2026-11-04);
 PHASE1_ENGINEERING_RECORD.md.
 
-## 5 · Fri 25 Dec · week of 9 November · `posts/2026-12-21-deadlines-phase1/` (ready; sources in POST.md)
+## 5 · Wed 23 Dec · week of 9 November · `posts/2026-12-21-deadlines-phase1/` (ready; sources in POST.md)
 Story: deadlines done right (a keyed call still running past its deadline is waited for; E1 evidence
 12/12 slow keyed successes turned into errors before D10, 0/12 after); the HTTP relay's 30 s default
 deadline; non-conformant answers (duplicate, garbage, truncated) resent only where safe, else unknown
@@ -74,7 +74,7 @@ Sources: `68b5594`, `18395e8`, `4c2256d`, `c766553`, `279c2a1`, `fccee7c`, `e0a0
 `6e0cc36`; docs/runtime/PHASE1_COMPLETION_REPORT.md §1 (synthetic, pinned servers);
 PHASE1_METRICS.md.
 
-## 6 · Mon 28 Dec · week of 16 November (planned)
+## 6 · Fri 25 Dec · week of 16 November (planned)
 Story: Phase 2 plan approved; relays become package commands (`stateguard relay stdio|http`);
 `--keys auto` (keys Python servers and Node servers on TypeScript SDK 1.x with no code change);
 `stateguard capture` and `stateguard report`; regression batches through the packaged commands match the
@@ -84,7 +84,7 @@ bullets (capture/report: masked by default).
 Sources: `eb8da57`, `0e606f3`, `def9cc6`, `e719769`, `d568dd1`, `ddf8b9c`, `7edf71c`, `b291562`;
 PHASE2_COMPLETION_REPORT.md §1; KEY_INJECTION_AND_HTTP_RELAY.md.
 
-## 7 · Wed 30 Dec · week of 23 November (planned)
+## 7 · Mon 28 Dec · week of 23 November (planned)
 Story: cooperating servers that commit the effect and its key record in one transaction; compatibility
 matrix: 0 unsafe outcomes in 315 rows on 10 public MCP servers; `stateguard trial` and `stateguard
 doctor`; about 10 s from a clean environment to the first protected call; the SDK v2 finding (Node
@@ -93,7 +93,7 @@ not published.
 Sources: `a9d1c7a`, `78e7b94`, `09eeee0`, docs/runtime/COMPATIBILITY_MATRIX.md, `c504e38`, `d49df75`,
 `5164bac`, `3a01d27`, `e76475c`, `d2801cd`, `1138033`; PHASE2_COMPLETION_REPORT.md §1–2.
 
-## 8 · Fri 1 Jan · week of 30 November (planned)
+## 8 · Wed 30 Dec · week of 30 November (planned)
 Story: a fixed statistical protocol committed before any run (S6); it found two false failures and they
 were fixed (`44b9e54`, `154bec3`); on the fixed code, 0 safety violations in 27 StateGuard runs against
 292 for a raw client at the same injected fault rates; Phase 2 complete; a README correction: StateGuard
