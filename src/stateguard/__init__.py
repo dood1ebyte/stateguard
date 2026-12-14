@@ -1,5 +1,5 @@
 """
-StateGuard — Runtime contract reliability SDK for AI system components.
+StateGuard — safe retries for MCP tool calls, and contract repair for AI tool outputs.
 
 Quickstart::
 
