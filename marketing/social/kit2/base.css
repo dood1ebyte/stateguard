@@ -1,0 +1,20 @@
+@font-face { font-family: "Anton"; src: url("fonts/Anton-Regular.ttf"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; background: #07080d; }
+.slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; color: #f4f1ee;
+  font-family: "Inter Display", "Inter", sans-serif; background: #07080d; }
+.layer { position: absolute; inset: 0; }
+.grain { position: absolute; inset: 0; opacity: .07; mix-blend-mode: soft-light; pointer-events: none; background: url("grain.png"); }
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%); }
+.logo { position: absolute; top: 64px; left: 72px; display: flex; align-items: center; gap: 16px; z-index: 5; }
+.logo svg { width: 64px; height: 64px; }
+.logo span { font-weight: 600; font-size: 30px; letter-spacing: -.01em; }
+.tag { position: absolute; top: 80px; right: 72px; z-index: 5; font: 500 22px "JetBrains Mono", monospace;
+  letter-spacing: .12em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; }
+.tag svg { width: 30px; height: 30px; }
+.foot { position: absolute; left: 72px; right: 72px; bottom: 64px; z-index: 5; text-align: center;
+  font: 400 21px "JetBrains Mono", monospace; letter-spacing: .08em; color: rgba(244,241,238,.62); text-transform: uppercase; }
+.sub { position: absolute; left: 110px; right: 110px; z-index: 5; text-align: center; font-size: 38px; line-height: 1.32;
+  font-weight: 400; color: rgba(244,241,238,.92); }
+.anton { font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; line-height: .98; letter-spacing: .005em; }
+.orange { color: #ff6a2b; }
