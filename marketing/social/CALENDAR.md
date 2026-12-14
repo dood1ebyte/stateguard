@@ -21,8 +21,8 @@ Style v2) · planned (outline only) · published.
 
 | # | Slot (20:30 IST) | Period (ISO week, commits) | Headline | Status |
 |---|---|---|---|---|
-| 1 | Wed 16 Dec | 5–11 Oct (W41, 54) | Build story part 1: no guesswork, fix it or flag it | ready (`posts/2026-12-16-v2-no-guesswork/`) |
-| 2 | Fri 18 Dec | 12–18 Oct (W42, 16) | Build story part 2: an unknown outcome is never re-sent | ready (`posts/2026-12-18-v2-never-resent/`) |
+| 1 | Wed 16 Dec | 5–11 Oct (W41, 54) | Build story part 1: no guesswork, fix it or flag it | scheduled `6b1f3dd3409ff95798a1b8ca` (`posts/2026-12-16-v2-no-guesswork/`) |
+| 2 | Fri 18 Dec | 12–18 Oct (W42, 16) | Build story part 2: an unknown outcome is never re-sent | scheduled `6b1f3debcc218f1d97da1ddc` (`posts/2026-12-18-v2-never-resent/`) |
 | 3 | Mon 21 Dec | 19 Oct – 1 Nov (W43–44, 0) | Two quiet weeks in git, one contract on paper | v1 draft |
 | 4 | Wed 23 Dec | 2–8 Nov (W45, 41) | Keys land, and a relay for Streamable HTTP | v1 draft |
 | 5 | Fri 25 Dec | 9–15 Nov (W46, 99) | A deadline must never turn a slow success into a failure | v1 draft |

@@ -6,13 +6,10 @@ scheduled in Buffer with `customScheduled` for Mon/Wed/Fri at 20:30 IST by the S
 (task "StateGuard social: Sunday weekly prep (Buffer)", Sundays 16:13 IST). Post 1 is due Wed 16 Dec,
 post 2 Fri 18 Dec, post 3 Mon 21 Dec (CALENDAR.md).
 
-**Pending (2026-12-14):** posts 1 and 2 are rendered, pushed and uploaded to Buffer as assets, but NOT
-yet scheduled: the create_post call for post 1 was interrupted by the user, so scheduling waits for the
-user's confirmation. Buffer asset ids: post 1 `6b1f3a5e936793d3fd2aa371`, `6b1f3a5f8181bcd746190a0d`,
-`6b1f3a5f75ca88f1d01cf718`; post 2 `6b1f3a60485fe0072f212374`, `6b1f3a61ee74fb26b3c23faf`,
-`6b1f3a622fc1563b904b102e`. Post 1 slides 1–2 and post 2 slide 1 changed after that upload (build-story
-kickers), so those three must be uploaded again before scheduling. The weekly task's stored prompt still describes the old shareNow run;
-updating it also waits for the user.
+**Scheduled (2026-12-14):** posts 1 and 2 were scheduled in Buffer from the founder's chat (via the
+engineering session) and verified here with `get_post`: status scheduled, captions identical to POST.md at
+`d60c1d5`. Earlier uploads `6b1f3a5e…`–`6b1f3a62…` are unused. The Sunday task's prompt is left as it is
+while the founder decides.
 
 **Publisher (2026-12-13):** Publishing moved to this chat on 13 Dec, and the Buffer tools are visible
 here. Buffer org "My organization" (free plan); Instagram channel "stateguard.doc" is connected and
@@ -32,3 +29,5 @@ Google Business Profile already uses it, so publishing may be blocked once the t
 
 | Date (IST) | Platform | Media id / URL | Period covered | Post dir | Sources |
 |---|---|---|---|---|---|
+| 2026-12-16 20:30 (scheduled) | Instagram (Buffer) | post `6b1f3dd3409ff95798a1b8ca`; assets `6b1f3d1e199b1d116ca2531f`, `6b1f3d1f2fc1563b904b120b`, `6b1f3d1f2fc1563b904b120c` | Build story part 1 (5–11 Oct) | posts/2026-12-16-v2-no-guesswork | POST.md table |
+| 2026-12-18 20:30 (scheduled) | Instagram (Buffer) | post `6b1f3debcc218f1d97da1ddc`; assets `6b1f3d20485fe0072f212543`, `6b1f3d2175ca88f1d01cf8ef`, `6b1f3d2227e599f27e684f28` | Build story part 2 (12–18 Oct) | posts/2026-12-18-v2-never-resent | POST.md table |
