@@ -1,5 +1,17 @@
 # Publishing log
 
+**Schedule (2026-12-14):** Style v2 slides and progress-report captions (founder). 3 posts a week,
+scheduled in Buffer with `customScheduled` for Mon/Wed/Fri at 20:30 IST by the Sunday weekly run
+(task "StateGuard social: Sunday weekly prep (Buffer)", Sundays 16:13 IST). Post 1 is due Wed 16 Dec,
+post 2 Fri 18 Dec, post 3 Mon 21 Dec (CALENDAR.md).
+
+**Pending (2026-12-14):** posts 1 and 2 are rendered, pushed and uploaded to Buffer as assets, but NOT
+yet scheduled: the create_post call for post 1 was interrupted by the user, so scheduling waits for the
+user's confirmation. Buffer asset ids: post 1 `6b1f3a5e936793d3fd2aa371`, `6b1f3a5f8181bcd746190a0d`,
+`6b1f3a5f75ca88f1d01cf718`; post 2 `6b1f3a60485fe0072f212374`, `6b1f3a61ee74fb26b3c23faf`,
+`6b1f3a622fc1563b904b102e`. The weekly task's stored prompt still describes the old shareNow run;
+updating it also waits for the user.
+
 **Publisher (2026-12-13):** Publishing moved to this chat on 13 Dec, and the Buffer tools are visible
 here. Buffer org "My organization" (free plan); Instagram channel "stateguard.doc" is connected and
 ready (business, automatic publishing). LinkedIn is not connected. The backfill starts with post 1 at the

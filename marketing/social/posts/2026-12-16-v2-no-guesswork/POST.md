@@ -5,13 +5,33 @@ Period covered: 2026-10-05 to 2026-10-11 (ISO week 41). Replaces the Style v1 dr
 
 ## Instagram caption
 
-AI agents break things quietly. A field gets renamed, max_price turns into min_price, and the call still goes through.
+Progress update: week of 5 October
 
-Build log, week of 5 Oct: StateGuard learned to fix a broken tool call only when the evidence is clear, and to flag everything else. In our synthetic tests, 0 of 152 opposite-meaning renames got through.
+This week we worked on a common way AI agents fail: the model sends a tool call whose arguments don't match the tool's schema, such as a renamed field or a number sent as text. StateGuard now repairs these calls at the MCP boundary and records the evidence for every decision. When the evidence isn't clear, it flags the call instead of guessing.
 
-Building in public. Code: link in bio.
+The hardest case was a rename that looks right but means the opposite: max_price becoming min_price, or unlock becoming lock. A similarity score can't tell these apart from typos, so we added a rule that treats them as contradictions, and a contradiction is always flagged, never repaired. In our synthetic tests, 0 of 152 of these renames got through. Pairs the rule doesn't cover can still slip past, and that limit is written down in the test records.
 
-#buildinpublic #aiagents #opensource #devtools #startup
+We also started the relay that sits between an agent and its tools. It fails open, treats tool annotations as hints, and only retries calls the operator has declared safe to repeat.
+
+Next: what to do when a tool's answer never comes back.
+
+Code and test records: link in bio.
+
+#buildinpublic #opensource #aiagents #devtools #mcp
+
+## LinkedIn commentary (once LinkedIn is connected)
+
+Progress update: week of 5 October
+
+This week we worked on a common way AI agents fail: a tool call whose arguments don't match the tool's schema, such as a renamed field or a number sent as text. StateGuard now repairs these calls at the MCP boundary and records the evidence for every decision. When the evidence isn't clear, it flags the call instead of guessing.
+
+The hardest case was a rename that looks right but means the opposite: max_price becoming min_price, or unlock becoming lock. A similarity score can't separate these from typos, so a rule now treats them as contradictions, and a contradiction is always flagged, never repaired. In our synthetic tests, 0 of 152 of these renames got through. Pairs the rule doesn't cover can still slip past; that limit is in the test records.
+
+We also started the relay between an agent and its tools. It fails open, treats tool annotations as hints, and retries only calls the operator has declared safe to repeat.
+
+Next: what to do when a tool's answer never comes back. Code and test records: github.com/dood1ebyte/stateguard
+
+#MCP #AIAgents #OpenSource
 
 ## Alt text
 
@@ -27,3 +47,7 @@ Building in public. Code: link in bio.
 | Fix only when the evidence is decisive, otherwise escalate (flag) | `655de5d`, `d42e1e5`, README "Tool-call repair" |
 | unlock→lock; contradiction turns a repair into an escalation | `dc67d52` |
 | 0 of 152 opposite-meaning renames forwarded, synthetic probe | docs/runtime/TASKMAP.md "M1" (synthetic, VERIFIED) |
+| Schema mismatches: renamed field, number sent as a string; repair at the MCP boundary with evidence | `655de5d`, `d42e1e5`, README "Tool-call repair" |
+| Limit: pairs outside the rule can slip past (hold-out found 4, then covered); written in the records | docs/runtime/TASKMAP.md "M1" |
+| Relay fails open | `384fe2a`, TASKMAP M2 |
+| Annotations as hints; retry only declared-safe | `ad6f041`, `88a5afa` |
