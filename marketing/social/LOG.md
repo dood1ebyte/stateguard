@@ -10,7 +10,8 @@ post 2 Fri 18 Dec, post 3 Mon 21 Dec (CALENDAR.md).
 yet scheduled: the create_post call for post 1 was interrupted by the user, so scheduling waits for the
 user's confirmation. Buffer asset ids: post 1 `6b1f3a5e936793d3fd2aa371`, `6b1f3a5f8181bcd746190a0d`,
 `6b1f3a5f75ca88f1d01cf718`; post 2 `6b1f3a60485fe0072f212374`, `6b1f3a61ee74fb26b3c23faf`,
-`6b1f3a622fc1563b904b102e`. The weekly task's stored prompt still describes the old shareNow run;
+`6b1f3a622fc1563b904b102e`. Post 1 slides 1–2 and post 2 slide 1 changed after that upload (build-story
+kickers), so those three must be uploaded again before scheduling. The weekly task's stored prompt still describes the old shareNow run;
 updating it also waits for the user.
 
 **Publisher (2026-12-13):** Publishing moved to this chat on 13 Dec, and the Buffer tools are visible
