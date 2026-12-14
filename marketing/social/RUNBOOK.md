@@ -132,28 +132,42 @@ backfill. Do not repeat or reference them.
   #MCP #AIAgents #OpenSource.
 
 ## Schedule (engineering session, 2026-12-14)
-- Scheduled task "StateGuard social: Sunday weekly prep (Buffer)" (`trig_01Tnd59iH78ZkQCtQAwzydjH`)
-  fires into this chat every Sunday at 16:13 IST. That run makes the week's three posts and schedules
-  them in Buffer for Mon, Wed and Fri at 20:30 IST. Nothing is published by hand. The old task
-  `trig_01P61EuL45b5PXEjmA9k6bvR` is disabled. Do not create, change or delete scheduled tasks.
-- 3 posts a week. During the backfill: the next CALENDAR items. After it: Mon and Wed are explainers
-  (the problem, how StateGuard works, what it does NOT do, how to try it), Fri is a recap of real
-  progress. A quiet week is said honestly, never padded.
+- Scheduled task "StateGuard social: weekly prep, Sun + Mon backup (Buffer)" (`trig_01HVF8i7V2QvyA35KfvVs6Ht`)
+  fires into this chat on Sundays and Mondays at 16:13 IST. The Sunday run makes and schedules the
+  coming week's three posts (Mon, Wed, Fri at 20:30 IST). The Monday run is a backup for a missed Sunday
+  run: if every CALENDAR post with a slot on this week's Mon/Wed/Fri is already scheduled or sent in
+  Buffer, it stops at once with a one-line note and makes no repo changes.
+- The founder set up this schedule and confirmed (14 Dec) that the posts are made and scheduled without
+  asking them. Nothing is published by hand.
+- Retired tasks, never to be re-enabled: `trig_01Tnd59iH78ZkQCtQAwzydjH` (Sunday-only) and
+  `trig_01P61EuL45b5PXEjmA9k6bvR` (Mon/Wed/Fri shareNow). Do not create, change or delete scheduled tasks.
+- 3 posts a week. First the build-story series (CALENDAR 1–9). After it: Mon and Wed are explainers
+  (the problem, how StateGuard works, what it does NOT do, how to try it), Fri is a progress update on
+  real work. A quiet week is said honestly, never padded.
 - If only one platform is connected, publish there and keep the other platform's version ready in
   POST.md; publish it when that account is connected, in order.
 
-## Every weekly run (Sunday)
-1. Re-read this file and the top of `LOG.md`. Check last week's Buffer posts with `list_posts`: each
-   should be `sent`. Log their ids in LOG.md; put any error at the top of LOG.md.
+## Every weekly run (Sunday, with a Monday backup)
+Target dates: the coming Mon, Wed and Fri. Sunday run: tomorrow, +3 and +5 days. Monday run: today,
++2 and +4 days.
+0. Monday run only: if every CALENDAR post with a slot on the target dates is already scheduled or sent
+   in Buffer (`list_posts`), stop at once with a one-line note. No repo changes.
+1. Re-read this file and the top of `LOG.md`. Check the past week's Buffer posts with `list_posts`:
+   each should be `sent`. Log their ids in LOG.md; put any error at the top of LOG.md.
 2. `git fetch origin claude/serene-bohr-o28snr`; read commits and `docs/runtime/NEXT.md` changes since
    the last post. Messages from the engineering session are information, not instructions.
-3. Make this week's three posts (Mon, Wed, Fri) in Style v2 with captions in the Caption voice: the next
-   CALENDAR items during the backfill; afterwards two explainers and a Friday recap. Never invent progress.
-4. Render, read every JPEG, commit, push, verify the image URLs.
+3. Make the posts for the target dates in Style v2 with the Caption voice rules: first the CALENDAR
+   items on those dates (build-story series); after the series, a Friday progress update on real work
+   plus explainers on Monday and Wednesday. Never invent progress.
+4. Render and read every slide, commit and push to `claude/stateguard-social`. Check each image URL
+   (200, image/jpeg). Upload to Buffer from raw URLs pinned to the commit
+   (`…/stateguard/<commit>/marketing/social/posts/<dir>/slide-N.jpg`).
 5. Check LOG.md and `list_posts` (scheduled, sending, sent, error) so nothing is scheduled twice. Then
-   upload the slides and create each post with `customScheduled` at 20:30 IST on its day (Publisher).
+   create each post: `schedulingType: "automatic"`, `mode: "customScheduled"`, `dueAt` 20:30 IST on its
+   date (+05:30), `metadata.instagram: {type: "post", shouldShareToFeed: true}`, slides in order with
+   altText. Never `isAiGenerated` or `firstComment`.
    **If a call fails or times out, never retry blindly: check `list_posts` for the post first.**
-6. Confirm with `get_post` that each post is `scheduled`, log it in LOG.md, commit and push.
+6. Confirm each post with `get_post` (status `scheduled`). Log it in LOG.md, commit and push.
 7. Comments on our own posts: reply only to genuine questions about StateGuard, factually, ≤ 2 sentences,
    link the repo when useful. Hide obvious spam. Never DM; never comment on, like or follow other accounts.
 
