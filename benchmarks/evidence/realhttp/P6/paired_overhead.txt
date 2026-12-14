@@ -1,0 +1,9 @@
+everything read   sg                 pairs 20  unpaired 0  mean_s 0.023  ci95_s [-0.005, 0.051]  median_s 0.013  raw_mean_s 0.732
+notes      read   sg                 pairs 20  unpaired 0  mean_s 0.012  ci95_s [-0.037, 0.06]  median_s 0.018  raw_mean_s 0.759
+notes      read   sg_keyed_default   pairs 20  unpaired 0  mean_s 0.046  ci95_s [-0.023, 0.116]  median_s 0.045  raw_mean_s 0.759
+notes      write  sg                 pairs 20  unpaired 0  mean_s -0.018  ci95_s [-0.071, 0.035]  median_s -0.011  raw_mean_s 0.809
+notes      write  sg_keyed_default   pairs 20  unpaired 0  mean_s 0.005  ci95_s [-0.046, 0.056]  median_s 0.009  raw_mean_s 0.809
+tsnotes    read   sg                 pairs 20  unpaired 0  mean_s 0.042  ci95_s [0.008, 0.076]  median_s 0.047  raw_mean_s 0.725
+tsnotes    read   sg_keyed_default   pairs 20  unpaired 0  mean_s 0.041  ci95_s [0.004, 0.079]  median_s 0.053  raw_mean_s 0.725
+tsnotes    write  sg                 pairs 20  unpaired 0  mean_s 0.02  ci95_s [-0.035, 0.076]  median_s 0.044  raw_mean_s 0.742
+tsnotes    write  sg_keyed_default   pairs 20  unpaired 0  mean_s 0.026  ci95_s [-0.027, 0.08]  median_s 0.039  raw_mean_s 0.742

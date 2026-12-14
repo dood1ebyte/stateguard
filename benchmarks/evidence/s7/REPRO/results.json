@@ -1,0 +1,87 @@
+{
+ "schema": "stateguard.s7.repro/1",
+ "wait_s": 10.0,
+ "results": [
+  {
+   "case": "R1",
+   "config": "raw",
+   "answers": {
+    "id 1 (cancelled)": "result 'numeric'",
+    "id \"1\" (not cancelled)": "no answer"
+   },
+   "seconds": 11.02,
+   "relay_events": []
+  },
+  {
+   "case": "R1",
+   "config": "stateguard",
+   "answers": {
+    "id 1 (cancelled)": "result 'numeric'",
+    "id \"1\" (not cancelled)": "result 'string'"
+   },
+   "seconds": 4.55,
+   "relay_events": [
+    "call",
+    "invocation",
+    "invocation_open",
+    "relay_started",
+    "retry_decision",
+    "tools_synced"
+   ]
+  },
+  {
+   "case": "R2",
+   "config": "raw",
+   "answers": {
+    "id 10": "no answer"
+   },
+   "seconds": 0.02,
+   "relay_events": []
+  },
+  {
+   "case": "R2",
+   "config": "stateguard",
+   "answers": {
+    "id 10": "error -32000 (unknown)"
+   },
+   "seconds": 0.12,
+   "relay_events": [
+    "call",
+    "invocation",
+    "invocation_open",
+    "outcome_unknown",
+    "reinitialized",
+    "relay_started",
+    "reread_sent",
+    "retry_decision",
+    "server_lost",
+    "server_restarted",
+    "tools_synced"
+   ]
+  },
+  {
+   "case": "R3",
+   "config": "raw",
+   "answers": {
+    "id 20 (params not an object)": "no answer"
+   },
+   "seconds": 10.56,
+   "relay_events": []
+  },
+  {
+   "case": "R3",
+   "config": "stateguard",
+   "answers": {
+    "id 20 (params not an object)": "no answer"
+   },
+   "seconds": 0.62,
+   "relay_events": [
+    "invocation",
+    "invocation_open",
+    "relay_started",
+    "server_lost",
+    "tools_synced"
+   ]
+  }
+ ]
+}

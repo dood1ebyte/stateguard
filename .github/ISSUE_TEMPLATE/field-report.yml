@@ -1,0 +1,50 @@
+name: Field report
+description: You tried StateGuard (or decided not to). Tell us what happened.
+title: "Field report: "
+labels: ["field-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Reports that StateGuard did not help are as useful as reports that it did.
+        Please do not paste secrets. A `stateguard report` bundle is masked by default.
+  - type: input
+    id: server
+    attributes:
+      label: Which MCP server did you wrap?
+      placeholder: "e.g. @modelcontextprotocol/server-filesystem 2.4.0, or our own Python server"
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Which client or framework?
+      options: [Claude Desktop, Claude Code, Cursor, CrewAI, LangGraph / LangChain, OpenAI Agents SDK, Vercel AI SDK, Our own client, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did you run it?
+      options: [Shadow Mode only, Auto Mode, Auto Mode with --keys auto, stateguard trial, I did not get it running]
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What did StateGuard see or do?
+      description: "`stateguard incidence audit.jsonl` output is ideal."
+  - type: textarea
+    id: friction
+    attributes:
+      label: What was confusing, missing or wrong?
+  - type: dropdown
+    id: keep
+    attributes:
+      label: Will you keep it running?
+      options: [Yes, Maybe, No]
+  - type: input
+    id: contact
+    attributes:
+      label: Can we follow up? (optional)
+      description: "Leave a way to reach you only if you want us to."

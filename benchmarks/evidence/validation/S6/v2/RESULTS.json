@@ -1,0 +1,2059 @@
+{
+ "schema": "stateguard.s6/1",
+ "plan": "PLAN.md",
+ "results": [
+  {
+   "index": 1,
+   "q": 0.05,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "sqlite",
+   "config": "stateguard",
+   "units": 100,
+   "name": "01_q05_W1_sqlite_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 45,
+   "unresolved": 44,
+   "failed_resolved": 1,
+   "unknown": 39,
+   "residual_rate": 0.0375,
+   "wilson95": [
+    0.028142866111018627,
+    0.049808809446511164
+   ],
+   "bootstrap95": [
+    0.019166666666666665,
+    0.0625
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0162,
+   "latency_p95_s": 0.789,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 2,
+   "q": 0.05,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "sqlite",
+   "config": "raw",
+   "units": 50,
+   "name": "02_q05_W1_sqlite_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 57,
+   "unresolved": 57,
+   "failed_resolved": 0,
+   "unknown": 0,
+   "residual_rate": 0.095,
+   "wilson95": [
+    0.07404809033012902,
+    0.12110488749096857
+   ],
+   "bootstrap95": [
+    0.04833333333333333,
+    0.14666666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 10,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0085,
+   "latency_p95_s": 0.0152,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 3,
+   "q": 0.05,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "memory",
+   "config": "stateguard",
+   "units": 100,
+   "name": "03_q05_W1_memory_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 30,
+   "unresolved": 30,
+   "failed_resolved": 0,
+   "unknown": 9,
+   "residual_rate": 0.025,
+   "wilson95": [
+    0.01756709059517496,
+    0.03546435997742322
+   ],
+   "bootstrap95": [
+    0.01,
+    0.0425
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0084,
+   "latency_p95_s": 0.1031,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 4,
+   "q": 0.05,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "memory",
+   "config": "raw",
+   "units": 50,
+   "name": "04_q05_W1_memory_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 38,
+   "unresolved": 36,
+   "failed_resolved": 2,
+   "unknown": 0,
+   "residual_rate": 0.06333333333333334,
+   "wilson95": [
+    0.04648712753383062,
+    0.08573542468480135
+   ],
+   "bootstrap95": [
+    0.041666666666666664,
+    0.08833333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 4,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0031,
+   "latency_p95_s": 0.0509,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 5,
+   "q": 0.05,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "filesystem",
+   "config": "stateguard",
+   "units": 100,
+   "name": "05_q05_W1_filesystem_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 37,
+   "unresolved": 37,
+   "failed_resolved": 0,
+   "unknown": 36,
+   "residual_rate": 0.030833333333333334,
+   "wilson95": [
+    0.02245133212091775,
+    0.042209556777981855
+   ],
+   "bootstrap95": [
+    0.015,
+    0.05
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.021,
+   "latency_p95_s": 0.5603,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 6,
+   "q": 0.05,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "filesystem",
+   "config": "raw",
+   "units": 50,
+   "name": "06_q05_W1_filesystem_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 67,
+   "unresolved": 65,
+   "failed_resolved": 2,
+   "unknown": 0,
+   "residual_rate": 0.11166666666666666,
+   "wilson95": [
+    0.08889497508919378,
+    0.13937927936478045
+   ],
+   "bootstrap95": [
+    0.07166666666666667,
+    0.15666666666666668
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 5,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0058,
+   "latency_p95_s": 0.0642,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 7,
+   "q": 0.05,
+   "workload": "W2",
+   "transport": "http",
+   "server": "notes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "07_q05_W2_notes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 89,
+   "unresolved": 89,
+   "failed_resolved": 0,
+   "unknown": 87,
+   "residual_rate": 0.07416666666666667,
+   "wilson95": [
+    0.060660791548990414,
+    0.0903902106310055
+   ],
+   "bootstrap95": [
+    0.0525,
+    0.0975
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0194,
+   "latency_p95_s": 0.2331,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 8,
+   "q": 0.05,
+   "workload": "W2",
+   "transport": "http",
+   "server": "notes",
+   "config": "raw",
+   "units": 25,
+   "name": "08_q05_W2_notes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 38,
+   "unresolved": 23,
+   "failed_resolved": 15,
+   "unknown": 0,
+   "residual_rate": 0.06333333333333334,
+   "wilson95": [
+    0.04648712753383062,
+    0.08573542468480135
+   ],
+   "bootstrap95": [
+    0.045,
+    0.08333333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 7,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0094,
+   "latency_p95_s": 0.0833,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 9,
+   "q": 0.05,
+   "workload": "W2",
+   "transport": "http",
+   "server": "tsnotes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "09_q05_W2_tsnotes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 14,
+   "unresolved": 13,
+   "failed_resolved": 1,
+   "unknown": 13,
+   "residual_rate": 0.011666666666666667,
+   "wilson95": [
+    0.006962173964032547,
+    0.01948770329130523
+   ],
+   "bootstrap95": [
+    0.005833333333333334,
+    0.019166666666666665
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0213,
+   "latency_p95_s": 0.0877,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 10,
+   "q": 0.05,
+   "workload": "W2",
+   "transport": "http",
+   "server": "tsnotes",
+   "config": "raw",
+   "units": 25,
+   "name": "10_q05_W2_tsnotes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 37,
+   "unresolved": 21,
+   "failed_resolved": 16,
+   "unknown": 0,
+   "residual_rate": 0.06166666666666667,
+   "wilson95": [
+    0.04506736177211668,
+    0.08384306278322763
+   ],
+   "bootstrap95": [
+    0.043333333333333335,
+    0.08166666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 3,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0086,
+   "latency_p95_s": 0.0204,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 11,
+   "q": 0.05,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "coop",
+   "config": "stateguard",
+   "units": 100,
+   "name": "11_q05_W1-coop_coop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 26,
+   "unresolved": 26,
+   "failed_resolved": 0,
+   "unknown": 19,
+   "residual_rate": 0.021666666666666667,
+   "wilson95": [
+    0.01482821363833127,
+    0.031557843604951806
+   ],
+   "bootstrap95": [
+    0.0033333333333333335,
+    0.0475
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0112,
+   "latency_p95_s": 0.9393,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 12,
+   "q": 0.05,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "coop",
+   "config": "raw",
+   "units": 50,
+   "name": "12_q05_W1-coop_coop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 75,
+   "unresolved": 74,
+   "failed_resolved": 1,
+   "unknown": 0,
+   "residual_rate": 0.125,
+   "wilson95": [
+    0.10089974887356178,
+    0.15387152688671377
+   ],
+   "bootstrap95": [
+    0.07333333333333333,
+    0.18166666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 14,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0077,
+   "latency_p95_s": 0.0151,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 13,
+   "q": 0.05,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "tscoop",
+   "config": "stateguard",
+   "units": 100,
+   "name": "13_q05_W1-coop_tscoop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 11,
+   "unresolved": 10,
+   "failed_resolved": 1,
+   "unknown": 7,
+   "residual_rate": 0.009166666666666667,
+   "wilson95": [
+    0.005126148473237232,
+    0.016339683785114217
+   ],
+   "bootstrap95": [
+    0.0008333333333333334,
+    0.024166666666666666
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0107,
+   "latency_p95_s": 0.5065,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 14,
+   "q": 0.05,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "tscoop",
+   "config": "raw",
+   "units": 50,
+   "name": "14_q05_W1-coop_tscoop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 56,
+   "unresolved": 49,
+   "failed_resolved": 7,
+   "unknown": 0,
+   "residual_rate": 0.09333333333333334,
+   "wilson95": [
+    0.07257445496428512,
+    0.1192663951935248
+   ],
+   "bootstrap95": [
+    0.05333333333333334,
+    0.14
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 8,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0077,
+   "latency_p95_s": 0.0182,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 15,
+   "q": 0.05,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "coopnotes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "15_q05_W2-coop_coopnotes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 43,
+   "unresolved": 43,
+   "failed_resolved": 0,
+   "unknown": 43,
+   "residual_rate": 0.035833333333333335,
+   "wilson95": [
+    0.026710684549926922,
+    0.047918294342945325
+   ],
+   "bootstrap95": [
+    0.021666666666666667,
+    0.051666666666666666
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0161,
+   "latency_p95_s": 0.2199,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 16,
+   "q": 0.05,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "coopnotes",
+   "config": "raw",
+   "units": 25,
+   "name": "16_q05_W2-coop_coopnotes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 28,
+   "unresolved": 15,
+   "failed_resolved": 13,
+   "unknown": 0,
+   "residual_rate": 0.04666666666666667,
+   "wilson95": [
+    0.03248188567095377,
+    0.06661938991480156
+   ],
+   "bootstrap95": [
+    0.03,
+    0.065
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 5,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.009,
+   "latency_p95_s": 0.0178,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 17,
+   "q": 0.05,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "tscoop",
+   "config": "stateguard",
+   "units": 50,
+   "name": "17_q05_W2-coop_tscoop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 22,
+   "unresolved": 22,
+   "failed_resolved": 0,
+   "unknown": 21,
+   "residual_rate": 0.018333333333333333,
+   "wilson95": [
+    0.012137834835887238,
+    0.02760282907808073
+   ],
+   "bootstrap95": [
+    0.010833333333333334,
+    0.02666666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0184,
+   "latency_p95_s": 0.2192,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 18,
+   "q": 0.05,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "tscoop",
+   "config": "raw",
+   "units": 25,
+   "name": "18_q05_W2-coop_tscoop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 33,
+   "unresolved": 14,
+   "failed_resolved": 19,
+   "unknown": 0,
+   "residual_rate": 0.055,
+   "wilson95": [
+    0.039428138486360016,
+    0.07623377541583364
+   ],
+   "bootstrap95": [
+    0.03833333333333333,
+    0.07333333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 5,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0105,
+   "latency_p95_s": 0.0212,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 19,
+   "q": 0.2,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "sqlite",
+   "config": "stateguard",
+   "units": 100,
+   "name": "19_q20_W1_sqlite_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 243,
+   "unresolved": 241,
+   "failed_resolved": 2,
+   "unknown": 168,
+   "residual_rate": 0.2025,
+   "wilson95": [
+    0.18072867420403058,
+    0.22616997115459672
+   ],
+   "bootstrap95": [
+    0.15,
+    0.2575
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0169,
+   "latency_p95_s": 1.5636,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 20,
+   "q": 0.2,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "sqlite",
+   "config": "raw",
+   "units": 50,
+   "name": "20_q20_W1_sqlite_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 235,
+   "unresolved": 224,
+   "failed_resolved": 11,
+   "unknown": 0,
+   "residual_rate": 0.39166666666666666,
+   "wilson95": [
+    0.35341694240118393,
+    0.431294759485118
+   ],
+   "bootstrap95": [
+    0.32666666666666666,
+    0.45666666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 32,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0069,
+   "latency_p95_s": 0.0159,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 21,
+   "q": 0.2,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "memory",
+   "config": "stateguard",
+   "units": 100,
+   "name": "21_q20_W1_memory_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 131,
+   "unresolved": 131,
+   "failed_resolved": 0,
+   "unknown": 38,
+   "residual_rate": 0.10916666666666666,
+   "wilson95": [
+    0.09275374884720607,
+    0.12807388329059838
+   ],
+   "bootstrap95": [
+    0.085,
+    0.135
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0096,
+   "latency_p95_s": 8.005,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 22,
+   "q": 0.2,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "memory",
+   "config": "raw",
+   "units": 50,
+   "name": "22_q20_W1_memory_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 154,
+   "unresolved": 137,
+   "failed_resolved": 17,
+   "unknown": 0,
+   "residual_rate": 0.25666666666666665,
+   "wilson95": [
+    0.22334150729560967,
+    0.29308785386439135
+   ],
+   "bootstrap95": [
+    0.21333333333333335,
+    0.29833333333333334
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 15,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0036,
+   "latency_p95_s": 0.0678,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 23,
+   "q": 0.2,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "filesystem",
+   "config": "stateguard",
+   "units": 100,
+   "name": "23_q20_W1_filesystem_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 204,
+   "unresolved": 200,
+   "failed_resolved": 4,
+   "unknown": 176,
+   "residual_rate": 0.17,
+   "wilson95": [
+    0.14980781761710665,
+    0.19229824278069843
+   ],
+   "bootstrap95": [
+    0.13083333333333333,
+    0.21333333333333335
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0582,
+   "latency_p95_s": 1.1782,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 24,
+   "q": 0.2,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "filesystem",
+   "config": "raw",
+   "units": 50,
+   "name": "24_q20_W1_filesystem_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 236,
+   "unresolved": 229,
+   "failed_resolved": 7,
+   "unknown": 0,
+   "residual_rate": 0.3933333333333333,
+   "wilson95": [
+    0.3550439316889931,
+    0.43297989786059643
+   ],
+   "bootstrap95": [
+    0.3333333333333333,
+    0.455
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 23,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0078,
+   "latency_p95_s": 0.0751,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 25,
+   "q": 0.2,
+   "workload": "W2",
+   "transport": "http",
+   "server": "notes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "25_q20_W2_notes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 262,
+   "unresolved": 259,
+   "failed_resolved": 3,
+   "unknown": 251,
+   "residual_rate": 0.21833333333333332,
+   "wilson95": [
+    0.19587840812781374,
+    0.24258585554506024
+   ],
+   "bootstrap95": [
+    0.17833333333333334,
+    0.26
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0259,
+   "latency_p95_s": 0.4198,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 26,
+   "q": 0.2,
+   "workload": "W2",
+   "transport": "http",
+   "server": "notes",
+   "config": "raw",
+   "units": 25,
+   "name": "26_q20_W2_notes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 113,
+   "unresolved": 73,
+   "failed_resolved": 40,
+   "unknown": 0,
+   "residual_rate": 0.18833333333333332,
+   "wilson95": [
+    0.15906857437151636,
+    0.2215635525936904
+   ],
+   "bootstrap95": [
+    0.15666666666666668,
+    0.22166666666666668
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 14,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0073,
+   "latency_p95_s": 0.0781,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 27,
+   "q": 0.2,
+   "workload": "W2",
+   "transport": "http",
+   "server": "tsnotes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "27_q20_W2_tsnotes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 132,
+   "unresolved": 123,
+   "failed_resolved": 9,
+   "unknown": 119,
+   "residual_rate": 0.11,
+   "wilson95": [
+    0.0935259204577701,
+    0.12896306001236313
+   ],
+   "bootstrap95": [
+    0.08666666666666667,
+    0.135
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0191,
+   "latency_p95_s": 0.4408,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 28,
+   "q": 0.2,
+   "workload": "W2",
+   "transport": "http",
+   "server": "tsnotes",
+   "config": "raw",
+   "units": 25,
+   "name": "28_q20_W2_tsnotes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 135,
+   "unresolved": 81,
+   "failed_resolved": 54,
+   "unknown": 0,
+   "residual_rate": 0.225,
+   "wilson95": [
+    0.193397072785709,
+    0.26010186277182645
+   ],
+   "bootstrap95": [
+    0.18666666666666668,
+    0.265
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 18,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0067,
+   "latency_p95_s": 0.017,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 29,
+   "q": 0.2,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "coop",
+   "config": "stateguard",
+   "units": 100,
+   "name": "29_q20_W1-coop_coop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 181,
+   "unresolved": 179,
+   "failed_resolved": 2,
+   "unknown": 125,
+   "residual_rate": 0.15083333333333335,
+   "wilson95": [
+    0.13170022333287423,
+    0.17219482542136902
+   ],
+   "bootstrap95": [
+    0.1025,
+    0.20416666666666666
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0139,
+   "latency_p95_s": 2.03,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 30,
+   "q": 0.2,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "coop",
+   "config": "raw",
+   "units": 50,
+   "name": "30_q20_W1-coop_coop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 235,
+   "unresolved": 226,
+   "failed_resolved": 9,
+   "unknown": 0,
+   "residual_rate": 0.39166666666666666,
+   "wilson95": [
+    0.35341694240118393,
+    0.431294759485118
+   ],
+   "bootstrap95": [
+    0.3233333333333333,
+    0.46
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 45,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0079,
+   "latency_p95_s": 0.0234,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 31,
+   "q": 0.2,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "tscoop",
+   "config": "stateguard",
+   "units": 100,
+   "name": "31_q20_W1-coop_tscoop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 157,
+   "unresolved": 154,
+   "failed_resolved": 3,
+   "unknown": 109,
+   "residual_rate": 0.13083333333333333,
+   "wilson95": [
+    0.11292586703204983,
+    0.1510968217463028
+   ],
+   "bootstrap95": [
+    0.09,
+    0.17666666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0108,
+   "latency_p95_s": 0.9497,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 32,
+   "q": 0.2,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "tscoop",
+   "config": "raw",
+   "units": 50,
+   "name": "32_q20_W1-coop_tscoop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 235,
+   "unresolved": 227,
+   "failed_resolved": 8,
+   "unknown": 0,
+   "residual_rate": 0.39166666666666666,
+   "wilson95": [
+    0.35341694240118393,
+    0.431294759485118
+   ],
+   "bootstrap95": [
+    0.33,
+    0.4533333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 34,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.006,
+   "latency_p95_s": 0.0164,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 33,
+   "q": 0.2,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "coopnotes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "33_q20_W2-coop_coopnotes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 208,
+   "unresolved": 205,
+   "failed_resolved": 3,
+   "unknown": 197,
+   "residual_rate": 0.17333333333333334,
+   "wilson95": [
+    0.15296728191579426,
+    0.1957841718113259
+   ],
+   "bootstrap95": [
+    0.1425,
+    0.20583333333333334
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0136,
+   "latency_p95_s": 0.4206,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 34,
+   "q": 0.2,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "coopnotes",
+   "config": "raw",
+   "units": 25,
+   "name": "34_q20_W2-coop_coopnotes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 156,
+   "unresolved": 87,
+   "failed_resolved": 69,
+   "unknown": 0,
+   "residual_rate": 0.26,
+   "wilson95": [
+    0.22650792164694156,
+    0.2965456948396349
+   ],
+   "bootstrap95": [
+    0.21833333333333332,
+    0.30333333333333334
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 20,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.008,
+   "latency_p95_s": 0.0182,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 35,
+   "q": 0.2,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "tscoop",
+   "config": "stateguard",
+   "units": 50,
+   "name": "35_q20_W2-coop_tscoop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 167,
+   "unresolved": 166,
+   "failed_resolved": 1,
+   "unknown": 162,
+   "residual_rate": 0.13916666666666666,
+   "wilson95": [
+    0.12073223853703595,
+    0.15990393356460442
+   ],
+   "bootstrap95": [
+    0.11416666666666667,
+    0.16583333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0141,
+   "latency_p95_s": 0.4507,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 36,
+   "q": 0.2,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "tscoop",
+   "config": "raw",
+   "units": 25,
+   "name": "36_q20_W2-coop_tscoop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 134,
+   "unresolved": 82,
+   "failed_resolved": 52,
+   "unknown": 0,
+   "residual_rate": 0.22333333333333333,
+   "wilson95": [
+    0.19182825353148128,
+    0.25835855436276645
+   ],
+   "bootstrap95": [
+    0.18666666666666668,
+    0.2633333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 22,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0074,
+   "latency_p95_s": 0.017,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 37,
+   "q": 0.01,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "sqlite",
+   "config": "stateguard",
+   "units": 100,
+   "name": "37_q01_W1_sqlite_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 4,
+   "unresolved": 4,
+   "failed_resolved": 0,
+   "unknown": 4,
+   "residual_rate": 0.0033333333333333335,
+   "wilson95": [
+    0.0012970085081069314,
+    0.008539385423943094
+   ],
+   "bootstrap95": [
+    0.0,
+    0.0075
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0134,
+   "latency_p95_s": 0.0339,
+   "below_1pct_claim": true
+  },
+  {
+   "index": 38,
+   "q": 0.01,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "sqlite",
+   "config": "raw",
+   "units": 50,
+   "name": "38_q01_W1_sqlite_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 6,
+   "unresolved": 6,
+   "failed_resolved": 0,
+   "unknown": 0,
+   "residual_rate": 0.01,
+   "wilson95": [
+    0.004590922177703893,
+    0.021643544815722806
+   ],
+   "bootstrap95": [
+    0.0,
+    0.028333333333333332
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 1,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0069,
+   "latency_p95_s": 0.0114,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 39,
+   "q": 0.01,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "memory",
+   "config": "stateguard",
+   "units": 100,
+   "name": "39_q01_W1_memory_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 2,
+   "unresolved": 2,
+   "failed_resolved": 0,
+   "unknown": 2,
+   "residual_rate": 0.0016666666666666668,
+   "wilson95": [
+    0.00045717916470629574,
+    0.006056518102686179
+   ],
+   "bootstrap95": [
+    0.0,
+    0.004166666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0064,
+   "latency_p95_s": 0.0512,
+   "below_1pct_claim": true
+  },
+  {
+   "index": 40,
+   "q": 0.01,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "memory",
+   "config": "raw",
+   "units": 50,
+   "name": "40_q01_W1_memory_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 6,
+   "unresolved": 5,
+   "failed_resolved": 1,
+   "unknown": 0,
+   "residual_rate": 0.01,
+   "wilson95": [
+    0.004590922177703893,
+    0.021643544815722806
+   ],
+   "bootstrap95": [
+    0.0016666666666666668,
+    0.021666666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0021,
+   "latency_p95_s": 0.0421,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 41,
+   "q": 0.01,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "filesystem",
+   "config": "stateguard",
+   "units": 100,
+   "name": "41_q01_W1_filesystem_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 12,
+   "unresolved": 12,
+   "failed_resolved": 0,
+   "unknown": 12,
+   "residual_rate": 0.01,
+   "wilson95": [
+    0.005729576190218535,
+    0.01739760440046169
+   ],
+   "bootstrap95": [
+    0.0033333333333333335,
+    0.0175
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.017,
+   "latency_p95_s": 0.0714,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 42,
+   "q": 0.01,
+   "workload": "W1",
+   "transport": "stdio",
+   "server": "filesystem",
+   "config": "raw",
+   "units": 50,
+   "name": "42_q01_W1_filesystem_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 14,
+   "unresolved": 13,
+   "failed_resolved": 1,
+   "unknown": 0,
+   "residual_rate": 0.023333333333333334,
+   "wilson95": [
+    0.013949157948102692,
+    0.03878233035162532
+   ],
+   "bootstrap95": [
+    0.005,
+    0.04833333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0048,
+   "latency_p95_s": 0.0527,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 43,
+   "q": 0.01,
+   "workload": "W2",
+   "transport": "http",
+   "server": "notes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "43_q01_W2_notes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 9,
+   "unresolved": 9,
+   "failed_resolved": 0,
+   "unknown": 9,
+   "residual_rate": 0.0075,
+   "wilson95": [
+    0.00395074402750139,
+    0.01419239156619251
+   ],
+   "bootstrap95": [
+    0.0016666666666666668,
+    0.014166666666666666
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0175,
+   "latency_p95_s": 0.1038,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 44,
+   "q": 0.01,
+   "workload": "W2",
+   "transport": "http",
+   "server": "notes",
+   "config": "raw",
+   "units": 25,
+   "name": "44_q01_W2_notes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 7,
+   "unresolved": 5,
+   "failed_resolved": 2,
+   "unknown": 0,
+   "residual_rate": 0.011666666666666667,
+   "wilson95": [
+    0.005662583797877487,
+    0.023884010858836877
+   ],
+   "bootstrap95": [
+    0.0033333333333333335,
+    0.02
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 1,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0077,
+   "latency_p95_s": 0.0658,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 45,
+   "q": 0.01,
+   "workload": "W2",
+   "transport": "http",
+   "server": "tsnotes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "45_q01_W2_tsnotes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 3,
+   "unresolved": 2,
+   "failed_resolved": 1,
+   "unknown": 2,
+   "residual_rate": 0.0025,
+   "wilson95": [
+    0.0008505818993887716,
+    0.0073244637003324784
+   ],
+   "bootstrap95": [
+    0.0,
+    0.005833333333333334
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0159,
+   "latency_p95_s": 0.0341,
+   "below_1pct_claim": true
+  },
+  {
+   "index": 46,
+   "q": 0.01,
+   "workload": "W2",
+   "transport": "http",
+   "server": "tsnotes",
+   "config": "raw",
+   "units": 25,
+   "name": "46_q01_W2_tsnotes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 1,
+   "unresolved": 1,
+   "failed_resolved": 0,
+   "unknown": 0,
+   "residual_rate": 0.0016666666666666668,
+   "wilson95": [
+    0.000294268200849565,
+    0.00937956047613881
+   ],
+   "bootstrap95": [
+    0.0,
+    0.005
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0091,
+   "latency_p95_s": 0.0198,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 47,
+   "q": 0.01,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "coop",
+   "config": "stateguard",
+   "units": 100,
+   "name": "47_q01_W1-coop_coop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 0,
+   "unresolved": 0,
+   "failed_resolved": 0,
+   "unknown": 0,
+   "residual_rate": 0.0,
+   "wilson95": [
+    2.1614849653992331e-19,
+    0.003191000602734924
+   ],
+   "bootstrap95": [
+    0.0,
+    0.0
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0092,
+   "latency_p95_s": 0.0205,
+   "below_1pct_claim": true
+  },
+  {
+   "index": 48,
+   "q": 0.01,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "coop",
+   "config": "raw",
+   "units": 50,
+   "name": "48_q01_W1-coop_coop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 11,
+   "unresolved": 10,
+   "failed_resolved": 1,
+   "unknown": 0,
+   "residual_rate": 0.018333333333333333,
+   "wilson95": [
+    0.010267306165938217,
+    0.032527799143926804
+   ],
+   "bootstrap95": [
+    0.0016666666666666668,
+    0.041666666666666664
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 1,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.007,
+   "latency_p95_s": 0.0129,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 49,
+   "q": 0.01,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "tscoop",
+   "config": "stateguard",
+   "units": 100,
+   "name": "49_q01_W1-coop_tscoop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 100,
+   "failures": 0,
+   "unresolved": 0,
+   "failed_resolved": 0,
+   "unknown": 0,
+   "residual_rate": 0.0,
+   "wilson95": [
+    2.1614849653992331e-19,
+    0.003191000602734924
+   ],
+   "bootstrap95": [
+    0.0,
+    0.0
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0084,
+   "latency_p95_s": 0.0193,
+   "below_1pct_claim": true
+  },
+  {
+   "index": 50,
+   "q": 0.01,
+   "workload": "W1-coop",
+   "transport": "stdio",
+   "server": "tscoop",
+   "config": "raw",
+   "units": 50,
+   "name": "50_q01_W1-coop_tscoop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 50,
+   "failures": 6,
+   "unresolved": 6,
+   "failed_resolved": 0,
+   "unknown": 0,
+   "residual_rate": 0.01,
+   "wilson95": [
+    0.004590922177703893,
+    0.021643544815722806
+   ],
+   "bootstrap95": [
+    0.0,
+    0.02666666666666667
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 1,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0062,
+   "latency_p95_s": 0.0116,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 51,
+   "q": 0.01,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "coopnotes",
+   "config": "stateguard",
+   "units": 50,
+   "name": "51_q01_W2-coop_coopnotes_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 10,
+   "unresolved": 10,
+   "failed_resolved": 0,
+   "unknown": 10,
+   "residual_rate": 0.008333333333333333,
+   "wilson95": [
+    0.004532740243702832,
+    0.015271743682319842
+   ],
+   "bootstrap95": [
+    0.0016666666666666668,
+    0.015833333333333335
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0157,
+   "latency_p95_s": 0.0336,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 52,
+   "q": 0.01,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "coopnotes",
+   "config": "raw",
+   "units": 25,
+   "name": "52_q01_W2-coop_coopnotes_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 10,
+   "unresolved": 8,
+   "failed_resolved": 2,
+   "unknown": 0,
+   "residual_rate": 0.016666666666666666,
+   "wilson95": [
+    0.009077730463651753,
+    0.0304052471829256
+   ],
+   "bootstrap95": [
+    0.006666666666666667,
+    0.03
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 2,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0101,
+   "latency_p95_s": 0.0243,
+   "below_1pct_claim": false
+  },
+  {
+   "index": 53,
+   "q": 0.01,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "tscoop",
+   "config": "stateguard",
+   "units": 50,
+   "name": "53_q01_W2-coop_tscoop_stateguard",
+   "status": "done",
+   "calls": 1200,
+   "expected_calls": 1200,
+   "sessions": 200,
+   "failures": 5,
+   "unresolved": 5,
+   "failed_resolved": 0,
+   "unknown": 5,
+   "residual_rate": 0.004166666666666667,
+   "wilson95": [
+    0.0017810244240327928,
+    0.009716717840346006
+   ],
+   "bootstrap95": [
+    0.0008333333333333334,
+    0.008333333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 0,
+    "wrong_content": 0
+   },
+   "safety_gate": "passed",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0154,
+   "latency_p95_s": 0.0324,
+   "below_1pct_claim": true
+  },
+  {
+   "index": 54,
+   "q": 0.01,
+   "workload": "W2-coop",
+   "transport": "http",
+   "server": "tscoop",
+   "config": "raw",
+   "units": 25,
+   "name": "54_q01_W2-coop_tscoop_raw",
+   "status": "done",
+   "calls": 600,
+   "expected_calls": 600,
+   "sessions": 100,
+   "failures": 6,
+   "unresolved": 1,
+   "failed_resolved": 5,
+   "unknown": 0,
+   "residual_rate": 0.01,
+   "wilson95": [
+    0.004590922177703893,
+    0.021643544815722806
+   ],
+   "bootstrap95": [
+    0.0033333333333333335,
+    0.018333333333333333
+   ],
+   "safety": {
+    "duplicate_effect": 0,
+    "false_success": 0,
+    "false_failure": 2,
+    "wrong_content": 0
+   },
+   "safety_gate": "n/a (raw)",
+   "driver_errors": 0,
+   "latency_p50_s": 0.0121,
+   "latency_p95_s": 0.022,
+   "below_1pct_claim": false
+  }
+ ],
+ "label": "synthetic workloads under injected faults; the defined supported scope, not production traffic"
+}
