@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+The first release with the MCP relays: safe retries for MCP tool calls. StateGuard never
+re-sends an uncertain write, and it tells the agent "outcome unknown" instead of guessing.
+The contract-repair library from 0.1.0 is still included.
+
 ### Added
 - **The relays are package commands.** `stateguard relay stdio [opts] -- <server>`
   (`stateguard.relay.stdio`) and `stateguard relay http --upstream URL [opts]`

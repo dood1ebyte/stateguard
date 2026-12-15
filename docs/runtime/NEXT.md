@@ -16,11 +16,14 @@ ground truth. Labels: VERIFIED / INFERRED / UNVERIFIED.
     re-sends", not "never runs twice" (`97ae282`);
   - the work branch merged into `main` with the founder's approval (#19, `ff374aa`,
     2026-12-14). Zero-install from `main` works: `uvx --from git+https://github.com/dood1ebyte/stateguard stateguard --help`.
+  - the 0.2.0 release: pushing the tag `v0.2.0` runs `.github/workflows/release.yml`, which builds,
+    smoke-tests and publishes `sguard` to PyPI through trusted publishing (no stored token).
 - First outreach went out on 2026-12-14, one to one, from the founder's Gmail. The pipeline is
   tracked in the private doc.
 - **Blocked on the founder:**
-  - publishing `sguard` 0.2.0 to PyPI (the PyPI name `stateguard` is an unrelated project;
-    PyPI's `sguard` is still 0.1.0, without the relay, so the README installs from GitHub);
+  - the one-time PyPI setting for the release: on the `sguard` project, add a GitHub trusted
+    publisher (owner `dood1ebyte`, repository `stateguard`, workflow `release.yml`, environment
+    `pypi`). The PyPI name `stateguard` is an unrelated project;
   - connecting the AgentMail connector, if outreach should come from a StateGuard address.
 - **Product gaps the campaign surfaced**, in priority order:
   1. a client-retry guard (hold an identical in-flight write);
