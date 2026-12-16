@@ -1,10 +1,10 @@
 # Onboarding: StateGuard in front of an MCP server (Phase 2 S5.2)
 
-**Install.** The package is not yet published (A5). Use the release-candidate wheel:
+**Install** (Python 3.11+), or run it with no install through `uvx --from sguard stateguard ...`:
 
 ```
-pip install dist/rc/sguard-0.2.0rc1-py3-none-any.whl      # later: pip install sguard
-pip install 'dist/rc/sguard-0.2.0rc1-py3-none-any.whl[mcp]'   # also the HTTP relay
+pip install sguard            # the stdio relay, capture, report, trial and doctor
+pip install 'sguard[mcp]'     # also the HTTP relay
 stateguard doctor -- node /path/to/server/dist/index.js /path/to/data   # check the setup
 ```
 

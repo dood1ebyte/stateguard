@@ -1,0 +1,71 @@
+# Publish sguard to PyPI when a version tag (v0.2.0, ...) is pushed.
+#
+# Uses PyPI trusted publishing: no API token is stored anywhere. One-time setup on PyPI,
+# by an owner of the `sguard` project: Manage project -> Publishing -> add a GitHub
+# publisher with owner `dood1ebyte`, repository `stateguard`, workflow `release.yml`
+# and environment `pypi`.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and smoke-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: The tag must match the package version
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          echo "tag ${GITHUB_REF_NAME}, package ${version}"
+          test "${GITHUB_REF_NAME}" = "v${version}"
+
+      - name: Build the wheel and the sdist
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: Install each artifact into a fresh environment and run it
+        run: |
+          for artifact in dist/*.whl dist/*.tar.gz; do
+            env_dir=$(mktemp -d)
+            python -m venv "$env_dir"
+            "$env_dir/bin/pip" install -q "$artifact"
+            echo "== $artifact"
+            "$env_dir/bin/stateguard" --version
+            "$env_dir/bin/stateguard" relay stdio --help | head -1
+            "$env_dir/bin/stateguard" trial --help | head -1
+            "$env_dir/bin/python" -c "import pathlib, stateguard; assert (pathlib.Path(stateguard.__file__).parent / 'relay' / 'ts' / 'preload.ts').exists(), 'TypeScript preload missing'"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/sguard/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

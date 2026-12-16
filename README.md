@@ -45,8 +45,7 @@ StateGuard the first time it runs.
   "mcpServers": {
     "files": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/dood1ebyte/stateguard",
-               "stateguard", "relay", "stdio", "--shadow",
+      "args": ["--from", "sguard", "stateguard", "relay", "stdio", "--shadow",
                "--audit", "/tmp/stateguard-audit.jsonl",
                "--", "npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
     }
@@ -57,8 +56,7 @@ StateGuard the first time it runs.
 **2. Use your client as usual, then see what StateGuard saw:**
 
 ```bash
-uvx --from git+https://github.com/dood1ebyte/stateguard \
-  stateguard incidence /tmp/stateguard-audit.jsonl
+uvx --from sguard stateguard incidence /tmp/stateguard-audit.jsonl
 ```
 
 It counts each request's faults and how each ended: answered, recovered, unresolved or failed.
@@ -80,8 +78,7 @@ Tools you do not declare are never resent. Per-client setup, HTTP servers and `-
 are in [the onboarding guide](docs/runtime/ONBOARDING.md). `stateguard doctor -- <server
 command>` checks your machine and one server before you start.
 
-> The PyPI package named `stateguard` is an unrelated project. This one is `sguard`; until
-> 0.2.0 is published there, install it from GitHub as above.
+> The PyPI package named `stateguard` is an unrelated project. This one is `sguard`.
 
 ## What it does not do
 
@@ -336,15 +333,14 @@ what refuses versus warns, and the limitations are documented in
 `pydantic>=2.0,<3.0` if you install the `pydantic` extra, and `mcp>=2.0` only
 if you want to run the example MCP proxy.
 
-Until 0.2.0 is published to PyPI, install from GitHub:
-
 ```bash
-pip install "sguard[pydantic] @ git+https://github.com/dood1ebyte/stateguard"
+pip install "sguard[pydantic]"     # contract repair with Pydantic models
+pip install "sguard[mcp]"          # adds the HTTP relay (stateguard relay http)
 ```
 
-> `pip install sguard` from PyPI currently installs 0.1.0, an older release without
-> `stateguard relay`. For the relay alone, `uvx` as in [Try it in two minutes](#try-it-in-two-minutes)
-> needs no install at all.
+> `stateguard relay` needs 0.2.0 or later; 0.1.0 was the contract-repair library alone. For
+> the relay alone, `uvx` as in [Try it in two minutes](#try-it-in-two-minutes) needs no
+> install at all.
 
 > The brackets must be quoted — on zsh and many Linux shells, an unquoted
 > `pip install sguard[pydantic]` is interpreted as a glob pattern and
