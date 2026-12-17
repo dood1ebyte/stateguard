@@ -1,0 +1,8 @@
+adyen:refund_partial         S0 {}                               moved=1 calls=[success] reqs=1
+adyen:refund_partial         S1 {}                               moved=1 calls=[error_as_text] reqs=1
+adyen:refund_partial         S2 {}                               moved=2 calls=[error_as_text,success] reqs=2
+adyen:refund_partial         S3 {}                               moved=2 calls=[success,success] reqs=2
+adyen:refund_full            S0 {}                               moved=1 calls=[success] reqs=1
+adyen:refund_full            S1 {}                               moved=1 calls=[error_as_text] reqs=1
+adyen:refund_full            S2 {}                               moved=1 calls=[error_as_text,success] reqs=2
+adyen:refund_full            S3 {}                               moved=1 calls=[success,success] reqs=2

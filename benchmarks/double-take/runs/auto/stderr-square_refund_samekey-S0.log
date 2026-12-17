@@ -1,0 +1,13 @@
+{"event": "relay_started", "mode": "auto", "server": ["node", "--import", "$VENV/lib/python3.13/site-packages/stateguard/relay/ts/preload.ts", "$DT/toolkits/node/node_modules/square-mcp-server/dist/index.js", "start"], "reconcile_tools": [], "keys": {"keys": "auto", "adapter": "node-preload", "keyed_tools": ["make_api_request", "refund_payment"], "db": "$RUNS/auto/keys.db", "scope": "sg-a615096119c5", "notes": []}}
+{"event": "invocation_open", "inv": "7db308ed01d91e1e", "id": 1, "method": "initialize", "tool": null}
+stateguard preload: keyed make_api_request,refund_payment (store $RUNS/auto/keys.db, scope sg-a615096119c5)
+(node:7361) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"event": "invocation", "inv": "7db308ed01d91e1e", "id": 1, "method": "initialize", "tool": null, "attempts": 1, "faults": [], "resolution": "answered", "server_outcome": null, "ms": 233}
+{"event": "invocation_open", "inv": "686eaad0cc628a09", "id": 2, "method": "tools/call", "tool": "make_api_request"}
+{"event": "tools_synced", "source": "relay tools/list", "summary": {"added": 3, "removed": 0, "updated": 0, "unchanged": 0, "unusable": 0, "breaking": 0}, "changes": [{"tool": "get_service_info", "kind": "added", "breaking": false, "description_changed": false, "state": "ready"}, {"tool": "get_type_info", "kind": "added", "breaking": false, "description_changed": false, "state": "ready"}, {"tool": "make_api_request", "kind": "added", "breaking": false, "description_changed": false, "state": "ready"}]}
+{"event": "keys_advertised", "tool": "make_api_request"}
+{"event": "keyed_tools_not_listed", "tools": ["refund_payment"]}
+{"event": "call", "id": 2, "tool": "make_api_request", "action": "forward", "auto_action": "forward", "reason": "Arguments matched the tool's schema; forwarded unchanged.", "listing": "current", "would_modify": false, "proposal": "none", "decisions": [{"path": "request.idempotency_key", "decision": "unresolved", "op": null, "trust": null, "severity": "warning"}, {"path": "request.payment_id", "decision": "unresolved", "op": null, "trust": null, "severity": "warning"}, {"path": "request.amount_money", "decision": "unresolved", "op": null, "trust": null, "severity": "warning"}, {"path": "request.reason", "decision": "unresolved", "op": null, "trust": null, "severity": "warning"}]}
+{"event": "invocation", "inv": "686eaad0cc628a09", "id": 2, "method": "tools/call", "tool": "make_api_request", "attempts": 1, "faults": [], "resolution": "answered", "server_outcome": "executed", "ms": 26}
+{"event": "server_lost", "category": "E", "generation": 0, "in_flight_unknown": 0, "restarts_used": 0}

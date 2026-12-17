@@ -53,3 +53,6 @@ repros/
 
 # Benchmark run outputs
 benchmarks/results/*.json
+
+# Evidence: the relay audit logs of the double-take run (benchmarks/double-take/README.md)
+!benchmarks/double-take/runs/**/*.log
