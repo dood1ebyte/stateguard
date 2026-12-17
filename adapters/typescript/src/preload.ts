@@ -10,8 +10,9 @@
  *
  * The server's files are not touched. The preload finds the SDK copy the
  * server itself will load (from the server entry's own `node_modules`, through
- * that package's `exports`), imports the same module, and wraps
- * `Server.prototype.setRequestHandler` -- the SDK's public handler
+ * that package's `exports`), loads the same modules -- the ESM build and, for a
+ * server written in CommonJS, the CJS build, whose `Server` is a different
+ * class -- and wraps `Server.prototype.setRequestHandler` -- the SDK's public handler
  * registration, which `McpServer.registerTool` uses -- so the server's
  * `tools/list` advertises the keyed tools and its `tools/call` honours keys.
  * This is an *adopting deployment*, not an unmodified server.
@@ -61,6 +62,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
+import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
 import { IdempotencyStore } from "./store.ts";
@@ -89,15 +91,15 @@ export function findSdk(entry: string): string {
   }
 }
 
-/** Resolve a subpath of the SDK the way its `exports` map does for `import` (the `./*` pattern). */
-export function sdkModule(sdkRoot: string, subpath: string): string {
+/** Resolve a subpath of the SDK the way its `exports` map does for `import` or `require` (the `./*` pattern). */
+export function sdkModule(sdkRoot: string, subpath: string, condition: "import" | "require" = "import"): string {
   const pkg = JSON.parse(readFileSync(join(sdkRoot, "package.json"), "utf8")) as {
     exports?: Record<string, unknown>;
   };
   const exact = pkg.exports?.[`./${subpath}`];
   const pattern = pkg.exports?.["./*"];
-  const target = (exact ?? pattern) as { import?: unknown } | string | undefined;
-  const mapped = typeof target === "string" ? target : target?.import;
+  const target = (exact ?? pattern) as { import?: unknown; require?: unknown } | string | undefined;
+  const mapped = typeof target === "string" ? target : target?.[condition];
   if (typeof mapped !== "string") throw new Error(`stateguard preload: cannot resolve ${subpath} in ${sdkRoot}`);
   return join(sdkRoot, exact ? mapped : mapped.replace("*", subpath));
 }
@@ -227,8 +229,24 @@ if (db !== undefined || fault !== undefined) {
             return result;
           };
   }
-  const original = Server.prototype.setRequestHandler;
-  Server.prototype.setRequestHandler = function (this: unknown, schema: unknown, handler: RequestHandler) {
-    return original.call(this, schema, wrap(schema, handler));
-  };
+  // A CommonJS server (`require("@modelcontextprotocol/sdk/...")`, as @adyen/mcp is built) loads the SDK's
+  // CJS build: a different Server class from the ESM one imported above. Wrap that one too, once each.
+  type ServerClass = { prototype: { setRequestHandler: (schema: unknown, handler: RequestHandler) => void } };
+  const classes: ServerClass[] = [Server];
+  let cjsPath: string | undefined;
+  try {
+    cjsPath = sdkModule(sdkRoot, "server/index.js", "require");
+  } catch {
+    cjsPath = undefined; // the SDK publishes no CommonJS build: nothing more to wrap
+  }
+  if (cjsPath !== undefined && existsSync(cjsPath)) {
+    const required = (createRequire(import.meta.url)(cjsPath) as { Server?: ServerClass }).Server;
+    if (required !== undefined && !classes.includes(required)) classes.push(required);
+  }
+  for (const cls of classes) {
+    const original = cls.prototype.setRequestHandler;
+    cls.prototype.setRequestHandler = function (this: unknown, schema: unknown, handler: RequestHandler) {
+      return original.call(this, schema, wrap(schema, handler));
+    };
+  }
 }

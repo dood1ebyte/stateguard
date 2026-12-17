@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **`--keys auto` now keys Node servers written in CommonJS.** A server that `require`s
+  the MCP SDK (such as `@adyen/mcp` 0.6.0) loads the SDK's CommonJS build, whose `Server`
+  is a different class from the ESM one the TypeScript preload wrapped, so its tools were
+  listed without the keys advertisement and every call ran unkeyed (the relay said so:
+  `keys_not_advertised`). The preload now wraps both builds. Found by running StateGuard
+  in front of `@adyen/mcp` in the double-take harness.
+
 ## [0.2.0] - 2026-12-15
 
 The first release with the MCP relays: safe retries for MCP tool calls. StateGuard never
