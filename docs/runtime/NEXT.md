@@ -20,15 +20,22 @@ ground truth. Labels: VERIFIED / INFERRED / UNVERIFIED.
     smoke-tests and publishes `sguard` to PyPI through trusted publishing (no stored token).
 - First outreach went out on 2026-12-14, one to one, from the founder's Gmail. The pipeline is
   tracked in the private doc.
-- **Blocked on the founder:**
-  - the one-time PyPI setting for the release: on the `sguard` project, add a GitHub trusted
-    publisher (owner `dood1ebyte`, repository `stateguard`, workflow `release.yml`, environment
-    `pypi`). The PyPI name `stateguard` is an unrelated project;
-  - connecting the AgentMail connector, if outreach should come from a StateGuard address.
+- `sguard` 0.2.0 is on PyPI (published 2026-12-16 through the trusted publisher; the PyPI name
+  `stateguard` is an unrelated project).
+- **External evidence, 2026-12-17:** StateGuard in front of double-take's Square and Adyen fakes
+  (layer 1), `benchmarks/double-take/README.md`. VERIFIED: it prevented none of the 6 duplicates,
+  all of them the client's own second call; it was transparent in shadow and auto (22/22 cells
+  identical, provider requests 36/36); `--deadline-scope all` turned the first answer of all 7
+  slow-provider cells into "outcome unknown". It found the CommonJS keys bug fixed in `aa060e1`
+  (unreleased).
 - **Product gaps the campaign surfaced**, in priority order:
-  1. a client-retry guard (hold an identical in-flight write);
+  1. a client-retry guard (hold an identical in-flight write). The double-take run is the
+     evidence: Adyen S2/S3 need it; Square's new-key cases also need the provider's key field
+     named, since the arguments differ there;
   2. keys for Node servers on the TypeScript SDK v2;
-  3. a per-tool "safe to re-issue" check in `stateguard doctor`.
+  3. a per-tool "safe to re-issue" check in `stateguard doctor`;
+  4. toolkits that report their own timeout as "failed" (Adyen's "Failed to refund payment"):
+     at most an operator rule reading that answer as "unknown".
 
 **Phase 2 is complete** (S7). See "Handoff (end of S7 and of Phase 2)" and
 `docs/runtime/PHASE2_COMPLETION_REPORT.md`.

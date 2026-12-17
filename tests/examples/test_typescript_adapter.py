@@ -546,6 +546,42 @@ def test_the_adapter_keys_the_unmodified_memory_server(tmp_path: Path) -> None:
     assert _tree_hash(package) == before
 
 
+CJS_SERVER = TS / "test" / "fixtures" / "cjs_append_server.cjs"
+
+
+def test_the_adapter_keys_a_commonjs_server(tmp_path: Path) -> None:
+    """A server that ``require``s the SDK (as @adyen/mcp 0.6.0 does) loads its CommonJS build, whose
+    ``Server`` is not the ESM class: the preload wraps both, so the CJS server's write tool is keyed.
+    Before this, such a server listed its tools without the advertisement and every call ran unkeyed
+    (found running StateGuard in front of @adyen/mcp in the double-take harness, 2026-12-17)."""
+    out = tmp_path / "out.txt"
+    argv, env = _preloaded(
+        CJS_SERVER,
+        env={
+            "APPEND_FILE": str(out),
+            "STATEGUARD_IDEMPOTENCY_DB": str(tmp_path / "keys.db"),
+            "STATEGUARD_IDEMPOTENCY_SCOPE": "cjs",
+            "STATEGUARD_KEYED_TOOLS": "append",
+        },
+    )
+    client = Client(argv, env=env).start()
+    try:
+        client.send({"jsonrpc": "2.0", "id": "list", "method": "tools/list", "params": {}})
+        tools = {t["name"]: t for t in client.wait("list")["result"]["tools"]}
+        first = client.call(1, "append", {"text": "refund-1"}, key="k-append")
+        again = client.call(2, "append", {"text": "refund-1"}, key="k-append")
+        # unkeyed: the server's own behaviour, a second append
+        plain = client.call(3, "append", {"text": "refund-1"})
+    finally:
+        client.close()
+    assert tools["append"]["_meta"] == {IDEMPOTENCY_CAPABILITY: {"version": 1}}
+    assert IDEMPOTENCY_CAPABILITY not in (tools["read_back"].get("_meta") or {})
+    assert _outcome(first) == "executed" and _outcome(again) == "replayed"
+    assert again["result"]["content"] == first["result"]["content"]
+    assert not plain["result"].get("isError")
+    assert out.read_text().splitlines() == ["refund-1", "refund-1"]  # the keyed pair ran once
+
+
 @pytest.mark.skipif(not MEM_SERVER.exists(), reason="pinned server-memory not installed")
 @pytest.mark.parametrize(
     ("point", "declared", "expected"),
