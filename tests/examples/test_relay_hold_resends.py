@@ -1,0 +1,234 @@
+"""
+``--hold-resends``: a client's identical re-send of a declared non_idempotent call that may already
+have run is answered "not sent" by the relay and never reaches the server.
+
+The fake server counts the refunds it makes. ``refund`` answers after 0.5 s (so two calls can be in
+flight together), ``lookup`` at once and is not declared. Synthetic fixtures, not traffic.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import textwrap
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytestmark = pytest.mark.integration
+
+ROOT = Path(__file__).resolve().parents[2]
+
+SERVER = textwrap.dedent(
+    """
+    import json, os, sys, threading, time
+    log = open(os.environ["FAKE_LOG"], "a", buffering=1)
+    lock = threading.Lock()
+    def send(message):
+        with lock:
+            sys.stdout.write(json.dumps(message) + "\\n")
+            sys.stdout.flush()
+    TOOLS = [{"name": n, "inputSchema": {"type": "object"}} for n in ("refund", "lookup")]
+    def refund(ident, args):
+        log.write("refund %s\\n" % json.dumps(args, sort_keys=True))
+        time.sleep(0.5)
+        send({"jsonrpc": "2.0", "id": ident, "result": {
+            "content": [{"type": "text", "text": "refunded"}], "isError": False}})
+    for line in sys.stdin:
+        msg = json.loads(line)
+        ident, method = msg.get("id"), msg.get("method")
+        if ident is None:
+            continue
+        if method == "initialize":
+            send({"jsonrpc": "2.0", "id": ident, "result": {"protocolVersion": "2025-06-18",
+                  "capabilities": {"tools": {}}, "serverInfo": {"name": "fake", "version": "1"}}})
+        elif method == "tools/list":
+            send({"jsonrpc": "2.0", "id": ident, "result": {"tools": TOOLS}})
+        elif method == "tools/call":
+            name, args = msg["params"]["name"], msg["params"].get("arguments") or {}
+            if name == "refund":
+                threading.Thread(target=refund, args=(ident, args)).start()
+            else:
+                log.write("lookup\\n")
+                send({"jsonrpc": "2.0", "id": ident, "result": {
+                    "content": [{"type": "text", "text": "found"}], "isError": False}})
+        else:
+            send({"jsonrpc": "2.0", "id": ident, "result": {}})
+    """
+)
+
+EFFECTS = {
+    "tools": [
+        {"name": "refund", "effect": "non_idempotent", "resend_ignore": ["key"]},
+        {"name": "lookup", "effect": "read_only"},
+    ]
+}
+
+
+class Relay:
+    def __init__(self, tmp: Path, *flags: str) -> None:
+        (tmp / "server.py").write_text(SERVER)
+        (tmp / "effects.json").write_text(json.dumps(EFFECTS))
+        self.log = tmp / "server.log"
+        self.audit = tmp / "audit.jsonl"
+        env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "FAKE_LOG": str(self.log)}
+        self.proc = subprocess.Popen(
+            [sys.executable, "-m", "stateguard", "relay", "stdio", "--audit", str(self.audit),
+             "--effects", str(tmp / "effects.json"), *flags,
+             "--", sys.executable, str(tmp / "server.py")],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
+        )  # fmt: skip
+        self.answers: dict[Any, dict[str, Any]] = {}
+        self.cond = threading.Condition()
+        threading.Thread(target=self._read, daemon=True).start()
+        self.send({"jsonrpc": "2.0", "id": "i", "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {},
+            "clientInfo": {"name": "t", "version": "0"}}})  # fmt: skip
+        assert self.wait("i") is not None
+        self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        self.send({"jsonrpc": "2.0", "id": "l", "method": "tools/list"})
+        assert self.wait("l") is not None
+
+    def _read(self) -> None:
+        assert self.proc.stdout is not None
+        for line in self.proc.stdout:
+            message = json.loads(line)
+            with self.cond:
+                self.answers[message.get("id")] = message
+                self.cond.notify_all()
+
+    def send(self, message: dict[str, Any]) -> None:
+        assert self.proc.stdin is not None
+        self.proc.stdin.write(json.dumps(message).encode() + b"\n")
+        self.proc.stdin.flush()
+
+    def call(self, ident: Any, tool: str, arguments: dict[str, Any]) -> None:
+        self.send({"jsonrpc": "2.0", "id": ident, "method": "tools/call",
+                   "params": {"name": tool, "arguments": arguments}})  # fmt: skip
+
+    def wait(self, ident: Any, timeout: float = 20.0) -> dict[str, Any] | None:
+        with self.cond:
+            self.cond.wait_for(lambda: ident in self.answers, timeout=timeout)
+            return self.answers.get(ident)
+
+    def refunds(self) -> list[str]:
+        lines = self.log.read_text().splitlines() if self.log.exists() else []
+        return [x for x in lines if x.startswith("refund ")]
+
+    def events(self, name: str) -> list[dict[str, Any]]:
+        lines = self.audit.read_text().splitlines() if self.audit.exists() else []
+        return [e for e in map(json.loads, filter(None, lines)) if e.get("event") == name]
+
+    def close(self) -> None:
+        assert self.proc.stdin is not None
+        self.proc.stdin.close()
+        try:
+            self.proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+
+
+REFUND = {"payment": "p1", "amount": 2000, "key": "k-1"}
+
+
+def _ok(answer: dict[str, Any] | None) -> bool:
+    return answer is not None and "result" in answer and answer["result"].get("isError") is False
+
+
+def _held(answer: dict[str, Any] | None, earlier: Any) -> bool:
+    if answer is None or "error" not in answer:
+        return False
+    data = answer["error"].get("data") or {}
+    return (
+        data.get("io.stateguard/executionState") == "not_sent"
+        and data.get("io.stateguard/heldFor") == earlier
+        and "did not execute" in answer["error"]["message"]
+    )
+
+
+def test_without_the_flag_both_identical_calls_run(tmp_path: Path) -> None:
+    relay = Relay(tmp_path)
+    try:
+        relay.call(1, "refund", REFUND)
+        relay.call(2, "refund", REFUND)
+        assert _ok(relay.wait(1)) and _ok(relay.wait(2))
+        assert len(relay.refunds()) == 2  # the fixture duplicates: the test is real
+    finally:
+        relay.close()
+
+
+def test_two_identical_calls_at_once_run_once(tmp_path: Path) -> None:
+    relay = Relay(tmp_path, "--hold-resends", "60")
+    try:
+        relay.call(1, "refund", REFUND)
+        relay.call(2, "refund", REFUND)
+        assert _held(relay.wait(2), 1)
+        assert _ok(relay.wait(1))
+        assert len(relay.refunds()) == 1
+        (event,) = relay.events("resend_held")
+        assert event["id"] == 2 and event["earlier_id"] == 1 and event["earlier"] == "running"
+        (started,) = relay.events("relay_started")
+        assert started["hold_resends"] == {"tools": ["refund"], "window_s": 60.0}
+    finally:
+        relay.close()
+
+
+def test_a_resend_after_the_answer_and_one_with_a_new_key_are_held(tmp_path: Path) -> None:
+    relay = Relay(tmp_path, "--hold-resends", "60")
+    try:
+        relay.call(1, "refund", REFUND)
+        assert _ok(relay.wait(1))
+        relay.call(2, "refund", REFUND)
+        assert _held(relay.wait(2), 1)
+        relay.call(3, "refund", {**REFUND, "key": "k-2"})  # "resend_ignore": ["key"]
+        assert _held(relay.wait(3), 1)
+        relay.call(4, "refund", {**REFUND, "payment": "p2"})  # a different refund
+        assert _ok(relay.wait(4))
+        relay.call(5, "lookup", {"payment": "p1"})
+        relay.call(6, "lookup", {"payment": "p1"})  # not declared non_idempotent
+        assert _ok(relay.wait(5)) and _ok(relay.wait(6))
+        assert len(relay.refunds()) == 2
+    finally:
+        relay.close()
+
+
+def test_after_the_window_the_same_call_is_sent(tmp_path: Path) -> None:
+    relay = Relay(tmp_path, "--hold-resends", "1")
+    try:
+        relay.call(1, "refund", REFUND)
+        assert _ok(relay.wait(1))
+        time.sleep(1.3)
+        relay.call(2, "refund", REFUND)
+        assert _ok(relay.wait(2))
+        assert len(relay.refunds()) == 2
+    finally:
+        relay.close()
+
+
+def test_shadow_mode_only_logs_what_it_would_hold(tmp_path: Path) -> None:
+    relay = Relay(tmp_path, "--shadow", "--hold-resends", "60")
+    try:
+        relay.call(1, "refund", REFUND)
+        relay.call(2, "refund", REFUND)
+        assert _ok(relay.wait(1)) and _ok(relay.wait(2))
+        assert len(relay.refunds()) == 2
+        assert [e["id"] for e in relay.events("resend_would_hold")] == [2]
+        assert relay.events("resend_held") == []
+    finally:
+        relay.close()
+
+
+def test_the_flag_needs_a_declared_non_idempotent_tool(tmp_path: Path) -> None:
+    (tmp_path / "e.json").write_text(json.dumps({"tools": [{"name": "x", "effect": "read_only"}]}))
+    out = subprocess.run(
+        [sys.executable, "-m", "stateguard", "relay", "stdio", "--hold-resends", "60",
+         "--effects", str(tmp_path / "e.json"), "--", sys.executable, "-c", "pass"],
+        capture_output=True, text=True, timeout=60,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+    )  # fmt: skip
+    assert out.returncode != 0 and "non_idempotent" in out.stderr

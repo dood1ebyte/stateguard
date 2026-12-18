@@ -1,0 +1,187 @@
+"""
+Holding a client's own re-send of a write that may already have run (``--hold-resends``).
+
+The relay never re-sends an uncertain write on its own. A client can: it times out, or is told
+"failed" by a toolkit that gave up waiting, and sends the same call again as a new request. To the
+relay that is a new request, so without this guard it is forwarded, and a refund or a payment can
+run twice. In layer 1 of the double-take harness (benchmarks/double-take) every duplicate was of
+this kind.
+
+With ``--hold-resends SECONDS`` the relay keeps, for each tool the operator declared
+``non_idempotent`` in ``--effects``, the calls it let through. A new call identical to one of them
+is **not sent** while that earlier call:
+
+* is still running (pending or sent, no answer yet), or
+* finished less than SECONDS ago, in any way that may have run it: answered (success or error:
+  a toolkit's "failed" can come back for a refund that went through) or resolved "outcome
+  unknown".
+
+An earlier call the relay answered itself (refused, not sent) never ran, and holds nothing back.
+
+The held call is answered at once with a JSON-RPC error whose ``data`` says ``not_sent``: it
+certainly did not execute, and the message names the earlier request. What the client does next is
+its own decision, made knowing that the first one may have run.
+
+Identical means the same tool and the same arguments, compared as canonical JSON. An entry in the
+effects file may list argument paths to leave out of the comparison, for a field that a client
+changes on every try without changing the action (Square's ``idempotency_key``, a request id)::
+
+    {"tools": [{"name": "make_api_request", "effect": "non_idempotent",
+                "resend_ignore": ["request.idempotency_key"]}]}
+
+The cost is stated plainly: a call that really is meant to run twice with the same arguments within
+the window is held too. That is why the guard is off by default, applies only to declared
+``non_idempotent`` tools, and is bounded by its window.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
+
+__all__ = ["Held", "ResendGuard", "resend_ignore_paths"]
+
+_RUNNING = (ExecutionState.PENDING, ExecutionState.SENT)
+_ENDED = (ExecutionState.COMPLETED, ExecutionState.UNKNOWN)
+
+
+@dataclass(frozen=True)
+class Held:
+    """Why a call was held back: the earlier, identical call it would repeat."""
+
+    tool: str
+    earlier_id: Any
+    #: "running", "answered" or "unknown".
+    earlier: str
+    #: Seconds since the earlier call ended; None while it is still running.
+    ended_ago: float | None
+    window: float
+
+    def message(self) -> str:
+        if self.earlier == "running":
+            what = "is still running"
+        elif self.earlier == "unknown":
+            what = f"ended {self.ended_ago:.0f} s ago with its outcome unknown"
+        else:
+            what = f"was answered {self.ended_ago:.0f} s ago"
+        return (
+            f"Not sent: an identical call to {self.tool} (request {self.earlier_id!r}) {what}, "
+            "so it may already have run. This request did not execute. StateGuard holds "
+            f"identical calls to this tool for {self.window:g} s so the action does not run "
+            "twice. Check what the first call did before sending it again."
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "tool": self.tool,
+            "earlier_id": self.earlier_id,
+            "earlier": self.earlier,
+            "ended_ago_s": None if self.ended_ago is None else round(self.ended_ago, 3),
+            "window_s": self.window,
+        }
+
+
+def resend_ignore_paths(path: str | Path) -> dict[str, tuple[str, ...]]:
+    """``resend_ignore`` per tool name, from an effects file (entries without it are omitted)."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    entries = data.get("tools") if isinstance(data, dict) else None
+    out: dict[str, tuple[str, ...]] = {}
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict) or "resend_ignore" not in entry:
+            continue
+        name, paths = entry.get("name"), entry["resend_ignore"]
+        if not isinstance(paths, list) or not all(isinstance(p, str) and p for p in paths):
+            raise ValueError(f"{path}: 'resend_ignore' must be a list of paths: {entry!r}")
+        if isinstance(name, str):
+            out[name] = (*out.get(name, ()), *paths)
+    return out
+
+
+def _without(value: Any, path: tuple[str, ...]) -> Any:
+    """*value* with the key at *path* removed (copies only along the path)."""
+    if not path or not isinstance(value, dict) or path[0] not in value:
+        return value
+    if len(path) == 1:
+        return {k: v for k, v in value.items() if k != path[0]}
+    return {**value, path[0]: _without(value[path[0]], path[1:])}
+
+
+class ResendGuard:
+    """
+    The calls let through per guarded tool, and the rule above. Thread-safe.
+
+    *tools* maps each guarded tool name to the argument paths left out of the comparison.
+    """
+
+    def __init__(
+        self,
+        tools: Mapping[str, Iterable[str]],
+        window: float,
+        *,
+        clock: Callable[[], float] | None = None,
+    ) -> None:
+        if window <= 0:
+            raise ValueError(f"the hold window must be positive, got {window}")
+        self._ignore = {
+            name: tuple(tuple(p.split(".")) for p in paths) for name, paths in tools.items()
+        }
+        self.window = window
+        self._clock = clock if clock is not None else time.monotonic
+        self._seen: dict[str, list[Invocation]] = {}
+        self._lock = threading.Lock()
+
+    @property
+    def tools(self) -> list[str]:
+        return sorted(self._ignore)
+
+    def guards(self, tool: Any) -> bool:
+        return isinstance(tool, str) and tool in self._ignore
+
+    def fingerprint(self, tool: str, arguments: Any) -> str:
+        for path in self._ignore.get(tool, ()):
+            arguments = _without(arguments, path)
+        return json.dumps([tool, arguments], sort_keys=True, separators=(",", ":"), default=repr)
+
+    def claim(self, tool: str, arguments: Any, invocation: Invocation | None) -> Held | None:
+        """
+        A ``Held`` if this call repeats one that may have run; else None, and the call is
+        recorded (when *invocation*, its ledger record, is given) so later repeats see it.
+        """
+        if not self.guards(tool):
+            return None
+        key = self.fingerprint(tool, arguments)
+        now = self._clock()
+        with self._lock:
+            kept: list[Invocation] = []
+            held: Held | None = None
+            for earlier in self._seen.get(key, []):
+                verdict = self._verdict(tool, earlier, now)
+                if verdict is not None:
+                    kept.append(earlier)
+                    held = held or verdict
+            if held is None and invocation is not None:
+                kept.append(invocation)
+            if kept:
+                self._seen[key] = kept
+            else:
+                self._seen.pop(key, None)
+            return held
+
+    def _verdict(self, tool: str, earlier: Invocation, now: float) -> Held | None:
+        """A ``Held`` while *earlier* may have run and is recent; None once it no longer counts."""
+        state = earlier.state
+        if state in _RUNNING:
+            return Held(tool, earlier.request_id, "running", None, self.window)
+        if state in _ENDED and earlier.finished_at is not None:
+            ago = now - earlier.finished_at
+            if ago < self.window:
+                kind = "unknown" if state is ExecutionState.UNKNOWN else "answered"
+                return Held(tool, earlier.request_id, kind, ago, self.window)
+        return None  # answered locally (never ran), or ended before the window

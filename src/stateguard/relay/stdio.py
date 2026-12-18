@@ -393,6 +393,7 @@ from stateguard.adapters.mcp.reconcile import (
 )
 from stateguard.adapters.mcp.recording import Direction, Provenance, Recorder, RedactionPolicy
 from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
+from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths
 from stateguard.core.models.config import GuardConfig, RepairMode
 from stateguard.relay import keys as relay_keys
 
@@ -487,8 +488,12 @@ class StdioRelay:
         expected_keyed: tuple[str, ...] = (),
         serialize_tools: tuple[str, ...] = (),
         serialize_wait: float = 30.0,
+        resend_guard: ResendGuard | None = None,
     ) -> None:
         self.registry = ToolRegistry(guard)
+        # --hold-resends: a client's identical re-send of a declared non_idempotent call that
+        # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
+        self._resend_guard = resend_guard
         # --serialize-tools (Phase 2 S4.3): calls to these tools share one lane and go to the
         # server one at a time. The next waits until the server has answered every request
         # the previous one put on the wire, or the relay has reaped that server process, and
@@ -979,6 +984,8 @@ class StdioRelay:
                 and self._refuse_malformed_call(line, message, identifier)
             ):
                 continue
+            if is_request(message, TOOLS_CALL) and self._hold_resend(message, identifier):
+                continue
             if is_request(message, TOOLS_CALL):
                 if self._serialized(message, identifier):
                     self._enqueue_serial(line, message, identifier)
@@ -997,6 +1004,50 @@ class StdioRelay:
             if is_notification(message, "notifications/initialized"):
                 self._handshake_done = True
                 self._discover_tools()
+
+    def _hold_resend(self, message: Any, identifier: Any) -> bool:
+        """
+        ``--hold-resends``: a call identical to a declared ``non_idempotent`` call that may
+        already have run (still running, or ended within the window) is answered "not sent"
+        here and never reaches the server. Shadow only logs it. True when answered.
+        """
+        if self._resend_guard is None or identifier is None or not _hashable(identifier):
+            return False
+        params = message.get("params") if isinstance(message, dict) else None
+        if not isinstance(params, dict) or not self._resend_guard.guards(params.get("name")):
+            return False
+        tool = params["name"]
+        try:
+            held = self._resend_guard.claim(
+                tool, params.get("arguments"), self.ledger.get(identifier)
+            )
+        except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
+            self._internal_error("resend guard", exc, id=identifier)
+            return False
+        if held is None:
+            return False
+        if self._shadow:
+            self._log("resend_would_hold", category="D", id=identifier, **held.to_dict())
+            return False
+        self._log("resend_held", category="D", id=identifier, **held.to_dict())
+        self.ledger.answered_locally(identifier)
+        self._forget(identifier)
+        response = {
+            "jsonrpc": "2.0",
+            "id": identifier,
+            "error": {
+                "code": UNKNOWN_OUTCOME_CODE,
+                "message": held.message(),
+                "data": {
+                    UNKNOWN_OUTCOME_KEY: "not_sent",
+                    "io.stateguard/heldFor": held.earlier_id,
+                },
+            },
+        }
+        with contextlib.suppress(OSError, ValueError):
+            self._send_json(self._client_out, self._to_client, response)
+        self._record_invocation(identifier, None, kind="refused")
+        return True
 
     def _refuse_malformed_call(self, line: bytes, message: Any, identifier: Any) -> bool:
         """
@@ -3458,6 +3509,15 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "answered 'not sent' (it never ran). Default 30.",
     )
     parser.add_argument(
+        "--hold-resends",
+        type=float,
+        metavar="SECONDS",
+        help="Hold a client's identical re-send of a tool declared non_idempotent in --effects "
+        "while the earlier call is running or ended less than SECONDS ago: it is answered 'not "
+        "sent' and never reaches the server. An effects entry's 'resend_ignore' lists argument "
+        "paths left out of the comparison. Default: off.",
+    )
+    parser.add_argument(
         "--restart",
         type=int,
         default=0,
@@ -3739,6 +3799,17 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
             },
         )
     serialize_tools = tuple(t.strip() for t in args.serialize_tools.split(",") if t.strip())
+    resend_guard = None
+    if args.hold_resends is not None:
+        guarded = effects.tools_declared(Effect.NON_IDEMPOTENT) if effects is not None else []
+        if args.hold_resends <= 0:
+            parser.error("--hold-resends needs a positive number of seconds")
+        if not guarded:
+            parser.error("--hold-resends applies to tools declared non_idempotent in --effects")
+        ignore = resend_ignore_paths(args.effects)
+        resend_guard = ResendGuard(
+            {name: ignore.get(name, ()) for name in guarded}, args.hold_resends
+        )
     relay = StdioRelay(
         ContractGuard.with_mcp(config=GuardConfig(mode=mode)),
         sys.stdin.buffer,
@@ -3766,6 +3837,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         expected_keyed=keys.keyed_tools if isinstance(keys, relay_keys.KeyedLaunch) else (),
         serialize_tools=serialize_tools,
         serialize_wait=args.serialize_wait,
+        resend_guard=resend_guard,
     )
     scope_info = (
         {
@@ -3782,6 +3854,11 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "relay_started",
         mode="passthrough" if args.passthrough else mode.value,
         **({"serialize_tools": list(serialize_tools)} if serialize_tools else {}),
+        **(
+            {"hold_resends": {"tools": resend_guard.tools, "window_s": resend_guard.window}}
+            if resend_guard is not None
+            else {}
+        ),
         # The audit log is not redacted. A real capture's server command may
         # carry credentials (``--token ...``): name the program only.
         **(
