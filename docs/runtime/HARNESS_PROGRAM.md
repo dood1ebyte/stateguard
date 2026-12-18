@@ -35,5 +35,8 @@ here.
 - **18 Dec.** Scheduled task created. Built `--hold-resends` (`resend_guard.py`, 10 unit and
   6 end-to-end tests). Double-take guard arms (`guard`, `guard-hard`): 0 of 22 cells moved
   money twice (was 6), 22 provider requests (was 36). Published in `benchmarks/double-take/`.
-  Next: PR and merge, reply to terminalstate; then `--hold-resends` in the HTTP relay and
-  agent-crashtest.
+  PR #23 merged (CI green); result sent to terminalstate (no links), logged in the doc.
+- **18 Dec, 18:16 check-in.** `--hold-resends` added to the HTTP relay, holding re-sends across
+  sessions (a naive client retries on a new session); 4 end-to-end tests on the HTTP rig, where a
+  lost answer made the naive client write twice and now writes once. Next: PR and merge; then
+  agent-crashtest, once a local PostgreSQL is allowed (still blocked).

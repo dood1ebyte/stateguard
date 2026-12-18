@@ -16,8 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   left out of the comparison (Square's `request.idempotency_key`, say). The relay still never
   re-sends an uncertain write itself; this covers the client doing it, which caused every
   duplicate in layer 1 of the double-take harness. The cost: a call meant to run twice with
-  the same arguments within the window is held too. Stdio relay only for now
-  (`stateguard.adapters.mcp.resend_guard`).
+  the same arguments within the window is held too. In both relays: `stateguard relay
+  http --hold-resends` holds a re-send across sessions too, since a client that retries on a
+  new session is the common case (`stateguard.adapters.mcp.resend_guard`).
 
 ### Fixed
 - **`--keys auto` now keys Node servers written in CommonJS.** A server that `require`s

@@ -149,6 +149,7 @@ from stateguard.adapters.mcp import (
 )
 from stateguard.adapters.mcp.effects import (
     DEFAULT_MAX_ATTEMPTS,
+    Effect,
     EffectPolicy,
     Observed,
     decide_retry,
@@ -174,8 +175,10 @@ from stateguard.adapters.mcp.jsonrpc import (
     is_conformant_response,
     proposal,
 )
+from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
 from stateguard.adapters.mcp.recording import Direction, Provenance, Recorder, RedactionPolicy
 from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
+from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths
 from stateguard.core.models.config import GuardConfig, RepairMode
 
 SESSION_HEADER = "mcp-session-id"
@@ -359,6 +362,16 @@ class Relay:
         self.retry: str = "off" if args.passthrough else args.retry
         self.keys: bool = self.retry == "auto" and not args.no_idempotency_keys
         self.effects = EffectPolicy.from_file(args.effects) if args.effects else EffectPolicy()
+        #: --hold-resends: a client's identical re-send of a declared non_idempotent call that
+        #: may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
+        #: Across sessions: a retry on a new session is held like one on the same session.
+        self.resend_guard: ResendGuard | None = None
+        if getattr(args, "hold_resends", None) is not None and not args.passthrough:
+            guarded = self.effects.tools_declared(Effect.NON_IDEMPOTENT)
+            ignore = resend_ignore_paths(args.effects) if args.effects else {}
+            self.resend_guard = ResendGuard(
+                {name: ignore.get(name, ()) for name in guarded}, args.hold_resends
+            )
         self.trust_read_only_hints: bool = args.trust_read_only_hints
         self.connect_retry: float = args.connect_retry
         #: Seconds before a resend after the connection broke: a server that just crashed may
@@ -516,6 +529,10 @@ class Relay:
         if state.get("recorded"):
             return
         state["recorded"] = True
+        held_record = state.get("guarded")
+        if isinstance(held_record, Invocation):
+            held_record.state = _guard_state(final, kind)
+            held_record.finished_at = time.monotonic()
         if kind is None:
             if isinstance(final, Response):
                 kind, outcome = resolution(None, status=final.status_code)
@@ -881,6 +898,46 @@ class Relay:
         declaration = self._declaration(tool)
         return bool(declaration.declared and declaration.effect.value == "read_only")
 
+    def _hold_resend(
+        self, message: dict[str, Any], session: Session | None, state: dict[str, Any]
+    ) -> Response | None:
+        """
+        ``--hold-resends``: the "not sent" answer for a call identical to a declared
+        ``non_idempotent`` call that may already have run, or None to send it. Shadow mode
+        only logs. A call let through is remembered (``state["guarded"]``) until it settles.
+        """
+        guard = self.resend_guard
+        params = message.get("params")
+        if guard is None or not isinstance(params, dict) or not guard.guards(params.get("name")):
+            return None
+        client_id = message.get("id")
+        tool = params["name"]
+        record = Invocation(client_id, "tools/call", tool, state=ExecutionState.SENT)
+        try:
+            held = guard.claim(tool, params.get("arguments"), record)
+        except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
+            self.log("internal_error", where="resend guard", error=repr(exc))
+            return None
+        if held is None:
+            state["guarded"] = record
+            return None
+        session_id = session.client_id if session is not None else None
+        if self.shadow:
+            self.log("resend_would_hold", category="D", id=client_id, session=session_id,
+                     **held.to_dict())  # fmt: skip
+            return None
+        self.log("resend_held", category="D", id=client_id, session=session_id, **held.to_dict())
+        answer = {
+            "jsonrpc": "2.0",
+            "id": client_id,
+            "error": {
+                "code": UNKNOWN_OUTCOME_CODE,
+                "message": held.message(),
+                "data": {UNKNOWN_OUTCOME_KEY: "not_sent", "io.stateguard/heldFor": held.earlier_id},
+            },
+        }
+        return self._json_answer("tools/call", answer, session)
+
     async def relay_request(
         self, request: Request, message: dict[str, Any], session: Session | None
     ) -> Response:
@@ -891,6 +948,10 @@ class Relay:
         self._open(session, message, state)
         original: dict[str, Any] | None = None
         if method == "tools/call" and not self.passthrough:
+            held = self._hold_resend(message, session, state)
+            if held is not None:
+                self._record(session, message, state, None, kind="refused")
+                return held
             checked = await self._check_call(request, message, session)
             if isinstance(checked, Response):
                 self._record(session, message, state, None, kind="refused")
@@ -1758,6 +1819,23 @@ def _json_object(body: bytes) -> dict[str, Any] | None:
     return parsed if isinstance(parsed, dict) else None
 
 
+def _guard_state(final: dict[str, Any] | Response | None, kind: str | None) -> ExecutionState:
+    """How a guarded call ended, for ``--hold-resends``: only "never ran" frees the hold."""
+    if kind == "refused":
+        return ExecutionState.ANSWERED_LOCALLY
+    if isinstance(final, dict):
+        error = final.get("error")
+        data = error.get("data") if isinstance(error, dict) else None
+        if isinstance(data, dict) and data.get(UNKNOWN_OUTCOME_KEY) == "not_sent":
+            return ExecutionState.ANSWERED_LOCALLY
+        if isinstance(data, dict) and data.get(UNKNOWN_OUTCOME_KEY) == "unknown":
+            return ExecutionState.UNKNOWN
+        return ExecutionState.COMPLETED
+    if isinstance(final, Response) and final.status_code < 500:
+        return ExecutionState.COMPLETED
+    return ExecutionState.UNKNOWN  # no answer (the stream ended early, the client left) or 5xx
+
+
 def _still_running(answer: dict[str, Any] | Response) -> bool:
     """A keyed server's "still running" (-32011): the call is executing, its answer is coming."""
     if isinstance(answer, Response):
@@ -1802,6 +1880,14 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     parser.add_argument("--retry", choices=["off", "auto"], default="off")
     parser.add_argument("--no-idempotency-keys", action="store_true")
     parser.add_argument("--effects", help="operator effect declarations (JSON), as the stdio relay")
+    parser.add_argument(
+        "--hold-resends",
+        type=float,
+        metavar="SECONDS",
+        help="As the stdio relay: hold a client's identical re-send of a tool declared "
+        "non_idempotent in --effects while the earlier call is running or ended less than "
+        "SECONDS ago (any session): it is answered 'not sent'. Default: off.",
+    )
     parser.add_argument("--trust-read-only-hints", action="store_true")
     parser.add_argument(
         "--connect-retry",
@@ -1886,6 +1972,12 @@ def parse_args(
     args.upstream = option if option is not None else positional
     if args.upstream is None:
         parser.error("give the MCP server's endpoint: --upstream URL")
+    if args.hold_resends is not None:
+        if args.hold_resends <= 0:
+            parser.error("--hold-resends needs a positive number of seconds")
+        effects = EffectPolicy.from_file(args.effects) if args.effects else EffectPolicy()
+        if not effects.tools_declared(Effect.NON_IDEMPOTENT):
+            parser.error("--hold-resends applies to tools declared non_idempotent in --effects")
     if args.record:
         if not args.shadow or args.passthrough:
             parser.error("--record is shadow-only: add --shadow (and drop --passthrough)")

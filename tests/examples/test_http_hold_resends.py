@@ -1,0 +1,110 @@
+"""
+``stateguard relay http --hold-resends``: the naive client of ``test_http_proxy`` -- on any failure,
+a new session and the same call again -- no longer duplicates a declared non_idempotent write.
+
+The rig is ``test_http_proxy``'s: the notes server behind the fault proxy, which loses the answer
+to the first ``add_note`` (the note is written, the client never hears it).
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip("mcp.server.mcpserver")
+
+from tests.examples.test_http_proxy import (  # noqa: E402
+    ROOT,
+    RELAY,
+    _add_note,
+    _ok,
+    _session,
+    _state,
+)
+from tests.examples.test_http_proxy import Rig as _Rig  # noqa: E402
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+def rig(tmp_path: Path) -> Iterator[_Rig]:
+    made = _Rig(tmp_path)
+    yield made
+    made.close()
+
+
+EFFECTS = {"tools": [{"name": "add_note", "effect": "non_idempotent"}]}
+
+
+def _effects(tmp: Path) -> str:
+    path = tmp / "effects.json"
+    path.write_text(json.dumps(EFFECTS))
+    return str(path)
+
+
+def _naive(url: str) -> list[Any]:
+    """Up to two tries, each on its own session, as a client that retries on any failure."""
+    answers = []
+    for _ in range(2):
+        answer = _session(url, _add_note(), survive=True)
+        answers.append(answer)
+        if _ok(answer):
+            break
+    return answers
+
+
+def test_the_naive_client_writes_once_through_the_guard(rig: _Rig, tmp_path: Path) -> None:
+    rig.server()
+    rig.faults("lost_response")
+    rig.relay("--effects", _effects(tmp_path), "--hold-resends", "60")
+    answers = _naive(rig.relay_url)
+    assert rig.notes() == ["a"]  # without the guard: ["a", "a"] (test_http_proxy)
+    assert rig.calls_reaching_server() == 1
+    second = answers[-1]
+    assert _state(second) == "not_sent"
+    assert "did not execute" in str(second)
+    (held,) = [e for e in rig.audit() if e["event"] == "resend_held"]
+    assert held["tool"] == "add_note" and held["earlier"] == "unknown"
+
+
+def test_a_different_write_and_a_write_after_the_window_go_through(
+    rig: _Rig, tmp_path: Path
+) -> None:
+    rig.server()
+    rig.faults("none")
+    rig.relay("--effects", _effects(tmp_path), "--hold-resends", "1")
+    assert _ok(_session(rig.relay_url, _add_note("a")))
+    assert _ok(_session(rig.relay_url, _add_note("b")))  # other arguments
+    held = _session(rig.relay_url, _add_note("a"), survive=True)
+    assert _state(held) == "not_sent"
+    time.sleep(1.3)
+    assert _ok(_session(rig.relay_url, _add_note("a")))  # past the window
+    assert rig.notes() == ["a", "b", "a"]
+
+
+def test_shadow_mode_only_logs(rig: _Rig, tmp_path: Path) -> None:
+    rig.server()
+    rig.faults("none")
+    rig.relay("--shadow", "--effects", _effects(tmp_path), "--hold-resends", "60")
+    assert _ok(_session(rig.relay_url, _add_note()))
+    assert _ok(_session(rig.relay_url, _add_note()))
+    assert rig.notes() == ["a", "a"]
+    assert "resend_would_hold" in rig.events() and "resend_held" not in rig.events()
+
+
+def test_the_flag_needs_a_declared_non_idempotent_tool(tmp_path: Path) -> None:
+    (tmp_path / "e.json").write_text(json.dumps({"tools": [{"name": "x", "effect": "read_only"}]}))
+    out = subprocess.run(
+        [sys.executable, str(RELAY), "--hold-resends", "60", "--effects",
+         str(tmp_path / "e.json"), "--", "http://127.0.0.1:9/mcp"],
+        capture_output=True, text=True, timeout=60,
+        env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"},
+    )  # fmt: skip
+    assert out.returncode != 0 and "non_idempotent" in out.stderr

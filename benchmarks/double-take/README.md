@@ -72,7 +72,8 @@ What this does not show:
   through. The guard stops the second movement; it does not correct the first answer.
 - **Agents.** Layer 1's client re-sends whatever it is told. Whether a model handles "not sent" well
   is a layer 2 question, which needs paid model calls and was not run.
-- **The HTTP relay.** The guard is in the stdio relay only, so far.
+- **The HTTP relay.** This run used the stdio relay. The same guard was added to `stateguard relay
+  http` later on 18 December, with its own tests; this harness does not exercise it.
 
 Records: `runs/guard/`, `runs/guard-hard/`.
 
