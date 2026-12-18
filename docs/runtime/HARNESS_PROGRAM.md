@@ -1,0 +1,39 @@
+# Harness program, 18 to 21 December 2026
+
+The founder asked on 18 Dec for three days of autonomous work: finish what was promised to
+terminalstate (double-take), then find other public harnesses, run StateGuard against them, fix
+what the runs show, publish every run with its failures, and contact authors when there is
+something useful for them. A scheduled task checks in every 3 hours and ends after
+2026-12-21 06:00 UTC. This file is the plan and the log; every check-in reads it first and adds
+to the log.
+
+Rules: spend nothing (no paid APIs or models); PRs merged only with CI green; results reported
+as they are. Outreach rules and the contact log live in the founder's private campaign doc, not
+here.
+
+## Plan
+
+1. **double-take, the promised follow-up.** Build the guard for the client's own re-sends
+   (`--hold-resends`), rerun the 22 layer-1 Square/Adyen cells, publish in
+   `benchmarks/double-take/`, then one short reply to terminalstate in the existing thread.
+2. **Other harnesses.** Find public, offline-runnable harnesses or reproductions of tool-call
+   failures (retries, timeouts, duplicates, lost answers). For each: run it without and with
+   StateGuard, publish `benchmarks/<name>/`, fix what it shows, contact the author once the
+   run is published.
+
+## Candidate harnesses
+
+| Candidate | Status |
+|---|---|
+| double-take (terminalstate), layer 1 | Run 17 Dec; guard rerun 18 Dec: 0 of 22 duplicates (was 6) |
+| agent-crashtest (munendra07-tech, MIT) | Next. Refund tool over MCP, faults, counts refunds in PostgreSQL. Agents connect over HTTP and open a new session per retry, so it needs `--hold-resends` in the HTTP relay. Needs a local PostgreSQL: starting one was refused by this session's permission check on 18 Dec; waiting on the founder |
+| retryproof (krrishkumar125, MIT) | Skipped: an in-process scorecard (simulated clock), no MCP process boundary for a relay. A competing gateway; its scenario 10 (intentional repeat) is the guard's known cost |
+| AgentCheck (aritra741) | Skipped: every run needs paid model API keys |
+
+## Log
+
+- **18 Dec.** Scheduled task created. Built `--hold-resends` (`resend_guard.py`, 10 unit and
+  6 end-to-end tests). Double-take guard arms (`guard`, `guard-hard`): 0 of 22 cells moved
+  money twice (was 6), 22 provider requests (was 36). Published in `benchmarks/double-take/`.
+  Next: PR and merge, reply to terminalstate; then `--hold-resends` in the HTTP relay and
+  agent-crashtest.

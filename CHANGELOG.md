@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`stateguard relay stdio --hold-resends SECONDS`** (default off): a client's own re-send
+  of a tool declared `non_idempotent` in `--effects` is answered "not sent" while an
+  identical earlier call is still running or ended less than SECONDS ago (answered, with
+  success or an error, or resolved "outcome unknown"). It never reaches the server, and the
+  answer names the earlier request. An effects entry's `resend_ignore` lists argument paths
+  left out of the comparison (Square's `request.idempotency_key`, say). The relay still never
+  re-sends an uncertain write itself; this covers the client doing it, which caused every
+  duplicate in layer 1 of the double-take harness. The cost: a call meant to run twice with
+  the same arguments within the window is held too. Stdio relay only for now
+  (`stateguard.adapters.mcp.resend_guard`).
+
 ### Fixed
 - **`--keys auto` now keys Node servers written in CommonJS.** A server that `require`s
   the MCP SDK (such as `@adyen/mcp` 0.6.0) loads the SDK's CommonJS build, whose `Server`

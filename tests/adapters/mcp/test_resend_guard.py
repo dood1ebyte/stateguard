@@ -1,0 +1,142 @@
+"""``ResendGuard``: which repeats of a declared non_idempotent call are held, and which are not."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from stateguard.adapters.mcp.ledger import InvocationLedger
+from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def clock() -> Clock:
+    return Clock()
+
+
+def _setup(
+    clock: Clock, ignore: tuple[str, ...] = (), window: float = 60.0
+) -> tuple[ResendGuard, InvocationLedger]:
+    return (
+        ResendGuard({"refund": ignore}, window, clock=clock),
+        InvocationLedger(clock=clock),
+    )
+
+
+REFUND = {"payment": "p1", "amount": 2000}
+
+
+def test_a_repeat_while_the_first_is_still_running_is_held(clock: Clock) -> None:
+    guard, ledger = _setup(clock)
+    first = ledger.received(1, "tools/call", "refund")
+    assert guard.claim("refund", REFUND, first) is None
+    ledger.sent(1)
+    held = guard.claim("refund", dict(REFUND), ledger.received(2, "tools/call", "refund"))
+    assert held is not None and held.earlier_id == 1 and held.earlier == "running"
+    assert "did not execute" in held.message() and "still running" in held.message()
+
+
+def test_a_repeat_after_an_answer_is_held_within_the_window_and_sent_after(clock: Clock) -> None:
+    guard, ledger = _setup(clock, window=30.0)
+    guard.claim("refund", REFUND, ledger.received(1, "tools/call", "refund"))
+    ledger.sent(1)
+    ledger.response(1, is_error=True)  # a "failed" answer may hide a refund that went through
+    clock.now += 10
+    held = guard.claim("refund", REFUND, ledger.received(2, "tools/call", "refund"))
+    assert held is not None and held.earlier == "answered" and held.ended_ago == 10
+    clock.now += 25  # 35 s after the answer: past the window
+    assert guard.claim("refund", REFUND, ledger.received(3, "tools/call", "refund")) is None
+
+
+def test_a_repeat_after_an_unknown_outcome_is_held(clock: Clock) -> None:
+    guard, ledger = _setup(clock)
+    guard.claim("refund", REFUND, ledger.received(1, "tools/call", "refund"))
+    ledger.sent(1)
+    ledger.unknown(1, "deadline")
+    held = guard.claim("refund", REFUND, ledger.received(2, "tools/call", "refund"))
+    assert held is not None and held.earlier == "unknown"
+
+
+def test_an_earlier_call_that_never_ran_holds_nothing(clock: Clock) -> None:
+    guard, ledger = _setup(clock)
+    guard.claim("refund", REFUND, ledger.received(1, "tools/call", "refund"))
+    assert ledger.answered_locally(1)  # refused or not sent by the relay
+    assert guard.claim("refund", REFUND, ledger.received(2, "tools/call", "refund")) is None
+
+
+def test_different_arguments_and_other_tools_are_not_held(clock: Clock) -> None:
+    guard, ledger = _setup(clock)
+    guard.claim("refund", REFUND, ledger.received(1, "tools/call", "refund"))
+    ledger.sent(1)
+    other = {**REFUND, "amount": 1000}
+    assert guard.claim("refund", other, ledger.received(2, "tools/call", "refund")) is None
+    assert guard.claim("lookup", REFUND, ledger.received(3, "tools/call", "lookup")) is None
+    assert not guard.guards("lookup")
+
+
+def test_argument_order_does_not_matter(clock: Clock) -> None:
+    guard, ledger = _setup(clock)
+    guard.claim("refund", {"a": 1, "b": {"x": 1, "y": 2}}, ledger.received(1, "tools/call"))
+    ledger.sent(1)
+    again = {"b": {"y": 2, "x": 1}, "a": 1}
+    assert guard.claim("refund", again, ledger.received(2, "tools/call")) is not None
+
+
+def test_an_ignored_path_is_left_out_of_the_comparison(clock: Clock) -> None:
+    guard, ledger = _setup(clock, ignore=("request.idempotency_key",))
+    first = {"request": {"idempotency_key": "k-1", "payment_id": "p1", "amount": 2000}}
+    guard.claim("refund", first, ledger.received(1, "tools/call"))
+    ledger.sent(1)
+    new_key = {"request": {"idempotency_key": "k-2", "payment_id": "p1", "amount": 2000}}
+    assert guard.claim("refund", new_key, ledger.received(2, "tools/call")) is not None
+    other = {"request": {"idempotency_key": "k-3", "payment_id": "p2", "amount": 2000}}
+    assert guard.claim("refund", other, ledger.received(3, "tools/call")) is None
+
+
+def test_a_held_call_is_not_recorded_so_it_never_extends_the_hold(clock: Clock) -> None:
+    guard, ledger = _setup(clock, window=30.0)
+    guard.claim("refund", REFUND, ledger.received(1, "tools/call"))
+    ledger.sent(1)
+    ledger.response(1, is_error=False)
+    clock.now += 20
+    assert guard.claim("refund", REFUND, ledger.received(2, "tools/call")) is not None
+    assert ledger.answered_locally(2)
+    clock.now += 15  # 35 s after the first answer, 15 s after the held one
+    assert guard.claim("refund", REFUND, ledger.received(3, "tools/call")) is None
+
+
+def test_the_window_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="positive"):
+        ResendGuard({"refund": ()}, 0)
+
+
+def test_ignore_paths_are_read_from_the_effects_file(tmp_path: Path) -> None:
+    path = tmp_path / "effects.json"
+    path.write_text(
+        json.dumps(
+            {
+                "tools": [
+                    {
+                        "name": "make_api_request",
+                        "effect": "non_idempotent",
+                        "resend_ignore": ["request.idempotency_key"],
+                    },
+                    {"name": "refund_payment", "effect": "non_idempotent"},
+                ]
+            }
+        )
+    )
+    assert resend_ignore_paths(path) == {"make_api_request": ("request.idempotency_key",)}
+    path.write_text(json.dumps({"tools": [{"name": "x", "resend_ignore": "oops"}]}))
+    with pytest.raises(ValueError, match="resend_ignore"):
+        resend_ignore_paths(path)

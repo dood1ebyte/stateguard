@@ -29,9 +29,8 @@ ground truth. Labels: VERIFIED / INFERRED / UNVERIFIED.
   slow-provider cells into "outcome unknown". It found the CommonJS keys bug fixed in `aa060e1`
   (unreleased).
 - **Product gaps the campaign surfaced**, in priority order:
-  1. a client-retry guard (hold an identical in-flight write). The double-take run is the
-     evidence: Adyen S2/S3 need it; Square's new-key cases also need the provider's key field
-     named, since the arguments differ there;
+  1. ~~a client-retry guard~~: built 18 Dec as `--hold-resends` (stdio relay); in the
+     double-take rerun it took duplicates from 6 to 0 of 22 cells. Still to do: the HTTP relay;
   2. keys for Node servers on the TypeScript SDK v2;
   3. a per-tool "safe to re-issue" check in `stateguard doctor`;
   4. toolkits that report their own timeout as "failed" (Adyen's "Failed to refund payment"):

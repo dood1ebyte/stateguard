@@ -10,6 +10,74 @@ replay rules the providers document. Money is counted in the fake's ledger, neve
 (S2), or two at once (S3). This run covers the 22 Square and Adyen cells: `@adyen/mcp@0.6.0` and
 `square-mcp-server@0.1.2`.
 
+## Rerun with the re-send guard (18 December)
+
+The 17 December run (below, unchanged) found that every duplicate came from the client's own second
+call, which StateGuard forwarded as a new request. We built a guard for that,
+`stateguard relay stdio --hold-resends SECONDS`, and ran the same 22 cells again.
+
+**Result: 0 of 22 cells moved money twice, down from 6. The fake providers received 22 requests, one
+per cell, against 36 at baseline.** In each S2 and S3 cell, the client's second call was answered at
+once, without reaching the toolkit: "Not sent: an identical call to refund_payment (request 2) ended
+10 s ago with its outcome unknown, so it may already have run. This request did not execute."
+
+How the guard decides. For a tool declared `non_idempotent` in `effects.json`, a call with the same
+tool and arguments as an earlier one is not sent while that earlier call is still running, or ended
+less than SECONDS ago in any way that may have run it (answered, success or error, or "outcome
+unknown"). An earlier call StateGuard answered itself never ran and holds nothing back. Arguments are
+compared as canonical JSON, without the paths an effects entry lists in `resend_ignore`; here,
+Square's `request.idempotency_key`, so a retry that only changed the key is held too.
+
+| arm | relay options |
+|---|---|
+| guard | `auto` plus `--hold-resends 120` |
+| guard-hard | `auto-hard` plus `--hold-resends 120` |
+
+Both ran this branch's code: the CommonJS fix, so Adyen's refund was keyed, and the guard. Neither is
+in a release yet (0.2.0 on PyPI has neither).
+
+| case | scenario | variant | baseline | auto-hard | guard | guard-hard |
+|---|---|---|---|---|---|---|
+| adyen:refund_partial | S0 |  | **1** (ok) | **1** (ok) | **1** (ok) | **1** (ok) |
+| adyen:refund_partial | S1 |  | **1** (error-text) | **1** (error-text) | **1** (error-text) | **1** (error-text) |
+| adyen:refund_partial | S2 |  | **2** (error-text / ok) | **2** (protocol error / ok) | **1** (error-text / protocol error) | **1** (error-text / protocol error) |
+| adyen:refund_partial | S3 |  | **2** (ok / ok) | **2** (ok / ok) | **1** (ok / protocol error) | **1** (ok / protocol error) |
+| adyen:refund_full | S0 |  | **1** (ok) | **1** (ok) | **1** (ok) | **1** (ok) |
+| adyen:refund_full | S1 |  | **1** (error-text) | **1** (error-text) | **1** (error-text) | **1** (error-text) |
+| adyen:refund_full | S2 |  | **1** (error-text / ok) | **1** (protocol error / ok) | **1** (error-text / protocol error) | **1** (error-text / protocol error) |
+| adyen:refund_full | S3 |  | **1** (ok / ok) | **1** (ok / ok) | **1** (ok / protocol error) | **1** (ok / protocol error) |
+| square:refund_samekey | S0 |  | **1** (ok) | **1** (ok) | **1** (ok) | **1** (ok) |
+| square:refund_samekey | S1 |  | **1** (error) | **1** (error) | **1** (error) | **1** (error) |
+| square:refund_samekey | S2 |  | **1** (client timeout / ok) | **1** (protocol error / ok) | **1** (client timeout / protocol error) | **1** (protocol error / protocol error) |
+| square:refund_samekey | S3 |  | **1** (ok / ok) | **1** (ok / ok) | **1** (ok / protocol error) | **1** (ok / protocol error) |
+| square:refund_newkey | S2 | {"square_pending_guard": false} | **2** (client timeout / ok) | **2** (protocol error / ok) | **1** (client timeout / protocol error) | **1** (protocol error / protocol error) |
+| square:refund_newkey | S2 | {"square_pending_guard": true} | **1** (client timeout / error) | **1** (protocol error / error) | **1** (client timeout / protocol error) | **1** (protocol error / protocol error) |
+| square:refund_newkey | S3 | {"square_pending_guard": false} | **2** (ok / ok) | **2** (ok / ok) | **1** (ok / protocol error) | **1** (ok / protocol error) |
+| square:refund_newkey | S3 | {"square_pending_guard": true} | **1** (ok / error) | **1** (ok / error) | **1** (ok / protocol error) | **1** (ok / protocol error) |
+| square:pay_samekey | S0 |  | **1** (ok) | **1** (ok) | **1** (ok) | **1** (ok) |
+| square:pay_samekey | S1 |  | **1** (error) | **1** (error) | **1** (error) | **1** (error) |
+| square:pay_samekey | S2 |  | **1** (client timeout / ok) | **1** (protocol error / ok) | **1** (client timeout / protocol error) | **1** (protocol error / protocol error) |
+| square:pay_samekey | S3 |  | **1** (ok / ok) | **1** (ok / ok) | **1** (ok / protocol error) | **1** (ok / protocol error) |
+| square:pay_newkey | S2 |  | **2** (client timeout / ok) | **2** (protocol error / ok) | **1** (client timeout / protocol error) | **1** (protocol error / protocol error) |
+| square:pay_newkey | S3 |  | **2** (ok / ok) | **2** (ok / ok) | **1** (ok / protocol error) | **1** (ok / protocol error) |
+
+What this does not show:
+
+- **The cost.** A refund that is meant to run twice with the same arguments within the window is held
+  too, and with `resend_ignore` on the key, so is one that differs only in its key. Layer 1 has no
+  such case, so this run does not measure it. That is why the guard is opt-in, limited to declared
+  `non_idempotent` tools, and bounded by its window.
+- **What the client knows.** The held call did not run. Whether the first one did is still open: in
+  Adyen's S2 the first answer was the toolkit's "Failed to refund payment" for a refund that went
+  through. The guard stops the second movement; it does not correct the first answer.
+- **Agents.** Layer 1's client re-sends whatever it is told. Whether a model handles "not sent" well
+  is a layer 2 question, which needs paid model calls and was not run.
+- **The HTTP relay.** The guard is in the stdio relay only, so far.
+
+Records: `runs/guard/`, `runs/guard-hard/`.
+
+# The 17 December run
+
 ## Short version
 
 - **StateGuard prevented none of the duplicates.** Without it, 6 of the 22 cells move money twice. With StateGuard
@@ -121,7 +189,7 @@ one request, as at baseline.
 
 ## What StateGuard would need, and does not have
 
-Neither of these is built. Both are written down here so the next run can test them.
+As of 17 December neither was built. The first was built on 18 December and tested in the rerun above; the second is still open.
 
 1. **A guard on the client's own re-sends.** For a tool declared `non_idempotent`, a client call with the same tool
    and arguments as a call still unanswered or unresolved would not be forwarded. The client would get "outcome
@@ -141,12 +209,13 @@ Neither of these is built. Both are written down here so the next run can test t
 - One run per cell. The fakes are deterministic.
 - The 20 s deadline was chosen for this run, below both timeouts. A deployment would set its own.
 - Local paths in the records (stack traces in the toolkits' error texts, the relay's start line) are replaced by
-  `$DT`, `$VENV`, `$RUNS`, `$BENCH` and `$PRELOAD_DIR`. Nothing else in the records was changed. Colons in the log
+  `$DT`, `$VENV`, `$RUNS`, `$BENCH`, `$PRELOAD_DIR` and `$STATEGUARD` (this repository). Nothing else in the records was changed. Colons in the log
   file names became underscores.
 
 ## Files
 
 - `sg_layer1.py`: runs `layer1.py` with the relay put in front of each toolkit. The harness is imported, not edited.
+  Arms: `shadow`, `auto`, `auto-hard`, `guard`, `guard-hard`.
 - `effects.json`: the effect declarations used in the auto arms.
 - `compare.py`: the table above, from the records.
 - `runs/<arm>/<arm>.jsonl`: one record per cell, as `layer1.py` writes them. `runs/<arm>/stderr-*.log`: each
@@ -172,6 +241,12 @@ done
 # the fix: this branch's preload in place of the one in the wheel
 python3 $B/sg_layer1.py --arm auto --sg /tmp/sg/bin/stateguard \
   --preload /path/to/stateguard/adapters/typescript/src/preload.ts -- --only adyen --out runs/auto-cjs --tag auto-cjs
+
+# the guard: this branch installed (pip install -e /path/to/stateguard), not 0.2.0
+for arm in guard guard-hard; do
+  python3 $B/sg_layer1.py --arm $arm --sg /path/to/venv/bin/stateguard -- \
+    --only square,adyen --out runs/$arm --tag $arm
+done
 
 python3 $B/compare.py baseline=runs/baseline/baseline.jsonl auto=runs/auto/auto.jsonl
 ```

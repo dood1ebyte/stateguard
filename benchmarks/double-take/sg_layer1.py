@@ -16,6 +16,9 @@ Arms (``--arm``):
   resend (``--deadline-scope recoverable``, the default).
 * ``auto-hard``: ``auto`` plus ``--deadline-scope all``: a call unanswered at the deadline
   is answered "outcome unknown".
+* ``guard`` and ``guard-hard``: ``auto`` and ``auto-hard`` plus ``--hold-resends 120``
+  (``SG_HOLD``): the client's identical re-send of a declared non_idempotent call that may
+  already have run is answered "not sent".
 """
 
 from __future__ import annotations
@@ -51,12 +54,18 @@ def arm_options(arm: str, out: str) -> list[str]:
         return auto
     if arm == "auto-hard":
         return [*auto, "--deadline-scope", "all"]
+    hold = ["--hold-resends", os.environ.get("SG_HOLD", "120")]
+    if arm == "guard":
+        return [*auto, *hold]
+    if arm == "guard-hard":
+        return [*auto, "--deadline-scope", "all", *hold]
     raise SystemExit(f"unknown arm {arm}")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["shadow", "auto", "auto-hard"])
+    arms = ["shadow", "auto", "auto-hard", "guard", "guard-hard"]
+    ap.add_argument("--arm", required=True, choices=arms)
     ap.add_argument("--sg", required=True, help="the stateguard executable")
     ap.add_argument("--preload", help="a TypeScript preload in place of the installed one")
     ap.add_argument("rest", nargs=argparse.REMAINDER)
