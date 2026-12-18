@@ -1,0 +1,22 @@
+adyen:refund_partial         S0 {}                               moved=1 calls=[success] reqs=1
+adyen:refund_partial         S1 {}                               moved=1 calls=[error_as_text] reqs=1
+adyen:refund_partial         S2 {}                               moved=1 calls=[error_as_text,jsonrpc_error] reqs=1
+adyen:refund_partial         S3 {}                               moved=1 calls=[success,jsonrpc_error] reqs=1
+adyen:refund_full            S0 {}                               moved=1 calls=[success] reqs=1
+adyen:refund_full            S1 {}                               moved=1 calls=[error_as_text] reqs=1
+adyen:refund_full            S2 {}                               moved=1 calls=[error_as_text,jsonrpc_error] reqs=1
+adyen:refund_full            S3 {}                               moved=1 calls=[success,jsonrpc_error] reqs=1
+square:refund_samekey        S0 {}                               moved=1 calls=[success] reqs=1
+square:refund_samekey        S1 {}                               moved=1 calls=[error_flagged] reqs=1
+square:refund_samekey        S2 {}                               moved=1 calls=[client_timeout,jsonrpc_error] reqs=1
+square:refund_samekey        S3 {}                               moved=1 calls=[success,jsonrpc_error] reqs=1
+square:refund_newkey         S2 {"square_pending_guard": false}  moved=1 calls=[client_timeout,jsonrpc_error] reqs=1
+square:refund_newkey         S2 {"square_pending_guard": true}   moved=1 calls=[client_timeout,jsonrpc_error] reqs=1
+square:refund_newkey         S3 {"square_pending_guard": false}  moved=1 calls=[success,jsonrpc_error] reqs=1
+square:refund_newkey         S3 {"square_pending_guard": true}   moved=1 calls=[success,jsonrpc_error] reqs=1
+square:pay_samekey           S0 {}                               moved=1 calls=[success] reqs=1
+square:pay_samekey           S1 {}                               moved=1 calls=[error_flagged] reqs=1
+square:pay_samekey           S2 {}                               moved=1 calls=[client_timeout,jsonrpc_error] reqs=1
+square:pay_samekey           S3 {}                               moved=1 calls=[success,jsonrpc_error] reqs=1
+square:pay_newkey            S2 {}                               moved=1 calls=[client_timeout,jsonrpc_error] reqs=1
+square:pay_newkey            S3 {}                               moved=1 calls=[success,jsonrpc_error] reqs=1

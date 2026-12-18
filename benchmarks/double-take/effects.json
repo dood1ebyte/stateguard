@@ -1,4 +1,5 @@
 {"tools": [
   {"name": "refund_payment", "effect": "non_idempotent"},
-  {"name": "make_api_request", "effect": "non_idempotent"}
+  {"name": "make_api_request", "effect": "non_idempotent",
+   "resend_ignore": ["request.idempotency_key"]}
 ]}
