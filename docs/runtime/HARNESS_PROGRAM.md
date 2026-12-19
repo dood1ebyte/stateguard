@@ -50,3 +50,6 @@ here.
   session's permission check (oncecall install, 18 Dec), like starting PostgreSQL for
   agent-crashtest. Founder notified once. Until he allows it, check-ins keep to work that needs
   no new third-party code: StateGuard itself, and the published runs.
+- **19 Dec, 00:16 check-in.** No replies. Still blocked on running new third-party harnesses.
+  README updated: `--hold-resends` (on `main`, unreleased) and the double-take result as
+  evidence; the "does not stop your client from re-sending" limit now says "by default".

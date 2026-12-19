@@ -29,6 +29,9 @@ front of its URL over Streamable HTTP. Neither side changes.
 - **Keyed servers** return the original result for a re-issued call instead of running it
   again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x with no
   code change.
+- **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, on `main`, not yet in a
+  PyPI release): a call identical to a declared write that may already have run is answered
+  "not sent" instead of running again.
 - **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
   record of what happened.
 
@@ -82,13 +85,16 @@ command>` checks your machine and one server before you start.
 
 ## What it does not do
 
-- **It does not stop your client from re-sending.** If your framework retries tool calls on
-  its own (CrewAI does by default; the Vercel AI SDK and the OpenAI Agents SDK do when
-  retries are switched on), each retry reaches StateGuard as a new request, and it is
-  forwarded. Turn those retries off for write tools, and set StateGuard's `--answer-timeout`
-  below your client's own timeout: the client then gets "outcome unknown" before it gives
-  up. A client that sends its own idempotency key, reused on every retry, is
-  deduplicated by a keyed server.
+- **By default it does not stop your client from re-sending.** If your framework retries
+  tool calls on its own (CrewAI does by default; the Vercel AI SDK and the OpenAI Agents SDK
+  do when retries are switched on), each retry reaches StateGuard as a new request, and it
+  is forwarded. `--hold-resends SECONDS` (on `main`, not yet released) holds an identical
+  re-send of a tool you declared `non_idempotent` while the first call is running or ended
+  less than SECONDS ago; the client is told it was not sent. Its cost: a call you really
+  mean to repeat with the same arguments inside the window is held too. Without it, turn
+  those retries off for write tools, and set StateGuard's `--answer-timeout` below your
+  client's own timeout. A client that sends its own idempotency key, reused on every retry,
+  is deduplicated by a keyed server.
 - **It cannot close every crash window.** On a server that keeps no idempotency keys, a
   write interrupted mid-call stays "outcome unknown". Replaying the original result needs a
   keyed server.
@@ -101,6 +107,12 @@ command>` checks your machine and one server before you start.
 
 ## Evidence from controlled tests
 
+- **An independent harness:** [double-take](https://github.com/terminalstate/double-take)
+  runs the Square and Adyen MCP toolkits against fakes of the providers. In its 22 layer-1
+  cells, StateGuard 0.2.0 prevented none of the 6 duplicate payments, because each came from
+  the client's own second call. With `--hold-resends`, none of the 22 cells moved money
+  twice. Both runs, with their limits:
+  [benchmarks/double-take](benchmarks/double-take/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
   ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard
