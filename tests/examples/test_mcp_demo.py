@@ -185,7 +185,9 @@ class TestTheProxyItself:
         refused loudly by design -- which is right, and also means a real
         SDK-generated schema failing to extract would be a silent demo
         break. It carries 'title' on every property, which is exactly the
-        kind of keyword a stricter subset would have rejected.
+        kind of keyword a stricter subset would have rejected. (mcp 2.4.0 stopped
+        emitting 'title' on properties, so each schema is also checked with it put back:
+        the case stays covered whatever the SDK version emits.)
         """
 
         async def run() -> dict[str, Any]:
@@ -196,6 +198,18 @@ class TestTheProxyItself:
         tools = anyio.run(run)
         guard = ContractGuard.with_mcp()
         for name, tool in tools.items():
-            assert "title" in str(tool["inputSchema"]), f"{name}: premise changed"
             contract = guard._adapter.extract_contract(tool)
             assert contract.fields, f"{name}: extracted no fields"
+            schema = tool["inputSchema"]
+            titled = {
+                **tool,
+                "inputSchema": {
+                    **schema,
+                    "properties": {
+                        key: {"title": key.replace("_", " ").title(), **value}
+                        for key, value in schema["properties"].items()
+                    },
+                },
+            }
+            titled_contract = guard._adapter.extract_contract(titled)
+            assert titled_contract.fields == contract.fields, f"{name}: 'title' changed it"
