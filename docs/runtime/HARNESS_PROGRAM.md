@@ -33,7 +33,7 @@ here.
 | mcp-retry-lab (mekala27-45, Apache-2.0) | Candidate: a booking tool over MCP stdio, the first reply withheld, rows counted in SQLite; offline, no keys. Its client is built in, so a relay needs a small adapter |
 | seams-lab (Koobi33, MIT) | Candidate: fault scenarios (cancellation, dropped transport, hung tools, restarts) against MCP clients and gateways; 31 upstream reports. Worth a look for gateway runs |
 | mcp-once (AmirK-S) | Linked from MCP issue #3394: C# SDK, two server instances, Postgres, kill -9. Needs Postgres and .NET: not now |
-| MCP issue #3394 reproduction | Scripts not public (described only): nothing to run as is |
+| MCP issue #3394 reproduction | Scripts not public; rebuilt from the description, 19 Dec (`benchmarks/lost-response/`): baseline 2 effects in 20 of 20 runs (as the issue), StateGuard auto 20 of 20, `--hold-resends` 1 effect in 20 of 20 |
 
 ## Log
 
@@ -53,3 +53,12 @@ here.
 - **19 Dec, 00:16 check-in.** No replies. Still blocked on running new third-party harnesses.
   README updated: `--hold-resends` (on `main`, unreleased) and the double-take result as
   evidence; the "does not stop your client from re-sending" limit now says "by default".
+- **19 Dec, 03:16 check-in.** terminalstate replied (19 Dec 02:51): they went through the rerun,
+  named the guard's cost as the case they would most like to see in layer 2, and updated the
+  double-take README, which now links both our runs as a run by someone else (their commits
+  `ac13af4`, `8d2c0b8`). The daily reply check drafts the answer. Rebuilt the reproduction of MCP
+  issue #3394 from its description (our code, labelled as such): 2 effects in 20 of 20 runs without
+  StateGuard and with its default auto mode; 1 in 20 of 20 with `--hold-resends`. Found and
+  documented: a call whose answer never arrives holds identical calls for as long as the relay
+  runs (the window starts when a call ends). Open question: should the client's
+  `notifications/cancelled` start the window?
