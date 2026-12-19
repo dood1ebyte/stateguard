@@ -17,6 +17,10 @@ is **not sent** while that earlier call:
   unknown".
 
 An earlier call the relay answered itself (refused, not sent) never ran, and holds nothing back.
+A call the client cancelled (``notifications/cancelled``) counts as ended at the cancellation, its
+outcome unknown: the client has given up on it, so the window starts then. Without that, a call
+whose answer never arrives would hold identical calls for as long as the relay runs
+(benchmarks/lost-response).
 
 The held call is answered at once with a JSON-RPC error whose ``data`` says ``not_sent``: it
 certainly did not execute, and the message names the earlier request. What the client does next is
@@ -58,7 +62,7 @@ class Held:
 
     tool: str
     earlier_id: Any
-    #: "running", "answered" or "unknown".
+    #: "running", "answered", "unknown" or "cancelled" (by the client, outcome unknown).
     earlier: str
     #: Seconds since the earlier call ended; None while it is still running.
     ended_ago: float | None
@@ -69,6 +73,8 @@ class Held:
             what = "is still running"
         elif self.earlier == "unknown":
             what = f"ended {self.ended_ago:.0f} s ago with its outcome unknown"
+        elif self.earlier == "cancelled":
+            what = f"was cancelled by the client {self.ended_ago:.0f} s ago, its outcome unknown"
         else:
             what = f"was answered {self.ended_ago:.0f} s ago"
         return (
@@ -135,6 +141,8 @@ class ResendGuard:
         self.window = window
         self._clock = clock if clock is not None else time.monotonic
         self._seen: dict[str, list[Invocation]] = {}
+        #: id(invocation) -> when the client cancelled it (a running call it gave up on).
+        self._cancelled: dict[int, float] = {}
         self._lock = threading.Lock()
 
     @property
@@ -174,11 +182,32 @@ class ResendGuard:
                 self._seen.pop(key, None)
             return held
 
+    def client_cancelled(self, invocation: Invocation | None) -> bool:
+        """
+        The client sent ``notifications/cancelled`` for *invocation*: if it is a guarded call
+        still running, it now counts as ended here, outcome unknown. True when it was one.
+        """
+        if invocation is None or invocation.state not in _RUNNING:
+            return False
+        with self._lock:
+            if not any(invocation is seen for calls in self._seen.values() for seen in calls):
+                return False
+            self._cancelled.setdefault(id(invocation), self._clock())
+            return True
+
     def _verdict(self, tool: str, earlier: Invocation, now: float) -> Held | None:
         """A ``Held`` while *earlier* may have run and is recent; None once it no longer counts."""
         state = earlier.state
         if state in _RUNNING:
-            return Held(tool, earlier.request_id, "running", None, self.window)
+            cancelled_at = self._cancelled.get(id(earlier))
+            if cancelled_at is None:
+                return Held(tool, earlier.request_id, "running", None, self.window)
+            ago = now - cancelled_at
+            if ago < self.window:
+                return Held(tool, earlier.request_id, "cancelled", ago, self.window)
+            self._cancelled.pop(id(earlier), None)
+            return None
+        self._cancelled.pop(id(earlier), None)  # it ended for real: its own state decides
         if state in _ENDED and earlier.finished_at is not None:
             ago = now - earlier.finished_at
             if ago < self.window:

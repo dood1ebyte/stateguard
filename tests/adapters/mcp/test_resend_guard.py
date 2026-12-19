@@ -140,3 +140,33 @@ def test_ignore_paths_are_read_from_the_effects_file(tmp_path: Path) -> None:
     path.write_text(json.dumps({"tools": [{"name": "x", "resend_ignore": "oops"}]}))
     with pytest.raises(ValueError, match="resend_ignore"):
         resend_ignore_paths(path)
+
+
+def test_a_call_the_client_cancelled_holds_for_the_window_from_the_cancel(clock: Clock) -> None:
+    guard, ledger = _setup(clock, window=30.0)
+    first = ledger.received(1, "tools/call", "refund")
+    guard.claim("refund", REFUND, first)
+    ledger.sent(1)  # its answer never arrives
+    clock.now += 100
+    held = guard.claim("refund", REFUND, ledger.received(2, "tools/call"))
+    assert held is not None and held.earlier == "running"  # uncancelled: held however long
+    assert guard.client_cancelled(first)
+    clock.now += 10
+    held = guard.claim("refund", REFUND, ledger.received(3, "tools/call"))
+    assert held is not None and held.earlier == "cancelled" and held.ended_ago == 10
+    assert "cancelled by the client" in held.message()
+    clock.now += 25  # 35 s after the cancel
+    assert guard.claim("refund", REFUND, ledger.received(4, "tools/call")) is None
+
+
+def test_a_cancel_of_an_unguarded_or_finished_call_changes_nothing(clock: Clock) -> None:
+    guard, ledger = _setup(clock)
+    assert not guard.client_cancelled(None)
+    assert not guard.client_cancelled(ledger.received(9, "tools/call", "lookup"))  # never claimed
+    first = ledger.received(1, "tools/call", "refund")
+    guard.claim("refund", REFUND, first)
+    ledger.sent(1)
+    ledger.response(1, is_error=False)
+    assert not guard.client_cancelled(first)  # already answered: its answer decides
+    held = guard.claim("refund", REFUND, ledger.received(2, "tools/call"))
+    assert held is not None and held.earlier == "answered"
