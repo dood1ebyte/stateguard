@@ -62,3 +62,8 @@ here.
   documented: a call whose answer never arrives holds identical calls for as long as the relay
   runs (the window starts when a call ends). Open question: should the client's
   `notifications/cancelled` start the window?
+- **19 Dec, 06:16 check-in.** Fixed the gap the 03:16 run found: a client's
+  `notifications/cancelled` ends a guarded call for the guard (outcome unknown), so the window
+  starts there, in both relays. 2 unit tests and 1 end-to-end test (a call with no answer holds
+  past the window until cancelled, then for the window). Lost-response rerun on the fix: same
+  counts (2, 2, 1 in 20 of 20); the held retry now says "cancelled by the client".

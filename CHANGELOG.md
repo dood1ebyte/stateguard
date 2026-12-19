@@ -18,7 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   duplicate in layer 1 of the double-take harness. The cost: a call meant to run twice with
   the same arguments within the window is held too. In both relays: `stateguard relay
   http --hold-resends` holds a re-send across sessions too, since a client that retries on a
-  new session is the common case (`stateguard.adapters.mcp.resend_guard`).
+  new session is the common case (`stateguard.adapters.mcp.resend_guard`). A guarded call the
+  client cancels (`notifications/cancelled`) counts as ended at the cancellation, outcome
+  unknown, so a call whose answer never arrives holds identical calls for the window after the
+  cancel, not for as long as the relay runs (found in `benchmarks/lost-response`).
 
 ### Fixed
 - **`--keys auto` now keys Node servers written in CommonJS.** A server that `require`s

@@ -22,7 +22,7 @@ between them.
 |---|---|---|---|
 | baseline | nothing | **2** in 20 of 20 | `charged ...` (a second charge) |
 | auto | `stateguard relay stdio --retry auto --effects effects.json` | **2** in 20 of 20 | `charged ...` (a second charge) |
-| hold | the same, plus `--hold-resends 60` | **1** in 20 of 20 | "Not sent: an identical call to create_charge (request 2) is still running, so it may already have run. This request did not execute. ..." |
+| hold | the same, plus `--hold-resends 60` | **1** in 20 of 20 | "Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. ..." |
 
 The baseline matches the issue: 20 of 20. StateGuard without `--hold-resends` changes nothing here:
 the retry is the client's own new request, which the relay forwards (it never re-sends an uncertain
@@ -35,12 +35,14 @@ answered at once and never reaches the server.
   and our scripts, not theirs.
 - **The cost of the hold.** A charge that is meant to run twice with the same arguments is held
   too. Nothing here measures how often that happens.
-- **How long the hold lasts here.** The first answer never arrives, so the relay never learns that
-  the first call ended: it counts as still running, and an identical call is held for as long as
-  the relay runs, not only for the 60 s window, which starts when a call ends. A `--call-deadline`
-  with `--deadline-scope all` ends it as "outcome unknown", and the window then starts. Whether the
-  client's own `notifications/cancelled` should start the window is an open question for
-  StateGuard.
+- **How long the hold lasts.** The first answer never arrives. In the first version of this run
+  (19 Dec, 03:16 UTC), the relay therefore counted the first call as running forever, and an
+  identical call was held for as long as the relay ran, not only for the 60 s window. Fixed the
+  same day: the client's `notifications/cancelled`, which the SDK sends when its timeout fires,
+  now ends a guarded call for the guard ("cancelled by the client", outcome unknown), and the
+  window starts there. These results are from the fixed code. A client that times out without
+  sending the cancellation still leaves the call running; a `--call-deadline` with
+  `--deadline-scope all` bounds that.
 - **Agents.** The retry here is a fixed rule of the application, not a model's decision.
 
 ## Files and reproduction

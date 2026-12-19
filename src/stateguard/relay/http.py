@@ -366,6 +366,9 @@ class Relay:
         #: may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         #: Across sessions: a retry on a new session is held like one on the same session.
         self.resend_guard: ResendGuard | None = None
+        #: (the client's session or None, a request's id) -> the guard's record of that call,
+        #: while it runs: where the client's notifications/cancelled finds it.
+        self._guarded: dict[tuple[str | None, str], Invocation] = {}
         if getattr(args, "hold_resends", None) is not None and not args.passthrough:
             guarded = self.effects.tools_declared(Effect.NON_IDEMPOTENT)
             ignore = resend_ignore_paths(args.effects) if args.effects else {}
@@ -531,6 +534,9 @@ class Relay:
         state["recorded"] = True
         held_record = state.get("guarded")
         if isinstance(held_record, Invocation):
+            guarded_key = state.get("guarded_key")
+            if guarded_key is not None and self._guarded.get(guarded_key) is held_record:
+                del self._guarded[guarded_key]
             held_record.state = _guard_state(final, kind)
             held_record.finished_at = time.monotonic()
         if kind is None:
@@ -646,6 +652,7 @@ class Relay:
             and message.get("method") == "notifications/cancelled"
             and isinstance(message.get("params"), dict)
         ):
+            self._resend_cancelled(message["params"].get("requestId"), session)
             targets = self._cancel_targets(message["params"].get("requestId"), session)
             if targets is None:
                 return Response(status_code=202)
@@ -670,6 +677,17 @@ class Relay:
         ):
             session.initialized = True
         return self._plain(answer, session)
+
+    def _resend_cancelled(self, request_id: Any, session: Session | None) -> None:
+        """
+        ``--hold-resends``: the client cancelled a guarded call: it counts as ended now, outcome
+        unknown, so the hold on identical calls lasts the window from here, not indefinitely.
+        """
+        if self.resend_guard is None or request_id is None:
+            return
+        key = (session.client_id if session is not None else None, _key(request_id))
+        if self.resend_guard.client_cancelled(self._guarded.get(key)):
+            self.log("resend_window_started", category="D", id=request_id, cause="cancelled")
 
     def _cancel_targets(self, request_id: Any, session: Session | None) -> list[str] | None:
         """
@@ -918,10 +936,12 @@ class Relay:
         except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
             self.log("internal_error", where="resend guard", error=repr(exc))
             return None
+        session_id = session.client_id if session is not None else None
         if held is None:
             state["guarded"] = record
+            state["guarded_key"] = (session_id, _key(client_id))
+            self._guarded[state["guarded_key"]] = record
             return None
-        session_id = session.client_id if session is not None else None
         if self.shadow:
             self.log("resend_would_hold", category="D", id=client_id, session=session_id,
                      **held.to_dict())  # fmt: skip

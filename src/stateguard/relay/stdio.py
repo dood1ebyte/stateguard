@@ -986,6 +986,10 @@ class StdioRelay:
                 continue
             if is_request(message, TOOLS_CALL) and self._hold_resend(message, identifier):
                 continue
+            if self._resend_guard is not None and is_notification(
+                message, "notifications/cancelled"
+            ):
+                self._resend_cancelled(message)
             if is_request(message, TOOLS_CALL):
                 if self._serialized(message, identifier):
                     self._enqueue_serial(line, message, identifier)
@@ -1048,6 +1052,23 @@ class StdioRelay:
             self._send_json(self._client_out, self._to_client, response)
         self._record_invocation(identifier, None, kind="refused")
         return True
+
+    def _resend_cancelled(self, message: dict[str, Any]) -> None:
+        """
+        ``--hold-resends``: the client cancelled a guarded call it got no answer to. It counts as
+        ended now, outcome unknown, so identical calls are held for the window from here on, not
+        for as long as the relay runs. The cancellation itself is forwarded as always.
+        """
+        assert self._resend_guard is not None
+        params = message.get("params")
+        target = params.get("requestId") if isinstance(params, dict) else None
+        if target is None or not _hashable(target):
+            return
+        try:
+            if self._resend_guard.client_cancelled(self.ledger.get(target)):
+                self._log("resend_window_started", category="D", id=target, cause="cancelled")
+        except Exception as exc:  # noqa: BLE001 -- fail open: a record never breaks a message
+            self._internal_error("resend guard", exc, id=target)
 
     def _refuse_malformed_call(self, line: bytes, message: Any, identifier: Any) -> bool:
         """

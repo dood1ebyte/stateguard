@@ -309,7 +309,7 @@ def build(case: Case, workdir: Path) -> Rig:
     return Rig(server, committed, gate, store)
 
 
-async def run_case(case: Case, read_timeout: float) -> CaseResult:
+async def run_case(case: Case, read_timeout: float, answer_timeout: float) -> CaseResult:
     with tempfile.TemporaryDirectory() as tmp:
         rig = build(case, Path(tmp))
         gate = rig.gate
@@ -369,11 +369,15 @@ async def run_case(case: Case, read_timeout: float) -> CaseResult:
                 case.second_arguments if attempt == 1 and case.second_arguments else ARGUMENTS
             )
             seen = attempts[attempt]
+            # The first attempt's answer is dropped: it waits *read_timeout*, then times out. An
+            # attempt that is answered (the resend; both in the concurrent case) gets
+            # *answer_timeout*, so a slow machine cannot turn its answer into a timeout.
+            dropped = attempt == 0 and not case.concurrent
             try:
                 result = await session.call_tool(
                     "create_order",
                     arguments,
-                    read_timeout_seconds=read_timeout,
+                    read_timeout_seconds=read_timeout if dropped else answer_timeout,
                     meta=key_meta(key) if key else None,
                 )
             except MCPError as exc:
@@ -447,8 +451,8 @@ async def run_case(case: Case, read_timeout: float) -> CaseResult:
     )
 
 
-async def run_all(read_timeout: float) -> list[CaseResult]:
-    return [await run_case(case, read_timeout) for case in CASES]
+async def run_all(read_timeout: float, answer_timeout: float) -> list[CaseResult]:
+    return [await run_case(case, read_timeout, answer_timeout) for case in CASES]
 
 
 def environment() -> dict[str, str]:
@@ -464,9 +468,17 @@ def environment() -> dict[str, str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--json", help="also write the results here")
-    parser.add_argument("--read-timeout", type=float, default=1.0, help="client read timeout (s)")
+    parser.add_argument(
+        "--read-timeout", type=float, default=1.0, help="the dropped attempt's read timeout (s)"
+    )
+    parser.add_argument(
+        "--answer-timeout",
+        type=float,
+        default=10.0,
+        help="read timeout of an attempt that is answered (s); generous, so load is no timeout",
+    )
     args = parser.parse_args(argv)
-    results = anyio.run(run_all, args.read_timeout)
+    results = anyio.run(run_all, args.read_timeout, args.answer_timeout)
     env = environment()
     print(f"python {env['python']}  mcp {env['mcp']}  sguard {env['sguard']}")
     print(f"{'case':<26} {'effects':>7}  {'resend (client-visible)':<34} verdict")
