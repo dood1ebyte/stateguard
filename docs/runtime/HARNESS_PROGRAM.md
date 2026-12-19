@@ -29,6 +29,11 @@ here.
 | agent-crashtest (munendra07-tech, MIT) | Next. Refund tool over MCP, faults, counts refunds in PostgreSQL. Agents connect over HTTP and open a new session per retry, so it needs `--hold-resends` in the HTTP relay. Needs a local PostgreSQL: starting one was refused by this session's permission check on 18 Dec; waiting on the founder |
 | retryproof (krrishkumar125, MIT) | Skipped: an in-process scorecard (simulated clock), no MCP process boundary for a relay. A competing gateway; its scenario 10 (intentional repeat) is the guard's known cost |
 | AgentCheck (aritra741) | Skipped: every run needs paid model API keys |
+| oncecall (JASHD12, MIT) | Best next run: `oncecall check --stdio "<server command>"` takes any stdio server, so `stateguard relay stdio ... -- oncecall world --service payments` slots in; offline practice payments server, no model, no database. Installing and running it unattended was refused by this session's permission check on 18 Dec; waiting on the founder |
+| mcp-retry-lab (mekala27-45, Apache-2.0) | Candidate: a booking tool over MCP stdio, the first reply withheld, rows counted in SQLite; offline, no keys. Its client is built in, so a relay needs a small adapter |
+| seams-lab (Koobi33, MIT) | Candidate: fault scenarios (cancellation, dropped transport, hung tools, restarts) against MCP clients and gateways; 31 upstream reports. Worth a look for gateway runs |
+| mcp-once (AmirK-S) | Linked from MCP issue #3394: C# SDK, two server instances, Postgres, kill -9. Needs Postgres and .NET: not now |
+| MCP issue #3394 reproduction | Scripts not public (described only): nothing to run as is |
 
 ## Log
 
@@ -40,3 +45,11 @@ here.
   sessions (a naive client retries on a new session); 4 end-to-end tests on the HTTP rig, where a
   lost answer made the naive client write twice and now writes once. Next: PR and merge; then
   agent-crashtest, once a local PostgreSQL is allowed (still blocked).
+- **18 Dec, 21:16 check-in.** PR #24 (HTTP guard) merged with CI green. Searched for harnesses
+  (table above). Running a newly found third-party harness unattended is refused by this
+  session's permission check (oncecall install, 18 Dec), like starting PostgreSQL for
+  agent-crashtest. Founder notified once. Until he allows it, check-ins keep to work that needs
+  no new third-party code: StateGuard itself, and the published runs.
+- **19 Dec, 00:16 check-in.** No replies. Still blocked on running new third-party harnesses.
+  README updated: `--hold-resends` (on `main`, unreleased) and the double-take result as
+  evidence; the "does not stop your client from re-sending" limit now says "by default".
