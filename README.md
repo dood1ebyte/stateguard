@@ -29,9 +29,10 @@ front of its URL over Streamable HTTP. Neither side changes.
 - **Keyed servers** return the original result for a re-issued call instead of running it
   again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x with no
   code change.
-- **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, on `main`, not yet in a
-  PyPI release): a call identical to a declared write that may already have run is answered
-  "not sent" instead of running again.
+- **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, 0.2.1 and later): a call
+  identical to a declared write that may already have run is answered "not sent" instead of
+  running again, or, where the provider deduplicates on a key you declare, sent on with the
+  first call's key so the provider runs it once.
 - **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
   record of what happened.
 
@@ -88,7 +89,7 @@ command>` checks your machine and one server before you start.
 - **By default it does not stop your client from re-sending.** If your framework retries
   tool calls on its own (CrewAI does by default; the Vercel AI SDK and the OpenAI Agents SDK
   do when retries are switched on), each retry reaches StateGuard as a new request, and it
-  is forwarded. `--hold-resends SECONDS` (on `main`, not yet released) holds an identical
+  is forwarded. `--hold-resends SECONDS` (0.2.1 and later) holds an identical
   re-send of a tool you declared `non_idempotent` while the first call is running or ended
   less than SECONDS ago; the client is told it was not sent. Its cost is real: a relay cannot
   tell a call that ran and lost its answer from one that never arrived, and the guard holds

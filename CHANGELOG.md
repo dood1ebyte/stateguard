@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+Guards against the agent's own retries, measured on two independent harnesses, and a fix for
+Node servers written in CommonJS. The new options are off by default.
+
 ### Added
 - **`stateguard relay stdio --hold-resends SECONDS`** (default off): a client's own re-send
   of a tool declared `non_idempotent` in `--effects` is answered "not sent" while an
