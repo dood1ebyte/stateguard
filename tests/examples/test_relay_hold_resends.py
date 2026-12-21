@@ -34,7 +34,8 @@ SERVER = textwrap.dedent(
             sys.stdout.write(json.dumps(message) + "\\n")
             sys.stdout.flush()
     TOOLS = [{"name": n, "inputSchema": {"type": "object"}}
-             for n in ("refund", "lookup", "stuck")]
+             for n in ("refund", "lookup", "stuck", "charge")]
+    charges = {}  # idempotency_key -> the answer: the provider runs a key once
     def refund(ident, args):
         log.write("refund %s\\n" % json.dumps(args, sort_keys=True))
         time.sleep(0.5)
@@ -54,6 +55,13 @@ SERVER = textwrap.dedent(
             name, args = msg["params"]["name"], msg["params"].get("arguments") or {}
             if name == "refund":
                 threading.Thread(target=refund, args=(ident, args)).start()
+            elif name == "charge":
+                key = args.get("idempotency_key")
+                if key not in charges or key is None:
+                    log.write("charge %s\\n" % json.dumps(args, sort_keys=True))
+                    charges[key] = "charged #%d" % len(charges)
+                send({"jsonrpc": "2.0", "id": ident, "result": {
+                    "content": [{"type": "text", "text": charges[key]}], "isError": False}})
             elif name == "stuck":  # runs, and its answer never comes
                 log.write("stuck %s\\n" % json.dumps(args, sort_keys=True))
             else:
@@ -70,6 +78,7 @@ EFFECTS = {
         {"name": "refund", "effect": "non_idempotent", "resend_ignore": ["key"]},
         {"name": "lookup", "effect": "read_only"},
         {"name": "stuck", "effect": "non_idempotent"},
+        {"name": "charge", "effect": "non_idempotent", "resend_key": "idempotency_key"},
     ]
 }
 
@@ -177,7 +186,7 @@ def test_two_identical_calls_at_once_run_once(tmp_path: Path) -> None:
         (event,) = relay.events("resend_held")
         assert event["id"] == 2 and event["earlier_id"] == 1 and event["earlier"] == "running"
         (started,) = relay.events("relay_started")
-        assert started["hold_resends"] == {"tools": ["refund", "stuck"], "window_s": 60.0}
+        assert started["hold_resends"] == {"tools": ["charge", "refund", "stuck"], "window_s": 60.0}
     finally:
         relay.close()
 
@@ -256,5 +265,28 @@ def test_a_call_with_no_answer_holds_until_cancelled_then_for_the_window(tmp_pat
         log = relay.log.read_text().splitlines()
         assert len([x for x in log if x.startswith("stuck ")]) == 2
         assert [e["id"] for e in relay.events("resend_window_started")] == [1]
+    finally:
+        relay.close()
+
+
+def test_a_keyed_repeat_goes_to_the_provider_with_the_first_key_and_runs_once(
+    tmp_path: Path,
+) -> None:
+    relay = Relay(tmp_path, "--hold-resends", "60")
+    try:
+        relay.call(1, "charge", {"payment": "p1", "amount": 2000})  # no key: one is minted
+        first = relay.wait(1)
+        relay.call(2, "charge", {"payment": "p1", "amount": 2000})  # the client's retry
+        second = relay.wait(2)
+        relay.call(3, "charge", {"payment": "p2", "amount": 2000})  # another charge
+        third = relay.wait(3)
+        assert _ok(first) and _ok(second) and _ok(third)  # answered by the provider, not held
+        text = [a["result"]["content"][0]["text"] for a in (first, second, third)]
+        assert text[0] == text[1] != text[2]  # the retry got the first charge's answer
+        charges = [x for x in relay.log.read_text().splitlines() if x.startswith("charge ")]
+        assert len(charges) == 2  # p1 once, p2 once
+        (keyed,) = relay.events("resend_keyed")
+        assert keyed["id"] == 2 and keyed["earlier_id"] == 1
+        assert relay.events("resend_held") == []
     finally:
         relay.close()

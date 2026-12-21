@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from stateguard.adapters.mcp.ledger import InvocationLedger
-from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths
+from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths, resend_keys
 
 
 class Clock:
@@ -170,3 +170,61 @@ def test_a_cancel_of_an_unguarded_or_finished_call_changes_nothing(clock: Clock)
     assert not guard.client_cancelled(first)  # already answered: its answer decides
     held = guard.claim("refund", REFUND, ledger.received(2, "tools/call"))
     assert held is not None and held.earlier == "answered"
+
+
+# -- keyed tools: a repeat is sent with the earlier call's provider key, never held -------------
+
+
+def _keyed(clock: Clock, window: float = 60.0) -> tuple[ResendGuard, InvocationLedger]:
+    return (
+        ResendGuard({"refund": ()}, window, clock=clock, keys={"refund": "idempotency_key"}),
+        InvocationLedger(clock=clock),
+    )
+
+
+def test_a_first_keyed_call_gets_a_minted_key_or_keeps_the_clients(clock: Clock) -> None:
+    guard, ledger = _keyed(clock)
+    assert guard.keyed("refund") and not guard.keyed("lookup")
+    sent, repeat = guard.claim_keyed("refund", REFUND, ledger.received(1, "tools/call"))
+    assert repeat is None and sent["idempotency_key"].startswith("sg-")
+    assert {k: v for k, v in sent.items() if k != "idempotency_key"} == REFUND
+    own = {**REFUND, "payment": "p2", "idempotency_key": "client-k"}
+    sent, _ = guard.claim_keyed("refund", own, ledger.received(2, "tools/call"))
+    assert sent == own  # the client's own key is kept
+
+
+def test_a_keyed_repeat_carries_the_earlier_key_whatever_key_it_brought(clock: Clock) -> None:
+    guard, ledger = _keyed(clock)
+    first, _ = guard.claim_keyed("refund", REFUND, ledger.received(1, "tools/call"))
+    ledger.sent(1)
+    ledger.unknown(1, "transport_lost")
+    again, repeat = guard.claim_keyed(
+        "refund", {**REFUND, "idempotency_key": "a-new-one"}, ledger.received(2, "tools/call")
+    )
+    assert again["idempotency_key"] == first["idempotency_key"]
+    assert repeat is not None and repeat.earlier_id == 1 and repeat.earlier == "unknown"
+    other, repeat = guard.claim_keyed(
+        "refund", {**REFUND, "amount": 1}, ledger.received(3, "tools/call")
+    )
+    assert repeat is None and other["idempotency_key"] != first["idempotency_key"]
+
+
+def test_a_keyed_call_after_the_window_gets_a_new_key(clock: Clock) -> None:
+    guard, ledger = _keyed(clock, window=30.0)
+    first, _ = guard.claim_keyed("refund", REFUND, ledger.received(1, "tools/call"))
+    ledger.sent(1)
+    ledger.response(1, is_error=False)
+    clock.now += 31
+    later, repeat = guard.claim_keyed("refund", REFUND, ledger.received(2, "tools/call"))
+    assert repeat is None and later["idempotency_key"] != first["idempotency_key"]
+
+
+def test_resend_keys_are_read_from_the_effects_file(tmp_path: Path) -> None:
+    path = tmp_path / "effects.json"
+    path.write_text(json.dumps({"tools": [
+        {"name": "issue_refund", "effect": "non_idempotent", "resend_key": "idempotency_key"},
+        {"name": "other", "effect": "non_idempotent"}]}))  # fmt: skip
+    assert resend_keys(path) == {"issue_refund": "idempotency_key"}
+    path.write_text(json.dumps({"tools": [{"name": "x", "resend_key": ""}]}))
+    with pytest.raises(ValueError, match="resend_key"):
+        resend_keys(path)

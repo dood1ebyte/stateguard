@@ -178,7 +178,7 @@ from stateguard.adapters.mcp.jsonrpc import (
 from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
 from stateguard.adapters.mcp.recording import Direction, Provenance, Recorder, RedactionPolicy
 from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
-from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths
+from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths, resend_keys
 from stateguard.core.models.config import GuardConfig, RepairMode
 
 SESSION_HEADER = "mcp-session-id"
@@ -373,7 +373,9 @@ class Relay:
             guarded = self.effects.tools_declared(Effect.NON_IDEMPOTENT)
             ignore = resend_ignore_paths(args.effects) if args.effects else {}
             self.resend_guard = ResendGuard(
-                {name: ignore.get(name, ()) for name in guarded}, args.hold_resends
+                {name: ignore.get(name, ()) for name in guarded},
+                args.hold_resends,
+                keys=resend_keys(args.effects) if args.effects else {},
             )
         self.trust_read_only_hints: bool = args.trust_read_only_hints
         self.connect_retry: float = args.connect_retry
@@ -678,6 +680,37 @@ class Relay:
             session.initialized = True
         return self._plain(answer, session)
 
+    def _key_resend(
+        self, message: dict[str, Any], session: Session | None, state: dict[str, Any]
+    ) -> dict[str, Any]:
+        """
+        ``--hold-resends`` on a tool with a ``resend_key``: the call with the provider's key of
+        the earlier identical call it repeats (any session), or a key of its own. Shadow mode
+        only logs and sends the call as it came.
+        """
+        guard = self.resend_guard
+        params = message.get("params")
+        if guard is None or not isinstance(params, dict) or not guard.keyed(params.get("name")):
+            return message
+        client_id = message.get("id")
+        tool = params["name"]
+        record = Invocation(client_id, "tools/call", tool, state=ExecutionState.SENT)
+        try:
+            arguments, repeat = guard.claim_keyed(tool, params.get("arguments"), record)
+        except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
+            self.log("internal_error", where="resend guard", error=repr(exc))
+            return message
+        session_id = session.client_id if session is not None else None
+        state["guarded"] = record
+        state["guarded_key"] = (session_id, _key(client_id))
+        self._guarded[state["guarded_key"]] = record
+        if repeat is not None:
+            event = "resend_would_key" if self.shadow else "resend_keyed"
+            self.log(event, category="D", id=client_id, session=session_id, **repeat.to_dict())
+        if self.shadow or arguments == params.get("arguments"):
+            return message
+        return {**message, "params": {**params, "arguments": arguments}}
+
     def _resend_cancelled(self, request_id: Any, session: Session | None) -> None:
         """
         ``--hold-resends``: the client cancelled a guarded call: it counts as ended now, outcome
@@ -928,6 +961,8 @@ class Relay:
         params = message.get("params")
         if guard is None or not isinstance(params, dict) or not guard.guards(params.get("name")):
             return None
+        if guard.keyed(params.get("name")):
+            return None  # keyed, never held (_key_resend)
         client_id = message.get("id")
         tool = params["name"]
         record = Invocation(client_id, "tools/call", tool, state=ExecutionState.SENT)
@@ -968,6 +1003,7 @@ class Relay:
         self._open(session, message, state)
         original: dict[str, Any] | None = None
         if method == "tools/call" and not self.passthrough:
+            message = self._key_resend(message, session, state)
             held = self._hold_resend(message, session, state)
             if held is not None:
                 self._record(session, message, state, None, kind="refused")

@@ -94,7 +94,10 @@ command>` checks your machine and one server before you start.
   tell a call that ran and lost its answer from one that never arrived, and the guard holds
   both. In [agent-crashtest](benchmarks/agent-crashtest/README.md) it stopped the duplicate
   refund, and in the two scenarios where the first call never ran, it held the retry: no
-  refund in 20 of 20 trials. Use it only where a lost action is cheaper than a duplicate. Without it, turn
+  refund in 20 of 20 trials. Use it only where a lost action is cheaper than a duplicate.
+  Where the provider deduplicates on an argument, declare it (`"resend_key":
+  "idempotency_key"`): the repeat is then sent with the first call's key instead of held, and
+  the provider runs it once, whether or not the first call ran. Without it, turn
   those retries off for write tools, and set StateGuard's `--answer-timeout` below your
   client's own timeout. A client that sends its own idempotency key, reused on every retry,
   is deduplicated by a keyed server.

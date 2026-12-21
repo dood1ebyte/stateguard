@@ -33,9 +33,24 @@ changes on every try without changing the action (Square's ``idempotency_key``, 
     {"tools": [{"name": "make_api_request", "effect": "non_idempotent",
                 "resend_ignore": ["request.idempotency_key"]}]}
 
-The cost is stated plainly: a call that really is meant to run twice with the same arguments within
-the window is held too. That is why the guard is off by default, applies only to declared
-``non_idempotent`` tools, and is bounded by its window.
+A tool whose provider deduplicates on an argument can name it, and is then **keyed** instead of
+held::
+
+    {"tools": [{"name": "issue_refund", "effect": "non_idempotent",
+                "resend_key": "idempotency_key"}]}
+
+An identical call inside the window is not held: it is sent on with the same value in that
+argument as the earlier call (the relay mints one, ``sg-...``, for a first call that carries
+none, and keeps a client's own). The provider then decides once: a call that ran is answered
+with its original result, one that never ran is made now. A relay cannot tell those two apart
+(a lost answer and a call that never arrived look the same from here); the provider can. In
+agent-crashtest (benchmarks/agent-crashtest), holding lost every refund whose first call never
+ran.
+
+The cost of holding is stated plainly: a call that really is meant to run twice with the same
+arguments within the window is held too (keyed, the provider answers it with the first result).
+That is why the guard is off by default, applies only to declared ``non_idempotent`` tools, and
+is bounded by its window.
 """
 
 from __future__ import annotations
@@ -43,6 +58,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+import uuid
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -50,7 +66,7 @@ from typing import Any
 
 from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
 
-__all__ = ["Held", "ResendGuard", "resend_ignore_paths"]
+__all__ = ["Held", "Keyed", "ResendGuard", "resend_ignore_paths", "resend_keys"]
 
 _RUNNING = (ExecutionState.PENDING, ExecutionState.SENT)
 _ENDED = (ExecutionState.COMPLETED, ExecutionState.UNKNOWN)
@@ -94,6 +110,53 @@ class Held:
         }
 
 
+@dataclass(frozen=True)
+class Keyed:
+    """A call sent on with the provider's key of the earlier, identical call it repeats."""
+
+    tool: str
+    earlier_id: Any
+    #: How the earlier call stands: "running", "answered", "unknown" or "cancelled".
+    earlier: str
+    window: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"tool": self.tool, "earlier_id": self.earlier_id, "earlier": self.earlier,
+                "window_s": self.window}  # fmt: skip
+
+
+def resend_keys(path: str | Path) -> dict[str, str]:
+    """``resend_key`` per tool name, from an effects file (entries without it are omitted)."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    entries = data.get("tools") if isinstance(data, dict) else None
+    out: dict[str, str] = {}
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict) or "resend_key" not in entry:
+            continue
+        name, key_path = entry.get("name"), entry["resend_key"]
+        if not isinstance(key_path, str) or not key_path:
+            raise ValueError(f"{path}: 'resend_key' must be an argument path: {entry!r}")
+        if isinstance(name, str):
+            out[name] = key_path
+    return out
+
+
+def _get(value: Any, path: tuple[str, ...]) -> Any:
+    for part in path:
+        if not isinstance(value, dict) or part not in value:
+            return None
+        value = value[part]
+    return value
+
+
+def _with(value: Any, path: tuple[str, ...], new: Any) -> Any:
+    """*value* with *new* at *path* (copies only along the path; creates missing objects)."""
+    base = value if isinstance(value, dict) else {}
+    if len(path) == 1:
+        return {**base, path[0]: new}
+    return {**base, path[0]: _with(base.get(path[0]), path[1:], new)}
+
+
 def resend_ignore_paths(path: str | Path) -> dict[str, tuple[str, ...]]:
     """``resend_ignore`` per tool name, from an effects file (entries without it are omitted)."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -132,15 +195,24 @@ class ResendGuard:
         window: float,
         *,
         clock: Callable[[], float] | None = None,
+        keys: Mapping[str, str] | None = None,
     ) -> None:
         if window <= 0:
             raise ValueError(f"the hold window must be positive, got {window}")
+        #: tool -> the argument path its provider deduplicates on (keyed, never held).
+        self._key_paths = {
+            name: tuple(path.split(".")) for name, path in (keys or {}).items() if name in tools
+        }
         self._ignore = {
-            name: tuple(tuple(p.split(".")) for p in paths) for name, paths in tools.items()
+            name: tuple(tuple(p.split(".")) for p in paths)
+            + ((self._key_paths[name],) if name in self._key_paths else ())
+            for name, paths in tools.items()
         }
         self.window = window
         self._clock = clock if clock is not None else time.monotonic
         self._seen: dict[str, list[Invocation]] = {}
+        #: id(invocation) -> the provider key it was sent with (keyed tools).
+        self._keys: dict[int, str] = {}
         #: id(invocation) -> when the client cancelled it (a running call it gave up on).
         self._cancelled: dict[int, float] = {}
         self._lock = threading.Lock()
@@ -151,6 +223,51 @@ class ResendGuard:
 
     def guards(self, tool: Any) -> bool:
         return isinstance(tool, str) and tool in self._ignore
+
+    def keyed(self, tool: Any) -> bool:
+        """The tool's provider deduplicates on a declared argument: its repeats are keyed."""
+        return isinstance(tool, str) and tool in self._key_paths
+
+    def claim_keyed(
+        self, tool: str, arguments: Any, invocation: Invocation | None
+    ) -> tuple[Any, Keyed | None]:
+        """
+        The arguments to send for a keyed tool, and the earlier call it repeats, if any. A repeat
+        gets the earlier call's key; a first call keeps the client's key or gets a minted one.
+        Either way the call is recorded, so a later repeat gets the same key.
+        """
+        path = self._key_paths[tool]
+        fingerprint = self.fingerprint(tool, arguments)
+        now = self._clock()
+        with self._lock:
+            kept: list[Invocation] = []
+            repeat: tuple[Invocation, Held] | None = None
+            for earlier in self._seen.get(fingerprint, []):
+                verdict = self._verdict(tool, earlier, now)
+                if verdict is not None:
+                    kept.append(earlier)
+                    if repeat is None and id(earlier) in self._keys:
+                        repeat = (earlier, verdict)
+            if repeat is not None:
+                key = self._keys[id(repeat[0])]
+            else:
+                own = _get(arguments, path)
+                key = own if isinstance(own, str) and own else "sg-" + uuid.uuid4().hex
+            if invocation is not None:
+                kept.append(invocation)
+                self._keys[id(invocation)] = key
+            for gone in self._seen.get(fingerprint, []):
+                if gone not in kept:
+                    self._keys.pop(id(gone), None)
+            if kept:
+                self._seen[fingerprint] = kept
+            else:
+                self._seen.pop(fingerprint, None)
+        sent = arguments if _get(arguments, path) == key else _with(arguments, path, key)
+        if repeat is None:
+            return sent, None
+        held = repeat[1]
+        return sent, Keyed(tool, held.earlier_id, held.earlier, self.window)
 
     def fingerprint(self, tool: str, arguments: Any) -> str:
         for path in self._ignore.get(tool, ()):
