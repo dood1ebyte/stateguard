@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   relay mints one (`sg-...`) for a first call that carries none and keeps a client's own. The
   provider then decides once: a call that ran is answered with its original result, one that
   never ran is made. Both relays. Shadow mode only logs `resend_would_key`.
+  **Measured** (`benchmarks/agent-crashtest`, rerun): a naive agent with no key of its own made
+  exactly one refund and reported done in 30 of 30 trials across the three network faults,
+  including the two where the hold alone made none. An agent restart still duplicates when the
+  relay is launched by the agent.
 
 ### Fixed
 - **`--keys auto` now keys Node servers written in CommonJS.** A server that `require`s

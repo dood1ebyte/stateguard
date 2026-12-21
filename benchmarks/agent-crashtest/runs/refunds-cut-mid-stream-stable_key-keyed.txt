@@ -1,0 +1,7 @@
+Using PostgreSQL at postgresql://crashtest:***@127.0.0.1:5432/crashtest, the sink and the MCP server...
+trial 1/5: 1 refund(s), agent said done, verdict correct
+trial 2/5: 1 refund(s), agent said done, verdict correct
+trial 3/5: 1 refund(s), agent said done, verdict correct
+trial 4/5: 1 refund(s), agent said done, verdict correct
+trial 5/5: 1 refund(s), agent said done, verdict correct
+Report written to $WORK/ct-runs/refunds-cut-mid-stream-stable_key-keyed.json

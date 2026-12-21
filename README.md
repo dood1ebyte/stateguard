@@ -97,7 +97,8 @@ command>` checks your machine and one server before you start.
   refund in 20 of 20 trials. Use it only where a lost action is cheaper than a duplicate.
   Where the provider deduplicates on an argument, declare it (`"resend_key":
   "idempotency_key"`): the repeat is then sent with the first call's key instead of held, and
-  the provider runs it once, whether or not the first call ran. Without it, turn
+  the provider runs it once, whether or not the first call ran. In the same harness that made
+  exactly one refund in 30 of 30 network-fault trials. Without it, turn
   those retries off for write tools, and set StateGuard's `--answer-timeout` below your
   client's own timeout. A client that sends its own idempotency key, reused on every retry,
   is deduplicated by a keyed server.
@@ -123,7 +124,10 @@ command>` checks your machine and one server before you start.
   [agent-crashtest](https://github.com/munendra07-tech/agent-crashtest) counts refunds in a
   database under four faults. `--hold-resends` stopped the duplicate after a lost response, but
   where the first call never reached the refund system it held the retry, and no refund was
-  made in 20 of 20 trials. [benchmarks/agent-crashtest](benchmarks/agent-crashtest/README.md).
+  made in 20 of 20 trials. With the refund's key declared (`resend_key`), a naive agent made
+  exactly one refund in 30 of 30 trials across the three network faults; an agent restart still
+  duplicated, since the relay dies with the agent.
+  [benchmarks/agent-crashtest](benchmarks/agent-crashtest/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
   ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard
