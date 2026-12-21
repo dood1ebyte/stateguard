@@ -41,7 +41,7 @@ def main() -> int:
     port = free_port()
     relay = subprocess.Popen(
         [os.environ["SG_STATEGUARD"], "relay", "http", "--listen", f"127.0.0.1:{port}",
-         "--effects", str(HERE / "effects.json"),
+         "--effects", str(HERE / os.environ.get("SG_EFFECTS", "effects.json")),
          *shlex.split(os.environ.get("SG_RELAY_ARGS", "")), "--", upstream],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,  # audit: --audit in SG_RELAY_ARGS
     )  # fmt: skip

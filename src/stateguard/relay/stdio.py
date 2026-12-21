@@ -393,7 +393,7 @@ from stateguard.adapters.mcp.reconcile import (
 )
 from stateguard.adapters.mcp.recording import Direction, Provenance, Recorder, RedactionPolicy
 from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
-from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths
+from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths, resend_keys
 from stateguard.core.models.config import GuardConfig, RepairMode
 from stateguard.relay import keys as relay_keys
 
@@ -984,6 +984,10 @@ class StdioRelay:
                 and self._refuse_malformed_call(line, message, identifier)
             ):
                 continue
+            if is_request(message, TOOLS_CALL) and self._resend_guard is not None:
+                rekeyed = self._key_resend(message, identifier)
+                if rekeyed is not None:
+                    message, line = rekeyed, self._encode(rekeyed)
             if is_request(message, TOOLS_CALL) and self._hold_resend(message, identifier):
                 continue
             if self._resend_guard is not None and is_notification(
@@ -1020,6 +1024,8 @@ class StdioRelay:
         params = message.get("params") if isinstance(message, dict) else None
         if not isinstance(params, dict) or not self._resend_guard.guards(params.get("name")):
             return False
+        if self._resend_guard.keyed(params.get("name")):
+            return False  # keyed, never held (_key_resend)
         tool = params["name"]
         try:
             held = self._resend_guard.claim(
@@ -1052,6 +1058,37 @@ class StdioRelay:
             self._send_json(self._client_out, self._to_client, response)
         self._record_invocation(identifier, None, kind="refused")
         return True
+
+    def _key_resend(self, message: Any, identifier: Any) -> dict[str, Any] | None:
+        """
+        ``--hold-resends`` on a tool with a ``resend_key``: the call to send instead, with the
+        provider's key of the earlier identical call it repeats (or a key of its own, minted
+        when the client sent none). None: sent as it came. Shadow mode only logs.
+        """
+        guard = self._resend_guard
+        params = message.get("params") if isinstance(message, dict) else None
+        if (
+            guard is None
+            or identifier is None
+            or not _hashable(identifier)
+            or not isinstance(params, dict)
+            or not guard.keyed(params.get("name"))
+        ):
+            return None
+        tool = params["name"]
+        try:
+            arguments, repeat = guard.claim_keyed(
+                tool, params.get("arguments"), self.ledger.get(identifier)
+            )
+        except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
+            self._internal_error("resend guard", exc, id=identifier)
+            return None
+        if repeat is not None:
+            event = "resend_would_key" if self._shadow else "resend_keyed"
+            self._log(event, category="D", id=identifier, **repeat.to_dict())
+        if self._shadow or arguments == params.get("arguments"):
+            return None
+        return {**message, "params": {**params, "arguments": arguments}}
 
     def _resend_cancelled(self, message: dict[str, Any]) -> None:
         """
@@ -3829,7 +3866,9 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
             parser.error("--hold-resends applies to tools declared non_idempotent in --effects")
         ignore = resend_ignore_paths(args.effects)
         resend_guard = ResendGuard(
-            {name: ignore.get(name, ()) for name in guarded}, args.hold_resends
+            {name: ignore.get(name, ()) for name in guarded},
+            args.hold_resends,
+            keys=resend_keys(args.effects),
         )
     relay = StdioRelay(
         ContractGuard.with_mcp(config=GuardConfig(mode=mode)),

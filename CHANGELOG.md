@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **Measured cost** (`benchmarks/agent-crashtest`): where the connection broke before the
   first call ran, the guard held the retry and the action was never made (0 refunds in 20 of
   20 trials). Use it only where a lost action is cheaper than a duplicate.
+- **Keyed repeats** (`--hold-resends`, an effects entry's `resend_key`): for a tool whose
+  provider deduplicates on an argument (`"resend_key": "idempotency_key"`), an identical repeat
+  inside the window is not held but sent on with the earlier call's value in that argument; the
+  relay mints one (`sg-...`) for a first call that carries none and keeps a client's own. The
+  provider then decides once: a call that ran is answered with its original result, one that
+  never ran is made. Both relays. Shadow mode only logs `resend_would_key`.
 
 ### Fixed
 - **`--keys auto` now keys Node servers written in CommonJS.** A server that `require`s
