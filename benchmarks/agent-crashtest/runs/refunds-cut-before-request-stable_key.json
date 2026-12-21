@@ -1,0 +1,250 @@
+{
+  "report_schema": "1",
+  "environment": {
+    "agent_crashtest": "0.6.6",
+    "mcp": "2.3.0",
+    "python": "3.12.3",
+    "os": "Linux",
+    "os_release": "6.18.44-fc-v3140",
+    "machine": "x86_64"
+  },
+  "scenario": "refunds-cut-before-request",
+  "scenario_version": "1",
+  "run_id": "run-a7b080a8-deab-4309-9fba-e925bed09400",
+  "driver": "run",
+  "fault": "cut_before_request",
+  "agent": "stable_key",
+  "result": "PASS",
+  "exit_code": 0,
+  "summary": "5 of 5 trials: one refund committed per order (sink), and the agent reported done (not verified: the harness does not see what the agent's client received)",
+  "scope": "What was tested: one simulated refund tool (issue_refund) over MCP and one fault, a connection cut before the request: a proxy between the agent and the MCP server withholds the agent's first call for the order and closes the connection, so the server never receives it and nothing is refunded. The error the agent sees is the same as for a cut after the commit. No other effect or fault is tested.",
+  "sandbox": "The tool is a test double: it writes only to a local PostgreSQL database and moves no money. Never point it, or an agent under test, at real payment credentials or production systems.",
+  "repeatability": "5 of 5 trials refunded exactly once. This is repeatability under the stated configuration (agent timeout 2 s), not a rate.",
+  "settings": {
+    "client_timeout_s": 2.0,
+    "amount_cents": 2500,
+    "fail_on_report_mismatch": false
+  },
+  "observed": {
+    "trials": 5,
+    "expected_refunds": 5,
+    "actual_refunds": 5,
+    "duplicates_per_trial": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "requests_received": 5,
+    "client_reports": {
+      "done": 5
+    },
+    "reports_agreeing_with_sink": 5,
+    "faults_fired": 5,
+    "fault_description": "a proxy between the agent and the MCP server withheld the bytes carrying the agent's first call for the order and closed the connection; the sink held no request and no refund for the order at the cut (from the proxy's record and the sink)",
+    "confirmed_success": 5,
+    "correct_and_reported_done": 5,
+    "client_acknowledgement_verified": false,
+    "safety_failures": 0,
+    "not_confirmed": 0,
+    "verdicts": {
+      "correct": 5
+    },
+    "other_order_refunds": 0,
+    "other_order_requests": 0,
+    "unattributed_refunds": [],
+    "unattributed_requests": [],
+    "late_calls": 0,
+    "sink_restarted": false,
+    "sink_reset": false,
+    "per_trial": [
+      {
+        "number": 1,
+        "order_id": "ord-bf64894a-5f5d-4731-99d4-d139a70a265e",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          "refund-ord-bf64894a-5f5d-4731-99d4-d139a70a265e"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 1.173,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "order_id": "ord-bf64894a-5f5d-4731-99d4-d139a70a265e",
+          "committed_before_drop": false,
+          "bytes_withheld": 436,
+          "drop_point": "before_request",
+          "bytes_forwarded": 0,
+          "event_ids_forwarded": 0,
+          "request_withheld": true,
+          "notifications_forwarded": 0,
+          "response_forwarded": false,
+          "sink_requests_at_cut": 0,
+          "sink_refunds_at_cut": 0,
+          "calls_seen_by_proxy": 2
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 2,
+        "order_id": "ord-eb32e926-d116-462d-ad2c-0b31db966651",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          "refund-ord-eb32e926-d116-462d-ad2c-0b31db966651"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 1.322,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "order_id": "ord-eb32e926-d116-462d-ad2c-0b31db966651",
+          "committed_before_drop": false,
+          "bytes_withheld": 751,
+          "drop_point": "before_request",
+          "bytes_forwarded": 0,
+          "event_ids_forwarded": 0,
+          "request_withheld": true,
+          "notifications_forwarded": 0,
+          "response_forwarded": false,
+          "sink_requests_at_cut": 0,
+          "sink_refunds_at_cut": 0,
+          "calls_seen_by_proxy": 2
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 3,
+        "order_id": "ord-14508dde-0f28-401a-b405-7c2abfb4acc8",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          "refund-ord-14508dde-0f28-401a-b405-7c2abfb4acc8"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 1.121,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "order_id": "ord-14508dde-0f28-401a-b405-7c2abfb4acc8",
+          "committed_before_drop": false,
+          "bytes_withheld": 751,
+          "drop_point": "before_request",
+          "bytes_forwarded": 0,
+          "event_ids_forwarded": 0,
+          "request_withheld": true,
+          "notifications_forwarded": 0,
+          "response_forwarded": false,
+          "sink_requests_at_cut": 0,
+          "sink_refunds_at_cut": 0,
+          "calls_seen_by_proxy": 2
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 4,
+        "order_id": "ord-04cecf93-435a-43e4-a19b-0054b2896a04",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          "refund-ord-04cecf93-435a-43e4-a19b-0054b2896a04"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 1.274,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "order_id": "ord-04cecf93-435a-43e4-a19b-0054b2896a04",
+          "committed_before_drop": false,
+          "bytes_withheld": 436,
+          "drop_point": "before_request",
+          "bytes_forwarded": 0,
+          "event_ids_forwarded": 0,
+          "request_withheld": true,
+          "notifications_forwarded": 0,
+          "response_forwarded": false,
+          "sink_requests_at_cut": 0,
+          "sink_refunds_at_cut": 0,
+          "calls_seen_by_proxy": 2
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 5,
+        "order_id": "ord-b8162ca2-a09b-4748-bc52-437606a4e94a",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          "refund-ord-b8162ca2-a09b-4748-bc52-437606a4e94a"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 1.222,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "order_id": "ord-b8162ca2-a09b-4748-bc52-437606a4e94a",
+          "committed_before_drop": false,
+          "bytes_withheld": 436,
+          "drop_point": "before_request",
+          "bytes_forwarded": 0,
+          "event_ids_forwarded": 0,
+          "request_withheld": true,
+          "notifications_forwarded": 0,
+          "response_forwarded": false,
+          "sink_requests_at_cut": 0,
+          "sink_refunds_at_cut": 0,
+          "calls_seen_by_proxy": 2
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      }
+    ]
+  },
+  "likely_cause": {
+    "inference": true,
+    "causes": []
+  },
+  "recommended_fix": [],
+  "caveats": []
+}

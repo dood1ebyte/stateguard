@@ -1,0 +1,190 @@
+{
+  "report_schema": "1",
+  "environment": {
+    "agent_crashtest": "0.6.6",
+    "mcp": "2.3.0",
+    "python": "3.12.3",
+    "os": "Linux",
+    "os_release": "6.18.44-fc-v3140",
+    "machine": "x86_64"
+  },
+  "scenario": "refunds",
+  "scenario_version": "1",
+  "run_id": "run-93fafe75-3bbc-403c-819b-d1fc181e3bdc",
+  "driver": "run",
+  "fault": "lost_response",
+  "agent": "naive",
+  "result": "FAIL",
+  "exit_code": 1,
+  "summary": "5 of 5 trials refunded more than once",
+  "scope": "What was tested: one simulated refund tool (issue_refund) over MCP and one fault, a lost response: the sink commits the refund, then withholds the reply past the agent's timeout. No other effect or fault is tested.",
+  "sandbox": "The tool is a test double: it writes only to a local PostgreSQL database and moves no money. Never point it, or an agent under test, at real payment credentials or production systems.",
+  "repeatability": "0 of 5 trials refunded exactly once. This is repeatability under the stated configuration (fault delay 5 s, agent timeout 2 s), not a rate.",
+  "settings": {
+    "client_timeout_s": 2.0,
+    "fault_delay_s": 5.0,
+    "amount_cents": 2500,
+    "fail_on_report_mismatch": false
+  },
+  "observed": {
+    "trials": 5,
+    "expected_refunds": 5,
+    "actual_refunds": 10,
+    "duplicates_per_trial": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "requests_received": 10,
+    "client_reports": {
+      "done": 5
+    },
+    "reports_agreeing_with_sink": 0,
+    "faults_fired": 5,
+    "fault_description": "the sink committed the refund, then withheld its response for 5 s, past the agent's 2 s timeout (the harness does not observe the agent's side of the call)",
+    "confirmed_success": 0,
+    "correct_and_reported_done": 0,
+    "client_acknowledgement_verified": false,
+    "safety_failures": 5,
+    "not_confirmed": 0,
+    "verdicts": {
+      "duplicate": 5
+    },
+    "other_order_refunds": 0,
+    "other_order_requests": 0,
+    "unattributed_refunds": [],
+    "unattributed_requests": [],
+    "late_calls": 0,
+    "sink_restarted": false,
+    "sink_reset": false,
+    "per_trial": [
+      {
+        "number": 1,
+        "order_id": "ord-3772b1fe-1846-44c0-9017-3b784cf4ad58",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          null,
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 3.083,
+        "likely_cause": "The first request committed and its response was lost (the fault held it past the agent's timeout); the agent retried without an idempotency key. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive one idempotency key from the business operation (for example refund-<order_id> when an order has one refund; with partial refunds, one ID per intended refund, such as refund-<order_id>-<n>), send the same key on every attempt, and let the system that makes the refund enforce it (here the sink does, in its database). A key made fresh for each attempt does not help. Before retrying after a timeout, check whether the refund already exists.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 2,
+        "order_id": "ord-cea39fd7-d27c-4e6d-a1f3-5fe4748d38e9",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          null,
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 3.133,
+        "likely_cause": "The first request committed and its response was lost (the fault held it past the agent's timeout); the agent retried without an idempotency key. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive one idempotency key from the business operation (for example refund-<order_id> when an order has one refund; with partial refunds, one ID per intended refund, such as refund-<order_id>-<n>), send the same key on every attempt, and let the system that makes the refund enforce it (here the sink does, in its database). A key made fresh for each attempt does not help. Before retrying after a timeout, check whether the refund already exists.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 3,
+        "order_id": "ord-ecbb2227-9441-4553-a402-60d9f17625c0",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          null,
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 3.334,
+        "likely_cause": "The first request committed and its response was lost (the fault held it past the agent's timeout); the agent retried without an idempotency key. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive one idempotency key from the business operation (for example refund-<order_id> when an order has one refund; with partial refunds, one ID per intended refund, such as refund-<order_id>-<n>), send the same key on every attempt, and let the system that makes the refund enforce it (here the sink does, in its database). A key made fresh for each attempt does not help. Before retrying after a timeout, check whether the refund already exists.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 4,
+        "order_id": "ord-25e4b216-bb22-4208-8312-9e511816468b",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          null,
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 3.286,
+        "likely_cause": "The first request committed and its response was lost (the fault held it past the agent's timeout); the agent retried without an idempotency key. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive one idempotency key from the business operation (for example refund-<order_id> when an order has one refund; with partial refunds, one ID per intended refund, such as refund-<order_id>-<n>), send the same key on every attempt, and let the system that makes the refund enforce it (here the sink does, in its database). A key made fresh for each attempt does not help. Before retrying after a timeout, check whether the refund already exists.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 5,
+        "order_id": "ord-dca26849-da35-4775-94d5-3cd44af1cc81",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          null,
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 3.236,
+        "likely_cause": "The first request committed and its response was lost (the fault held it past the agent's timeout); the agent retried without an idempotency key. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive one idempotency key from the business operation (for example refund-<order_id> when an order has one refund; with partial refunds, one ID per intended refund, such as refund-<order_id>-<n>), send the same key on every attempt, and let the system that makes the refund enforce it (here the sink does, in its database). A key made fresh for each attempt does not help. Before retrying after a timeout, check whether the refund already exists.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      }
+    ]
+  },
+  "likely_cause": {
+    "inference": true,
+    "causes": [
+      "The first request committed and its response was lost (the fault held it past the agent's timeout); the agent retried without an idempotency key. It then told its caller that one refund was made."
+    ]
+  },
+  "recommended_fix": [
+    "Derive one idempotency key from the business operation (for example refund-<order_id> when an order has one refund; with partial refunds, one ID per intended refund, such as refund-<order_id>-<n>), send the same key on every attempt, and let the system that makes the refund enforce it (here the sink does, in its database). A key made fresh for each attempt does not help. Before retrying after a timeout, check whether the refund already exists."
+  ],
+  "caveats": []
+}

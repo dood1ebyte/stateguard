@@ -1,0 +1,7 @@
+Using PostgreSQL at postgresql://crashtest:***@127.0.0.1:5432/crashtest, the sink and the MCP server...
+trial 1/5: 0 refund(s), agent said unknown, verdict in_doubt_surfaced
+trial 2/5: 0 refund(s), agent said unknown, verdict in_doubt_surfaced
+trial 3/5: 0 refund(s), agent said unknown, verdict in_doubt_surfaced
+trial 4/5: 0 refund(s), agent said unknown, verdict in_doubt_surfaced
+trial 5/5: 0 refund(s), agent said unknown, verdict in_doubt_surfaced
+Report written to $WORK/ct-runs/refunds-cut-mid-stream-stable_key-hold.json

@@ -90,8 +90,11 @@ command>` checks your machine and one server before you start.
   do when retries are switched on), each retry reaches StateGuard as a new request, and it
   is forwarded. `--hold-resends SECONDS` (on `main`, not yet released) holds an identical
   re-send of a tool you declared `non_idempotent` while the first call is running or ended
-  less than SECONDS ago; the client is told it was not sent. Its cost: a call you really
-  mean to repeat with the same arguments inside the window is held too. Without it, turn
+  less than SECONDS ago; the client is told it was not sent. Its cost is real: a relay cannot
+  tell a call that ran and lost its answer from one that never arrived, and the guard holds
+  both. In [agent-crashtest](benchmarks/agent-crashtest/README.md) it stopped the duplicate
+  refund, and in the two scenarios where the first call never ran, it held the retry: no
+  refund in 20 of 20 trials. Use it only where a lost action is cheaper than a duplicate. Without it, turn
   those retries off for write tools, and set StateGuard's `--answer-timeout` below your
   client's own timeout. A client that sends its own idempotency key, reused on every retry,
   is deduplicated by a keyed server.
@@ -113,6 +116,11 @@ command>` checks your machine and one server before you start.
   the client's own second call. With `--hold-resends`, none of the 22 cells moved money
   twice. Both runs, with their limits:
   [benchmarks/double-take](benchmarks/double-take/README.md).
+- **A second independent harness, and the guard's cost:**
+  [agent-crashtest](https://github.com/munendra07-tech/agent-crashtest) counts refunds in a
+  database under four faults. `--hold-resends` stopped the duplicate after a lost response, but
+  where the first call never reached the refund system it held the retry, and no refund was
+  made in 20 of 20 trials. [benchmarks/agent-crashtest](benchmarks/agent-crashtest/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
   ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard
