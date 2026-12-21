@@ -1,0 +1,4 @@
+{"tools": [
+  {"name": "issue_refund", "effect": "non_idempotent"},
+  {"name": "check_refund_status", "effect": "read_only"}
+]}

@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   client cancels (`notifications/cancelled`) counts as ended at the cancellation, outcome
   unknown, so a call whose answer never arrives holds identical calls for the window after the
   cancel, not for as long as the relay runs (found in `benchmarks/lost-response`).
+  **Measured cost** (`benchmarks/agent-crashtest`): where the connection broke before the
+  first call ran, the guard held the retry and the action was never made (0 refunds in 20 of
+  20 trials). Use it only where a lost action is cheaper than a duplicate.
 
 ### Fixed
 - **`--keys auto` now keys Node servers written in CommonJS.** A server that `require`s

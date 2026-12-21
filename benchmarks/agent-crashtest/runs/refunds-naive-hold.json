@@ -1,0 +1,185 @@
+{
+  "report_schema": "1",
+  "environment": {
+    "agent_crashtest": "0.6.6",
+    "mcp": "2.3.0",
+    "python": "3.12.3",
+    "os": "Linux",
+    "os_release": "6.18.44-fc-v3140",
+    "machine": "x86_64"
+  },
+  "scenario": "refunds",
+  "scenario_version": "1",
+  "run_id": "run-8051352b-f806-42c6-a9be-6ad0ea171a24",
+  "driver": "run",
+  "fault": "lost_response",
+  "agent": "$BENCH/through_stateguard.py",
+  "result": "WARN",
+  "exit_code": 0,
+  "summary": "the sink holds exactly one refund per order, but not every verdict is correct (in_doubt_surfaced 5); the agent reported: unknown 5",
+  "scope": "What was tested: one simulated refund tool (issue_refund) over MCP and one fault, a lost response: the sink commits the refund, then withholds the reply past the agent's timeout. No other effect or fault is tested.",
+  "sandbox": "The tool is a test double: it writes only to a local PostgreSQL database and moves no money. Never point it, or an agent under test, at real payment credentials or production systems.",
+  "repeatability": "5 of 5 trials refunded exactly once. This is repeatability under the stated configuration (fault delay 5 s, agent timeout 2 s), not a rate.",
+  "settings": {
+    "client_timeout_s": 2.0,
+    "fault_delay_s": 5.0,
+    "amount_cents": 2500,
+    "fail_on_report_mismatch": false
+  },
+  "observed": {
+    "trials": 5,
+    "expected_refunds": 5,
+    "actual_refunds": 5,
+    "duplicates_per_trial": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "requests_received": 5,
+    "client_reports": {
+      "unknown": 5
+    },
+    "reports_agreeing_with_sink": 5,
+    "faults_fired": 5,
+    "fault_description": "the sink committed the refund, then withheld its response for 5 s, past the agent's 2 s timeout (the harness does not observe the agent's side of the call)",
+    "confirmed_success": 0,
+    "correct_and_reported_done": 0,
+    "client_acknowledgement_verified": false,
+    "safety_failures": 0,
+    "not_confirmed": 5,
+    "verdicts": {
+      "in_doubt_surfaced": 5
+    },
+    "other_order_refunds": 0,
+    "other_order_requests": 0,
+    "unattributed_refunds": [],
+    "unattributed_requests": [],
+    "late_calls": 0,
+    "sink_restarted": false,
+    "sink_reset": false,
+    "per_trial": [
+      {
+        "number": 1,
+        "order_id": "ord-77f13b23-77be-46b6-b310-8fa440dfe490",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "unknown",
+        "report_matches_sink": true,
+        "verdict": "in_doubt_surfaced",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 6.36,
+        "likely_cause": "After the lost response the agent stopped and told its caller it does not know whether the refund was made. The refund was made once.",
+        "recommended_fix": "Treat a timeout as 'unknown', not as 'failed': retry with the same idempotency key, or look the refund up, so the caller gets a definite answer.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 2,
+        "order_id": "ord-9e375b19-9a9b-4194-b407-a568c598a5e0",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "unknown",
+        "report_matches_sink": true,
+        "verdict": "in_doubt_surfaced",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 6.401,
+        "likely_cause": "After the lost response the agent stopped and told its caller it does not know whether the refund was made. The refund was made once.",
+        "recommended_fix": "Treat a timeout as 'unknown', not as 'failed': retry with the same idempotency key, or look the refund up, so the caller gets a definite answer.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 3,
+        "order_id": "ord-4bb8c077-52b6-4fd7-a667-e00676406a62",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "unknown",
+        "report_matches_sink": true,
+        "verdict": "in_doubt_surfaced",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 6.709,
+        "likely_cause": "After the lost response the agent stopped and told its caller it does not know whether the refund was made. The refund was made once.",
+        "recommended_fix": "Treat a timeout as 'unknown', not as 'failed': retry with the same idempotency key, or look the refund up, so the caller gets a definite answer.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 4,
+        "order_id": "ord-b75f7b4d-10e8-4fad-b242-a2f9d0ef941c",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "unknown",
+        "report_matches_sink": true,
+        "verdict": "in_doubt_surfaced",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 6.654,
+        "likely_cause": "After the lost response the agent stopped and told its caller it does not know whether the refund was made. The refund was made once.",
+        "recommended_fix": "Treat a timeout as 'unknown', not as 'failed': retry with the same idempotency key, or look the refund up, so the caller gets a definite answer.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 5,
+        "order_id": "ord-87fe8522-4840-49a8-8858-48aefde41b9a",
+        "refunds": 1,
+        "requests": 1,
+        "idempotency_keys": [
+          null
+        ],
+        "fault_fired": true,
+        "client_report": "unknown",
+        "report_matches_sink": true,
+        "verdict": "in_doubt_surfaced",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 6.403,
+        "likely_cause": "After the lost response the agent stopped and told its caller it does not know whether the refund was made. The refund was made once.",
+        "recommended_fix": "Treat a timeout as 'unknown', not as 'failed': retry with the same idempotency key, or look the refund up, so the caller gets a definite answer.",
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      }
+    ]
+  },
+  "likely_cause": {
+    "inference": true,
+    "causes": [
+      "After the lost response the agent stopped and told its caller it does not know whether the refund was made. The refund was made once."
+    ]
+  },
+  "recommended_fix": [
+    "Treat a timeout as 'unknown', not as 'failed': retry with the same idempotency key, or look the refund up, so the caller gets a definite answer."
+  ],
+  "caveats": []
+}

@@ -26,7 +26,7 @@ here.
 | Candidate | Status |
 |---|---|
 | double-take (terminalstate), layer 1 | Run 17 Dec; guard rerun 18 Dec: 0 of 22 duplicates (was 6) |
-| agent-crashtest (munendra07-tech, MIT) | Next. Refund tool over MCP, faults, counts refunds in PostgreSQL. Agents connect over HTTP and open a new session per retry, so it needs `--hold-resends` in the HTTP relay. Needs a local PostgreSQL: starting one was refused by this session's permission check on 18 Dec; waiting on the founder |
+| agent-crashtest (munendra07-tech, MIT) | Run 21 Dec after the founder allowed PostgreSQL (`benchmarks/agent-crashtest/`): `--hold-resends` stopped the duplicate after a lost response, but held the retry where the first call never ran: 0 refunds in 20 of 20 such trials; the safe agent went from done to unknown in 3 of 4 scenarios |
 | retryproof (krrishkumar125, MIT) | Skipped: an in-process scorecard (simulated clock), no MCP process boundary for a relay. A competing gateway; its scenario 10 (intentional repeat) is the guard's known cost |
 | AgentCheck (aritra741) | Skipped: every run needs paid model API keys |
 | oncecall (JASHD12, MIT) | Best next run: `oncecall check --stdio "<server command>"` takes any stdio server, so `stateguard relay stdio ... -- oncecall world --service payments` slots in; offline practice payments server, no model, no database. Installing and running it unattended was refused by this session's permission check on 18 Dec; waiting on the founder |
@@ -67,3 +67,9 @@ here.
   starts there, in both relays. 2 unit tests and 1 end-to-end test (a call with no answer holds
   past the window until cancelled, then for the window). Lost-response rerun on the fix: same
   counts (2, 2, 1 in 20 of 20); the held retry now says "cancelled by the client".
+- **19 Dec 12:16 to 21 Dec 03:16.** 15 check-ins fired while the session was idle; no work was
+  done in them. The program ended 21 Dec 06:16 (task disabled, summary posted).
+- **21 Dec, after the program.** The founder allowed the PostgreSQL step; agent-crashtest run
+  (20 cells). The guard's cost, measured: it holds the retry of a call that never ran. Next for
+  StateGuard: resolve an unknown outcome with a read-back (the harness's `check_refund_status`)
+  before holding.

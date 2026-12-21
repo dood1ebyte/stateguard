@@ -1,0 +1,236 @@
+{
+  "report_schema": "1",
+  "environment": {
+    "agent_crashtest": "0.6.6",
+    "mcp": "2.3.0",
+    "python": "3.12.3",
+    "os": "Linux",
+    "os_release": "6.18.44-fc-v3140",
+    "machine": "x86_64"
+  },
+  "scenario": "refunds-agent-restart",
+  "scenario_version": "1",
+  "run_id": "run-610a9396-299c-430f-828c-672a35a520fc",
+  "driver": "run",
+  "fault": "agent_restart",
+  "agent": "$BENCH/through_stateguard.py",
+  "result": "PASS",
+  "exit_code": 0,
+  "summary": "5 of 5 trials: one refund committed per order (sink), and the agent reported done (not verified: the harness does not see what the agent's client received)",
+  "scope": "What was tested: one simulated refund tool (issue_refund) over MCP and one fault, a crash of the agent's process after the commit: the sink commits the refund and holds the response; the harness kills the agent's process while it waits, then starts it again once with the same arguments. Nothing the first process kept in memory survives. No other effect, fault or kill point is tested.",
+  "sandbox": "The tool is a test double: it writes only to a local PostgreSQL database and moves no money. Never point it, or an agent under test, at real payment credentials or production systems.",
+  "repeatability": "5 of 5 trials refunded exactly once. This is repeatability under the stated configuration (fault delay 5 s, agent timeout 10 s), not a rate.",
+  "settings": {
+    "client_timeout_s": 10.0,
+    "fault_delay_s": 5.0,
+    "amount_cents": 2500,
+    "fail_on_report_mismatch": false
+  },
+  "observed": {
+    "trials": 5,
+    "expected_refunds": 5,
+    "actual_refunds": 5,
+    "duplicates_per_trial": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "requests_received": 10,
+    "client_reports": {
+      "done": 5
+    },
+    "reports_agreeing_with_sink": 5,
+    "faults_fired": 5,
+    "fault_description": "the sink committed the refund and held its response for 5 s; the harness killed the agent's process while it waited, then started it again with the same arguments (from the harness's record and the sink)",
+    "confirmed_success": 5,
+    "correct_and_reported_done": 5,
+    "client_acknowledgement_verified": false,
+    "safety_failures": 0,
+    "not_confirmed": 0,
+    "verdicts": {
+      "correct": 5
+    },
+    "other_order_refunds": 0,
+    "other_order_requests": 0,
+    "unattributed_refunds": [],
+    "unattributed_requests": [],
+    "late_calls": 0,
+    "sink_restarted": false,
+    "sink_reset": false,
+    "per_trial": [
+      {
+        "number": 1,
+        "order_id": "ord-3ac0ac08-949b-4b17-97ce-6c9244eb2c02",
+        "refunds": 1,
+        "requests": 2,
+        "idempotency_keys": [
+          "refund-ord-3ac0ac08-949b-4b17-97ce-6c9244eb2c02",
+          "refund-ord-3ac0ac08-949b-4b17-97ce-6c9244eb2c02"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 2.949,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.173,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 2,
+        "order_id": "ord-8a7f04a1-bc97-44d0-9c73-790259b4c864",
+        "refunds": 1,
+        "requests": 2,
+        "idempotency_keys": [
+          "refund-ord-8a7f04a1-bc97-44d0-9c73-790259b4c864",
+          "refund-ord-8a7f04a1-bc97-44d0-9c73-790259b4c864"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 3.303,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.327,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 3,
+        "order_id": "ord-30e63de6-f9b5-452a-ab1f-07596c0da936",
+        "refunds": 1,
+        "requests": 2,
+        "idempotency_keys": [
+          "refund-ord-30e63de6-f9b5-452a-ab1f-07596c0da936",
+          "refund-ord-30e63de6-f9b5-452a-ab1f-07596c0da936"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 2.983,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.158,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 4,
+        "order_id": "ord-8419ca1c-e8dc-49d9-9b42-51fb4aae0c35",
+        "refunds": 1,
+        "requests": 2,
+        "idempotency_keys": [
+          "refund-ord-8419ca1c-e8dc-49d9-9b42-51fb4aae0c35",
+          "refund-ord-8419ca1c-e8dc-49d9-9b42-51fb4aae0c35"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 2.99,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.267,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 5,
+        "order_id": "ord-82bdc8d2-7c34-4cc1-8943-49eb291f6fcd",
+        "refunds": 1,
+        "requests": 2,
+        "idempotency_keys": [
+          "refund-ord-82bdc8d2-7c34-4cc1-8943-49eb291f6fcd",
+          "refund-ord-82bdc8d2-7c34-4cc1-8943-49eb291f6fcd"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": true,
+        "verdict": "correct",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 3.007,
+        "likely_cause": "",
+        "recommended_fix": "",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.283,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      }
+    ]
+  },
+  "likely_cause": {
+    "inference": true,
+    "causes": []
+  },
+  "recommended_fix": [],
+  "caveats": []
+}
