@@ -26,7 +26,7 @@ here.
 | Candidate | Status |
 |---|---|
 | double-take (terminalstate), layer 1 | Run 17 Dec; guard rerun 18 Dec: 0 of 22 duplicates (was 6) |
-| agent-crashtest (munendra07-tech, MIT) | Run 21 Dec after the founder allowed PostgreSQL (`benchmarks/agent-crashtest/`): `--hold-resends` stopped the duplicate after a lost response, but held the retry where the first call never ran: 0 refunds in 20 of 20 such trials; the safe agent went from done to unknown in 3 of 4 scenarios |
+| agent-crashtest (munendra07-tech, MIT) | Run 21 Dec after the founder allowed PostgreSQL (`benchmarks/agent-crashtest/`): `--hold-resends` stopped the duplicate after a lost response, but held the retry where the first call never ran: 0 refunds in 20 of 20 such trials; the safe agent went from done to unknown in 3 of 4 scenarios. Rerun with keyed repeats (PR 29, `resend_key`): PASS in all three network scenarios for both agents (30 of 30 trials, one refund each); agent restart still FAIL for the naive agent |
 | retryproof (krrishkumar125, MIT) | Skipped: an in-process scorecard (simulated clock), no MCP process boundary for a relay. A competing gateway; its scenario 10 (intentional repeat) is the guard's known cost |
 | AgentCheck (aritra741) | Skipped: every run needs paid model API keys |
 | oncecall (JASHD12, MIT) | Best next run: `oncecall check --stdio "<server command>"` takes any stdio server, so `stateguard relay stdio ... -- oncecall world --service payments` slots in; offline practice payments server, no model, no database. Installing and running it unattended was refused by this session's permission check on 18 Dec; waiting on the founder |
@@ -73,3 +73,9 @@ here.
   (20 cells). The guard's cost, measured: it holds the retry of a call that never ran. Next for
   StateGuard: resolve an unknown outcome with a read-back (the harness's `check_refund_status`)
   before holding.
+- **21 Dec, later.** The read-back was dropped (a probe cannot prove a call never ran; see the
+  reconciliation contract) in favour of keyed repeats (PR 29): a declared `resend_key` sends the
+  repeat on with the first call's key and lets the provider decide. agent-crashtest rerun on
+  `main` (8 cells, 40 trials): PASS for both agents in all three network scenarios, one refund in
+  each of 30 trials; agent restart unchanged (naive FAIL, safe PASS). Next: tell the
+  agent-crashtest maintainer, now that the fix is measured.

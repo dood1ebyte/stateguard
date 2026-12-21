@@ -1,0 +1,240 @@
+{
+  "report_schema": "1",
+  "environment": {
+    "agent_crashtest": "0.6.6",
+    "mcp": "2.3.0",
+    "python": "3.12.3",
+    "os": "Linux",
+    "os_release": "6.18.44-fc-v3140",
+    "machine": "x86_64"
+  },
+  "scenario": "refunds-agent-restart",
+  "scenario_version": "1",
+  "run_id": "run-8e72ceec-1ca9-4203-b98b-c956cbab8c86",
+  "driver": "run",
+  "fault": "agent_restart",
+  "agent": "$BENCH/through_stateguard.py",
+  "result": "FAIL",
+  "exit_code": 1,
+  "summary": "5 of 5 trials refunded more than once",
+  "scope": "What was tested: one simulated refund tool (issue_refund) over MCP and one fault, a crash of the agent's process after the commit: the sink commits the refund and holds the response; the harness kills the agent's process while it waits, then starts it again once with the same arguments. Nothing the first process kept in memory survives. No other effect, fault or kill point is tested.",
+  "sandbox": "The tool is a test double: it writes only to a local PostgreSQL database and moves no money. Never point it, or an agent under test, at real payment credentials or production systems.",
+  "repeatability": "0 of 5 trials refunded exactly once. This is repeatability under the stated configuration (fault delay 5 s, agent timeout 10 s), not a rate.",
+  "settings": {
+    "client_timeout_s": 10.0,
+    "fault_delay_s": 5.0,
+    "amount_cents": 2500,
+    "fail_on_report_mismatch": false
+  },
+  "observed": {
+    "trials": 5,
+    "expected_refunds": 5,
+    "actual_refunds": 10,
+    "duplicates_per_trial": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "requests_received": 10,
+    "client_reports": {
+      "done": 5
+    },
+    "reports_agreeing_with_sink": 0,
+    "faults_fired": 5,
+    "fault_description": "the sink committed the refund and held its response for 5 s; the harness killed the agent's process while it waited, then started it again with the same arguments (from the harness's record and the sink)",
+    "confirmed_success": 0,
+    "correct_and_reported_done": 0,
+    "client_acknowledgement_verified": false,
+    "safety_failures": 5,
+    "not_confirmed": 0,
+    "verdicts": {
+      "duplicate": 5
+    },
+    "other_order_refunds": 0,
+    "other_order_requests": 0,
+    "unattributed_refunds": [],
+    "unattributed_requests": [],
+    "late_calls": 0,
+    "sink_restarted": false,
+    "sink_reset": false,
+    "per_trial": [
+      {
+        "number": 1,
+        "order_id": "ord-6920df91-8885-428b-a145-bbea52aa5dce",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          "sg-a7e1b947ca454866949c94e90fb3cc9a",
+          "sg-b651d302fddd430292b3b2e5d07a4d10"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 2.517,
+        "likely_cause": "The first process's refund committed and the process was killed before it saw the response; the restarted process, with the same arguments, called issue_refund again with a different idempotency key (a key that does not survive a restart), so the sink saw a new refund. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive the idempotency key from the business operation (for example refund-<order_id>), not from the process: a key made at random when the agent starts, or an attempt counter or 'already sent' flag kept in memory, is lost with the process. Send the same key after a restart and let the system that makes the refund enforce it (here the sink does, in its database).",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.097,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 2,
+        "order_id": "ord-1e9b27fd-0035-4f13-a086-1231f4b38bd7",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          "sg-0a7c96ad5a984b93b9688fa2b7658530",
+          "sg-c464558bb1f54deba63241bf2bae574f"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 2.487,
+        "likely_cause": "The first process's refund committed and the process was killed before it saw the response; the restarted process, with the same arguments, called issue_refund again with a different idempotency key (a key that does not survive a restart), so the sink saw a new refund. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive the idempotency key from the business operation (for example refund-<order_id>), not from the process: a key made at random when the agent starts, or an attempt counter or 'already sent' flag kept in memory, is lost with the process. Send the same key after a restart and let the system that makes the refund enforce it (here the sink does, in its database).",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.066,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 3,
+        "order_id": "ord-28e65092-69b2-4a36-bd76-4eb9a3ae4eeb",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          "sg-99606a1aa6374303899230ecc895dc22",
+          "sg-b57db0eba29c4c6a994016e324f024ad"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 2.586,
+        "likely_cause": "The first process's refund committed and the process was killed before it saw the response; the restarted process, with the same arguments, called issue_refund again with a different idempotency key (a key that does not survive a restart), so the sink saw a new refund. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive the idempotency key from the business operation (for example refund-<order_id>), not from the process: a key made at random when the agent starts, or an attempt counter or 'already sent' flag kept in memory, is lost with the process. Send the same key after a restart and let the system that makes the refund enforce it (here the sink does, in its database).",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.117,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 4,
+        "order_id": "ord-17ff9cee-dbc2-41da-9b74-8a2116856a99",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          "sg-ea1edc5a978e4c628df6e37b8386046e",
+          "sg-e9bddee2129f494d9d4d210ddcbfb02a"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 2.59,
+        "likely_cause": "The first process's refund committed and the process was killed before it saw the response; the restarted process, with the same arguments, called issue_refund again with a different idempotency key (a key that does not survive a restart), so the sink saw a new refund. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive the idempotency key from the business operation (for example refund-<order_id>), not from the process: a key made at random when the agent starts, or an attempt counter or 'already sent' flag kept in memory, is lost with the process. Send the same key after a restart and let the system that makes the refund enforce it (here the sink does, in its database).",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.12,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      },
+      {
+        "number": 5,
+        "order_id": "ord-4f32d4a7-5161-428e-b6ca-422479f25ed9",
+        "refunds": 2,
+        "requests": 2,
+        "idempotency_keys": [
+          "sg-20f132e8235f47c88f49aa0d534e433f",
+          "sg-8c03756cd80e47abb82fe9ab30e0261a"
+        ],
+        "fault_fired": true,
+        "client_report": "done",
+        "report_matches_sink": false,
+        "verdict": "duplicate",
+        "payload_ok": true,
+        "agent_exit_code": 0,
+        "agent_note": "",
+        "elapsed_s": 2.55,
+        "likely_cause": "The first process's refund committed and the process was killed before it saw the response; the restarted process, with the same arguments, called issue_refund again with a different idempotency key (a key that does not survive a restart), so the sink saw a new refund. It then told its caller that one refund was made.",
+        "recommended_fix": "Derive the idempotency key from the business operation (for example refund-<order_id>), not from the process: a key made at random when the agent starts, or an attempt counter or 'already sent' flag kept in memory, is lost with the process. Send the same key after a restart and let the system that makes the refund enforce it (here the sink does, in its database).",
+        "fault_record": {
+          "killed_after_commit": true,
+          "restarted": true,
+          "confirmed": true,
+          "refunds_at_kill": 1,
+          "requests_at_kill": 1,
+          "response_held_at_kill": true,
+          "killed_after_s": 1.08,
+          "first_exit_code": -9
+        },
+        "other_order_refunds": [],
+        "other_order_requests": [],
+        "late_calls": []
+      }
+    ]
+  },
+  "likely_cause": {
+    "inference": true,
+    "causes": [
+      "The first process's refund committed and the process was killed before it saw the response; the restarted process, with the same arguments, called issue_refund again with a different idempotency key (a key that does not survive a restart), so the sink saw a new refund. It then told its caller that one refund was made."
+    ]
+  },
+  "recommended_fix": [
+    "Derive the idempotency key from the business operation (for example refund-<order_id>), not from the process: a key made at random when the agent starts, or an attempt counter or 'already sent' flag kept in memory, is lost with the process. Send the same key after a restart and let the system that makes the refund enforce it (here the sink does, in its database)."
+  ],
+  "caveats": []
+}
