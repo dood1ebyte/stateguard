@@ -24,6 +24,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
 
+from runtime import harness as _harness  # noqa: E402
 from runtime.harness import (  # noqa: E402
     DELAY_SECONDS,
     RelayMode,
@@ -206,12 +207,20 @@ def test_a_hung_read_is_reread_and_answered_once() -> None:
         rig.close()
 
 
-def test_a_slow_read_delivers_whichever_answer_comes_first_and_only_that() -> None:
-    # Original answers late (after the deadline); the re-read never answers.
-    rig = _rig(Plan(ServerAction.DELAYED_RESPONSE, ServerAction.HANG_BEFORE_EXECUTE), deadline=0.3)
+def test_a_slow_read_delivers_whichever_answer_comes_first_and_only_that(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Original answers late (after the deadline); the re-read never answers. The original's
+    # answer must land between the first deadline and the re-read's own, about one deadline
+    # later. At the shared 0.3 s deadline and 0.45 s delay that left 0.15 s either side, and a
+    # loaded macOS runner woke the deadline thread after the answer had arrived, so the relay
+    # rightly delivered it as an ordinary answer (CI on 83dac87, macOS 3.14; the same cause as
+    # test_real_capture's CI run 61). A 1 s deadline and a 1.5 s answer leave 0.5 s either side.
+    monkeypatch.setattr(_harness, "DELAY_SECONDS", 1.5)
+    rig = _rig(Plan(ServerAction.DELAYED_RESPONSE, ServerAction.HANG_BEFORE_EXECUTE), deadline=1.0)
     try:
         identifier = _send(rig, "search")
-        answers = _answers(rig, identifier, settle=0.8, timeout=4.0)
+        answers = _answers(rig, identifier, settle=0.8, timeout=6.0)
         assert len(answers) == 1 and _ok(answers[0])
         assert _events(rig, "late_answer_delivered")
         time.sleep(0.5)  # the re-read's own deadline passes: no second answer

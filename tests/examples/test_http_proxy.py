@@ -19,6 +19,7 @@ import json
 import os
 import shutil
 import socket
+from collections.abc import Callable
 import socketserver
 import subprocess
 import sys
@@ -67,6 +68,42 @@ class Rig:
             argv, stdout=log, stderr=subprocess.STDOUT, env=env or self.env
         )
 
+    #: Which started processes were pointed at each port: a port may be chosen again only while
+    #: none of them runs.
+    _USERS = {"server_port": ("faults", "delay", "relay"), "proxy_port": ("relay",)}
+
+    def _start(
+        self,
+        name: str,
+        port: str,
+        argv: Callable[[], list[str]],
+        env: dict[str, str] | None = None,
+    ) -> None:
+        """
+        Spawn *name* to listen on the port in attribute *port*, and wait until it does.
+
+        The port is chosen free and released before the process binds it, so another process on
+        the runner can take it in between; *name* then exits with "address already in use" (the
+        relay did on CI for 83dac87, Ubuntu 3.14). Where nothing started yet was given that port,
+        a new one is chosen and *name* started again, up to three times.
+        """
+        for attempt in range(3):
+            log = self.tmp / f"{name}.log"
+            start = log.stat().st_size if log.exists() else 0
+            self._spawn(name, argv(), env)
+            try:
+                self._listening(name, getattr(self, port))
+                return
+            except RuntimeError:
+                with log.open("rb") as handle:
+                    handle.seek(start)
+                    lost = b"address already in use" in handle.read().lower()
+                users = [u for u in self._USERS.get(port, ()) if u != name and u in self.procs]
+                if attempt == 2 or not lost or users:
+                    raise
+                self.procs.pop(name).wait(timeout=10)
+                setattr(self, port, _port())
+
     def _listening(self, name: str, port: int) -> None:
         """
         *name* listens on *port* -- its own process, not another one that happens to: a port
@@ -82,22 +119,25 @@ class Rig:
     def server(
         self, *, keyed: bool = False, resumable: bool = False, slow: float = 0, json: bool = False
     ) -> None:
-        argv = [str(SERVER), str(self.tmp / "notes.txt"), str(self.server_port)]
-        if json:
-            argv.append("--json")
-        if resumable:
-            argv.append("--resumable")
-        if slow:
-            argv += ["--slow", str(slow)]
+        def argv() -> list[str]:
+            words = [str(SERVER), str(self.tmp / "notes.txt"), str(self.server_port)]
+            if json:
+                words.append("--json")
+            if resumable:
+                words.append("--resumable")
+            if slow:
+                words += ["--slow", str(slow)]
+            if keyed:
+                words = ["-m", "stateguard.adapters.mcp.inject", *words]
+            return [sys.executable, *words]
+
         env = dict(self.env)
         if keyed:
             env.update(
                 STATEGUARD_IDEMPOTENCY_DB=str(self.tmp / "keys.db"),
                 STATEGUARD_KEYED_TOOLS="add_note",
             )
-            argv = ["-m", "stateguard.adapters.mcp.inject", *argv]
-        self._spawn("server", [sys.executable, *argv], env)
-        self._listening("server", self.server_port)
+        self._start("server", "server_port", argv, env)
 
     def kill_server(self) -> None:
         proc = self.procs.pop("server")
@@ -105,9 +145,10 @@ class Rig:
         proc.wait(timeout=10)
 
     def faults(self, mode: str, tool: str = "add_note") -> None:
-        self._spawn(
+        self._start(
             "faults",
-            [
+            "proxy_port",
+            lambda: [
                 sys.executable,
                 str(FAULTS),
                 "--listen",
@@ -124,13 +165,13 @@ class Rig:
                 str(self.tmp / "faults.txt"),
             ],
         )
-        self._listening("faults", self.proxy_port)
 
     def faults_repeat(self, every: int, cycle: list[str], tool: str = "add_note") -> None:
         """The fault proxy's repeat mode: every *every*-th call of *tool* gets the next fault."""
-        self._spawn(
+        self._start(
             "faults",
-            [
+            "proxy_port",
+            lambda: [
                 sys.executable,
                 str(FAULTS),
                 "--listen",
@@ -151,12 +192,12 @@ class Rig:
                 str(self.tmp / "faults.txt"),
             ],
         )
-        self._listening("faults", self.proxy_port)
 
     def relay(self, *extra: str) -> None:
-        self._spawn(
+        self._start(
             "relay",
-            [
+            "relay_port",
+            lambda: [
                 sys.executable,
                 str(RELAY),
                 "--listen",
@@ -168,7 +209,6 @@ class Rig:
                 f"http://127.0.0.1:{self.proxy_port}/mcp",
             ],
         )
-        self._listening("relay", self.relay_port)
 
     @property
     def relay_url(self) -> str:
@@ -267,6 +307,22 @@ def test_a_fault_free_call_passes_unchanged(rig: Rig) -> None:
     answer = _session(rig.relay_url, _add_note())
     assert _ok(answer) and answer.content[0].text == "added a"
     assert rig.notes() == ["a"] and rig.calls_reaching_server() == 1
+
+
+@pytest.mark.skipif(shutil.which("lsof") is None, reason="needs lsof to tell whose listener")
+def test_the_rig_moves_a_process_off_a_port_taken_before_it_binds(rig: Rig) -> None:
+    # Another process takes the relay's port between its choice and the relay's bind.
+    rig.server()
+    rig.faults("none")
+    taken = rig.relay_port
+    with socket.socket() as taker:
+        taker.bind(("127.0.0.1", taken))
+        taker.listen()
+        rig.relay("--retry", "auto")
+        assert rig.relay_port != taken
+        assert b"address already in use" in (rig.tmp / "relay.log").read_bytes().lower()
+        answer = _session(rig.relay_url, _add_note())
+    assert _ok(answer) and rig.notes() == ["a"]
 
 
 def test_a_lost_session_is_reopened_and_the_request_sent_on_it(rig: Rig) -> None:
