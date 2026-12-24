@@ -117,6 +117,13 @@ def resolution(final: Mapping[str, Any] | None, *, status: int | None = None) ->
     result = final.get("result")
     if isinstance(result, Mapping):
         meta = result.get("_meta")
+        # The relay's own "not sent" as a tool error (--held-as tool-error): not an answer.
+        if (
+            result.get("isError") is True
+            and isinstance(meta, Mapping)
+            and meta.get(EXECUTION_STATE) == "not_sent"
+        ):
+            return "not_sent", None
         return "answered", meta.get(IDEMPOTENCY_OUTCOME) if isinstance(meta, Mapping) else None
     error = final.get("error")
     if not isinstance(error, Mapping):

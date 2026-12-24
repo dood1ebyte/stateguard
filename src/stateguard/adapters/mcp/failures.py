@@ -280,6 +280,10 @@ def classify_response(message: Any) -> FailureClassification:
         return FailureClassification(FailureClass.PROTOCOL, "malformed")
     if result.get("isError") is not True:
         return FailureClassification(FailureClass.NONE, "default")
+    meta = result.get("_meta")
+    if isinstance(meta, Mapping) and meta.get(_EXECUTION_STATE_KEY) == "not_sent":
+        # The relay's own "not sent", given as a tool error (--held-as tool-error).
+        return FailureClassification(FailureClass.TRANSPORT, "_meta:executionState")
     content = result.get("content")
     texts = [
         item["text"]
