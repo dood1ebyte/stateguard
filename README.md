@@ -125,9 +125,10 @@ command>` checks your machine and one server before you start.
   [agent-crashtest](https://github.com/munendra07-tech/agent-crashtest) counts refunds in a
   database under four faults. `--hold-resends` stopped the duplicate after a lost response, but
   where the first call never reached the refund system it held the retry, and no refund was
-  made in 20 of 20 trials. With the refund's key declared (`resend_key`), a naive agent made
-  exactly one refund in 30 of 30 trials across the three network faults; an agent restart still
-  duplicated, since the relay dies with the agent.
+  made in 20 of 20 trials. With the refund's key declared (`resend_key`), exactly one refund was
+  made in 30 of 30 trials across the three network faults: 15 of 15 for a naive agent that sends
+  no key, 15 of 15 for the harness's safe agent. An agent restart still duplicated for the naive
+  agent, since the relay dies with the agent.
   [benchmarks/agent-crashtest](benchmarks/agent-crashtest/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
   ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
