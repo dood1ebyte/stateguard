@@ -34,6 +34,11 @@ def _error(code: int, data: dict[str, Any] | None = None) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": 1, "error": error}
 
 
+def _held(is_error: bool) -> dict[str, Any]:
+    meta = {"io.stateguard/executionState": "not_sent"}
+    return {"jsonrpc": "2.0", "id": 1, "result": {"isError": is_error, "_meta": meta}}
+
+
 @pytest.mark.parametrize(
     ("final", "status", "expected"),
     [
@@ -49,6 +54,8 @@ def _error(code: int, data: dict[str, Any] | None = None) -> dict[str, Any]:
         ),
         (_error(-32000, {"io.stateguard/executionState": "unknown"}), None, ("unknown", None)),
         (_error(-32000, {"io.stateguard/executionState": "not_sent"}), None, ("not_sent", None)),
+        (_held(True), None, ("not_sent", None)),  # --held-as tool-error
+        (_held(False), None, ("answered", None)),  # a success is never read as "not sent"
         (_error(-32010), None, ("in_doubt", None)),
         (_error(-32011), None, ("in_progress", None)),
         (_error(-32602), None, ("answered_error", None)),

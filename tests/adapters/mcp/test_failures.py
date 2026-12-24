@@ -143,6 +143,17 @@ def test_execution_state_is_never_reclassified(state: str, expected: FailureClas
         assert result.observed is Observed.PROTOCOL_ERROR  # delivered as-is, never retried here
 
 
+def test_a_held_call_answered_as_a_tool_error_is_not_sent_whatever_its_text() -> None:
+    result = {
+        "content": [{"type": "text", "text": "401 Unauthorized"}],
+        "isError": True,
+        "_meta": {"io.stateguard/executionState": "not_sent"},
+    }
+    held = classify_response({"jsonrpc": "2.0", "id": 1, "result": result})
+    assert held.failure is FailureClass.TRANSPORT and not held.is_auth
+    assert held.observed is Observed.PROTOCOL_ERROR  # as the JSON-RPC form: never retried here
+
+
 # ---------------------------------------------------------------------------
 # Text fallback
 # ---------------------------------------------------------------------------

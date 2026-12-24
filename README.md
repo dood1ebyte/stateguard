@@ -92,7 +92,7 @@ command>` checks your machine and one server before you start.
   is forwarded. `--hold-resends SECONDS` (0.2.1 and later) holds an identical
   re-send of a tool you declared `non_idempotent` while the first call is running or ended
   less than SECONDS ago; the client is told it was not sent, by default as a JSON-RPC error. If your client raises
-  that as an exception and stops, add `--held-as tool-error` (on `main`, not yet released):
+  that as an exception and stops, add `--held-as tool-error` (0.2.2 and later):
   the same answer comes as a tool error the model can read. The guard's cost is real: a relay cannot
   tell a call that ran and lost its answer from one that never arrived, and the guard holds
   both. In [agent-crashtest](benchmarks/agent-crashtest/README.md) it stopped the duplicate
@@ -141,6 +141,11 @@ command>` checks your machine and one server before you start.
   guard, 20 of 40 repeated. With the same `resend_key` on servers that accept the argument but
   ignore it, 80 of 80 rounds repeated. Declare it only where the provider is known to
   deduplicate. [benchmarks/oncecall](benchmarks/oncecall/README.md).
+- **A fourth, on clients that make a new key per try:**
+  [mcp-retry-lab](https://github.com/mekala27-45/mcp-retry-lab) books one slot twice. With a new
+  key per try, even its key-enforcing server booked twice in 10 of 10 runs; with `resend_key`,
+  once in 10 of 10. On its server that ignores the key, `resend_key` changed nothing.
+  [benchmarks/mcp-retry-lab](benchmarks/mcp-retry-lab/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
   ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard

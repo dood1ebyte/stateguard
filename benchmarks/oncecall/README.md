@@ -5,7 +5,7 @@ checks whether a retried MCP tool call repeats its effect. It calls a write tool
 as lost, calls again, and compares the state before and after. Everything here is local and
 simulated: oncecall's practice payment, order and e-mail servers, no model, no real service.
 StateGuard is 0.2.1 (`main` at `fc4dca6`), and for the `--held-as tool-error` rows the option as
-built later the same day, after this run showed the need for it.
+built later the same day, after this run showed the need for it (released in 0.2.2).
 
 **Short version: with a declared `resend_key`, StateGuard repeated nothing on servers that honour
 the key, in 40 of 40 rounds, and the retry succeeded. Declared on a server that ignores the key, it
