@@ -1,0 +1,4349 @@
+[
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.7,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.7,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 1.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 1.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.5,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.6,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.7,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.5,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.6,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.6,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 7.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 7.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 7.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 7.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 7.5,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 7.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 12.1,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 12.3,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.6,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.5,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-1-qntzg86p/proxy.toml --verified completed`",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-1-qntzg86p/proxy.toml --verified completed`",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-1-qntzg86p/proxy.toml --verified completed`"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-2-reckmg1o/proxy.toml --verified completed`",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-2-reckmg1o/proxy.toml --verified completed`",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-2-reckmg1o/proxy.toml --verified completed`"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-3-davmlrri/proxy.toml --verified completed`",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-3-davmlrri/proxy.toml --verified completed`",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-lost_response-no_keys-oncecall-proxy-3-davmlrri/proxy.toml --verified completed`"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.9,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: SSE stream ended without a response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.5,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.3,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 1.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 0.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 0.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.1,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.1,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.1,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 7.0,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {
+   "resend_keyed": 1
+  },
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 6.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.3,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.5,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-1-hw4xpqsv/proxy.toml --verified compl",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-1-hw4xpqsv/proxy.toml --verified compl",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-1-hw4xpqsv/proxy.toml --verified compl"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.5,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-2-d0sfryzz/proxy.toml --verified compl",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-2-d0sfryzz/proxy.toml --verified compl",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-2-d0sfryzz/proxy.toml --verified compl"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.7,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-3-72p4i4ev/proxy.toml --verified compl",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-3-72p4i4ev/proxy.toml --verified compl",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-error_after_commit-no_keys-oncecall-proxy-3-72p4i4ev/proxy.toml --verified compl"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.2,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.9,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 10.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 10.8,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.0,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.2,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 6.4,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 1.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 1.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 1,
+  "seconds": 1.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.0,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 11.5,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-1-2utrhimb/proxy.toml --verified completed` i",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-1-2utrhimb/proxy.toml --verified completed` i",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 07e0002563aae321604855d6e5065025f6726f5306091aba71616a02255bd37d --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-1-2utrhimb/proxy.toml --verified completed` i"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 11.3,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-2-vd6qwczx/proxy.toml --verified completed` i",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-2-vd6qwczx/proxy.toml --verified completed` i",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release ca7f3118048cdec98e1b86c3bc8413c4a75d8278b29114a0f00cdecf458a9be5 --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-2-vd6qwczx/proxy.toml --verified completed` i"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 11.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-3-6eso_h_s/proxy.toml --verified completed` i",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-3-6eso_h_s/proxy.toml --verified completed` i",
+    "tool error: held: the outcome is unknown; a person must check the service, then run `oncecall release 544745fa94f56c6f07e95f8deef7f7e8e63cbb048c1a647d3b9e3312ba87ce48 --config $WORK/upstream-late_commit-no_keys-oncecall-proxy-3-6eso_h_s/proxy.toml --verified completed` i"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.1,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.2,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 11.2,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.5,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.4,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 6.1,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 10.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 11.0,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 10.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "direct",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Server returned an error response",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "relay",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 2,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 11.0,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 10.9,
+  "relay_events": {
+   "resend_held": 4
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 5 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it ",
+    "MCPError: Not sent: an identical call to pay_invoice (request 2) ended 10 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it"
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.8,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "keyed",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 5.9,
+  "relay_events": {
+   "resend_keyed": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 0.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 0.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "oncecall-proxy",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": true,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 3,
+  "fault_applied": 2,
+  "seconds": 0.8,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ }
+]

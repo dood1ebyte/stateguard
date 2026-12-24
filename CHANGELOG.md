@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after its refund committed and started again made one refund in 5 of 5 trials, with no key of its
   own. The same relay without the guard: two refunds in 5 of 5. The record is in the relay's
   memory, so a restart of the relay loses it. No code change.
+- **oncecall, a third independent harness** (`benchmarks/oncecall`): with a `resend_key` that the
+  server honours, no repeat in 40 of 40 rounds, late and duplicate delivery included. On a server
+  that accepts the argument and ignores it, every round repeats, so declare it only where the
+  provider is known to deduplicate. A held call is a JSON-RPC error, which stops oncecall's check
+  and any Python client that does not expect it. On a server with a look-up and no key,
+  oncecall's own proxy completed the call once where StateGuard could only hold it. No code
+  change.
 
 ### Fixed
 - **The 0.2.1 notes overstated the agent-crashtest rerun.** The 30 of 30 keyed trials were 15

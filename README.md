@@ -133,6 +133,12 @@ command>` checks your machine and one server before you start.
   and started again, it still refunded twice if the relay had died with it; with the relay
   running on its own (`relay http`), it made one refund in 5 of 5 trials.
   [benchmarks/agent-crashtest](benchmarks/agent-crashtest/README.md).
+- **A third, and what a wrong declaration costs:**
+  [oncecall](https://github.com/JASHD12/oncecall) repeats write calls on practice servers. With
+  a `resend_key` the server honours, StateGuard repeated nothing in 40 of 40 rounds; without the
+  guard, 20 of 40 repeated. With the same `resend_key` on servers that accept the argument but
+  ignore it, 80 of 80 rounds repeated. Declare it only where the provider is known to
+  deduplicate. [benchmarks/oncecall](benchmarks/oncecall/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
   ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard
