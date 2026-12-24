@@ -336,3 +336,102 @@ def test_a_keyed_repeat_goes_to_the_provider_with_the_first_key_and_runs_once(
         assert relay.events("resend_held") == []
     finally:
         relay.close()
+
+
+# -- --hold-record: the guard's calls outlive the relay ------------------------------------------
+
+
+def _killed(relay: Relay) -> None:
+    """The relay dies as in a crash or a power cut: no shutdown code runs."""
+    relay.proc.kill()
+    relay.proc.wait(timeout=20)
+
+
+@pytest.mark.parametrize("recorded", [False, True])
+def test_a_refund_repeated_after_the_relay_was_killed(tmp_path: Path, recorded: bool) -> None:
+    flags = ["--hold-resends", "60"]
+    if recorded:
+        flags += ["--hold-record", str(tmp_path / "hold.db")]
+    first = Relay(tmp_path, *flags)
+    first.call(7, "refund", REFUND)
+    assert _ok(first.wait(7))
+    _killed(first)
+    second = Relay(tmp_path, *flags)
+    try:
+        second.call(7, "refund", {**REFUND, "key": "k-2"})
+        answer = second.wait(7)
+        if not recorded:  # the limit without the file
+            assert _ok(answer) and len(second.refunds()) == 2
+            return
+        assert _held(answer, 7) and "before a restart" in answer["error"]["message"]
+        assert len(second.refunds()) == 1
+        (event,) = second.events("resend_held")
+        assert event["earlier"] == "answered" and event["other_relay"] is True
+        second.call(8, "refund", {**REFUND, "amount": 1})  # another refund is not held
+        assert _ok(second.wait(8))
+        assert second.events("hold_record_failed") == []
+    finally:
+        second.close()
+
+
+def test_a_call_cut_off_by_the_kill_is_held_and_a_keyed_one_gets_its_first_key(
+    tmp_path: Path,
+) -> None:
+    flags = ["--hold-resends", "60", "--hold-record", str(tmp_path / "hold.db")]
+    charge = {"payment": "p1", "amount": 2000}
+    first = Relay(tmp_path, *flags)
+    first.call(1, "charge", charge)
+    assert _ok(first.wait(1))
+    first.call(2, "stuck", REFUND)
+    deadline = time.monotonic() + 20
+    while "stuck " not in first.log.read_text() and time.monotonic() < deadline:
+        time.sleep(0.02)
+    _killed(first)
+    second = Relay(tmp_path, *flags)
+    try:
+        second.call(1, "stuck", REFUND)
+        assert _held(second.wait(1), 2)
+        second.call(2, "charge", charge)
+        assert _ok(second.wait(2))
+        log = second.log.read_text().splitlines()
+        assert len([x for x in log if x.startswith("stuck ")]) == 1
+        # This fake provider keeps its keys in memory, so it ran again; a real one would not:
+        # what counts is that both charges carried the same key.
+        assert len({x for x in log if x.startswith("charge ")}) == 1
+        assert second.events("resend_keyed")[0]["other_relay"] is True
+    finally:
+        second.close()
+
+
+def test_shadow_mode_leaves_the_file_alone(tmp_path: Path) -> None:
+    record = tmp_path / "hold.db"
+    relay = Relay(tmp_path, "--shadow", "--hold-resends", "60", "--hold-record", str(record))
+    try:
+        relay.call(1, "charge", {"payment": "p1"})  # sent without a key: none may be recorded
+        assert _ok(relay.wait(1))
+        assert not record.exists()
+    finally:
+        relay.close()
+
+
+@pytest.mark.parametrize("transport", ["stdio", "http"])
+def test_hold_record_is_checked_at_the_start(tmp_path: Path, transport: str) -> None:
+    (tmp_path / "effects.json").write_text(json.dumps(EFFECTS))
+    (tmp_path / "notes.txt").write_text("not a database, and long enough to have a header" * 4)
+    target = ["http://127.0.0.1:9/mcp"] if transport == "http" else ["--", sys.executable, "-c", ""]
+
+    def run(*flags: str) -> str:
+        out = subprocess.run(
+            [sys.executable, "-m", "stateguard", "relay", transport, *flags,
+             "--effects", str(tmp_path / "effects.json"), *target],
+            capture_output=True, text=True, timeout=60,
+            env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+        )  # fmt: skip
+        assert out.returncode == 2, out.stderr
+        return out.stderr
+
+    if transport == "http":
+        pytest.importorskip("httpx2")
+    assert "needs --hold-resends" in run("--hold-record", str(tmp_path / "hold.db"))
+    notes = str(tmp_path / "notes.txt")
+    assert "not a database" in run("--hold-resends", "60", "--hold-record", notes)

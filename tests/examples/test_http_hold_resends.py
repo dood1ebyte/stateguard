@@ -25,6 +25,7 @@ from tests.examples.test_http_proxy import (  # noqa: E402
     RELAY,
     _add_note,
     _ok,
+    _port,
     _session,
     _state,
 )
@@ -119,3 +120,44 @@ def test_the_flag_needs_a_declared_non_idempotent_tool(tmp_path: Path) -> None:
         env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"},
     )  # fmt: skip
     assert out.returncode != 0 and "non_idempotent" in out.stderr
+
+
+def _kill_relay(rig: _Rig) -> None:
+    relay = rig.procs.pop("relay")
+    relay.kill()
+    relay.wait(timeout=10)
+
+
+@pytest.mark.parametrize("recorded", [False, True])
+def test_a_repeat_after_the_relay_was_killed(rig: _Rig, tmp_path: Path, recorded: bool) -> None:
+    flags = ["--effects", _effects(tmp_path), "--hold-resends", "60"]
+    if recorded:
+        flags += ["--hold-record", str(tmp_path / "hold.db")]
+    rig.server()
+    rig.faults("lost_response")
+    rig.relay(*flags)
+    assert not _ok(_session(rig.relay_url, _add_note(), survive=True))  # written, answer lost
+    _kill_relay(rig)
+    rig.relay(*flags)
+    again = _session(rig.relay_url, _add_note(), survive=True)
+    if not recorded:  # the limit without the file
+        assert rig.notes() == ["a", "a"]
+        return
+    assert _state(again) == "not_sent" and rig.notes() == ["a"]
+    (held,) = [e for e in rig.audit() if e["event"] == "resend_held"]
+    assert held["earlier"] == "unknown" and held["other_relay"] is True
+    assert "hold_record_failed" not in rig.events()
+
+
+def test_two_relays_on_one_file_write_once(rig: _Rig, tmp_path: Path) -> None:
+    flags = ["--effects", _effects(tmp_path), "--hold-resends", "60",
+             "--hold-record", str(tmp_path / "hold.db")]  # fmt: skip
+    rig.server()
+    rig.faults("lost_response")
+    rig.relay(*flags)
+    assert not _ok(_session(rig.relay_url, _add_note(), survive=True))
+    rig.procs["first relay"] = rig.procs.pop("relay")  # it stays up, on its own port
+    rig.relay_port = _port()
+    rig.relay(*flags)
+    assert _state(_session(rig.relay_url, _add_note(), survive=True)) == "not_sent"
+    assert rig.notes() == ["a"]

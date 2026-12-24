@@ -1,0 +1,800 @@
+{"arm": "hold", "trial": 0, "kill_after_ms": 9.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 0, "kill_after_ms": 9.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 0, "kill_after_ms": 9.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 0, "kill_after_ms": 9.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 1, "kill_after_ms": 53.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 1, "kill_after_ms": 53.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 1, "kill_after_ms": 53.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 1, "kill_after_ms": 53.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 2, "kill_after_ms": 34.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 2, "kill_after_ms": 34.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 2, "kill_after_ms": 34.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 2, "kill_after_ms": 34.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 3, "kill_after_ms": 45.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 3, "kill_after_ms": 45.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 3, "kill_after_ms": 45.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 3, "kill_after_ms": 45.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 4, "kill_after_ms": 6.6, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 4, "kill_after_ms": 6.6, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 4, "kill_after_ms": 6.6, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 4, "kill_after_ms": 6.6, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 5, "kill_after_ms": 58.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 5, "kill_after_ms": 58.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 5, "kill_after_ms": 58.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 5, "kill_after_ms": 58.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 6, "kill_after_ms": 53.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 6, "kill_after_ms": 53.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 6, "kill_after_ms": 53.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 6, "kill_after_ms": 53.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 7, "kill_after_ms": 31.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 7, "kill_after_ms": 31.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 7, "kill_after_ms": 31.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 7, "kill_after_ms": 31.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 8, "kill_after_ms": 16.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 8, "kill_after_ms": 16.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 8, "kill_after_ms": 16.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 8, "kill_after_ms": 16.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 9, "kill_after_ms": 63.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 9, "kill_after_ms": 63.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 9, "kill_after_ms": 63.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 9, "kill_after_ms": 63.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 10, "kill_after_ms": 1.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 10, "kill_after_ms": 1.8, "killed": "relay", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 10, "kill_after_ms": 1.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 10, "kill_after_ms": 1.8, "killed": "relay", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 11, "kill_after_ms": 65.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 11, "kill_after_ms": 65.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 11, "kill_after_ms": 65.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 11, "kill_after_ms": 65.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 12, "kill_after_ms": 15.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 12, "kill_after_ms": 15.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 12, "kill_after_ms": 15.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 12, "kill_after_ms": 15.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 13, "kill_after_ms": 2.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 13, "kill_after_ms": 2.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 13, "kill_after_ms": 2.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 13, "kill_after_ms": 2.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 14, "kill_after_ms": 30.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 14, "kill_after_ms": 30.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 14, "kill_after_ms": 30.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 14, "kill_after_ms": 30.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 15, "kill_after_ms": 16.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 15, "kill_after_ms": 16.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 15, "kill_after_ms": 16.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 15, "kill_after_ms": 16.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 16, "kill_after_ms": 15.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 16, "kill_after_ms": 15.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 16, "kill_after_ms": 15.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 16, "kill_after_ms": 15.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 17, "kill_after_ms": 20.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 17, "kill_after_ms": 20.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 17, "kill_after_ms": 20.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 17, "kill_after_ms": 20.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 18, "kill_after_ms": 58.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 18, "kill_after_ms": 58.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 18, "kill_after_ms": 58.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 18, "kill_after_ms": 58.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 19, "kill_after_ms": 45.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 19, "kill_after_ms": 45.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 19, "kill_after_ms": 45.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 19, "kill_after_ms": 45.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 20, "kill_after_ms": 69.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 20, "kill_after_ms": 69.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 20, "kill_after_ms": 69.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 20, "kill_after_ms": 69.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 21, "kill_after_ms": 8.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 21, "kill_after_ms": 8.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 21, "kill_after_ms": 8.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 21, "kill_after_ms": 8.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 22, "kill_after_ms": 50.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 22, "kill_after_ms": 50.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 22, "kill_after_ms": 50.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 22, "kill_after_ms": 50.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 23, "kill_after_ms": 65.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 23, "kill_after_ms": 65.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 23, "kill_after_ms": 65.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 23, "kill_after_ms": 65.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 24, "kill_after_ms": 58.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 24, "kill_after_ms": 58.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 24, "kill_after_ms": 58.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 24, "kill_after_ms": 58.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 25, "kill_after_ms": 21.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 25, "kill_after_ms": 21.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 25, "kill_after_ms": 21.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 25, "kill_after_ms": 21.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 26, "kill_after_ms": 61.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 26, "kill_after_ms": 61.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 26, "kill_after_ms": 61.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 26, "kill_after_ms": 61.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 27, "kill_after_ms": 35.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 27, "kill_after_ms": 35.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 27, "kill_after_ms": 35.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 27, "kill_after_ms": 35.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 28, "kill_after_ms": 2.4, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 28, "kill_after_ms": 2.4, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 28, "kill_after_ms": 2.4, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 28, "kill_after_ms": 2.4, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 29, "kill_after_ms": 55.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 29, "kill_after_ms": 55.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 29, "kill_after_ms": 55.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 29, "kill_after_ms": 55.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 30, "kill_after_ms": 12.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 30, "kill_after_ms": 12.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 30, "kill_after_ms": 12.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 30, "kill_after_ms": 12.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 31, "kill_after_ms": 49.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 31, "kill_after_ms": 49.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 31, "kill_after_ms": 49.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 31, "kill_after_ms": 49.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 32, "kill_after_ms": 26.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 32, "kill_after_ms": 26.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 32, "kill_after_ms": 26.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 32, "kill_after_ms": 26.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 33, "kill_after_ms": 35.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 33, "kill_after_ms": 35.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 33, "kill_after_ms": 35.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 33, "kill_after_ms": 35.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 34, "kill_after_ms": 36.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 34, "kill_after_ms": 36.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 34, "kill_after_ms": 36.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 34, "kill_after_ms": 36.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 35, "kill_after_ms": 34.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 35, "kill_after_ms": 34.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 35, "kill_after_ms": 34.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 35, "kill_after_ms": 34.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 36, "kill_after_ms": 3.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 36, "kill_after_ms": 3.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 36, "kill_after_ms": 3.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 36, "kill_after_ms": 3.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 37, "kill_after_ms": 68.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 37, "kill_after_ms": 68.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 37, "kill_after_ms": 68.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 37, "kill_after_ms": 68.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 38, "kill_after_ms": 27.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 38, "kill_after_ms": 27.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 38, "kill_after_ms": 27.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 38, "kill_after_ms": 27.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 39, "kill_after_ms": 35.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 39, "kill_after_ms": 35.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 39, "kill_after_ms": 35.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 39, "kill_after_ms": 35.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 40, "kill_after_ms": 53.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 40, "kill_after_ms": 53.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 40, "kill_after_ms": 53.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 40, "kill_after_ms": 53.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 41, "kill_after_ms": 60.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 41, "kill_after_ms": 60.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 41, "kill_after_ms": 60.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 41, "kill_after_ms": 60.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 42, "kill_after_ms": 36.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 42, "kill_after_ms": 36.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 42, "kill_after_ms": 36.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 42, "kill_after_ms": 36.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 43, "kill_after_ms": 40.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 43, "kill_after_ms": 40.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 43, "kill_after_ms": 40.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 43, "kill_after_ms": 40.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 44, "kill_after_ms": 18.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 44, "kill_after_ms": 18.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 44, "kill_after_ms": 18.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 44, "kill_after_ms": 18.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 45, "kill_after_ms": 67.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 45, "kill_after_ms": 67.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 45, "kill_after_ms": 67.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 45, "kill_after_ms": 67.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 46, "kill_after_ms": 54.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 46, "kill_after_ms": 54.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 46, "kill_after_ms": 54.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 46, "kill_after_ms": 54.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 47, "kill_after_ms": 62.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 47, "kill_after_ms": 62.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 47, "kill_after_ms": 62.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 47, "kill_after_ms": 62.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 48, "kill_after_ms": 56.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 48, "kill_after_ms": 56.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 48, "kill_after_ms": 56.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 48, "kill_after_ms": 56.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 49, "kill_after_ms": 39.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 49, "kill_after_ms": 39.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 49, "kill_after_ms": 39.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 49, "kill_after_ms": 39.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 50, "kill_after_ms": 3.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 50, "kill_after_ms": 3.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 50, "kill_after_ms": 3.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 50, "kill_after_ms": 3.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 51, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 51, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 51, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 51, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 52, "kill_after_ms": 35.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 52, "kill_after_ms": 35.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 52, "kill_after_ms": 35.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 52, "kill_after_ms": 35.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 53, "kill_after_ms": 25.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 53, "kill_after_ms": 25.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 53, "kill_after_ms": 25.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 53, "kill_after_ms": 25.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 54, "kill_after_ms": 37.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 54, "kill_after_ms": 37.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 54, "kill_after_ms": 37.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 54, "kill_after_ms": 37.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 55, "kill_after_ms": 42.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 55, "kill_after_ms": 42.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 55, "kill_after_ms": 42.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 55, "kill_after_ms": 42.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 56, "kill_after_ms": 2.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 56, "kill_after_ms": 2.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 56, "kill_after_ms": 2.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 56, "kill_after_ms": 2.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 57, "kill_after_ms": 12.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 57, "kill_after_ms": 12.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 57, "kill_after_ms": 12.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 57, "kill_after_ms": 12.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 58, "kill_after_ms": 60.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 58, "kill_after_ms": 60.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 58, "kill_after_ms": 60.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 58, "kill_after_ms": 60.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 59, "kill_after_ms": 55.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 59, "kill_after_ms": 55.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 59, "kill_after_ms": 55.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 59, "kill_after_ms": 55.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 60, "kill_after_ms": 17.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 60, "kill_after_ms": 17.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 60, "kill_after_ms": 17.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 60, "kill_after_ms": 17.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 61, "kill_after_ms": 47.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 61, "kill_after_ms": 47.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 61, "kill_after_ms": 47.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 61, "kill_after_ms": 47.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 62, "kill_after_ms": 1.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 62, "kill_after_ms": 1.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key", "trial": 62, "kill_after_ms": 1.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 62, "kill_after_ms": 1.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 63, "kill_after_ms": 52.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 63, "kill_after_ms": 52.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 63, "kill_after_ms": 52.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 63, "kill_after_ms": 52.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 64, "kill_after_ms": 7.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 64, "kill_after_ms": 7.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 64, "kill_after_ms": 7.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 64, "kill_after_ms": 7.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 65, "kill_after_ms": 24.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 65, "kill_after_ms": 24.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 65, "kill_after_ms": 24.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 65, "kill_after_ms": 24.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 66, "kill_after_ms": 11.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 66, "kill_after_ms": 11.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 66, "kill_after_ms": 11.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 66, "kill_after_ms": 11.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 67, "kill_after_ms": 11.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 67, "kill_after_ms": 11.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 67, "kill_after_ms": 11.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 67, "kill_after_ms": 11.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 68, "kill_after_ms": 49.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 68, "kill_after_ms": 49.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 68, "kill_after_ms": 49.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 68, "kill_after_ms": 49.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 69, "kill_after_ms": 22.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 69, "kill_after_ms": 22.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 69, "kill_after_ms": 22.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 69, "kill_after_ms": 22.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 70, "kill_after_ms": 1.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 70, "kill_after_ms": 1.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 70, "kill_after_ms": 1.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 70, "kill_after_ms": 1.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 71, "kill_after_ms": 29.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 71, "kill_after_ms": 29.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 71, "kill_after_ms": 29.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 71, "kill_after_ms": 29.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 72, "kill_after_ms": 7.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 72, "kill_after_ms": 7.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 72, "kill_after_ms": 7.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 72, "kill_after_ms": 7.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 73, "kill_after_ms": 35.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 73, "kill_after_ms": 35.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 73, "kill_after_ms": 35.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 73, "kill_after_ms": 35.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 74, "kill_after_ms": 42.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 74, "kill_after_ms": 42.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 74, "kill_after_ms": 42.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 74, "kill_after_ms": 42.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 75, "kill_after_ms": 1.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 75, "kill_after_ms": 1.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key", "trial": 75, "kill_after_ms": 1.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 75, "kill_after_ms": 1.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 76, "kill_after_ms": 10.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 76, "kill_after_ms": 10.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 76, "kill_after_ms": 10.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 76, "kill_after_ms": 10.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 77, "kill_after_ms": 11.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 77, "kill_after_ms": 11.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 77, "kill_after_ms": 11.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 77, "kill_after_ms": 11.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 78, "kill_after_ms": 47.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 78, "kill_after_ms": 47.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 78, "kill_after_ms": 47.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 78, "kill_after_ms": 47.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 79, "kill_after_ms": 15.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 79, "kill_after_ms": 15.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 79, "kill_after_ms": 15.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 79, "kill_after_ms": 15.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 80, "kill_after_ms": 55.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 80, "kill_after_ms": 55.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 80, "kill_after_ms": 55.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 80, "kill_after_ms": 55.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 81, "kill_after_ms": 15.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 81, "kill_after_ms": 15.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 81, "kill_after_ms": 15.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 81, "kill_after_ms": 15.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 82, "kill_after_ms": 27.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 82, "kill_after_ms": 27.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 82, "kill_after_ms": 27.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 82, "kill_after_ms": 27.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 83, "kill_after_ms": 22.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 83, "kill_after_ms": 22.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 83, "kill_after_ms": 22.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 83, "kill_after_ms": 22.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 84, "kill_after_ms": 4.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 84, "kill_after_ms": 4.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 84, "kill_after_ms": 4.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 84, "kill_after_ms": 4.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 85, "kill_after_ms": 67.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 85, "kill_after_ms": 67.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 85, "kill_after_ms": 67.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 85, "kill_after_ms": 67.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 86, "kill_after_ms": 21.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 86, "kill_after_ms": 21.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 86, "kill_after_ms": 21.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 86, "kill_after_ms": 21.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 87, "kill_after_ms": 21.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 87, "kill_after_ms": 21.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 87, "kill_after_ms": 21.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 87, "kill_after_ms": 21.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 88, "kill_after_ms": 52.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 88, "kill_after_ms": 52.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 88, "kill_after_ms": 52.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 88, "kill_after_ms": 52.1, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 89, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 89, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 89, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 89, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 90, "kill_after_ms": 61.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 90, "kill_after_ms": 61.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 90, "kill_after_ms": 61.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 90, "kill_after_ms": 61.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 91, "kill_after_ms": 57.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 91, "kill_after_ms": 57.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 91, "kill_after_ms": 57.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 91, "kill_after_ms": 57.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 92, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 92, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 92, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 92, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 93, "kill_after_ms": 60.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 93, "kill_after_ms": 60.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 93, "kill_after_ms": 60.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 93, "kill_after_ms": 60.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 94, "kill_after_ms": 49.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 94, "kill_after_ms": 49.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 94, "kill_after_ms": 49.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 94, "kill_after_ms": 49.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 95, "kill_after_ms": 26.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 95, "kill_after_ms": 26.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 95, "kill_after_ms": 26.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 95, "kill_after_ms": 26.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 96, "kill_after_ms": 14.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 96, "kill_after_ms": 14.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 96, "kill_after_ms": 14.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 96, "kill_after_ms": 14.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 97, "kill_after_ms": 30.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 97, "kill_after_ms": 30.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 97, "kill_after_ms": 30.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 97, "kill_after_ms": 30.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 98, "kill_after_ms": 7.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 98, "kill_after_ms": 7.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 98, "kill_after_ms": 7.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 98, "kill_after_ms": 7.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 99, "kill_after_ms": 20.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 99, "kill_after_ms": 20.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 99, "kill_after_ms": 20.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 99, "kill_after_ms": 20.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 100, "kill_after_ms": 22.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 100, "kill_after_ms": 22.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 100, "kill_after_ms": 22.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 100, "kill_after_ms": 22.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 101, "kill_after_ms": 63.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 101, "kill_after_ms": 63.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 101, "kill_after_ms": 63.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 101, "kill_after_ms": 63.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 102, "kill_after_ms": 14.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 102, "kill_after_ms": 14.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 102, "kill_after_ms": 14.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 102, "kill_after_ms": 14.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 103, "kill_after_ms": 69.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 103, "kill_after_ms": 69.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 103, "kill_after_ms": 69.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 103, "kill_after_ms": 69.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 104, "kill_after_ms": 23.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 104, "kill_after_ms": 23.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 104, "kill_after_ms": 23.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 104, "kill_after_ms": 23.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 105, "kill_after_ms": 47.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 105, "kill_after_ms": 47.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 105, "kill_after_ms": 47.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 105, "kill_after_ms": 47.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 106, "kill_after_ms": 65.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 106, "kill_after_ms": 65.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 106, "kill_after_ms": 65.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 106, "kill_after_ms": 65.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 107, "kill_after_ms": 61.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 107, "kill_after_ms": 61.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 107, "kill_after_ms": 61.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 107, "kill_after_ms": 61.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 108, "kill_after_ms": 33.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 108, "kill_after_ms": 33.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 108, "kill_after_ms": 33.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 108, "kill_after_ms": 33.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 109, "kill_after_ms": 16.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 109, "kill_after_ms": 16.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 109, "kill_after_ms": 16.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 109, "kill_after_ms": 16.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 110, "kill_after_ms": 5.9, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 110, "kill_after_ms": 5.9, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 110, "kill_after_ms": 5.9, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 110, "kill_after_ms": 5.9, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 111, "kill_after_ms": 63.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 111, "kill_after_ms": 63.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 111, "kill_after_ms": 63.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 111, "kill_after_ms": 63.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 112, "kill_after_ms": 53.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 112, "kill_after_ms": 53.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 112, "kill_after_ms": 53.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 112, "kill_after_ms": 53.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 113, "kill_after_ms": 58.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 113, "kill_after_ms": 58.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 113, "kill_after_ms": 58.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 113, "kill_after_ms": 58.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 114, "kill_after_ms": 23.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 114, "kill_after_ms": 23.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 114, "kill_after_ms": 23.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 114, "kill_after_ms": 23.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 115, "kill_after_ms": 60.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 115, "kill_after_ms": 60.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 115, "kill_after_ms": 60.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 115, "kill_after_ms": 60.7, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 116, "kill_after_ms": 66.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 116, "kill_after_ms": 66.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 116, "kill_after_ms": 66.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 116, "kill_after_ms": 66.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 117, "kill_after_ms": 9.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 117, "kill_after_ms": 9.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 117, "kill_after_ms": 9.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 117, "kill_after_ms": 9.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 118, "kill_after_ms": 7.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 118, "kill_after_ms": 7.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 118, "kill_after_ms": 7.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 118, "kill_after_ms": 7.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 119, "kill_after_ms": 5.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 119, "kill_after_ms": 5.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 119, "kill_after_ms": 5.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 119, "kill_after_ms": 5.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 120, "kill_after_ms": 55.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 120, "kill_after_ms": 55.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 120, "kill_after_ms": 55.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 120, "kill_after_ms": 55.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 121, "kill_after_ms": 23.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 121, "kill_after_ms": 23.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 121, "kill_after_ms": 23.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 121, "kill_after_ms": 23.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 122, "kill_after_ms": 54.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 122, "kill_after_ms": 54.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 122, "kill_after_ms": 54.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 122, "kill_after_ms": 54.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 123, "kill_after_ms": 40.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 123, "kill_after_ms": 40.0, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 123, "kill_after_ms": 40.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 123, "kill_after_ms": 40.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 124, "kill_after_ms": 5.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 124, "kill_after_ms": 5.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 124, "kill_after_ms": 5.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 124, "kill_after_ms": 5.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 125, "kill_after_ms": 62.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 125, "kill_after_ms": 62.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 125, "kill_after_ms": 62.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 125, "kill_after_ms": 62.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 126, "kill_after_ms": 64.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 126, "kill_after_ms": 64.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 126, "kill_after_ms": 64.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 126, "kill_after_ms": 64.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 127, "kill_after_ms": 19.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 127, "kill_after_ms": 19.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 127, "kill_after_ms": 19.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 127, "kill_after_ms": 19.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 128, "kill_after_ms": 57.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 128, "kill_after_ms": 57.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 128, "kill_after_ms": 57.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 128, "kill_after_ms": 57.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 129, "kill_after_ms": 46.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 129, "kill_after_ms": 46.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 129, "kill_after_ms": 46.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 129, "kill_after_ms": 46.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 130, "kill_after_ms": 8.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 130, "kill_after_ms": 8.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 130, "kill_after_ms": 8.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 130, "kill_after_ms": 8.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 131, "kill_after_ms": 2.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 131, "kill_after_ms": 2.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 131, "kill_after_ms": 2.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 131, "kill_after_ms": 2.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 132, "kill_after_ms": 69.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 132, "kill_after_ms": 69.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 132, "kill_after_ms": 69.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 132, "kill_after_ms": 69.2, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 133, "kill_after_ms": 8.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 133, "kill_after_ms": 8.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 133, "kill_after_ms": 8.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 133, "kill_after_ms": 8.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 134, "kill_after_ms": 16.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 134, "kill_after_ms": 16.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 134, "kill_after_ms": 16.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 134, "kill_after_ms": 16.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 135, "kill_after_ms": 7.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 135, "kill_after_ms": 7.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 135, "kill_after_ms": 7.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 135, "kill_after_ms": 7.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 136, "kill_after_ms": 26.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 136, "kill_after_ms": 26.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 136, "kill_after_ms": 26.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 136, "kill_after_ms": 26.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 137, "kill_after_ms": 63.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 137, "kill_after_ms": 63.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 137, "kill_after_ms": 63.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 137, "kill_after_ms": 63.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 138, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 138, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 138, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 138, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 139, "kill_after_ms": 7.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 139, "kill_after_ms": 7.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 139, "kill_after_ms": 7.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 139, "kill_after_ms": 7.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 140, "kill_after_ms": 2.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 140, "kill_after_ms": 2.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 140, "kill_after_ms": 2.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 140, "kill_after_ms": 2.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 141, "kill_after_ms": 68.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 141, "kill_after_ms": 68.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 141, "kill_after_ms": 68.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 141, "kill_after_ms": 68.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 142, "kill_after_ms": 41.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 142, "kill_after_ms": 41.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 142, "kill_after_ms": 41.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 142, "kill_after_ms": 41.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 143, "kill_after_ms": 21.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 143, "kill_after_ms": 21.9, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 143, "kill_after_ms": 21.9, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 143, "kill_after_ms": 21.9, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 144, "kill_after_ms": 63.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 144, "kill_after_ms": 63.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 144, "kill_after_ms": 63.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 144, "kill_after_ms": 63.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 145, "kill_after_ms": 67.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 145, "kill_after_ms": 67.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 145, "kill_after_ms": 67.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 145, "kill_after_ms": 67.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 146, "kill_after_ms": 15.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 146, "kill_after_ms": 15.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 146, "kill_after_ms": 15.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 146, "kill_after_ms": 15.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 147, "kill_after_ms": 68.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 147, "kill_after_ms": 68.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 147, "kill_after_ms": 68.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 147, "kill_after_ms": 68.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 148, "kill_after_ms": 48.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 148, "kill_after_ms": 48.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 148, "kill_after_ms": 48.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 148, "kill_after_ms": 48.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 149, "kill_after_ms": 18.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 149, "kill_after_ms": 18.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 149, "kill_after_ms": 18.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 149, "kill_after_ms": 18.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 150, "kill_after_ms": 21.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 150, "kill_after_ms": 21.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 150, "kill_after_ms": 21.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 150, "kill_after_ms": 21.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 151, "kill_after_ms": 5.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 151, "kill_after_ms": 5.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 151, "kill_after_ms": 5.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 151, "kill_after_ms": 5.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 152, "kill_after_ms": 68.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 152, "kill_after_ms": 68.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 152, "kill_after_ms": 68.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 152, "kill_after_ms": 68.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 153, "kill_after_ms": 45.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 153, "kill_after_ms": 45.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 153, "kill_after_ms": 45.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 153, "kill_after_ms": 45.6, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 154, "kill_after_ms": 65.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 154, "kill_after_ms": 65.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 154, "kill_after_ms": 65.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 154, "kill_after_ms": 65.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 155, "kill_after_ms": 21.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 155, "kill_after_ms": 21.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 155, "kill_after_ms": 21.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 155, "kill_after_ms": 21.5, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 156, "kill_after_ms": 22.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 156, "kill_after_ms": 22.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 156, "kill_after_ms": 22.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 156, "kill_after_ms": 22.2, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 157, "kill_after_ms": 62.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 157, "kill_after_ms": 62.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 157, "kill_after_ms": 62.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 157, "kill_after_ms": 62.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 158, "kill_after_ms": 23.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 158, "kill_after_ms": 23.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 158, "kill_after_ms": 23.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 158, "kill_after_ms": 23.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 159, "kill_after_ms": 40.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 159, "kill_after_ms": 40.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 159, "kill_after_ms": 40.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 159, "kill_after_ms": 40.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 160, "kill_after_ms": 17.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 160, "kill_after_ms": 17.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 160, "kill_after_ms": 17.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 160, "kill_after_ms": 17.2, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 161, "kill_after_ms": 17.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 161, "kill_after_ms": 17.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 161, "kill_after_ms": 17.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 161, "kill_after_ms": 17.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 162, "kill_after_ms": 38.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 162, "kill_after_ms": 38.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 162, "kill_after_ms": 38.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 162, "kill_after_ms": 38.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 163, "kill_after_ms": 5.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 163, "kill_after_ms": 5.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 163, "kill_after_ms": 5.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 163, "kill_after_ms": 5.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 164, "kill_after_ms": 20.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 164, "kill_after_ms": 20.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 164, "kill_after_ms": 20.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 164, "kill_after_ms": 20.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 165, "kill_after_ms": 34.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 165, "kill_after_ms": 34.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 165, "kill_after_ms": 34.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 165, "kill_after_ms": 34.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 166, "kill_after_ms": 10.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 166, "kill_after_ms": 10.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 166, "kill_after_ms": 10.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 166, "kill_after_ms": 10.8, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 167, "kill_after_ms": 55.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 167, "kill_after_ms": 55.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 167, "kill_after_ms": 55.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 167, "kill_after_ms": 55.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 168, "kill_after_ms": 66.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 168, "kill_after_ms": 66.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 168, "kill_after_ms": 66.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 168, "kill_after_ms": 66.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 169, "kill_after_ms": 54.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 169, "kill_after_ms": 54.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 169, "kill_after_ms": 54.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 169, "kill_after_ms": 54.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 170, "kill_after_ms": 57.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 170, "kill_after_ms": 57.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 170, "kill_after_ms": 57.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 170, "kill_after_ms": 57.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 171, "kill_after_ms": 7.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 171, "kill_after_ms": 7.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 171, "kill_after_ms": 7.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 171, "kill_after_ms": 7.5, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 172, "kill_after_ms": 64.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 172, "kill_after_ms": 64.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 172, "kill_after_ms": 64.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 172, "kill_after_ms": 64.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 173, "kill_after_ms": 62.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 173, "kill_after_ms": 62.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 173, "kill_after_ms": 62.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 173, "kill_after_ms": 62.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 174, "kill_after_ms": 63.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 174, "kill_after_ms": 63.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 174, "kill_after_ms": 63.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 174, "kill_after_ms": 63.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 175, "kill_after_ms": 22.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 175, "kill_after_ms": 22.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 175, "kill_after_ms": 22.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 175, "kill_after_ms": 22.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 176, "kill_after_ms": 56.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 176, "kill_after_ms": 56.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 176, "kill_after_ms": 56.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 176, "kill_after_ms": 56.3, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 177, "kill_after_ms": 58.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 177, "kill_after_ms": 58.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 177, "kill_after_ms": 58.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 177, "kill_after_ms": 58.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 178, "kill_after_ms": 48.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 178, "kill_after_ms": 48.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 178, "kill_after_ms": 48.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 178, "kill_after_ms": 48.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 179, "kill_after_ms": 30.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 179, "kill_after_ms": 30.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 179, "kill_after_ms": 30.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 179, "kill_after_ms": 30.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 180, "kill_after_ms": 50.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 180, "kill_after_ms": 50.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 180, "kill_after_ms": 50.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 180, "kill_after_ms": 50.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 181, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 181, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 181, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 181, "kill_after_ms": 17.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 182, "kill_after_ms": 67.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 182, "kill_after_ms": 67.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 182, "kill_after_ms": 67.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 182, "kill_after_ms": 67.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 183, "kill_after_ms": 38.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 183, "kill_after_ms": 38.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 183, "kill_after_ms": 38.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 183, "kill_after_ms": 38.4, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 184, "kill_after_ms": 59.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 184, "kill_after_ms": 59.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 184, "kill_after_ms": 59.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 184, "kill_after_ms": 59.6, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 185, "kill_after_ms": 27.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 185, "kill_after_ms": 27.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 185, "kill_after_ms": 27.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 185, "kill_after_ms": 27.7, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 186, "kill_after_ms": 18.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 186, "kill_after_ms": 18.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 186, "kill_after_ms": 18.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 186, "kill_after_ms": 18.1, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 187, "kill_after_ms": 45.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 187, "kill_after_ms": 45.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 187, "kill_after_ms": 45.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 187, "kill_after_ms": 45.3, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 188, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 188, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 188, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 188, "kill_after_ms": 39.9, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 189, "kill_after_ms": 24.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 189, "kill_after_ms": 24.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 189, "kill_after_ms": 24.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 189, "kill_after_ms": 24.8, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 190, "kill_after_ms": 8.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 190, "kill_after_ms": 8.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 190, "kill_after_ms": 8.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 190, "kill_after_ms": 8.8, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 191, "kill_after_ms": 58.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 191, "kill_after_ms": 58.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 191, "kill_after_ms": 58.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 191, "kill_after_ms": 58.0, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 192, "kill_after_ms": 28.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 192, "kill_after_ms": 28.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 192, "kill_after_ms": 28.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 192, "kill_after_ms": 28.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 193, "kill_after_ms": 16.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 193, "kill_after_ms": 16.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 193, "kill_after_ms": 16.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 193, "kill_after_ms": 16.3, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 194, "kill_after_ms": 37.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 194, "kill_after_ms": 37.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 194, "kill_after_ms": 37.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 194, "kill_after_ms": 37.0, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 195, "kill_after_ms": 45.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 195, "kill_after_ms": 45.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 195, "kill_after_ms": 45.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 195, "kill_after_ms": 45.4, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 196, "kill_after_ms": 48.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 196, "kill_after_ms": 48.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 196, "kill_after_ms": 48.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 196, "kill_after_ms": 48.1, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 197, "kill_after_ms": 16.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 197, "kill_after_ms": 16.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 0, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 197, "kill_after_ms": 16.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 197, "kill_after_ms": 16.7, "killed": "relay and server", "refunds_before_retry": 0, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 198, "kill_after_ms": 33.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 198, "kill_after_ms": 33.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 198, "kill_after_ms": 33.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 198, "kill_after_ms": 33.5, "killed": "relay and server", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}
+{"arm": "hold", "trial": 199, "kill_after_ms": 28.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "hold+record", "trial": 199, "kill_after_ms": 28.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "held", "record_failed": false}
+{"arm": "key", "trial": 199, "kill_after_ms": 28.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 2, "retry": "answered", "record_failed": false}
+{"arm": "key+record", "trial": 199, "kill_after_ms": 28.9, "killed": "relay", "refunds_before_retry": 1, "refunds": 1, "retry": "answered", "record_failed": false}

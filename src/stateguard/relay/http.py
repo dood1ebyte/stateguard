@@ -155,6 +155,7 @@ from stateguard.adapters.mcp.effects import (
     decide_retry,
 )
 from stateguard.adapters.mcp.failures import INTERNAL_ERROR_CODE
+from stateguard.adapters.mcp.hold_record import HoldRecord, HoldRecordError
 from stateguard.adapters.mcp.idempotency import (
     IDEMPOTENCY_KEY,
     new_key,
@@ -379,10 +380,16 @@ class Relay:
         if getattr(args, "hold_resends", None) is not None and not args.passthrough:
             guarded = self.effects.tools_declared(Effect.NON_IDEMPOTENT)
             ignore = resend_ignore_paths(args.effects) if args.effects else {}
+            # Not in shadow: a key it only would have used must not be recorded.
+            record_path = None if args.shadow else getattr(args, "hold_record", None)
             self.resend_guard = ResendGuard(
                 {name: ignore.get(name, ()) for name in guarded},
                 args.hold_resends,
                 keys=resend_keys(args.effects) if args.effects else {},
+                record=HoldRecord(record_path, args.hold_resends) if record_path else None,
+            )
+            self.resend_guard.on_record_error = lambda exc: self.log(
+                "hold_record_failed", category="D", error=repr(exc)
             )
         self.trust_read_only_hints: bool = args.trust_read_only_hints
         self.connect_retry: float = args.connect_retry
@@ -548,6 +555,7 @@ class Relay:
                 del self._guarded[guarded_key]
             held_record.state = _guard_state(final, kind)
             held_record.finished_at = time.monotonic()
+            held_record.notify_finished()
         if kind is None:
             if isinstance(final, Response):
                 kind, outcome = resolution(None, status=final.status_code)
@@ -1956,6 +1964,12 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
         help="as the stdio relay: how a held call is answered, a JSON-RPC error (default) or a "
         "tool result with isError true",
     )
+    parser.add_argument(
+        "--hold-record",
+        metavar="FILE",
+        help="as the stdio relay: with --hold-resends, also keep the guarded calls in FILE, so "
+        "they count after the relay restarts. One file per MCP server. Not used with --shadow",
+    )
     parser.add_argument("--trust-read-only-hints", action="store_true")
     parser.add_argument(
         "--connect-retry",
@@ -2042,6 +2056,8 @@ def parse_args(
         parser.error("give the MCP server's endpoint: --upstream URL")
     if args.hold_resends is None and args.held_as != HELD_AS[0]:
         parser.error("--held-as needs --hold-resends")
+    if args.hold_resends is None and args.hold_record is not None:
+        parser.error("--hold-record needs --hold-resends")
     if args.hold_resends is not None:
         if args.hold_resends <= 0:
             parser.error("--hold-resends needs a positive number of seconds")
@@ -2065,9 +2081,13 @@ def parse_args(
 
 
 def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
-    args = parse_args(build_parser(prog), argv)
+    parser = build_parser(prog)
+    args = parse_args(parser, argv)
     host, _, port = args.listen.rpartition(":")
-    relay = Relay(args)
+    try:
+        relay = Relay(args)
+    except HoldRecordError as exc:
+        parser.error(f"--hold-record {exc}")
     # uvicorn shuts down gracefully on SIGINT/SIGTERM and then raises the signal again under
     # the handler it found. A no-op handler here lets main() return after that shutdown, so a
     # caller can finish (``stateguard capture http`` writes its bundle then).
