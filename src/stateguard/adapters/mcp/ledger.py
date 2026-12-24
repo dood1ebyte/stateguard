@@ -185,6 +185,13 @@ class Invocation:
     reconciliation: list[dict[str, Any]] = field(default_factory=list)
     #: An ``invocation`` record was written for it (``mark_recorded``): one per request.
     recorded: bool = False
+    #: Called once with this record when it has finished, outside the ledger's lock. Must not raise.
+    on_finish: Callable[[Invocation], None] | None = field(default=None, repr=False, compare=False)
+
+    def notify_finished(self) -> None:
+        callback, self.on_finish = self.on_finish, None
+        if callback is not None:
+            callback(self)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -355,17 +362,18 @@ class InvocationLedger:
                 invocation.history.append(ExecutionState.COMPLETED)
                 self._live.pop(key)
                 self._remember(key, invocation)
-                return ResponseDisposition.DELIVER
-
-            finished = self._finished.get(key)
-            if finished is None:
-                return ResponseDisposition.UNSOLICITED
-            if finished.state is ExecutionState.UNKNOWN:
-                finished.late_response = True
-                finished.late_is_error = is_error
-                return ResponseDisposition.LATE
-            finished.duplicate_responses += 1
-            return ResponseDisposition.DUPLICATE
+            else:
+                finished = self._finished.get(key)
+                if finished is None:
+                    return ResponseDisposition.UNSOLICITED
+                if finished.state is ExecutionState.UNKNOWN:
+                    finished.late_response = True
+                    finished.late_is_error = is_error
+                    return ResponseDisposition.LATE
+                finished.duplicate_responses += 1
+                return ResponseDisposition.DUPLICATE
+        invocation.notify_finished()
+        return ResponseDisposition.DELIVER
 
     def transport_closed(self) -> list[Invocation]:
         """
@@ -443,7 +451,8 @@ class InvocationLedger:
             invocation.history.append(state)
             self._live.pop(key)
             self._remember(key, invocation)
-            return True
+        invocation.notify_finished()
+        return True
 
     def _unknown(self, request_id: Any, reason: str) -> Invocation | None:
         return self._unknown_by_key(_key(request_id), reason)
@@ -463,7 +472,8 @@ class InvocationLedger:
             invocation.history.append(ExecutionState.UNKNOWN)
             self._live.pop(key)
             self._remember(key, invocation)
-            return invocation
+        invocation.notify_finished()
+        return invocation
 
     def _remember(self, key: Hashable, invocation: Invocation) -> None:
         self._finished[key] = invocation

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`--hold-record FILE`** (`relay stdio` and `relay http`, with `--hold-resends`): the guarded
+  calls are also kept in an SQLite file, so a relay that is killed or restarted still holds a
+  re-send of a call made before it stopped, or sends it on with that call's key (`resend_key`).
+  Relays running at the same time on one file see each other's calls. Each call is written before
+  it is sent. The file holds a hash of the arguments, not the arguments, and is created readable
+  by its owner only. A file that cannot be used stops the relay at the start; one that fails later
+  is logged (`hold_record_failed`) and the guard goes on in memory. Shadow mode does not use the
+  file. Default: memory only, as before.
+
+### Documentation
+- **The relay killed at 200 random moments around a refund** (`benchmarks/relay-restart`): with
+  `resend_key` and `--hold-record`, one refund in 200 of 200. Without the file, two refunds
+  whenever the first had been made. With the file and no key, none ran twice and 38 never ran.
+
 ## [0.2.2] - 2026-12-24
 
 One new option, off by default: a held re-send can be answered with a tool error the model can

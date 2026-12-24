@@ -1,0 +1,272 @@
+"""``HoldRecord``: what one relay process let through, as the next one, or another, sees it."""
+
+from __future__ import annotations
+
+import sqlite3
+import stat
+import threading
+import time
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from stateguard.adapters.mcp.hold_record import HoldRecord, HoldRecordError
+from stateguard.adapters.mcp.ledger import InvocationLedger
+from stateguard.adapters.mcp.resend_guard import Held, ResendGuard
+
+REFUND = {"payment": "p-secret-1", "amount": 2000}
+WINDOW = 60.0
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 1_800_000_000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+class Process:
+    """One relay process: its guard and ledger, on a shared file. ``beat`` never comes on its own."""
+
+    def __init__(self, path: Path, clock: Clock, **options: Any) -> None:
+        self.record = HoldRecord(path, WINDOW, clock=clock, beat=5.0)
+        self.guard = ResendGuard(
+            {"refund": ("note",), "charge": ()}, WINDOW, clock=clock, record=self.record, **options
+        )
+        self.errors: list[Exception] = []
+        self.guard.on_record_error = self.errors.append
+        self.ledger = InvocationLedger(clock=clock)
+
+    def call(self, ident: Any, arguments: Any = REFUND, tool: str = "refund") -> Held | None:
+        held = self.guard.claim(tool, arguments, self.ledger.received(ident, "tools/call", tool))
+        if held is None:
+            self.ledger.sent(ident)
+        else:
+            self.ledger.answered_locally(ident)
+        return held
+
+
+Start = Callable[..., Process]
+
+
+@pytest.fixture
+def clock() -> Clock:
+    return Clock()
+
+
+@pytest.fixture
+def start(tmp_path: Path, clock: Clock) -> Iterator[Start]:
+    made: list[Process] = []
+
+    def _start(**options: Any) -> Process:
+        made.append(Process(tmp_path / "hold.db", clock, **options))
+        return made[-1]
+
+    yield _start
+    for process in made:
+        process.record.close()
+
+
+def _rows(tmp_path: Path) -> list[tuple[Any, ...]]:
+    db = sqlite3.connect(tmp_path / "hold.db")
+    try:
+        return db.execute("SELECT state, tool, provider_key FROM calls ORDER BY id").fetchall()
+    finally:
+        db.close()
+
+
+def test_a_call_cut_off_by_a_crash_is_held_by_the_next_relay(start: Start, clock: Clock) -> None:
+    assert start().call(3) is None  # and this process is never heard from again
+    clock.now += 20
+    held = start().call(3)
+    assert held is not None and held.earlier == "interrupted" and held.other_relay
+    assert held.ended_ago == pytest.approx(20)
+    assert "before a restart" in held.message() and "did not execute" in held.message()
+    clock.now += 41  # a window after it was last known to run
+    assert start().call(4) is None
+
+
+@pytest.mark.parametrize("end", ["answered", "unknown", "cancelled"])
+def test_an_ended_call_is_held_for_the_rest_of_the_window(
+    start: Start, clock: Clock, end: str
+) -> None:
+    first = start()
+    first.call(1)
+    clock.now += 30
+    if end == "answered":
+        first.ledger.response(1, is_error=True)
+    elif end == "unknown":
+        first.ledger.transport_closed()
+    else:
+        assert first.guard.client_cancelled(first.ledger.get(1))
+    clock.now += 50  # past the window from the start, inside it from the end
+    held = start().call(1)
+    assert held is not None and held.earlier == end and held.ended_ago == pytest.approx(50)
+    clock.now += 11
+    assert start().call(1) is None
+
+
+def test_a_call_the_relay_never_sent_holds_nothing(start: Start, tmp_path: Path) -> None:
+    first = start()
+    first.guard.claim("refund", REFUND, first.ledger.received(1, "tools/call", "refund"))
+    assert len(_rows(tmp_path)) == 1  # on disk before anything is sent
+    first.ledger.answered_locally(1)
+    assert _rows(tmp_path) == []
+    assert start().call(1) is None
+
+
+def test_a_running_call_of_a_live_relay_is_held_however_long_it_takes(
+    start: Start, clock: Clock
+) -> None:
+    first, second = start(), start()
+    first.call(1)
+    for _ in range(40):  # 200 s, more than three windows
+        clock.now += 5
+        first.record.refresh()
+    held = second.call(1)
+    assert held is not None and held.earlier == "running" and held.ended_ago is None
+    assert "last reported" in held.message()
+
+
+def test_a_held_call_is_not_recorded_so_it_never_extends_the_hold(
+    start: Start, clock: Clock, tmp_path: Path
+) -> None:
+    first = start()
+    first.call(1)
+    first.ledger.response(1, is_error=False)
+    clock.now += 40
+    assert start().call(2) is not None
+    assert len(_rows(tmp_path)) == 1
+    clock.now += 21
+    assert start().call(3) is None
+
+
+def test_other_arguments_and_tools_go_through_and_ignored_paths_do_not_matter(
+    start: Start,
+) -> None:
+    start().call(1, {**REFUND, "note": "try 1"})
+    second = start()
+    assert second.call(1, {**REFUND, "amount": 1}) is None
+    assert second.call(2, REFUND, tool="charge") is None
+    assert second.call(3, {**REFUND, "note": "try 2"}) is not None
+
+
+def test_a_keyed_repeat_carries_the_key_from_before_the_restart(start: Start, clock: Clock) -> None:
+    keys = {"charge": "key"}
+
+    def claim(process: Process, ident: int, arguments: dict[str, Any]) -> tuple[Any, Any]:
+        return process.guard.claim_keyed(
+            "charge", arguments, process.ledger.received(ident, "tools/call", "charge")
+        )
+
+    sent, repeat = claim(start(keys=keys), 1, {"amount": 5})
+    assert repeat is None and sent["key"].startswith("sg-")
+    clock.now += 30
+    again, repeat = claim(start(keys=keys), 1, {"amount": 5, "key": "the client's new one"})
+    assert again == sent and repeat.other_relay and repeat.earlier == "interrupted"
+    clock.now += 40  # the second try counts too: past the first one's window, inside its own
+    third, repeat = claim(start(keys=keys), 1, {"amount": 5})
+    assert third == sent and repeat is not None
+    clock.now += 61
+    fresh, repeat = claim(start(keys=keys), 1, {"amount": 5})
+    assert repeat is None and fresh["key"] != sent["key"]
+
+
+def test_two_relays_at_once_let_an_identical_call_through_once(start: Start) -> None:
+    for round_ in range(20):
+        relays = [start() for _ in range(4)]
+        gate = threading.Barrier(len(relays))
+        held: list[Held | None] = []
+
+        def go(
+            relay: Process, gate: threading.Barrier = gate, held: list[Any] = held, n: int = round_
+        ) -> None:
+            gate.wait()
+            held.append(relay.call(1, {"round": n}))
+
+        threads = [threading.Thread(target=go, args=(relay,)) for relay in relays]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        assert sum(one is None for one in held) == 1
+        assert not any(relay.errors for relay in relays)
+
+
+def test_the_background_refresh_keeps_a_running_call_alive(tmp_path: Path) -> None:
+    first = HoldRecord(tmp_path / "hold.db", 0.8, beat=0.05)
+    second = HoldRecord(tmp_path / "hold.db", 0.8, beat=0.05)
+    with first.transaction():
+        row = first.add("f", "refund", 1)
+    first.watch(row)
+    time.sleep(1.2)
+    with second.transaction():
+        running = second.earlier("f")
+    first.close()
+    time.sleep(1.0)
+    with second.transaction():
+        gone = second.earlier("f")
+    second.close()
+    assert running is not None and running.state == "running"
+    assert gone is None
+
+
+def test_the_file_holds_no_arguments_and_only_its_owner_can_read_it(
+    start: Start, tmp_path: Path
+) -> None:
+    start().call("request-1")
+    for path in tmp_path.iterdir():
+        assert b"p-secret-1" not in path.read_bytes()
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def test_old_rows_are_deleted(start: Start, clock: Clock, tmp_path: Path) -> None:
+    start().call(1)
+    clock.now += 25 * 3600
+    start().call(2, {"other": True})
+    assert len(_rows(tmp_path)) == 1
+
+
+def test_a_clock_set_back_does_not_lengthen_the_hold_past_a_window(
+    start: Start, clock: Clock
+) -> None:
+    start().call(1)
+    clock.now -= 3600
+    held = start().call(1)
+    assert held is not None and held.ended_ago in (None, 0.0)
+    clock.now += 61
+    assert start().call(1) is None
+
+
+def test_a_file_that_fails_while_running_leaves_the_guard_working_in_memory(start: Start) -> None:
+    relay = start()
+    relay.record._db.execute("DROP TABLE calls")
+    assert relay.call(1) is None
+    assert relay.call(2) is not None  # from memory
+    assert relay.errors and all(isinstance(e, sqlite3.Error) for e in relay.errors)
+
+
+def test_a_file_that_is_something_else_is_refused_and_left_alone(tmp_path: Path) -> None:
+    other = tmp_path / "app.db"
+    db = sqlite3.connect(other)
+    db.execute("CREATE TABLE orders (id)")
+    db.commit()
+    db.close()
+    text = tmp_path / "notes.txt"
+    text.write_text("not a database, and long enough to be read as a header " * 4)
+    for path in (other, text):
+        before = path.read_bytes()
+        with pytest.raises(HoldRecordError):
+            HoldRecord(path, WINDOW)
+        assert path.read_bytes() == before
+    with pytest.raises(HoldRecordError):
+        HoldRecord(tmp_path / "no such directory" / "hold.db", WINDOW)
+    HoldRecord(tmp_path / "hold.db", WINDOW).close()
+    db = sqlite3.connect(tmp_path / "hold.db")
+    db.execute("PRAGMA user_version = 99")
+    db.close()
+    with pytest.raises(HoldRecordError, match="version 99"):
+        HoldRecord(tmp_path / "hold.db", WINDOW)

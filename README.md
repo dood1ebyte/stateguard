@@ -103,7 +103,11 @@ command>` checks your machine and one server before you start.
   the provider runs it once, whether or not the first call ran. In the same harness that made
   exactly one refund in 30 of 30 network-fault trials. The relay remembers calls in memory, so
   to cover an agent that crashes and restarts, run `relay http` as its own service rather than
-  letting the agent start the relay. Without a `resend_key`, turn
+  letting the agent start the relay. On `main`, not yet released, `--hold-record FILE` keeps those
+  calls in a file, so they count after the relay itself restarts: with the relay
+  [killed at 200 random moments](benchmarks/relay-restart/README.md) around a refund and a
+  declared `resend_key`, there was one refund in 200 of 200 trials. Without the key none ran
+  twice, but 38 never ran. Without a `resend_key`, turn
   those retries off for write tools, and set StateGuard's `--answer-timeout` below your
   client's own timeout. A client that sends its own idempotency key, reused on every retry,
   is deduplicated by a keyed server.

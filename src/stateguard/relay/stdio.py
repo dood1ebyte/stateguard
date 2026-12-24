@@ -344,6 +344,7 @@ from stateguard.adapters.mcp.executor_scope import (
     ScopeError,
     check_pid_namespace_capability,
 )
+from stateguard.adapters.mcp.hold_record import HoldRecord, HoldRecordError
 from stateguard.adapters.mcp.idempotency import (
     Outcome,
     call_key,
@@ -501,6 +502,10 @@ class StdioRelay:
         # --hold-resends: a client's identical re-send of a declared non_idempotent call that
         # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         self._resend_guard = resend_guard
+        if resend_guard is not None:
+            resend_guard.on_record_error = lambda exc: self._log(
+                "hold_record_failed", category="D", error=repr(exc)
+            )
         self._held_as = held_as  # --held-as: the form of that answer
         # --serialize-tools (Phase 2 S4.3): calls to these tools share one lane and go to the
         # server one at a time. The next waits until the server has answered every request
@@ -3587,6 +3592,14 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "with isError true, which the model reads like any other tool error.",
     )
     parser.add_argument(
+        "--hold-record",
+        metavar="FILE",
+        help="With --hold-resends: also keep the guarded calls in FILE (SQLite, created if "
+        "missing), so a relay that restarts still holds, or keys, a re-send of a call made before "
+        "it stopped. Holds a hash of the arguments, never the arguments. One file per MCP server, "
+        "on a local disk. Not used with --shadow. Default: memory only.",
+    )
+    parser.add_argument(
         "--restart",
         type=int,
         default=0,
@@ -3871,6 +3884,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     resend_guard = None
     if args.hold_resends is None and args.held_as != HELD_AS[0]:
         parser.error("--held-as needs --hold-resends")
+    if args.hold_resends is None and args.hold_record is not None:
+        parser.error("--hold-record needs --hold-resends")
     if args.hold_resends is not None:
         guarded = effects.tools_declared(Effect.NON_IDEMPOTENT) if effects is not None else []
         if args.hold_resends <= 0:
@@ -3878,10 +3893,18 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         if not guarded:
             parser.error("--hold-resends applies to tools declared non_idempotent in --effects")
         ignore = resend_ignore_paths(args.effects)
+        record = None
+        if args.hold_record is not None and mode is not RepairMode.SHADOW:
+            # Shadow sends calls as they came: a key it only would have used must not be recorded.
+            try:
+                record = HoldRecord(args.hold_record, args.hold_resends)
+            except HoldRecordError as exc:
+                parser.error(f"--hold-record {exc}")
         resend_guard = ResendGuard(
             {name: ignore.get(name, ()) for name in guarded},
             args.hold_resends,
             keys=resend_keys(args.effects),
+            record=record,
         )
     relay = StdioRelay(
         ContractGuard.with_mcp(config=GuardConfig(mode=mode)),
@@ -3934,6 +3957,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
                     "tools": resend_guard.tools,
                     "window_s": resend_guard.window,
                     "held_as": args.held_as,
+                    **({"record": True} if resend_guard.record is not None else {}),
                 }
             }
             if resend_guard is not None

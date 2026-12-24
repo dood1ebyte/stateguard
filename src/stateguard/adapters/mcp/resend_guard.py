@@ -50,6 +50,11 @@ with its original result, one that never ran is made now. A relay cannot tell th
 agent-crashtest (benchmarks/agent-crashtest), holding lost every refund whose first call never
 ran.
 
+The guard's calls are kept in memory, so a relay that restarts forgets them. With ``--hold-record
+FILE`` they are also kept in a file, and count for the relay started next, and for others running
+on the same file (``stateguard.adapters.mcp.hold_record``). If the file fails while the relay runs,
+the guard goes on in memory and says so in the audit log.
+
 The cost of holding is stated plainly: a call that really is meant to run twice with the same
 arguments within the window is held too (keyed, the provider answers it with the first result).
 That is why the guard is off by default, applies only to declared ``non_idempotent`` tools, and
@@ -59,6 +64,7 @@ is bounded by its window.
 from __future__ import annotations
 
 import json
+import sqlite3
 import threading
 import time
 import uuid
@@ -67,6 +73,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from stateguard.adapters.mcp.hold_record import HoldRecord, RecordedCall
 from stateguard.adapters.mcp.jsonrpc import (
     JSONRPC_VERSION,
     PROTOCOL_VERSION_META_KEY,
@@ -97,23 +104,32 @@ class Held:
 
     tool: str
     earlier_id: Any
-    #: "running", "answered", "unknown" or "cancelled" (by the client, outcome unknown).
+    #: "running", "answered", "unknown", "cancelled" (by the client, outcome unknown) or
+    #: "interrupted" (its relay stopped before an answer, outcome unknown; ``--hold-record``).
     earlier: str
     #: Seconds since the earlier call ended; None while it is still running.
     ended_ago: float | None
     window: float
+    #: Let through by another relay process, or by this one before a restart.
+    other_relay: bool = False
 
     def message(self) -> str:
         if self.earlier == "running":
             what = "is still running"
+            if self.other_relay:
+                what = "was still running when its relay last reported"
         elif self.earlier == "unknown":
             what = f"ended {self.ended_ago:.0f} s ago with its outcome unknown"
         elif self.earlier == "cancelled":
             what = f"was cancelled by the client {self.ended_ago:.0f} s ago, its outcome unknown"
+        elif self.earlier == "interrupted":
+            what = f"was cut off {self.ended_ago:.0f} s ago when its relay stopped, outcome unknown"
         else:
             what = f"was answered {self.ended_ago:.0f} s ago"
+        where = ", through another relay process or before a restart" if self.other_relay else ""
         return (
-            f"Not sent: an identical call to {self.tool} (request {self.earlier_id!r}) {what}, "
+            f"Not sent: an identical call to {self.tool} (request {self.earlier_id!r}{where}) "
+            f"{what}, "
             "so it may already have run. This request did not execute. StateGuard holds "
             f"identical calls to this tool for {self.window:g} s so the action does not run "
             "twice. Check what the first call did before sending it again."
@@ -126,6 +142,7 @@ class Held:
             "earlier": self.earlier,
             "ended_ago_s": None if self.ended_ago is None else round(self.ended_ago, 3),
             "window_s": self.window,
+            **({"other_relay": True} if self.other_relay else {}),
         }
 
 
@@ -135,13 +152,15 @@ class Keyed:
 
     tool: str
     earlier_id: Any
-    #: How the earlier call stands: "running", "answered", "unknown" or "cancelled".
+    #: How the earlier call stands, as ``Held.earlier``.
     earlier: str
     window: float
+    other_relay: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {"tool": self.tool, "earlier_id": self.earlier_id, "earlier": self.earlier,
-                "window_s": self.window}  # fmt: skip
+                "window_s": self.window,
+                **({"other_relay": True} if self.other_relay else {})}  # fmt: skip
 
 
 def held_response(
@@ -243,6 +262,7 @@ class ResendGuard:
         *,
         clock: Callable[[], float] | None = None,
         keys: Mapping[str, str] | None = None,
+        record: HoldRecord | None = None,
     ) -> None:
         if window <= 0:
             raise ValueError(f"the hold window must be positive, got {window}")
@@ -263,6 +283,13 @@ class ResendGuard:
         #: id(invocation) -> when the client cancelled it (a running call it gave up on).
         self._cancelled: dict[int, float] = {}
         self._lock = threading.Lock()
+        #: The calls kept across relay processes (``--hold-record``), and this one's rows in it.
+        self.record = record
+        self._rows: dict[int, int] = {}
+        #: Told of every failure of the file; the guard then goes on from memory.
+        self.on_record_error: Callable[[Exception], None] = lambda _: None
+        if record is not None:
+            record.on_error = self._record_failed
 
     @property
     def tools(self) -> list[str]:
@@ -295,11 +322,17 @@ class ResendGuard:
                     kept.append(earlier)
                     if repeat is None and id(earlier) in self._keys:
                         repeat = (earlier, verdict)
+            own = _get(arguments, path)
+            key = own if isinstance(own, str) and own else "sg-" + uuid.uuid4().hex
             if repeat is not None:
                 key = self._keys[id(repeat[0])]
-            else:
-                own = _get(arguments, path)
-                key = own if isinstance(own, str) and own else "sg-" + uuid.uuid4().hex
+            verdict = repeat[1] if repeat is not None else None
+            recorded = self._claim_recorded(
+                fingerprint, tool, invocation, key=key, look=repeat is None
+            )
+            if recorded is not None and recorded.provider_key is not None:
+                key = recorded.provider_key
+                verdict = self._held_from(tool, recorded)
             if invocation is not None:
                 kept.append(invocation)
                 self._keys[id(invocation)] = key
@@ -311,10 +344,11 @@ class ResendGuard:
             else:
                 self._seen.pop(fingerprint, None)
         sent = arguments if _get(arguments, path) == key else _with(arguments, path, key)
-        if repeat is None:
+        if verdict is None:
             return sent, None
-        held = repeat[1]
-        return sent, Keyed(tool, held.earlier_id, held.earlier, self.window)
+        return sent, Keyed(
+            tool, verdict.earlier_id, verdict.earlier, self.window, verdict.other_relay
+        )
 
     def fingerprint(self, tool: str, arguments: Any) -> str:
         for path in self._ignore.get(tool, ()):
@@ -338,6 +372,10 @@ class ResendGuard:
                 if verdict is not None:
                     kept.append(earlier)
                     held = held or verdict
+            if held is None:
+                recorded = self._claim_recorded(key, tool, invocation)
+                if recorded is not None:
+                    held = self._held_from(tool, recorded)
             if held is None and invocation is not None:
                 kept.append(invocation)
             if kept:
@@ -356,8 +394,71 @@ class ResendGuard:
         with self._lock:
             if not any(invocation is seen for calls in self._seen.values() for seen in calls):
                 return False
-            self._cancelled.setdefault(id(invocation), self._clock())
+            if id(invocation) not in self._cancelled:
+                self._cancelled[id(invocation)] = self._clock()
+                row = self._rows.get(id(invocation))
+                if self.record is not None and row is not None:
+                    try:
+                        self.record.ended(row, "cancelled")
+                    except sqlite3.Error as exc:
+                        self._record_failed(exc)
             return True
+
+    # -- the calls of other relay processes (--hold-record) --------------------------------------
+
+    def _claim_recorded(
+        self,
+        fingerprint: str,
+        tool: str,
+        invocation: Invocation | None,
+        *,
+        key: str | None = None,
+        look: bool = True,
+    ) -> RecordedCall | None:
+        """
+        The identical call another relay process let through, if one counts (and *look*). The
+        call at hand is recorded, before it is sent, unless it is to be held: a keyed one (*key*)
+        never is. In one transaction, so two relays cannot both let a first call through.
+        """
+        if self.record is None:
+            return None
+        row: int | None = None
+        found: RecordedCall | None = None
+        try:
+            with self.record.transaction():
+                if look:
+                    found = self.record.earlier(fingerprint, keyed=key is not None)
+                if invocation is not None and (found is None or key is not None):
+                    used = found.provider_key if found is not None else key
+                    row = self.record.add(fingerprint, tool, invocation.request_id, used)
+        except sqlite3.Error as exc:
+            self._record_failed(exc)
+            return found  # what was read still counts
+        if row is not None and invocation is not None:
+            self._rows[id(invocation)] = row
+            invocation.on_finish = self._finished
+            self.record.watch(row)
+        return found
+
+    def _held_from(self, tool: str, call: RecordedCall) -> Held:
+        ago = None if call.state == "running" else call.ago
+        return Held(tool, call.request_id, call.state, ago, self.window, other_relay=True)
+
+    def _finished(self, invocation: Invocation) -> None:
+        row = self._rows.pop(id(invocation), None)
+        if self.record is None or row is None:
+            return
+        try:
+            if invocation.state is ExecutionState.ANSWERED_LOCALLY:
+                self.record.never_ran(row)
+            else:
+                unknown = invocation.state is ExecutionState.UNKNOWN
+                self.record.ended(row, "unknown" if unknown else "answered")
+        except sqlite3.Error as exc:
+            self._record_failed(exc)
+
+    def _record_failed(self, exc: Exception) -> None:
+        self.on_record_error(exc)
 
     def _verdict(self, tool: str, earlier: Invocation, now: float) -> Held | None:
         """A ``Held`` while *earlier* may have run and is recent; None once it no longer counts."""
