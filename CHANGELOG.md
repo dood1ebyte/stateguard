@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+The guard against a client's own re-sends can survive a restart of the relay, and Node servers on
+the TypeScript SDK 2.x get keys.
+
+**On upgrade:** a server on the TypeScript SDK 2.x that `--keys auto` ran unkeyed is now keyed.
+Nothing else changes unless you use the new option.
+
 ### Added
 - **`--hold-record FILE`** (`relay stdio` and `relay http`, with `--hold-resends`): the guarded
   calls are also kept in an SQLite file, so a relay that is killed or restarted still holds a

@@ -49,7 +49,7 @@ slow disk costs more.
 ## Reproduction
 
 ```bash
-pip install -e ".[mcp]"      # --hold-record is on main, not in 0.2.2
+pip install 'sguard[mcp]>=0.3.0'
 python benchmarks/relay-restart/run.py --trials 200 --seed 1 --out seed1.jsonl
 python benchmarks/relay-restart/run.py --latency
 ```
