@@ -7,13 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-24
+
+One new option, off by default: a held re-send can be answered with a tool error the model can
+read. Found with a third independent harness, oncecall.
+
 ### Added
 - **`--held-as tool-error`** (`relay stdio` and `relay http`, with `--hold-resends`): a held call
   is answered with a tool result, `isError: true`, instead of a JSON-RPC error, which the Python
   MCP client raises as an exception. The text is the same, and the result's `_meta` carries what
   the error's `data` does. Default: `protocol-error`, as before. With it, oncecall's unmodified
   check runs to the end (`benchmarks/oncecall`). The audit log's `relay_started` line now records
-  the choice (`hold_resends.held_as`).
+  the choice (`hold_resends.held_as`); held calls are recorded as before, in either form.
 
 ### Documentation
 - **Agent restart with a relay that outlives the agent, measured** (`benchmarks/agent-crashtest`):
@@ -24,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **oncecall, a third independent harness** (`benchmarks/oncecall`): with a `resend_key` that the
   server honours, no repeat in 40 of 40 rounds, late and duplicate delivery included. On a server
   that accepts the argument and ignores it, every round repeats, so declare it only where the
-  provider is known to deduplicate. A held call is a JSON-RPC error, which stops oncecall's check
+  provider is known to deduplicate. By default a held call is a JSON-RPC error, which stops oncecall's check
   and any Python client that does not expect it. On a server with a look-up and no key,
   oncecall's own proxy completed the call once where StateGuard could only hold it. No code
   change.
