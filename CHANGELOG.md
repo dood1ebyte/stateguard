@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by its owner only. A file that cannot be used stops the relay at the start; one that fails later
   is logged (`hold_record_failed`) and the guard goes on in memory. Shadow mode does not use the
   file. Default: memory only, as before.
+- **Keys for Node servers on the TypeScript SDK 2.x** (`@modelcontextprotocol/server`), which
+  `--keys auto` ran unkeyed until now. Their ES module and CommonJS builds are both keyed, on the
+  2026-07-28 protocol revision as well as the earlier ones. Tested with SDK 2.0.0, 2.3.1 and
+  2.6.0, and with the current `@modelcontextprotocol/server-memory` (2.2.4) and
+  `server-filesystem` (2.5.0): killed right after the write was recorded, each answered the
+  re-sent call from the record and wrote once. Killed between the write and its record, the call
+  stays "outcome unknown", as on SDK 1.x. Pre-releases of the SDK run unkeyed, with the reason. A
+  server that gives `tools/call` its own params schema is not keyed and advertises no keys,
+  because the schema can drop the key.
 
 ### Documentation
 - **The relay killed at 200 random moments around a refund** (`benchmarks/relay-restart`): with

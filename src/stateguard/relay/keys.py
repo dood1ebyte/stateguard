@@ -9,7 +9,7 @@ configured by the same environment variables (``STATEGUARD_IDEMPOTENCY_DB``,
 
 * a **Python** server (``mcp`` 1.x or 2.x) runs under the injector,
   ``python -m stateguard.adapters.mcp.inject <script | -m module> ...``;
-* a **Node** server (TypeScript SDK 1.x) runs with the preload,
+* a **Node** server (TypeScript SDK 1.x or 2.x) runs with the preload,
   ``node --import <preload.ts> <entry.js> ...`` (Node 22.18 or later: type stripping).
 
 :func:`plan` reads the server command and returns either a :class:`KeyedLaunch` (the
@@ -314,7 +314,7 @@ def _node_launch(
     why = _node_ready(node, env, probe)
     if why is not None:
         return Unkeyed(why)
-    why = _sdk_one_above(rest)
+    why = _sdk_above(rest)
     if why is not None:
         return Unkeyed(why)
     preload = preload_path()
@@ -353,13 +353,17 @@ def _node_entry(rest: Sequence[str]) -> str | None:
     return None
 
 
-def _sdk_one_above(rest: Sequence[str]) -> str | None:
+#: The packages the preload wraps, and the major version of each it is tested with.
+_NODE_SDKS = (("@modelcontextprotocol/sdk", "1"), ("@modelcontextprotocol/server", "2"))
+
+
+def _sdk_above(rest: Sequence[str]) -> str | None:
     """
-    Why the preload cannot wrap this server, or None. The preload wraps the TypeScript SDK
-    1.x (``@modelcontextprotocol/sdk``) that the server's own entry resolves; a server built on
-    the SDK v2 (``@modelcontextprotocol/server``) has none, and the preload would stop it from
-    starting (M2, 2026-11-27). So the plan looks where the preload will, and runs it unkeyed
-    when it is not there.
+    Why the preload cannot wrap this server, or None. The preload wraps the TypeScript SDK that
+    the server's own entry resolves: 1.x (``@modelcontextprotocol/sdk``) or 2.x
+    (``@modelcontextprotocol/server``). With neither there, or another major version, it could
+    stop the server from starting (as SDK 2.x servers did in M2, 2026-11-27, before the preload
+    knew them). So the plan looks where the preload will, and runs such a server unkeyed.
     """
     entry = _node_entry(rest)
     if entry is None:
@@ -367,26 +371,35 @@ def _sdk_one_above(rest: Sequence[str]) -> str | None:
     path = Path(entry)
     if not path.is_file():
         return f"{entry}: the entry script was not found, so its TypeScript SDK cannot be checked"
-    directory = path.resolve().parent
-    while True:
-        package = directory / "node_modules" / "@modelcontextprotocol" / "sdk" / "package.json"
+    found = False
+    for name, major in _NODE_SDKS:
+        package = _node_package(path.resolve().parent, name)
+        if package is None:
+            continue
+        try:
+            version = str(json.loads(package.read_text(encoding="utf-8")).get("version", ""))
+        except (OSError, ValueError, AttributeError):
+            return f"{package}: unreadable"
+        if version.split(".")[0] != major:
+            return f"the server uses {name} {version}; the preload wraps {major}.x of it only"
+        if "-" in version:
+            return f"the server uses {name} {version}: the preload is not tested with pre-releases"
+        found = True
+    if found:
+        return None
+    return (
+        f"no @modelcontextprotocol/sdk (1.x) or @modelcontextprotocol/server (2.x) above {entry}: "
+        "the server is not built on a TypeScript SDK the preload wraps"
+    )
+
+
+def _node_package(directory: Path, name: str) -> Path | None:
+    """The ``package.json`` of the nearest *name* installed at or above *directory*."""
+    for parent in (directory, *directory.parents):
+        package = parent / "node_modules" / name / "package.json"
         if package.is_file():
-            try:
-                version = str(json.loads(package.read_text(encoding="utf-8")).get("version", ""))
-            except (OSError, ValueError):
-                return f"{package}: unreadable"
-            if version.split(".")[0] != "1":
-                return (
-                    f"the server uses @modelcontextprotocol/sdk {version}; the preload wraps "
-                    "the TypeScript SDK 1.x only"
-                )
-            return None
-        if directory.parent == directory:
-            return (
-                f"no @modelcontextprotocol/sdk (1.x) above {entry}: the server is not built on "
-                "the TypeScript SDK 1.x the preload wraps (an SDK v2 server, perhaps)"
-            )
-        directory = directory.parent
+            return package
+    return None
 
 
 def _python_launch(

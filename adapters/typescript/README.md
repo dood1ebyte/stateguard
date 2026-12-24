@@ -1,6 +1,6 @@
 # @stateguard/mcp-idempotency (TypeScript)
 
-This is the server side of StateGuard's MCP idempotency-key contract, for the TypeScript MCP SDK 1.x (tested with **1.32.1**).
+This is the server side of StateGuard's MCP idempotency-key contract, for the TypeScript MCP SDK 1.x (`@modelcontextprotocol/sdk`, tested with **1.32.1**) and 2.x (`@modelcontextprotocol/server`, tested with **2.0.0, 2.3.1 and 2.6.0**).
 - It uses the same wire contract, the same outcomes and the same SQLite store schema as the Python reference (`stateguard.adapters.mcp.idempotency`).
 - A store file and its lock are shared between the two languages.
 - Contract: `docs/runtime/SERVER_IDEMPOTENCY_CONTRACT.md`. This adapter's compatibility matrix and evaluation: `docs/runtime/TYPESCRIPT_IDEMPOTENCY_ADAPTER.md`.
@@ -21,7 +21,8 @@ const mcp = new McpServer({ name: "orders", version: "1.0.0" });
 keyed.install(mcp.server);                      // before any registerTool
 ```
 
-- `install` wraps the server instance's public `setRequestHandler`. SDK 1.x has no middleware layer.
+- `install` wraps the server instance's public `setRequestHandler`, on either SDK. SDK 2.x's middleware (`server.use`) is not used: it runs before the request is validated, so a malformed call would claim its key.
+- On SDK 2.x, a low-level `tools/call` handler registered with its own params schema (`setRequestHandler("tools/call", { params }, handler)`) cannot be keyed, because the schema may drop the key. `install` refuses it. The preload leaves it unkeyed and advertises no keys for that server.
 - `currentKey()` gives the running call's key. A handler can pass it to a downstream that honours it (native idempotency), or write it into its own effect; either makes a recovery check exact: `twoPhase(name, { recover })`.
 
 ## Adopting it in a server you cannot edit
@@ -58,7 +59,7 @@ STATEGUARD_KEYED_TOOLS=move_file \
 ## Gates
 
 ```
-npm run typecheck   # tsc 6.0.2, --strict, against SDK 1.32.1's own .d.ts
+npm run typecheck   # tsc 6.0.2, --strict, against both SDKs' own .d.ts
 npm test            # node --test: store, crash windows (real SIGKILL), SDK, end-to-end server
 ```
 

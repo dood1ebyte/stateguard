@@ -1049,7 +1049,7 @@ def test_a_typescript_crash_after_the_effect_is_in_doubt_over_http(rig: Rig) -> 
 
     threading.Thread(target=restart, daemon=True).start()
     answer = _session(rig.relay_url, _add_note())
-    assert restarted.is_set()
+    assert restarted.wait(timeout=30)  # the relay can answer before the thread has set it
     assert getattr(answer, "code", None) == -32010, answer  # in doubt
     assert rig.notes() == ["a"]  # the effect happened once, and was not run again
 

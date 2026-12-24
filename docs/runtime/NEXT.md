@@ -32,7 +32,7 @@ ground truth. Labels: VERIFIED / INFERRED / UNVERIFIED.
   1. ~~a client-retry guard~~: built 18 Dec as `--hold-resends` (stdio relay); in the
      double-take rerun it took duplicates from 6 to 0 of 22 cells. In the HTTP relay too
      (across sessions) since 18 Dec;
-  2. keys for Node servers on the TypeScript SDK v2;
+  2. ~~keys for Node servers on the TypeScript SDK v2~~: built 24 Dec (unreleased);
   3. a per-tool "safe to re-issue" check in `stateguard doctor`;
   4. toolkits that report their own timeout as "failed" (Adyen's "Failed to refund payment"):
      at most an operator rule reading that answer as "unknown".
@@ -501,7 +501,7 @@ allowed. Early completion or idle capacity never advances the schedule.
   - **The SDK v2 Node servers did not start under `--keys auto`:** the preload threw.
     - **Fixed in `e76475c`:** they now run unkeyed, with the reason, and 12/12 calls succeeded
       after the fix.
-    - Keying SDK v2 servers needs a v2 preload: future work, not done.
+    - Keying SDK v2 servers needs a v2 preload: built 24 Dec.
   - **The Python servers on mcp 2.3.0** are keyed.
   - **server-memory 2.2.1** lost 0 of 80 concurrent writes.
   - **The FastMCP quickstart** does not run on mcp 2.x.
@@ -767,7 +767,7 @@ S3 and S4 stopped before writing a handoff; their results and S5's close of them
 - **Found, and left for later:**
   - **Keying Node servers on the TypeScript SDK v2** (`@modelcontextprotocol/server`) needs a
     v2 preload. They now run unkeyed with the reason, which `doctor` shows. That is new work,
-    so it was not started here.
+    so it was not started here. (Built 24 Dec.)
   - **The FastMCP quickstart** (`mcp.server.fastmcp`) does not run on mcp 2.x. This is the
     upstream rename to `MCPServer`, not a StateGuard defect (M2).
   - **Track B's other sources** (Hacker News, Reddit, Indie Hackers) are not accessible from

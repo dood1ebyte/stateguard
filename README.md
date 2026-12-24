@@ -28,7 +28,7 @@ front of its URL over Streamable HTTP. Neither side changes.
   The client gets an explicit "outcome unknown" error instead of a false success or failure.
 - **Keyed servers** return the original result for a re-issued call instead of running it
   again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x with no
-  code change.
+  code change; on `main`, not yet released, those on the SDK 2.x too.
 - **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, 0.2.1 and later): a call
   identical to a declared write that may already have run is answered "not sent" instead of
   running again, or, where the provider deduplicates on a key you declare, sent on with the
@@ -114,8 +114,9 @@ command>` checks your machine and one server before you start.
 - **It cannot close every crash window.** On a server that keeps no idempotency keys, a
   write interrupted mid-call stays "outcome unknown". Replaying the original result needs a
   keyed server.
-- **Node servers on the TypeScript SDK v2 run unkeyed for now.** StateGuard does not re-send
-  their writes and reports "outcome unknown", but it cannot replay the result.
+- **Node servers on the TypeScript SDK 2.x run unkeyed in 0.2.2 and earlier.** StateGuard does
+  not re-send their writes and reports "outcome unknown", but it cannot replay the result. On
+  `main`, not yet released, `--keys auto` keys them.
 - **`--keys auto` needs a plain `python ...` or `node <entry.js>` command.** A server launched
   through `npx` or `uvx` runs unkeyed, and the relay says why.
 - **No production reliability figure exists yet.** Every result below comes from controlled

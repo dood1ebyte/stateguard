@@ -120,7 +120,9 @@ def _node(
 
 
 def test_the_typescript_suite_passes() -> None:
-    out = _node("--test", "--test-concurrency=1", "test/*.test.ts", timeout=900)
+    out = _node(
+        "--test", "--test-reporter=tap", "--test-concurrency=1", "test/*.test.ts", timeout=900
+    )
     assert out.returncode == 0, out.stdout[-4000:] + out.stderr[-2000:]
     assert "# fail 0" in out.stdout
 
@@ -546,17 +548,27 @@ def test_the_adapter_keys_the_unmodified_memory_server(tmp_path: Path) -> None:
     assert _tree_hash(package) == before
 
 
-CJS_SERVER = TS / "test" / "fixtures" / "cjs_append_server.cjs"
+#: One append server, by the SDK it is built on and the module format it loads it in.
+APPEND_SERVERS = {
+    "sdk1-cjs": "cjs_append_server.cjs",
+    "sdk2-cjs": "sdk2_append_server.cjs",
+    "sdk2-esm": "sdk2_append_server.mjs",
+}
 
 
-def test_the_adapter_keys_a_commonjs_server(tmp_path: Path) -> None:
+@pytest.mark.parametrize("server", APPEND_SERVERS)
+def test_the_preload_keys_a_server_whatever_its_sdk_and_module_format(
+    tmp_path: Path, server: str
+) -> None:
     """A server that ``require``s the SDK (as @adyen/mcp 0.6.0 does) loads its CommonJS build, whose
     ``Server`` is not the ESM class: the preload wraps both, so the CJS server's write tool is keyed.
     Before this, such a server listed its tools without the advertisement and every call ran unkeyed
-    (found running StateGuard in front of @adyen/mcp in the double-take harness, 2026-12-17)."""
+    (found running StateGuard in front of @adyen/mcp in the double-take harness, 2026-12-17).
+    SDK 2.x is another package again, ``@modelcontextprotocol/server``, also in both formats.
+    Both SDKs are installed above these servers: each is keyed through its own."""
     out = tmp_path / "out.txt"
     argv, env = _preloaded(
-        CJS_SERVER,
+        TS / "test" / "fixtures" / APPEND_SERVERS[server],
         env={
             "APPEND_FILE": str(out),
             "STATEGUARD_IDEMPOTENCY_DB": str(tmp_path / "keys.db"),
