@@ -21,6 +21,12 @@ read. Found with a third independent harness, oncecall.
   the choice (`hold_resends.held_as`); held calls are recorded as before, in either form.
 
 ### Documentation
+- **mcp-retry-lab, a fourth independent harness** (`benchmarks/mcp-retry-lab`): on a server that
+  enforces keys, a client that makes a new key per try booked twice in 10 of 10 runs, and once in
+  10 of 10 with `resend_key`. On a server that ignores the key, `resend_key` protected nothing and
+  `--hold-resends` alone kept it to one booking, with an error for the retry.
+- **A two-command demo** (`examples/refund-twice`): one slow answer, one retry, two refunds; one
+  refund with StateGuard.
 - **Agent restart with a relay that outlives the agent, measured** (`benchmarks/agent-crashtest`):
   with `relay http` running on its own, `--hold-resends 60` and a `resend_key`, an agent killed
   after its refund committed and started again made one refund in 5 of 5 trials, with no key of its

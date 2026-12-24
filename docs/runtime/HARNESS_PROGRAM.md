@@ -30,7 +30,7 @@ here.
 | retryproof (krrishkumar125, MIT) | Skipped: an in-process scorecard (simulated clock), no MCP process boundary for a relay. A competing gateway; its scenario 10 (intentional repeat) is the guard's known cost |
 | AgentCheck (aritra741) | Skipped: every run needs paid model API keys |
 | oncecall (JASHD12, MIT) | Run 24 Dec with the founder's go-ahead (`benchmarks/oncecall/`): 126 check runs and 540 fault trials. Keyed: 0 of 40 rounds repeat on a server that honours the key, 80 of 80 on servers that ignore it. Hold without a key: no repeats, but its JSON-RPC error stops oncecall's check; with `--held-as tool-error` (built after it) the unmodified check passes, 0 of 120 rounds repeat. oncecall's own proxy: no repeats, and it completes the call on a server with a look-up and no key, where StateGuard can only hold it |
-| mcp-retry-lab (mekala27-45, Apache-2.0) | Candidate: a booking tool over MCP stdio, the first reply withheld, rows counted in SQLite; offline, no keys. Its client is built in, so a relay needs a small adapter |
+| mcp-retry-lab (mekala27-45, Apache-2.0) | Run 24 Dec with the founder's go-ahead (`benchmarks/mcp-retry-lab/`): 200 runs. With `resend_key`, a client that makes a fresh key per try books once on the key-enforcing server (10 of 10; 0 of 10 without). On the server that ignores the key it still books twice, 20 of 20. Hold: one booking everywhere, but the retry gets an error, and the lab's own client stops on it |
 | seams-lab (Koobi33, MIT) | Candidate: fault scenarios (cancellation, dropped transport, hung tools, restarts) against MCP clients and gateways; 31 upstream reports. Worth a look for gateway runs |
 | mcp-once (AmirK-S) | Linked from MCP issue #3394: C# SDK, two server instances, Postgres, kill -9. Needs Postgres and .NET: not now |
 | MCP issue #3394 reproduction | Scripts not public; rebuilt from the description, 19 Dec (`benchmarks/lost-response/`): baseline 2 effects in 20 of 20 runs (as the issue), StateGuard auto 20 of 20, `--hold-resends` 1 effect in 20 of 20 |
@@ -94,3 +94,7 @@ here.
 - **24 Dec, night.** `--held-as` merged. The founder posted the result to oncecall's author as
   JASHD12/oncecall#2, with one finding about its check (the plain rounds stop on a JSON-RPC error)
   and the offer of a small pull request. Waiting for a reply; the daily check reads the issue.
+- **24 Dec, night.** mcp-retry-lab run, 200 runs, 8 seconds. New for StateGuard: `resend_key`
+  repairs a client that makes a new key per try. Open question: whether a held call answered as a
+  tool error should carry `structuredContent` (the lab's client reads it without checking). Author
+  not contacted.
