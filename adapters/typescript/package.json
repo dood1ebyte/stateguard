@@ -2,7 +2,7 @@
   "name": "@stateguard/mcp-idempotency",
   "version": "0.2.0-rc.1",
   "private": true,
-  "description": "StateGuard's MCP idempotency-key contract, server side, for the TypeScript MCP SDK (1.x). Same wire contract and store schema as stateguard.adapters.mcp.idempotency (Python).",
+  "description": "StateGuard's MCP idempotency-key contract, server side, for the TypeScript MCP SDK (1.x and 2.x). Same wire contract and store schema as stateguard.adapters.mcp.idempotency (Python).",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -24,10 +24,21 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@modelcontextprotocol/sdk": "1.32.1"
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "@modelcontextprotocol/server": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "@modelcontextprotocol/server": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
     "@modelcontextprotocol/sdk": "1.32.1",
+    "@modelcontextprotocol/server": "2.6.0",
     "@types/node": "22.20.5",
     "typescript": "6.0.2",
     "zod": "4.6.7"

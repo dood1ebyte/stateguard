@@ -1,6 +1,6 @@
 /**
  * Operator injection of the adapter into an **unmodified** TypeScript MCP
- * server (SDK 1.x), at process start:
+ * server (SDK 1.x or 2.x), at process start:
  *
  *     STATEGUARD_IDEMPOTENCY_DB=/var/lib/sg/keys.db \
  *     STATEGUARD_IDEMPOTENCY_SCOPE=filesystem \
@@ -9,10 +9,11 @@
  *         node_modules/@modelcontextprotocol/server-filesystem/dist/index.js /data
  *
  * The server's files are not touched. The preload finds the SDK copy the
- * server itself will load (from the server entry's own `node_modules`, through
- * that package's `exports`), loads the same modules -- the ESM build and, for a
- * server written in CommonJS, the CJS build, whose `Server` is a different
- * class -- and wraps `Server.prototype.setRequestHandler` -- the SDK's public handler
+ * server itself will load (`@modelcontextprotocol/sdk` for 1.x,
+ * `@modelcontextprotocol/server` for 2.x, from the server entry's own
+ * `node_modules`, through that package's `exports`; both, if both are there),
+ * loads the same modules -- the ESM build and, for a server written in
+ * CommonJS, the CJS build, whose `Server` is a different class -- and wraps `Server.prototype.setRequestHandler` -- the SDK's public handler
  * registration, which `McpServer.registerTool` uses -- so the server's
  * `tools/list` advertises the keyed tools and its `tools/call` honours keys.
  * This is an *adopting deployment*, not an unmodified server.
@@ -67,7 +68,7 @@ import { pathToFileURL } from "node:url";
 
 import { IdempotencyStore } from "./store.ts";
 import { KeyedTools, Recovery, methodOf, pointKey } from "./sdk.ts";
-import type { KeyedPoint, RequestHandler } from "./sdk.ts";
+import type { KeyedPoint, Registration, RequestHandler } from "./sdk.ts";
 
 const FAULTS = ["before_begin", "after_begin", "after_effect", "after_record", "hang_after_record"] as const;
 type Fault = (typeof FAULTS)[number];
@@ -79,16 +80,41 @@ function list(value: string | undefined): string[] {
     .filter(Boolean);
 }
 
-/** The server's own copy of `@modelcontextprotocol/sdk`: the nearest one up from its entry. */
-export function findSdk(entry: string): string {
-  let dir = dirname(realpathSync(entry));
-  for (;;) {
-    const candidate = join(dir, "node_modules", "@modelcontextprotocol", "sdk");
-    if (existsSync(join(candidate, "package.json"))) return candidate;
-    const parent = dirname(dir);
-    if (parent === dir) throw new Error(`stateguard preload: no @modelcontextprotocol/sdk above ${entry}`);
-    dir = parent;
+/** The packages a server's `Server` class comes from, and the subpath that exports it. */
+const SDKS = [
+  { name: "sdk", subpath: "server/index.js" }, // 1.x
+  { name: "server", subpath: "." }, // 2.x
+] as const;
+type Sdk = { root: string; subpath: string };
+
+/** The server's own SDK copies: for 1.x and for 2.x, the nearest one up from its entry. */
+export function findSdks(entry: string): Sdk[] {
+  const found: Sdk[] = [];
+  for (const { name, subpath } of SDKS) {
+    for (let dir = dirname(realpathSync(entry)); ; dir = dirname(dir)) {
+      const root = join(dir, "node_modules", "@modelcontextprotocol", name);
+      if (existsSync(join(root, "package.json"))) {
+        found.push({ root, subpath });
+        break;
+      }
+      if (dirname(dir) === dir) break;
+    }
   }
+  if (found.length === 0)
+    throw new Error(`stateguard preload: no @modelcontextprotocol/sdk or @modelcontextprotocol/server above ${entry}`);
+  return found;
+}
+
+/** The file an `exports` entry gives for *condition*, through nested conditions, first match first. */
+function target(entry: unknown, condition: "import" | "require"): string | undefined {
+  if (typeof entry === "string") return entry;
+  if (typeof entry !== "object" || entry === null) return undefined;
+  for (const [key, value] of Object.entries(entry)) {
+    if (key !== condition && key !== "node" && key !== "default") continue;
+    const mapped = target(value, condition);
+    if (mapped !== undefined) return mapped;
+  }
+  return undefined;
 }
 
 /** Resolve a subpath of the SDK the way its `exports` map does for `import` or `require` (the `./*` pattern). */
@@ -96,11 +122,9 @@ export function sdkModule(sdkRoot: string, subpath: string, condition: "import" 
   const pkg = JSON.parse(readFileSync(join(sdkRoot, "package.json"), "utf8")) as {
     exports?: Record<string, unknown>;
   };
-  const exact = pkg.exports?.[`./${subpath}`];
-  const pattern = pkg.exports?.["./*"];
-  const target = (exact ?? pattern) as { import?: unknown; require?: unknown } | string | undefined;
-  const mapped = typeof target === "string" ? target : target?.[condition];
-  if (typeof mapped !== "string") throw new Error(`stateguard preload: cannot resolve ${subpath} in ${sdkRoot}`);
+  const exact = pkg.exports?.[subpath === "." ? "." : `./${subpath}`];
+  const mapped = target(exact ?? pkg.exports?.["./*"], condition);
+  if (mapped === undefined) throw new Error(`stateguard preload: cannot resolve ${subpath} in ${sdkRoot}`);
   return join(sdkRoot, exact ? mapped : mapped.replace("*", subpath));
 }
 
@@ -173,11 +197,8 @@ async function atPoint(point: Fault, tool: string): Promise<void> {
 if (db !== undefined || fault !== undefined) {
   const entry = process.argv[1];
   if (entry === undefined) throw new Error("stateguard preload: no server entry in argv");
-  const sdkRoot = findSdk(entry);
-  const { Server } = (await import(pathToFileURL(sdkModule(sdkRoot, "server/index.js")).href)) as {
-    Server: { prototype: { setRequestHandler: (schema: unknown, handler: RequestHandler) => void } };
-  };
-  let wrap: (schema: unknown, handler: RequestHandler) => RequestHandler;
+  const sdks = findSdks(entry);
+  let wrap: (server: object, registration: Registration) => Registration;
   if (db !== undefined) {
     if (keyedTools.length === 0) throw new Error("stateguard preload: STATEGUARD_KEYED_TOOLS is empty");
     const exclusive = process.env["STATEGUARD_IDEMPOTENCY_EXCLUSIVE"] === "1";
@@ -208,45 +229,60 @@ if (db !== undefined || fault !== undefined) {
     for (const name of check === undefined ? [] : plain)
       keyed.twoPhase(name, { recover: async (key, args) => asRecovery(await check!(name, key, args)) });
     if (idempotentTools.length > 0) keyed.twoPhase(idempotentTools, { recover: () => Recovery.rerun() });
-    wrap = (schema, handler) => keyed.wrapFor(schema, handler);
+    wrap = (server, registration) => keyed.registration(server, registration);
     const declared = idempotentTools.length > 0 ? `, declared idempotent ${idempotentTools.join(",")}` : "";
     const checked = check !== undefined ? `, recovery check ${recoverySpec}` : "";
     process.stderr.write(`stateguard preload: keyed ${keyedTools.join(",")} (store ${db}, scope ${store.scope}${declared}${checked})\n`);
   } else {
     // Fault-only: the same crash points around the unmodified handler, no keys.
-    wrap = (schema, handler) =>
-      methodOf(schema) !== "tools/call"
-        ? handler
-        : async (request, extra) => {
-            const params = (request as { params?: { name?: unknown } } | undefined)?.params;
-            const tool = typeof params?.name === "string" ? params.name : "";
-            await atPoint("before_begin", tool);
-            await atPoint("after_begin", tool);
-            const result = await handler(request, extra);
-            await atPoint("after_effect", tool);
-            await atPoint("after_record", tool);
-            await atPoint("hang_after_record", tool);
-            return result;
-          };
+    wrap = (_server, registration) => {
+      const [schema, handler] = registration;
+      if (methodOf(schema) !== "tools/call" || typeof handler !== "function") return registration;
+      const faulty: RequestHandler = async (request, extra) => {
+        const params = (request as { params?: { name?: unknown } } | undefined)?.params;
+        const tool = typeof params?.name === "string" ? params.name : "";
+        await atPoint("before_begin", tool);
+        await atPoint("after_begin", tool);
+        const result: unknown = await (handler as RequestHandler)(request, extra);
+        await atPoint("after_effect", tool);
+        await atPoint("after_record", tool);
+        await atPoint("hang_after_record", tool);
+        return result;
+      };
+      return [schema, faulty];
+    };
   }
-  // A CommonJS server (`require("@modelcontextprotocol/sdk/...")`, as @adyen/mcp is built) loads the SDK's
-  // CJS build: a different Server class from the ESM one imported above. Wrap that one too, once each.
-  type ServerClass = { prototype: { setRequestHandler: (schema: unknown, handler: RequestHandler) => void } };
-  const classes: ServerClass[] = [Server];
-  let cjsPath: string | undefined;
-  try {
-    cjsPath = sdkModule(sdkRoot, "server/index.js", "require");
-  } catch {
-    cjsPath = undefined; // the SDK publishes no CommonJS build: nothing more to wrap
+  // A CommonJS server (as @adyen/mcp is built) loads the SDK's CJS build: a different Server class
+  // from the ESM one. Wrap both, once each, of every SDK copy found.
+  type ServerClass = { prototype: { setRequestHandler: (...registration: Registration) => void } };
+  const classes = new Set<ServerClass>();
+  for (const { root, subpath } of sdks) {
+    try {
+      const { Server } = (await import(pathToFileURL(sdkModule(root, subpath)).href)) as { Server: ServerClass };
+      if (Server === undefined) throw new Error(`no Server in ${root}`);
+      classes.add(Server);
+    } catch (error) {
+      // With both SDKs installed, the server may never load the one that does not load here.
+      if (sdks.length === 1) throw error;
+      process.stderr.write(`stateguard preload: skipped ${root}: ${String(error)}\n`);
+      continue;
+    }
+    let cjsPath: string | undefined;
+    try {
+      cjsPath = sdkModule(root, subpath, "require");
+    } catch {
+      cjsPath = undefined; // the SDK publishes no CommonJS build: nothing more to wrap
+    }
+    if (cjsPath !== undefined && existsSync(cjsPath)) {
+      const required = (createRequire(import.meta.url)(cjsPath) as { Server?: ServerClass }).Server;
+      if (required !== undefined) classes.add(required);
+    }
   }
-  if (cjsPath !== undefined && existsSync(cjsPath)) {
-    const required = (createRequire(import.meta.url)(cjsPath) as { Server?: ServerClass }).Server;
-    if (required !== undefined && !classes.includes(required)) classes.push(required);
-  }
+  if (classes.size === 0) throw new Error("stateguard preload: no MCP SDK could be loaded");
   for (const cls of classes) {
-    const original = cls.prototype.setRequestHandler;
-    cls.prototype.setRequestHandler = function (this: unknown, schema: unknown, handler: RequestHandler) {
-      return original.call(this, schema, wrap(schema, handler));
+    const original = cls.prototype.setRequestHandler; // 2.x inherits it: this puts one on Server itself
+    cls.prototype.setRequestHandler = function (this: object, ...registration: Registration) {
+      return original.apply(this, wrap(this, registration));
     };
   }
 }

@@ -114,6 +114,11 @@ The keyed arm is labelled "adapter injected". It is an adopting *deployment*, no
 
 ## 5. What was built (Phase 2)
 
+> **Update, 24 December 2026:** the adapter and the preload also cover SDK 2.x
+> (`@modelcontextprotocol/server`). The wire contract and the store are unchanged. What differs is
+> in the header of `src/sdk.ts`; the tests are `test/sdk2.test.ts`. The text below describes the
+> SDK 1.x work as it was done.
+
 | File | What |
 |---|---|
 | `adapters/typescript/src/contract.ts` | Wire names, the 11 outcomes, the JSON-RPC codes and messages (byte-identical to Python), `OutcomeError`, wire helpers, and `fingerprint`/`canonicalJson` (Python's canonical JSON, §3.1) |

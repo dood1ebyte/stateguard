@@ -154,30 +154,50 @@ def test_node_runs_with_the_preload(tmp_path: Path) -> None:
     assert node.exists()
 
 
+@pytest.mark.parametrize("where", ["next to the server", "hoisted above it"])
+def test_a_node_server_on_the_typescript_sdk_2_runs_with_the_preload(
+    tmp_path: Path, where: str
+) -> None:
+    """SDK 2.x is ``@modelcontextprotocol/server``; such servers have no ``sdk`` package."""
+    _program(tmp_path, "node")
+    entry = tmp_path / "app" / "server" / "dist" / "index.js"
+    entry.parent.mkdir(parents=True)
+    entry.write_text("")
+    _sdk(entry.parents[1] if where == "next to the server" else tmp_path, "2.6.0", package="server")
+    launch = keys.plan(
+        ["node", str(entry)], ["write"], db=tmp_path / "keys.db",
+        environ=_env(tmp_path), probe=FakeProbe(stdout="v22.18.0\n"),
+    )  # fmt: skip
+    assert isinstance(launch, KeyedLaunch), launch
+    assert launch.adapter == "node-preload"
+
+
 @pytest.mark.parametrize(
     ("layout", "reason"),
     [
-        ("v2", "no @modelcontextprotocol/sdk (1.x) above"),  # the SDK v2 packages only
-        ("sdk2", "the preload wraps the TypeScript SDK 1.x only"),
-        ("none", "no @modelcontextprotocol/sdk (1.x) above"),
+        ("server3", "the preload wraps 2.x of it only"),
+        ("beta", "not tested with pre-releases"),
+        ("sdk2", "the preload wraps 1.x of it only"),
+        ("none", "no @modelcontextprotocol/sdk (1.x) or @modelcontextprotocol/server (2.x) above"),
         ("missing", "the entry script was not found"),
     ],
 )
-def test_a_node_server_not_on_the_typescript_sdk_1_runs_unkeyed(
+def test_a_node_server_on_no_typescript_sdk_the_preload_wraps_runs_unkeyed(
     tmp_path: Path, layout: str, reason: str
 ) -> None:
     """
-    M2 (2026-11-27): the reference servers moved to the TypeScript SDK v2. The preload wraps
-    SDK 1.x and would stop such a server from starting, so the plan runs it unkeyed.
+    The preload would stop such a server from starting, as it did the SDK 2.x servers before it
+    knew them (M2, 2026-11-27), so the plan runs it unkeyed.
     """
     _program(tmp_path, "node")
     entry = tmp_path / "server" / "dist" / "index.js"
     if layout != "missing":
         entry.parent.mkdir(parents=True)
         entry.write_text("")
-    if layout == "v2":
-        _sdk(tmp_path / "server", "2.4.0", package="server")
-        _sdk(tmp_path / "server", "2.4.0", package="core")
+    if layout == "server3":
+        _sdk(tmp_path / "server", "3.0.0", package="server")
+    if layout == "beta":
+        _sdk(tmp_path / "server", "2.0.0-beta.5", package="server")
     if layout == "sdk2":
         _sdk(tmp_path / "server", "2.0.0")
     launch = keys.plan(
