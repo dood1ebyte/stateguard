@@ -91,3 +91,6 @@ here.
   contacted yet.
 - **24 Dec, evening.** The first of the three built (founder's go-ahead): `--held-as tool-error`,
   both relays, default unchanged. oncecall's unmodified check passes with it. Unreleased.
+- **24 Dec, night.** `--held-as` merged. The founder posted the result to oncecall's author as
+  JASHD12/oncecall#2, with one finding about its check (the plain rounds stop on a JSON-RPC error)
+  and the offer of a small pull request. Waiting for a reply; the daily check reads the issue.
