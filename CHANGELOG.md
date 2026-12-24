@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The 0.2.1 notes overstated the agent-crashtest rerun.** The 30 of 30 keyed trials were 15
+  for the naive agent and 15 for the safe one (`stable_key`), not 30 for the naive agent; the
+  benchmark write-up had it right. Pointed out by the harness's author. README corrected.
+
 ## [0.2.1] - 2026-12-22
 
 Guards against the agent's own retries, measured on two independent harnesses, and a fix for
@@ -36,9 +41,10 @@ Node servers written in CommonJS. The new options are off by default.
   relay mints one (`sg-...`) for a first call that carries none and keeps a client's own. The
   provider then decides once: a call that ran is answered with its original result, one that
   never ran is made. Both relays. Shadow mode only logs `resend_would_key`.
-  **Measured** (`benchmarks/agent-crashtest`, rerun): a naive agent with no key of its own made
-  exactly one refund and reported done in 30 of 30 trials across the three network faults,
-  including the two where the hold alone made none. An agent restart still duplicates when the
+  **Measured** (`benchmarks/agent-crashtest`, rerun): exactly one refund was made and the agent
+  reported done in 30 of 30 trials across the three network faults (15 for a naive agent with
+  no key of its own, 15 for the safe agent), including the two faults where the hold alone made
+  none. (Corrected after release: first published as 30 trials of the naive agent.) An agent restart still duplicates when the
   relay is launched by the agent.
 
 ### Fixed
