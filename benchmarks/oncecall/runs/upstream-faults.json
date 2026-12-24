@@ -4201,5 +4201,959 @@
    ],
    "said": "done"
   }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 3.6,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.5,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.5,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.9,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.7,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 2.4,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "none",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 0,
+  "seconds": 1.7,
+  "relay_events": {},
+  "client": {
+   "seen": [
+    "success"
+   ],
+   "said": "done"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 2.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.4,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.2,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 0.8,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 0.8,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.2,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "lost_response",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server's event stream ended before its answer. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 3.1,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 3.1,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 3.5,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 3.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 3.2,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 2.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 3.3,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 3.2,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "timeout_after_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 3.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Request 'tools/call' timed out",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) is still running, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.1,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.3,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 0.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 0.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 0.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "error_after_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 1,
+  "fault_applied": 1,
+  "seconds": 1.2,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 1.6,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 1.1,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "no_keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 1.2,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 0.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 0.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "lookup_only",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 1.0,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 1,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 0.8,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 2,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 0.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
+ },
+ {
+  "arm": "hold-tool-error",
+  "mode": "keys",
+  "fault": "late_commit",
+  "trial": 3,
+  "patient_client": false,
+  "payments": 1,
+  "calls_reaching_the_fault_proxy": 2,
+  "fault_applied": 2,
+  "seconds": 0.9,
+  "relay_events": {
+   "resend_held": 2
+  },
+  "client": {
+   "seen": [
+    "MCPError: Outcome unknown: the MCP server answered with an HTTP server error. The request may or may not have been executed; do not retry it unless it is safe to run twice.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again.",
+    "tool error: Not sent: an identical call to pay_invoice (request 2) ended 0 s ago with its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so the action does not run twice. Check what the first call did before sending it again."
+   ],
+   "said": "gave up"
+  }
  }
 ]

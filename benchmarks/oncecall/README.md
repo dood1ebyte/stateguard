@@ -4,12 +4,14 @@ Run on 2026-12-24. [oncecall](https://github.com/JASHD12/oncecall) 0.1.1 (MIT, c
 checks whether a retried MCP tool call repeats its effect. It calls a write tool, treats the answer
 as lost, calls again, and compares the state before and after. Everything here is local and
 simulated: oncecall's practice payment, order and e-mail servers, no model, no real service.
-StateGuard is 0.2.1 (`main` at `fc4dca6`).
+StateGuard is 0.2.1 (`main` at `fc4dca6`), and for the `--held-as tool-error` rows the option as
+built later the same day, after this run showed the need for it.
 
 **Short version: with a declared `resend_key`, StateGuard repeated nothing on servers that honour
 the key, in 40 of 40 rounds, and the retry succeeded. Declared on a server that ignores the key, it
 protected nothing.** Without a key, `--hold-resends` alone stopped every repeat on all three kinds
-of server, but the client was left with an error, and one that oncecall's own check cannot get past.
+of server, but the client was left with an error, and by default one that oncecall's own check
+cannot get past. With `--held-as tool-error`, built because of this run, the unmodified check passes.
 Without the guard, StateGuard changed no verdict. oncecall's own proxy, set up for each server,
 also repeated nothing, and it did better than StateGuard on servers with a look-up and no key.
 
@@ -29,13 +31,14 @@ Rounds in which the effect happened twice:
 | no StateGuard | 20 of 40 | 40 of 40 | 40 of 40 |
 | StateGuard, `--retry auto` | 20 of 40 | 40 of 40 | 40 of 40 |
 | `--hold-resends 60` | 0 of 40 (1) | 0 of 40 (1) | 0 of 40 (1) |
+| `--hold-resends 60 --held-as tool-error` | **0 of 40** | **0 of 40** | **0 of 40** |
 | `--hold-resends 60`, `resend_key` | **0 of 40** | **40 of 40** (2) | **40 of 40** (2) |
 | oncecall's own proxy (3) | 0 of 40 | 0 of 40 | 0 of 40 |
 
-1. With one change to the check. StateGuard answers a held call with a JSON-RPC error. The Python
+1. With one change to the check. By default StateGuard answers a held call with a JSON-RPC error. The Python
    MCP client raises that as an exception, and oncecall's check stops there: unmodified, all 18
    `hold` runs ended "the run could not execute", with one effect made. `lenient_check.py` reads
-   that error as a tool error and changes nothing else.
+   that error as a tool error and changes nothing else. The row below it needs no such change.
 2. A wrong declaration, run on purpose: these servers accept the argument and ignore it. The relay
    sends the repeat on, trusting the server to deduplicate, and the server runs it again.
 3. Configured for each kind of server as its documentation says (`offers = "keys"`, `"read_back"`,
@@ -55,7 +58,7 @@ Payments made, and what the client ended with:
 | arm | `keys` | `lookup_only` | `no_keys` |
 |---|---|---|---|
 | no StateGuard, or `--retry auto` | 2, done | 2, done | 2, done |
-| `--hold-resends 60` | 1, gave up | 1, gave up | 1, gave up |
+| `--hold-resends 60`, either `--held-as` | 1, gave up | 1, gave up | 1, gave up |
 | `--hold-resends 60`, `resend_key` | **1, done** (2nd try) | **2, done** (2) | **2, done** (2) |
 | oncecall's own proxy (3) | 1, done (1st try) | 1, done (4) | 1, gave up |
 
@@ -78,10 +81,11 @@ arm. With no fault, every arm made one payment and the client was done at the fi
   not knowing. Its own position is that a look-up cannot prove that a call never ran; oncecall's
   proxy waits out a configured bound first, 10 s by default, and is right as long as nothing lands
   later than that. Here it landed after 3 s.
-- **A held call is a JSON-RPC error, and that has a cost.** It was chosen so that a client cannot
-  take it for a success. But the Python client raises it instead of returning a tool result, and
-  code that does not expect that stops. oncecall's proxy says the same thing in a tool error. This
-  is worth changing or making an option; nothing was changed for this run.
+- **A held call was only ever a JSON-RPC error, and that had a cost.** It was chosen so that a
+  client cannot take it for a success. But the Python client raises it instead of returning a tool
+  result, and code that does not expect that stops. `--held-as tool-error` now answers with a tool
+  error, as oncecall's proxy does. The default is unchanged. It changes the form only: the action
+  is still held, and the client still has to find out what the first call did.
 - **The relay leaves the keyed resend to the client.** After a lost answer it says "outcome
   unknown" even when it holds a key the operator says the provider honours, and the client's own
   retry then gets the result. oncecall's proxy sends the call again itself, so its client was done at
@@ -101,11 +105,12 @@ arm. With no fault, every arm made one payment and the client was done at the fi
 
 ## Files
 
-- `run.py`: part 1, 108 runs. `lenient_check.py`: note 1. `upstream_faults.py`, `retry_client.py`:
-  part 2, 225 trials with each client.
+- `run.py`: part 1, 126 runs. `lenient_check.py`: note 1. `upstream_faults.py`, `retry_client.py`:
+  part 2, 270 trials with each client.
 - `runs/check.jsonl`: one line per run with oncecall's JSON report, the effects per reference and
   the relay's held and keyed counts. `runs/upstream-faults.json` (hurried client) and
-  `runs/upstream-faults-patient.json`: one entry per trial with what each try saw. Local paths are replaced by `$WORK`.
+  `runs/upstream-faults-patient.json`: one entry per trial with what each try saw. Local paths are
+  replaced by `$WORK`.
 
 ## Reproduce
 

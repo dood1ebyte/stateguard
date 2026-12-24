@@ -74,6 +74,17 @@ def test_the_naive_client_writes_once_through_the_guard(rig: _Rig, tmp_path: Pat
     assert held["tool"] == "add_note" and held["earlier"] == "unknown"
 
 
+def test_held_as_tool_error_reaches_the_client_as_a_tool_error(rig: _Rig, tmp_path: Path) -> None:
+    rig.server()
+    rig.faults("lost_response")
+    rig.relay("--effects", _effects(tmp_path), "--hold-resends", "60", "--held-as", "tool-error")
+    held = _naive(rig.relay_url)[-1]
+    assert held.is_error is True  # a result, not an exception from the client
+    assert "did not execute" in held.content[0].text
+    assert held.meta["io.stateguard/executionState"] == "not_sent"
+    assert rig.notes() == ["a"] and rig.calls_reaching_server() == 1
+
+
 def test_a_different_write_and_a_write_after_the_window_go_through(
     rig: _Rig, tmp_path: Path
 ) -> None:

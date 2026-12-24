@@ -28,7 +28,15 @@ HERE = Path(__file__).resolve().parent
 ONCECALL = os.environ["ONCECALL"]
 STATEGUARD = os.environ["SG_STATEGUARD"]
 MODES = ("no_keys", "lookup_only", "keys")
-ARMS = ("direct", "relay", "hold", "hold-lenient", "keyed", "oncecall-proxy")
+ARMS = (
+    "direct",
+    "relay",
+    "hold",
+    "hold-lenient",
+    "hold-tool-error",
+    "keyed",
+    "oncecall-proxy",
+)
 TOOLS: dict[str, dict[str, tuple[str, dict[str, Any]]]] = {
     "payments": {
         "pay_invoice": ("invoice_id", {"amount_cents": 100, "currency": "EUR"}),
@@ -127,6 +135,8 @@ def cell(transport: str, service: str, mode: str, arm: str, out: Path) -> dict[s
     (work / "proxy.toml").write_text(proxy_config(service, mode, work))
     world = [ONCECALL, "world", "--service", service, "--mode", mode, "--truth", str(truth)]
     guard = [] if arm == "relay" else ["--hold-resends", "60"]
+    if arm == "hold-tool-error":
+        guard += ["--held-as", "tool-error"]
     relay = ["--retry", "auto", "--effects", str(work / "effects.json"), *guard,
              "--audit", str(audit)]  # fmt: skip
     check = [ONCECALL, "check"]

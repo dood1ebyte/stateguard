@@ -33,7 +33,7 @@ from run import (
 )
 
 PYTHON = str(Path(ONCECALL).with_name("python"))
-ARMS = ("direct", "relay", "hold", "keyed", "oncecall-proxy")
+ARMS = ("direct", "relay", "hold", "hold-tool-error", "keyed", "oncecall-proxy")
 #: fault -> (seconds the answer or the request is held, the client's timeout)
 FAULTS = {
     "none": (0.0, 5.0),
@@ -73,6 +73,8 @@ def trial(arm: str, mode: str, fault: str, number: int, out: Path, patient: bool
                                port, work / "proxy.log"))  # fmt: skip
         elif arm != "direct":
             guard = [] if arm == "relay" else ["--hold-resends", "60"]
+            if arm == "hold-tool-error":
+                guard += ["--held-as", "tool-error"]
             procs.append(serve([STATEGUARD, "relay", "http", "--listen", f"127.0.0.1:{port}",
                                 "--retry", "auto", "--effects", str(work / "effects.json"), *guard,
                                 "--audit", str(audit), "--", url],

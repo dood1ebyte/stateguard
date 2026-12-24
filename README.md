@@ -91,7 +91,9 @@ command>` checks your machine and one server before you start.
   do when retries are switched on), each retry reaches StateGuard as a new request, and it
   is forwarded. `--hold-resends SECONDS` (0.2.1 and later) holds an identical
   re-send of a tool you declared `non_idempotent` while the first call is running or ended
-  less than SECONDS ago; the client is told it was not sent. Its cost is real: a relay cannot
+  less than SECONDS ago; the client is told it was not sent, by default as a JSON-RPC error. If your client raises
+  that as an exception and stops, add `--held-as tool-error` (on `main`, not yet released):
+  the same answer comes as a tool error the model can read. The guard's cost is real: a relay cannot
   tell a call that ran and lost its answer from one that never arrived, and the guard holds
   both. In [agent-crashtest](benchmarks/agent-crashtest/README.md) it stopped the duplicate
   refund, and in the two scenarios where the first call never ran, it held the retry: no

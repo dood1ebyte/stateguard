@@ -186,7 +186,11 @@ def test_two_identical_calls_at_once_run_once(tmp_path: Path) -> None:
         (event,) = relay.events("resend_held")
         assert event["id"] == 2 and event["earlier_id"] == 1 and event["earlier"] == "running"
         (started,) = relay.events("relay_started")
-        assert started["hold_resends"] == {"tools": ["charge", "refund", "stuck"], "window_s": 60.0}
+        assert started["hold_resends"] == {
+            "tools": ["charge", "refund", "stuck"],
+            "window_s": 60.0,
+            "held_as": "protocol-error",
+        }
     finally:
         relay.close()
 
@@ -208,6 +212,45 @@ def test_a_resend_after_the_answer_and_one_with_a_new_key_are_held(tmp_path: Pat
         assert len(relay.refunds()) == 2
     finally:
         relay.close()
+
+
+def test_held_as_tool_error_answers_with_a_tool_result(tmp_path: Path) -> None:
+    relay = Relay(tmp_path, "--hold-resends", "60", "--held-as", "tool-error")
+    try:
+        relay.call(1, "refund", REFUND)
+        relay.call(2, "refund", REFUND)
+        held = relay.wait(2)
+        assert held is not None and "error" not in held
+        result = held["result"]
+        assert result["isError"] is True and "did not execute" in result["content"][0]["text"]
+        assert result["_meta"] == {
+            "io.stateguard/executionState": "not_sent",
+            "io.stateguard/heldFor": 1,
+        }
+        assert _ok(relay.wait(1))
+        relay.call(3, "refund", REFUND)  # the held call itself holds nothing: still request 1
+        third = relay.wait(3)
+        assert third is not None and third["result"]["_meta"]["io.stateguard/heldFor"] == 1
+        assert len(relay.refunds()) == 1
+        assert [e["id"] for e in relay.events("resend_held")] == [2, 3]
+    finally:
+        relay.close()
+
+
+@pytest.mark.parametrize("transport", ["stdio", "http"])
+def test_held_as_needs_hold_resends(transport: str) -> None:
+    target = (
+        ["--", sys.executable, "-c", "pass"]
+        if transport == "stdio"
+        else ["--upstream", "http://127.0.0.1:9/mcp"]
+    )
+    out = subprocess.run(
+        [sys.executable, "-m", "stateguard", "relay", transport, "--held-as", "tool-error",
+         *target],
+        capture_output=True, text=True, timeout=60,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+    )  # fmt: skip
+    assert out.returncode != 0 and "--held-as needs --hold-resends" in out.stderr
 
 
 def test_after_the_window_the_same_call_is_sent(tmp_path: Path) -> None:
