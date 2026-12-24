@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- **Agent restart with a relay that outlives the agent, measured** (`benchmarks/agent-crashtest`):
+  with `relay http` running on its own, `--hold-resends 60` and a `resend_key`, an agent killed
+  after its refund committed and started again made one refund in 5 of 5 trials, with no key of its
+  own. The same relay without the guard: two refunds in 5 of 5. The record is in the relay's
+  memory, so a restart of the relay loses it. No code change.
+
 ### Fixed
 - **The 0.2.1 notes overstated the agent-crashtest rerun.** The 30 of 30 keyed trials were 15
   for the naive agent and 15 for the safe one (`stable_key`), not 30 for the naive agent; the

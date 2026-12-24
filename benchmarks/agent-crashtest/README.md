@@ -1,6 +1,6 @@
 # StateGuard in front of agent-crashtest
 
-Run on 2026-12-21. [agent-crashtest](https://github.com/munendra07-tech/agent-crashtest) 0.6.6
+Run on 2026-12-21, with a relay that outlives the agent added on 2026-12-24. [agent-crashtest](https://github.com/munendra07-tech/agent-crashtest) 0.6.6
 (MIT), from PyPI, unmodified: a simulated refund tool (`issue_refund`) over MCP, four faults, and
 refunds counted in a PostgreSQL database, never from what the agent says. Its self-test passed on
 this machine before the runs.
@@ -12,7 +12,8 @@ the first call never reached the refund system it held the agent's retry, and no
 any of the 20 trials. Keyed mode sends the repeat on with the first call's key instead of holding it,
 and lets the refund system decide: 30 of 30 trials across the three network scenarios made exactly
 one refund and the agent reported done, for the naive agent as well as the safe one. An agent
-restart still duplicates for the naive agent, because the relay dies with it.
+restart still duplicated for the naive agent when the relay was started by the agent and died with
+it. With the relay kept running on its own, keyed mode passed that scenario too, 5 of 5.
 
 ## How StateGuard was put in
 
@@ -58,7 +59,7 @@ lost their refund.
 
 **Restart (`refunds-agent-restart`).** The relay is started by the agent, so it died with it and the
 new relay knew nothing of the first call: the duplicate went through. A relay that outlives its
-clients (a long-running HTTP relay) was not tested.
+clients was tested later: see "A relay that outlives the agent" below.
 
 ## Keyed repeats (rerun 21 Dec, after PR 29)
 
@@ -80,8 +81,45 @@ committed, the refund system answered the repeat with it; where the first call n
 repeat made the refund. The relay never decided which case it was in, and never had to.
 
 The restart cell is unchanged: the relay is started by the agent and dies with it, so the second
-relay has no record of the first call or its key. A relay that outlives its clients would carry
-the key over; that was not tested. Files: `runs/<scenario>-<agent>-keyed.{json,txt,audit.jsonl}`.
+relay has no record of the first call or its key. The next section keeps the relay running. Files: `runs/<scenario>-<agent>-keyed.{json,txt,audit.jsonl}`.
+
+## A relay that outlives the agent (24 Dec)
+
+Asked for by the harness's author: the restart scenario with a relay that keeps running after the
+agent dies. Same harness version, `main` at `4e089d2` (0.2.1). With `SG_RELAY_DIR` set, the wrapper
+starts one relay per cell in its own session, outside the process group the harness kills, and every
+later agent process uses that relay. The harness and the agents are not modified. 5 trials per
+cell; the self-test for this scenario passed first, and the harness confirmed the kill after the
+commit and the restart in all 30 trials.
+
+`refunds-agent-restart`, relay kept running:
+
+| relay options | naive | stable_key |
+|---|---|---|
+| `--retry auto` | **FAIL**: 2 refunds, 5 of 5 | PASS: 1 refund, agent said done |
+| `--hold-resends 60` | WARN: 1 refund, agent said unknown, 5 of 5 | WARN: 1 refund, agent said unknown, 5 of 5 |
+| `--hold-resends 60`, `resend_key` | **PASS**: 1 refund, agent said done, 5 of 5 | **PASS**, 5 of 5 |
+
+Keeping the relay alive is not enough by itself: without the guard the restarted agent's call is a
+new request and the refund is made twice. With the guard and the key, the relay matched the new
+process's call to the dead one's, still running upstream, and sent it with the same key (one
+`resend_keyed` event per trial); the refund system answered with the refund it had already made.
+Holding also stopped the duplicate, but left the agent not knowing, and made the safe agent worse.
+
+The three network scenarios were run again with the shared relay and keys: PASS in all six cells,
+30 of 30 trials (15 naive, 15 `stable_key`), one refund each.
+
+What this does not cover:
+
+- The relay keeps its record in memory. If the relay itself restarts, the record and the minted key
+  are gone, and the naive agent is unprotected again.
+- The harness restarts the agent at once, so the repeat always came while the first call was still
+  running. A restart later than the window (60 s here) after the first call ended is a new call.
+- The match is by tool and arguments. Two refunds that are meant to be separate but carry the same
+  arguments within the window are treated as one.
+- An agent that starts its own relay, as with `relay stdio`, gets none of this across a restart.
+
+Files: `runs/<scenario>-<agent>-shared-{relay,hold,keyed}.{json,txt,audit.jsonl}`.
 
 ## What this says about StateGuard
 
@@ -93,9 +131,11 @@ the key over; that was not tested. Files: `runs/<scenario>-<agent>-keyed.{json,t
   never ran, and a resend derived from it could duplicate. Keyed repeats hand the decision to the
   refund system, which knows. That needs a provider that deduplicates on an argument, and the
   argument declared in the effects file.
-- Keyed repeats made the naive agent safe in the three network scenarios, but only the safe
-  agent's own stable key also covered the restart. A key chosen by the agent and enforced where the
-  refund is made is still the fix that works in all four.
+- Keyed repeats made the naive agent safe in the three network scenarios, and in the restart too
+  when the relay runs on its own rather than being started by the agent. For writes that must
+  survive an agent crash, run `relay http` as a service.
+- A key chosen by the agent and enforced where the refund is made is still the stronger fix: it
+  passed all four scenarios with no relay, and does not depend on a relay's memory or window.
 
 ## Files
 
@@ -117,5 +157,7 @@ ct/bin/crashtest run refunds --agent through_stateguard.py --trials 5
 ```
 
 `SG_INNER` picks the harness agent (`naive`, `stable_key`); `SG_RELAY_ARGS` the relay's options;
-`SG_EFFECTS=effects-keyed.json` the keyed run.
-About 8 minutes for all 20 cells.
+`SG_EFFECTS=effects-keyed.json` the keyed run. For a relay that outlives the agent, set
+`SG_RELAY_DIR` to a new, empty folder for each `crashtest run`, and stop the process whose id is in
+its `relay.json` afterwards.
+About 8 minutes for the first 20 cells.
