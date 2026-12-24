@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sguard"
-version = "0.2.2"
+version = "0.3.0"
 description = "Safe retries for MCP tool calls: a relay that never re-sends an uncertain write. Also repairs AI tool outputs against their contracts."
 readme = "README.md"
 requires-python = ">=3.11"

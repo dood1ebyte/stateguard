@@ -32,7 +32,7 @@ ground truth. Labels: VERIFIED / INFERRED / UNVERIFIED.
   1. ~~a client-retry guard~~: built 18 Dec as `--hold-resends` (stdio relay); in the
      double-take rerun it took duplicates from 6 to 0 of 22 cells. In the HTTP relay too
      (across sessions) since 18 Dec;
-  2. ~~keys for Node servers on the TypeScript SDK v2~~: built 24 Dec (unreleased);
+  2. ~~keys for Node servers on the TypeScript SDK v2~~: built 24 Dec, in 0.3.0;
   3. a per-tool "safe to re-issue" check in `stateguard doctor`;
   4. toolkits that report their own timeout as "failed" (Adyen's "Failed to refund payment"):
      at most an operator rule reading that answer as "unknown".

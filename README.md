@@ -27,8 +27,8 @@ front of its URL over Streamable HTTP. Neither side changes.
   deduplicates by idempotency key. Any other write whose response is lost is never resent.
   The client gets an explicit "outcome unknown" error instead of a false success or failure.
 - **Keyed servers** return the original result for a re-issued call instead of running it
-  again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x with no
-  code change; on `main`, not yet released, those on the SDK 2.x too.
+  again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x and
+  2.x (2.x since 0.3.0) with no code change.
 - **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, 0.2.1 and later): a call
   identical to a declared write that may already have run is answered "not sent" instead of
   running again, or, where the provider deduplicates on a key you declare, sent on with the
@@ -101,11 +101,11 @@ command>` checks your machine and one server before you start.
   Where the provider deduplicates on an argument, declare it (`"resend_key":
   "idempotency_key"`): the repeat is then sent with the first call's key instead of held, and
   the provider runs it once, whether or not the first call ran. In the same harness that made
-  exactly one refund in 30 of 30 network-fault trials. The relay remembers calls in memory, so
-  to cover an agent that crashes and restarts, run `relay http` as its own service rather than
-  letting the agent start the relay. On `main`, not yet released, `--hold-record FILE` keeps those
-  calls in a file, so they count after the relay itself restarts: with the relay
-  [killed at 200 random moments](benchmarks/relay-restart/README.md) around a refund and a
+  exactly one refund in 30 of 30 network-fault trials. By default the relay remembers calls
+  in memory only. To cover an agent that crashes and restarts, give the relay a file with
+  `--hold-record FILE` (0.3.0 and later), or run `relay http` as its own service rather than
+  letting the agent start the relay. The file also covers a restart of the relay itself: with the
+  relay [killed at 200 random moments](benchmarks/relay-restart/README.md) around a refund and a
   declared `resend_key`, there was one refund in 200 of 200 trials. Without the key none ran
   twice, but 38 never ran. Without a `resend_key`, turn
   those retries off for write tools, and set StateGuard's `--answer-timeout` below your
@@ -114,9 +114,6 @@ command>` checks your machine and one server before you start.
 - **It cannot close every crash window.** On a server that keeps no idempotency keys, a
   write interrupted mid-call stays "outcome unknown". Replaying the original result needs a
   keyed server.
-- **Node servers on the TypeScript SDK 2.x run unkeyed in 0.2.2 and earlier.** StateGuard does
-  not re-send their writes and reports "outcome unknown", but it cannot replay the result. On
-  `main`, not yet released, `--keys auto` keys them.
 - **`--keys auto` needs a plain `python ...` or `node <entry.js>` command.** A server launched
   through `npx` or `uvx` runs unkeyed, and the relay says why.
 - **No production reliability figure exists yet.** Every result below comes from controlled
