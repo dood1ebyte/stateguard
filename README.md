@@ -99,7 +99,9 @@ command>` checks your machine and one server before you start.
   Where the provider deduplicates on an argument, declare it (`"resend_key":
   "idempotency_key"`): the repeat is then sent with the first call's key instead of held, and
   the provider runs it once, whether or not the first call ran. In the same harness that made
-  exactly one refund in 30 of 30 network-fault trials. Without it, turn
+  exactly one refund in 30 of 30 network-fault trials. The relay remembers calls in memory, so
+  to cover an agent that crashes and restarts, run `relay http` as its own service rather than
+  letting the agent start the relay. Without a `resend_key`, turn
   those retries off for write tools, and set StateGuard's `--answer-timeout` below your
   client's own timeout. A client that sends its own idempotency key, reused on every retry,
   is deduplicated by a keyed server.
@@ -127,8 +129,9 @@ command>` checks your machine and one server before you start.
   where the first call never reached the refund system it held the retry, and no refund was
   made in 20 of 20 trials. With the refund's key declared (`resend_key`), exactly one refund was
   made in 30 of 30 trials across the three network faults: 15 of 15 for a naive agent that sends
-  no key, 15 of 15 for the harness's safe agent. An agent restart still duplicated for the naive
-  agent, since the relay dies with the agent.
+  no key, 15 of 15 for the harness's safe agent. When the naive agent was killed after the refund
+  and started again, it still refunded twice if the relay had died with it; with the relay
+  running on its own (`relay http`), it made one refund in 5 of 5 trials.
   [benchmarks/agent-crashtest](benchmarks/agent-crashtest/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
   ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).

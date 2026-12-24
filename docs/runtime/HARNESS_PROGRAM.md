@@ -26,7 +26,7 @@ here.
 | Candidate | Status |
 |---|---|
 | double-take (terminalstate), layer 1 | Run 17 Dec; guard rerun 18 Dec: 0 of 22 duplicates (was 6) |
-| agent-crashtest (munendra07-tech, MIT) | Run 21 Dec after the founder allowed PostgreSQL (`benchmarks/agent-crashtest/`): `--hold-resends` stopped the duplicate after a lost response, but held the retry where the first call never ran: 0 refunds in 20 of 20 such trials; the safe agent went from done to unknown in 3 of 4 scenarios. Rerun with keyed repeats (PR 29, `resend_key`): PASS in all three network scenarios for both agents (30 of 30 trials, one refund each); agent restart still FAIL for the naive agent |
+| agent-crashtest (munendra07-tech, MIT) | Run 21 Dec after the founder allowed PostgreSQL (`benchmarks/agent-crashtest/`): `--hold-resends` stopped the duplicate after a lost response, but held the retry where the first call never ran: 0 refunds in 20 of 20 such trials; the safe agent went from done to unknown in 3 of 4 scenarios. Rerun with keyed repeats (PR 29, `resend_key`): PASS in all three network scenarios for both agents (30 of 30 trials, one refund each); agent restart still FAIL for the naive agent. 24 Dec, with a relay that outlives the agent: restart PASS for both agents with keyed repeats (5 of 5 each); FAIL for the naive agent without the guard |
 | retryproof (krrishkumar125, MIT) | Skipped: an in-process scorecard (simulated clock), no MCP process boundary for a relay. A competing gateway; its scenario 10 (intentional repeat) is the guard's known cost |
 | AgentCheck (aritra741) | Skipped: every run needs paid model API keys |
 | oncecall (JASHD12, MIT) | Best next run: `oncecall check --stdio "<server command>"` takes any stdio server, so `stateguard relay stdio ... -- oncecall world --service payments` slots in; offline practice payments server, no model, no database. Installing and running it unattended was refused by this session's permission check on 18 Dec; waiting on the founder |
@@ -79,3 +79,9 @@ here.
   `main` (8 cells, 40 trials): PASS for both agents in all three network scenarios, one refund in
   each of 30 trials; agent restart unchanged (naive FAIL, safe PASS). Next: tell the
   agent-crashtest maintainer, now that the fix is measured.
+- **23 Dec.** The agent-crashtest maintainer replied on GitHub: the counts match the published
+  reports, one figure was overstated (corrected in PR 32), and the result they most wanted was agent
+  restart with a relay that keeps running after the agent dies.
+- **24 Dec.** That run (12 cells, 60 trials, 0.2.1): with keyed repeats the naive agent passes the
+  restart, one refund in 5 of 5; a relay kept running without the guard still duplicates, 5 of 5.
+  Limits: the record is in the relay's memory, and the harness restarts the agent at once.
