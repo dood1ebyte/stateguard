@@ -22,9 +22,12 @@ outcome unknown: the client has given up on it, so the window starts then. Witho
 whose answer never arrives would hold identical calls for as long as the relay runs
 (benchmarks/lost-response).
 
-The held call is answered at once with a JSON-RPC error whose ``data`` says ``not_sent``: it
-certainly did not execute, and the message names the earlier request. What the client does next is
-its own decision, made knowing that the first one may have run.
+The held call is answered at once, marked ``not_sent``: it certainly did not execute, and the
+message names the earlier request. What the client does next is its own decision, made knowing that
+the first one may have run. By default the answer is a JSON-RPC error, which no client can take for
+a success. Some clients raise that as an exception and stop (oncecall's check does,
+benchmarks/oncecall); with ``--held-as tool-error`` it is a tool result with ``isError: true``
+instead, which the model reads like any other tool error. Its ``_meta`` carries the same fields.
 
 Identical means the same tool and the same arguments, compared as canonical JSON. An entry in the
 effects file may list argument paths to leave out of the comparison, for a field that a client
@@ -64,9 +67,25 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from stateguard.adapters.mcp.jsonrpc import (
+    JSONRPC_VERSION,
+    PROTOCOL_VERSION_META_KEY,
+    RESULT_TYPE_SINCE,
+)
 from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
 
-__all__ = ["Held", "Keyed", "ResendGuard", "resend_ignore_paths", "resend_keys"]
+__all__ = [
+    "HELD_AS",
+    "Held",
+    "Keyed",
+    "ResendGuard",
+    "held_response",
+    "resend_ignore_paths",
+    "resend_keys",
+]
+
+#: How a held call is answered (``--held-as``); the first is the default.
+HELD_AS = ("protocol-error", "tool-error")
 
 _RUNNING = (ExecutionState.PENDING, ExecutionState.SENT)
 _ENDED = (ExecutionState.COMPLETED, ExecutionState.UNKNOWN)
@@ -123,6 +142,34 @@ class Keyed:
     def to_dict(self) -> dict[str, Any]:
         return {"tool": self.tool, "earlier_id": self.earlier_id, "earlier": self.earlier,
                 "window_s": self.window}  # fmt: skip
+
+
+def held_response(
+    message: Mapping[str, Any], held: Held, *, code: int, state_key: str, held_as: str = HELD_AS[0]
+) -> dict[str, Any]:
+    """
+    The "not sent" answer to the held call *message*: a JSON-RPC error with *code*, or, for
+    ``tool-error``, a tool result with ``isError: true``. Both carry *state_key* ``not_sent``
+    and the earlier request's id, in ``error.data`` or in the result's ``_meta``.
+    """
+    facts = {state_key: "not_sent", "io.stateguard/heldFor": held.earlier_id}
+    answer: dict[str, Any] = {"jsonrpc": JSONRPC_VERSION, "id": message.get("id")}
+    if held_as != "tool-error":
+        answer["error"] = {"code": code, "message": held.message(), "data": facts}
+        return answer
+    result: dict[str, Any] = {
+        "content": [{"type": "text", "text": held.message()}],
+        "isError": True,
+        "_meta": facts,
+    }
+    # As ``tool_error_response``: a revision that has resultType rejects a result without it.
+    params = message.get("params")
+    meta = params.get("_meta") if isinstance(params, Mapping) else None
+    version = meta.get(PROTOCOL_VERSION_META_KEY) if isinstance(meta, Mapping) else None
+    if isinstance(version, str) and version >= RESULT_TYPE_SINCE:
+        result["resultType"] = "complete"
+    answer["result"] = result
+    return answer
 
 
 def resend_keys(path: str | Path) -> dict[str, str]:

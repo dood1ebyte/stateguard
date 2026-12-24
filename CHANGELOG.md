@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`--held-as tool-error`** (`relay stdio` and `relay http`, with `--hold-resends`): a held call
+  is answered with a tool result, `isError: true`, instead of a JSON-RPC error, which the Python
+  MCP client raises as an exception. The text is the same, and the result's `_meta` carries what
+  the error's `data` does. Default: `protocol-error`, as before. With it, oncecall's unmodified
+  check runs to the end (`benchmarks/oncecall`). The audit log's `relay_started` line now records
+  the choice (`hold_resends.held_as`).
+
 ### Documentation
 - **Agent restart with a relay that outlives the agent, measured** (`benchmarks/agent-crashtest`):
   with `relay http` running on its own, `--hold-resends 60` and a `resend_key`, an agent killed

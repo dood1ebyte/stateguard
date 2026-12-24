@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from stateguard.adapters.mcp.ledger import InvocationLedger
-from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths, resend_keys
+from stateguard.adapters.mcp.resend_guard import (
+    Held,
+    ResendGuard,
+    held_response,
+    resend_ignore_paths,
+    resend_keys,
+)
 
 
 class Clock:
@@ -228,3 +235,43 @@ def test_resend_keys_are_read_from_the_effects_file(tmp_path: Path) -> None:
     path.write_text(json.dumps({"tools": [{"name": "x", "resend_key": ""}]}))
     with pytest.raises(ValueError, match="resend_key"):
         resend_keys(path)
+
+
+HELD = Held("refund", 7, "unknown", 2.0, 60.0)
+META_VERSION = "io.modelcontextprotocol/protocolVersion"
+
+
+def _answer(params: Any, held_as: str = "tool-error") -> dict[str, Any]:
+    message = {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": params}
+    return held_response(message, HELD, code=-32000, state_key="state", held_as=held_as)
+
+
+def test_a_held_call_is_a_protocol_error_by_default() -> None:
+    message = {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "refund"}}
+    assert held_response(message, HELD, code=-32000, state_key="state") == {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "error": {
+            "code": -32000,
+            "message": HELD.message(),
+            "data": {"state": "not_sent", "io.stateguard/heldFor": 7},
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    ("version", "result_type"),
+    [(None, None), ("2025-11-25", None), ("2026-07-28", "complete"), (3, None)],
+)
+def test_a_held_tool_error_fits_the_revision_the_call_declares(
+    version: Any, result_type: str | None
+) -> None:
+    result = _answer({"name": "refund", "_meta": {META_VERSION: version}})["result"]
+    assert result["isError"] is True and result["content"][0]["text"] == HELD.message()
+    assert result["_meta"] == {"state": "not_sent", "io.stateguard/heldFor": 7}
+    assert result.get("resultType") == result_type
+
+
+@pytest.mark.parametrize("params", [None, [], {"name": "refund", "_meta": "x"}])
+def test_a_held_tool_error_survives_odd_params(params: Any) -> None:
+    assert _answer(params)["result"]["isError"] is True

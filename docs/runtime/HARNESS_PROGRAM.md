@@ -29,7 +29,7 @@ here.
 | agent-crashtest (munendra07-tech, MIT) | Run 21 Dec after the founder allowed PostgreSQL (`benchmarks/agent-crashtest/`): `--hold-resends` stopped the duplicate after a lost response, but held the retry where the first call never ran: 0 refunds in 20 of 20 such trials; the safe agent went from done to unknown in 3 of 4 scenarios. Rerun with keyed repeats (PR 29, `resend_key`): PASS in all three network scenarios for both agents (30 of 30 trials, one refund each); agent restart still FAIL for the naive agent. 24 Dec, with a relay that outlives the agent: restart PASS for both agents with keyed repeats (5 of 5 each); FAIL for the naive agent without the guard |
 | retryproof (krrishkumar125, MIT) | Skipped: an in-process scorecard (simulated clock), no MCP process boundary for a relay. A competing gateway; its scenario 10 (intentional repeat) is the guard's known cost |
 | AgentCheck (aritra741) | Skipped: every run needs paid model API keys |
-| oncecall (JASHD12, MIT) | Run 24 Dec with the founder's go-ahead (`benchmarks/oncecall/`): 108 check runs and 450 fault trials. Keyed: 0 of 40 rounds repeat on a server that honours the key, 80 of 80 on servers that ignore it. Hold without a key: no repeats, but its JSON-RPC error stops oncecall's check. oncecall's own proxy: no repeats, and it completes the call on a server with a look-up and no key, where StateGuard can only hold it |
+| oncecall (JASHD12, MIT) | Run 24 Dec with the founder's go-ahead (`benchmarks/oncecall/`): 126 check runs and 540 fault trials. Keyed: 0 of 40 rounds repeat on a server that honours the key, 80 of 80 on servers that ignore it. Hold without a key: no repeats, but its JSON-RPC error stops oncecall's check; with `--held-as tool-error` (built after it) the unmodified check passes, 0 of 120 rounds repeat. oncecall's own proxy: no repeats, and it completes the call on a server with a look-up and no key, where StateGuard can only hold it |
 | mcp-retry-lab (mekala27-45, Apache-2.0) | Candidate: a booking tool over MCP stdio, the first reply withheld, rows counted in SQLite; offline, no keys. Its client is built in, so a relay needs a small adapter |
 | seams-lab (Koobi33, MIT) | Candidate: fault scenarios (cancellation, dropped transport, hung tools, restarts) against MCP clients and gateways; 31 upstream reports. Worth a look for gateway runs |
 | mcp-once (AmirK-S) | Linked from MCP issue #3394: C# SDK, two server instances, Postgres, kill -9. Needs Postgres and .NET: not now |
@@ -89,3 +89,5 @@ here.
   held call as a tool error, at least as an option; the relay resending a keyed call itself after a
   lost answer; reading back where a provider has a look-up and no key. None built yet. Author not
   contacted yet.
+- **24 Dec, evening.** The first of the three built (founder's go-ahead): `--held-as tool-error`,
+  both relays, default unchanged. oncecall's unmodified check passes with it. Unreleased.

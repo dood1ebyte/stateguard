@@ -393,7 +393,13 @@ from stateguard.adapters.mcp.reconcile import (
 )
 from stateguard.adapters.mcp.recording import Direction, Provenance, Recorder, RedactionPolicy
 from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
-from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths, resend_keys
+from stateguard.adapters.mcp.resend_guard import (
+    HELD_AS,
+    ResendGuard,
+    held_response,
+    resend_ignore_paths,
+    resend_keys,
+)
 from stateguard.core.models.config import GuardConfig, RepairMode
 from stateguard.relay import keys as relay_keys
 
@@ -489,11 +495,13 @@ class StdioRelay:
         serialize_tools: tuple[str, ...] = (),
         serialize_wait: float = 30.0,
         resend_guard: ResendGuard | None = None,
+        held_as: str = HELD_AS[0],
     ) -> None:
         self.registry = ToolRegistry(guard)
         # --hold-resends: a client's identical re-send of a declared non_idempotent call that
         # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         self._resend_guard = resend_guard
+        self._held_as = held_as  # --held-as: the form of that answer
         # --serialize-tools (Phase 2 S4.3): calls to these tools share one lane and go to the
         # server one at a time. The next waits until the server has answered every request
         # the previous one put on the wire, or the relay has reaped that server process, and
@@ -1042,18 +1050,13 @@ class StdioRelay:
         self._log("resend_held", category="D", id=identifier, **held.to_dict())
         self.ledger.answered_locally(identifier)
         self._forget(identifier)
-        response = {
-            "jsonrpc": "2.0",
-            "id": identifier,
-            "error": {
-                "code": UNKNOWN_OUTCOME_CODE,
-                "message": held.message(),
-                "data": {
-                    UNKNOWN_OUTCOME_KEY: "not_sent",
-                    "io.stateguard/heldFor": held.earlier_id,
-                },
-            },
-        }
+        response = held_response(
+            message,
+            held,
+            code=UNKNOWN_OUTCOME_CODE,
+            state_key=UNKNOWN_OUTCOME_KEY,
+            held_as=self._held_as,
+        )
         with contextlib.suppress(OSError, ValueError):
             self._send_json(self._client_out, self._to_client, response)
         self._record_invocation(identifier, None, kind="refused")
@@ -3576,6 +3579,14 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "paths left out of the comparison. Default: off.",
     )
     parser.add_argument(
+        "--held-as",
+        choices=HELD_AS,
+        default=HELD_AS[0],
+        help="With --hold-resends: how a held call is answered. protocol-error (default): a "
+        "JSON-RPC error, which some clients raise as an exception. tool-error: a tool result "
+        "with isError true, which the model reads like any other tool error.",
+    )
+    parser.add_argument(
         "--restart",
         type=int,
         default=0,
@@ -3858,6 +3869,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         )
     serialize_tools = tuple(t.strip() for t in args.serialize_tools.split(",") if t.strip())
     resend_guard = None
+    if args.hold_resends is None and args.held_as != HELD_AS[0]:
+        parser.error("--held-as needs --hold-resends")
     if args.hold_resends is not None:
         guarded = effects.tools_declared(Effect.NON_IDEMPOTENT) if effects is not None else []
         if args.hold_resends <= 0:
@@ -3898,6 +3911,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         serialize_tools=serialize_tools,
         serialize_wait=args.serialize_wait,
         resend_guard=resend_guard,
+        held_as=args.held_as,
     )
     scope_info = (
         {
@@ -3915,7 +3929,13 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         mode="passthrough" if args.passthrough else mode.value,
         **({"serialize_tools": list(serialize_tools)} if serialize_tools else {}),
         **(
-            {"hold_resends": {"tools": resend_guard.tools, "window_s": resend_guard.window}}
+            {
+                "hold_resends": {
+                    "tools": resend_guard.tools,
+                    "window_s": resend_guard.window,
+                    "held_as": args.held_as,
+                }
+            }
             if resend_guard is not None
             else {}
         ),

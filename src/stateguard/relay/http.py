@@ -178,7 +178,13 @@ from stateguard.adapters.mcp.jsonrpc import (
 from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
 from stateguard.adapters.mcp.recording import Direction, Provenance, Recorder, RedactionPolicy
 from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
-from stateguard.adapters.mcp.resend_guard import ResendGuard, resend_ignore_paths, resend_keys
+from stateguard.adapters.mcp.resend_guard import (
+    HELD_AS,
+    ResendGuard,
+    held_response,
+    resend_ignore_paths,
+    resend_keys,
+)
 from stateguard.core.models.config import GuardConfig, RepairMode
 
 SESSION_HEADER = "mcp-session-id"
@@ -366,6 +372,7 @@ class Relay:
         #: may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         #: Across sessions: a retry on a new session is held like one on the same session.
         self.resend_guard: ResendGuard | None = None
+        self.held_as: str = getattr(args, "held_as", HELD_AS[0])  # --held-as: its form
         #: (the client's session or None, a request's id) -> the guard's record of that call,
         #: while it runs: where the client's notifications/cancelled finds it.
         self._guarded: dict[tuple[str | None, str], Invocation] = {}
@@ -982,15 +989,13 @@ class Relay:
                      **held.to_dict())  # fmt: skip
             return None
         self.log("resend_held", category="D", id=client_id, session=session_id, **held.to_dict())
-        answer = {
-            "jsonrpc": "2.0",
-            "id": client_id,
-            "error": {
-                "code": UNKNOWN_OUTCOME_CODE,
-                "message": held.message(),
-                "data": {UNKNOWN_OUTCOME_KEY: "not_sent", "io.stateguard/heldFor": held.earlier_id},
-            },
-        }
+        answer = held_response(
+            message,
+            held,
+            code=UNKNOWN_OUTCOME_CODE,
+            state_key=UNKNOWN_OUTCOME_KEY,
+            held_as=self.held_as,
+        )
         return self._json_answer("tools/call", answer, session)
 
     async def relay_request(
@@ -1944,6 +1949,13 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
         "non_idempotent in --effects while the earlier call is running or ended less than "
         "SECONDS ago (any session): it is answered 'not sent'. Default: off.",
     )
+    parser.add_argument(
+        "--held-as",
+        choices=HELD_AS,
+        default=HELD_AS[0],
+        help="as the stdio relay: how a held call is answered, a JSON-RPC error (default) or a "
+        "tool result with isError true",
+    )
     parser.add_argument("--trust-read-only-hints", action="store_true")
     parser.add_argument(
         "--connect-retry",
@@ -2028,6 +2040,8 @@ def parse_args(
     args.upstream = option if option is not None else positional
     if args.upstream is None:
         parser.error("give the MCP server's endpoint: --upstream URL")
+    if args.hold_resends is None and args.held_as != HELD_AS[0]:
+        parser.error("--held-as needs --hold-resends")
     if args.hold_resends is not None:
         if args.hold_resends <= 0:
             parser.error("--hold-resends needs a positive number of seconds")
