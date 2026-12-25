@@ -29,6 +29,9 @@ the retry is the client's own new request, which the relay forwards (it never re
 write itself, but it does not stop the client doing it). With `--hold-resends`, the retry is
 answered at once and never reaches the server.
 
+Run again on 2026-12-25 with `sguard` 0.3.0 from PyPI and `mcp` 2.4.1, 20 runs per arm in four parallel
+batches of five: the same counts in every arm (`results-0.3.0.jsonl`).
+
 ## What this does not show
 
 - **The issue's own setup.** Separate processes over stdio instead of memory streams, a newer SDK,
@@ -51,11 +54,12 @@ answered at once and never reaches the server.
 - `drop_first_answer.py`: a stdio shim that drops the server's answer to the first `tools/call`.
 - `run.py`: the client and the three arms. `effects.json`: `create_charge` declared
   `non_idempotent`.
-- `results.jsonl`: one line per run: arm, effects, what each attempt returned.
+- `results.jsonl`, `results-0.3.0.jsonl`: one line per run: arm, effects, what each attempt returned.
 
 ```bash
-pip install "sguard[mcp]"          # --hold-resends needs main for now: pip install -e <checkout>
+pip install "sguard[mcp]"          # 0.2.1 or later for --hold-resends
 python run.py --runs 20 --stateguard "$(command -v stateguard)"
 ```
 
-About 4 minutes for the three arms.
+About 4 minutes for the three arms; `--runs 5` takes about one. `--out FILE` keeps the published
+`results.jsonl` as it is.

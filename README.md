@@ -87,8 +87,9 @@ command>` checks your machine and one server before you start.
 ## What it does not do
 
 - **By default it does not stop your client from re-sending.** If your framework retries
-  tool calls on its own (CrewAI does by default; the Vercel AI SDK and the OpenAI Agents SDK
-  do when retries are switched on), each retry reaches StateGuard as a new request, and it
+  tool calls on its own (CrewAI does by default; the OpenAI Agents SDK does when retries are
+  switched on; the Vercel AI SDK did too, and since `@ai-sdk/mcp` 2.0.120 re-sends only tools
+  marked read-only or idempotent), each retry reaches StateGuard as a new request, and it
   is forwarded. `--hold-resends SECONDS` (0.2.1 and later) holds an identical
   re-send of a tool you declared `non_idempotent` while the first call is running or ended
   less than SECONDS ago; the client is told it was not sent, by default as a JSON-RPC error. If your client raises
