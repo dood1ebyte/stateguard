@@ -1,5 +1,8 @@
 # StateGuard social studio: runbook
 
+**Since 2026-12-25** the engineering chat makes and schedules the posts (see the top of LOG.md). The style, caption
+and content rules below still apply; the weekly-run and scheduled-task sections describe the retired studio chat.
+
 Read this first on every run. It condenses the brief the engineering session gave this chat.
 The founder does not take part day to day. Engineering lives on branch `claude/serene-bohr-o28snr`;
 this studio works only on branch `claude/stateguard-social`.

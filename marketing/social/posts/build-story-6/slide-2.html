@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../../kit2/base.css">
+<style>.bg { position:absolute; inset:0; background:
+  radial-gradient(circle at 15% 100%, rgba(255,90,30,.48) 0%, rgba(160,40,12,.27) 30%, transparent 55%),
+  radial-gradient(circle at 0% 0%, rgba(80,60,200,.16) 0%, transparent 40%), #07080d; }
+.head { position:absolute; top:200px; left:72px; font-size:120px; }
+.chip { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:14px 30px; }
+.hot { border-color: rgba(255,106,43,.8); color:#ff8a55; background: rgba(255,106,43,.10); }
+.dim { color: rgba(244,241,238,.55); }
+.flow { position:absolute; left:72px; right:72px; display:flex; flex-direction:column; gap:22px; font: 500 34px "JetBrains Mono"; }
+.row { display:flex; align-items:center; gap:22px; }
+.note { position:absolute; left:72px; right:72px; font-size:36px; line-height:1.35; color: rgba(244,241,238,.88); }
+.big { position:absolute; left:64px; line-height:1; background: linear-gradient(180deg, #ffffff 0%, #ffd9c4 45%, #ff7a3a 100%);
+  -webkit-background-clip:text; color:transparent; filter: drop-shadow(0 0 40px rgba(255,100,40,.45)); }
+.code { position:absolute; left:72px; right:72px; background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14);
+  border-radius:24px; padding:34px 40px; font: 500 33px/1.55 "JetBrains Mono"; color: rgba(244,241,238,.92); white-space:pre; }
+.code b { color:#ff8a55; font-weight:500; }
+</style></head><body><div class="slide">
+<div class="bg"></div>
+<div class="head anton">Put it in front<br><span class="orange">of your server.</span></div>
+<div class="code" style="top:520px"><b>stateguard relay stdio</b> \
+  --retry auto --keys auto \
+  -- python server.py</div>
+<div class="flow" style="top:800px;font-size:32px">
+<div class="row"><span class="chip">stateguard capture</span><span class="dim">records</span></div>
+<div class="row"><span class="chip">stateguard report</span><span class="dim">counts</span></div></div>
+<div class="note" style="top:1030px">Recordings are masked by default.</div>
+<div class="foot">github.com/dood1ebyte/stateguard</div>
+<div class="logo"><svg viewBox="0 0 100 100"><defs><linearGradient id="bar" x1="0" x2="1">
+<stop offset="0" stop-color="#47d6c4"/><stop offset="1" stop-color="#8b7cf6"/></linearGradient></defs>
+<path d="M70.5,29.4 A32,32 0 1,0 70.5,70.6" fill="none" stroke="#f4f1ee" stroke-width="15" stroke-linecap="round"/>
+<rect x="50" y="43" width="42" height="14" rx="7" fill="url(#bar)"/></svg><span>StateGuard</span></div>
+<div class="tag">Swipe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<path d="M6 6 L18 18 M18 8 L18 18 L8 18"/></svg></div>
+<div class="grain"></div></div></body></html>
