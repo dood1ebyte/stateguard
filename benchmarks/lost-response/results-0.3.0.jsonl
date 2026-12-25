@@ -1,0 +1,60 @@
+{"arm": "baseline", "run": 1, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-1"]}
+{"arm": "baseline", "run": 2, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-2"]}
+{"arm": "baseline", "run": 3, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-3"]}
+{"arm": "baseline", "run": 4, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-4"]}
+{"arm": "baseline", "run": 5, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-5"]}
+{"arm": "auto", "run": 1, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-1"]}
+{"arm": "auto", "run": 2, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-2"]}
+{"arm": "auto", "run": 3, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-3"]}
+{"arm": "auto", "run": 4, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-4"]}
+{"arm": "auto", "run": 5, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-5"]}
+{"arm": "hold", "run": 1, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 2, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 3, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 4, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 5, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "baseline", "run": 1, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-1"]}
+{"arm": "baseline", "run": 2, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-2"]}
+{"arm": "baseline", "run": 3, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-3"]}
+{"arm": "baseline", "run": 4, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-4"]}
+{"arm": "baseline", "run": 5, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-5"]}
+{"arm": "auto", "run": 1, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-1"]}
+{"arm": "auto", "run": 2, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-2"]}
+{"arm": "auto", "run": 3, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-3"]}
+{"arm": "auto", "run": 4, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-4"]}
+{"arm": "auto", "run": 5, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-5"]}
+{"arm": "hold", "run": 1, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 2, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 3, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 4, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 5, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "baseline", "run": 1, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-1"]}
+{"arm": "baseline", "run": 2, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-2"]}
+{"arm": "baseline", "run": 3, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-3"]}
+{"arm": "baseline", "run": 4, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-4"]}
+{"arm": "baseline", "run": 5, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-5"]}
+{"arm": "auto", "run": 1, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-1"]}
+{"arm": "auto", "run": 2, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-2"]}
+{"arm": "auto", "run": 3, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-3"]}
+{"arm": "auto", "run": 4, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-4"]}
+{"arm": "auto", "run": 5, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-5"]}
+{"arm": "hold", "run": 1, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 2, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 3, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 4, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 5, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "baseline", "run": 1, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-1"]}
+{"arm": "baseline", "run": 2, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-2"]}
+{"arm": "baseline", "run": 3, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-3"]}
+{"arm": "baseline", "run": 4, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-4"]}
+{"arm": "baseline", "run": 5, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-baseline-5"]}
+{"arm": "auto", "run": 1, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-1"]}
+{"arm": "auto", "run": 2, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-2"]}
+{"arm": "auto", "run": 3, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-3"]}
+{"arm": "auto", "run": 4, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-4"]}
+{"arm": "auto", "run": 5, "effects": 2, "attempts": ["error: Request 'tools/call' timed out", "ok: charged order-auto-5"]}
+{"arm": "hold", "run": 1, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 2, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 3, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 4, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
+{"arm": "hold", "run": 5, "effects": 1, "attempts": ["error: Request 'tools/call' timed out", "error: Not sent: an identical call to create_charge (request 2) was cancelled by the client 0 s ago, its outcome unknown, so it may already have run. This request did not execute. StateGuard holds identical calls to this tool for 60 s so th"]}
