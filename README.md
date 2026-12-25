@@ -18,6 +18,8 @@ the first call ran. Developers keep reporting both, for example in
 [Vercel AI SDK #25765](https://github.com/vercel/ai/issues/25765),
 [OpenAI Agents SDK #6366](https://github.com/openai/openai-agents-python/issues/6366) and
 [Square's MCP server #31](https://github.com/square/square-mcp-server/issues/31).
+[Did the refund happen?](docs/articles/did-the-refund-happen.md) walks through the problem, with
+a test you can run.
 
 StateGuard sits between the client and the server: as the server's command over stdio, or in
 front of its URL over Streamable HTTP. Neither side changes.
