@@ -18,7 +18,7 @@ stateguard known paypal       # each of its tools
 
 | On record as | What StateGuard does |
 |---|---|
-| **write**: a repeat does it again | While nobody can know what the first call did, an identical one is not sent. The agent is told that the first may have run, and where to look. Once it has looked, the repeat goes through. |
+| **write**: a repeat does it again | While nobody can know what the first call did, an identical one is not sent. The agent is told that the first may have run, and where to look. Once it has looked, the repeat goes through. A look at another order does not count. |
 | **write with a key**: the provider deduplicates on an argument | The repeat is sent with the first call's key, so the provider answers with the first result, or does it now if it never ran. Only if the running server's tool has that argument. If the agent had put another value there, such as a new refund number, the answer tells it which one was sent. |
 | **repeatable**: a repeat changes nothing more, or is refused | Nothing. A repeat goes through. |
 | **read** | A call that got no answer is asked again. |

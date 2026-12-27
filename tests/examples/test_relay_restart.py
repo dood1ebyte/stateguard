@@ -64,6 +64,7 @@ from runtime.harness import (  # noqa: E402
 )
 
 from stateguard.adapters.mcp import ExecutionState  # noqa: E402
+from stateguard.relay import stdio  # noqa: E402
 
 pytestmark = pytest.mark.integration
 
@@ -307,6 +308,27 @@ def test_repeated_restart_failure_is_bounded_and_observable() -> None:
         assert len(attempts) == 3 and len(_events(rig, "restart_failed")) == 3
         assert rig.all_executed == []
         assert rig.relay.ledger.get(rig.sent_ids[-1]).state is ExecutionState.ANSWERED_LOCALLY
+    finally:
+        rig.close()
+
+
+def test_a_server_that_recovers_each_time_is_restarted_more_often_than_the_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The limit is for crashes in a row: a session that runs for days sees more than N."""
+    monkeypatch.setattr(stdio, "RESTART_RECOVERED_SECONDS", 0.2)
+    rig = _rig(factory=lambda: ScriptedServer([_tool()]), max_restarts=2)
+    try:
+        _discover(rig)
+        for crash in range(1, 6):
+            time.sleep(0.25)  # up long enough to count as recovered
+            rig.kill_server()
+            deadline = time.monotonic() + 3
+            while len(_events(rig, "server_restarted")) < crash and time.monotonic() < deadline:
+                time.sleep(0.01)
+            assert len(_events(rig, "server_restarted")) == crash
+            assert "result" in (rig.call("search", {"q": "x"}, timeout=3.0) or {})
+        assert _events(rig, "restart_exhausted") == []
     finally:
         rig.close()
 

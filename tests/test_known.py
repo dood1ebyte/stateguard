@@ -39,6 +39,8 @@ for line in sys.stdin:
         if name != silent and name != "count":
             text = os.environ.get("LOOK")
         r = {{"content": [{{"type": "text", "text": text or json.dumps(calls)}}]}}
+        if name == os.environ.get("BUSY_ONCE") and [c["name"] for c in calls].count(name) == 1:
+            r = {{"content": [{{"type": "text", "text": "Error: busy"}}], "isError": True}}
         if text == "crash":
             m, r = {{"id": m["id"]}}, {{"code": -32603, "message": "Internal server error"}}
     kind = "result" if "method" in m else "error"
@@ -432,15 +434,22 @@ def test_a_tool_of_a_server_not_on_record_goes_by_its_name(
 
 
 @pytest.mark.parametrize(
-    ("looks", "own", "sent"),
+    ("looks", "at", "own", "sent"),
     [
-        ("get_order", {}, 2),  # by its name it shows what happened
-        ("ping", {}, 1),
-        ("find_order", {"readOnlyHint": False}, 1),  # the server says that it changes something
+        ("get_order", {}, {}, 2),  # by its name it shows what happened
+        ("get_order", {"id": "C1", "limit": 5}, {}, 2),
+        ("get_order", {"id": "c2"}, {}, 1),  # another order, perhaps for another agent
+        ("ping", {}, {}, 1),
+        ("find_order", {}, {"readOnlyHint": False}, 1),  # the server says that it changes something
     ],
 )
 def test_after_a_look_at_a_server_that_marks_nothing_the_call_goes_out(
-    npx: None, monkeypatch: pytest.MonkeyPatch, looks: str, own: dict[str, bool], sent: int
+    npx: None,
+    monkeypatch: pytest.MonkeyPatch,
+    looks: str,
+    at: dict[str, object],
+    own: dict[str, bool],
+    sent: int,
 ) -> None:
     monkeypatch.setenv("ANSWER", "Error executing tool create_refund")
     tools = [tool("create_refund", "id"), tool(looks, **own), tool("count_them")]
@@ -449,9 +458,26 @@ def test_after_a_look_at_a_server_that_marks_nothing_the_call_goes_out(
     first = session.request("tools/call", refund, timeout=20)
     assert first is not None
     assert "leaves open whether create_refund ran" in first["result"]["content"][-1]["text"]
-    assert session.request("tools/call", {"name": looks, "arguments": {}}, timeout=20) is not None
+    assert session.request("tools/call", {"name": looks, "arguments": at}, timeout=20) is not None
     _, calls = repeat(session, "create_refund", {"id": "c1"}, lost=False)
     assert [c["name"] for c in calls].count("create_refund") == sent
+
+
+@pytest.mark.parametrize(("order", "sent"), [("c1", 2), ("c2", 1)])
+def test_a_look_that_the_relay_repeats_itself_is_still_a_look_at_one_thing(
+    npx: None, monkeypatch: pytest.MonkeyPatch, order: str, sent: int
+) -> None:
+    monkeypatch.setenv("ANSWER", "Error executing tool create_refund")
+    monkeypatch.setenv("BUSY_ONCE", "get_order")  # it only reads: asked again at once
+    tools = [tool("create_refund"), tool("get_order", readOnlyHint=True), tool("count")]
+    session = start("someone-elses-server", tools, "create_refund")
+    for name, arguments in (("create_refund", {"id": "c1"}), ("get_order", {"id": order})):
+        call = {"name": name, "arguments": arguments}
+        assert session.request("tools/call", call, timeout=20) is not None
+    _, calls = repeat(session, "create_refund", {"id": "c1"}, lost=False)
+    names = [c["name"] for c in calls]
+    assert names.count("get_order") == 2
+    assert names.count("create_refund") == sent
 
 
 def test_an_error_of_the_protocol_that_gives_no_reason_says_what_it_leaves_open(

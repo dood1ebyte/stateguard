@@ -166,7 +166,10 @@ UNKNOWN.
 Server restart (opt-in)
 -----------------------
 With ``--restart N`` the relay restarts a server process that exits, at most
-N times in its lifetime, and only when it is safe:
+N times in a row, and only when it is safe. The limit is for a server that
+crashes again and again: once a restarted one has been up for a minute, the
+count starts anew, so a session that runs for days outlives more than N
+crashes.
 
 * **Idle death** (nothing in flight): the server is restarted, the
   ``initialize`` handshake is replayed on the client's behalf if the session
@@ -310,6 +313,7 @@ from collections import Counter, OrderedDict
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
+from operator import itemgetter
 from pathlib import Path
 from typing import IO, Any, NamedTuple, NoReturn
 
@@ -443,6 +447,11 @@ SETTLED_PROBES_KEPT = 4096
 #: answered "not sent".
 RECONNECT_WAIT_SECONDS = 10.0
 
+#: Looks remembered, for calls whose outcome is open (``--hold-hinted``).
+LOOKS_KEPT = 4096
+#: A server that was up this long has recovered: the restarts before it no longer count.
+RESTART_RECOVERED_SECONDS = 60.0
+
 #: Link to the server process: up, being restarted, or gone for good.
 LINK_UP, LINK_RESTARTING, LINK_DOWN = "up", "restarting", "down"
 
@@ -544,8 +553,11 @@ class StdioRelay:
             resend_guard.look_settles = self._look_settles
             if known is not None:
                 resend_guard.repeats = known.repeats
-        #: Per read-only tool, when its last call that got a real answer was made.
-        self._looks: dict[str, float] = {}
+        #: The calls of read-only tools that got a real answer: the tool and what the call named,
+        #: with the time of the last one.
+        self._looks: OrderedDict[tuple[str, tuple[tuple[str, frozenset[str]], ...]], float]
+        self._looks = OrderedDict()
+        self._looks_lock = threading.Lock()  # noted by one pump, asked by the other
         if resend_guard is not None:
             resend_guard.on_record_error = lambda exc: self._log(
                 "hold_record_failed", category="D", error=repr(exc)
@@ -646,7 +658,8 @@ class StdioRelay:
         self._max_restarts = max_restarts
         self._restart_policy = restart_policy
         self._restart_backoff = restart_backoff
-        self._restarts = 0
+        self._restarts = 0  # in a row: see _on_server_lost
+        self._up_since: float | None = time.monotonic()  # None while there is no server to use
         # generation -> what the restart that replaced it established about its
         # executor (guarded by _link_cond). Reconciliation reads its origin's.
         self._termination: dict[int, TerminationEvidence] = {}
@@ -1343,9 +1356,11 @@ class StdioRelay:
         params = message.get("params")
         tool = params.get("name") if isinstance(params, dict) else None
         try:
-            self.ledger.received(
+            invocation = self.ledger.received(
                 identifier, str(message["method"]), tool if isinstance(tool, str) else None
             )
+            if self._resend_guard is not None and isinstance(params, dict):
+                invocation.names = names.things(params.get("arguments"))
         except Exception as exc:  # noqa: BLE001 -- fail open
             self._internal_error("ledger", exc)
             return None
@@ -2159,7 +2174,7 @@ class StdioRelay:
             self._calls[client_id] = (payload, tool, generation)
             self._client_of[retry_id] = client_id
             self._attempts[client_id] = attempts + 1
-        self.ledger.received(retry_id, TOOLS_CALL, tool)
+        self._repeats(client_id, retry_id, tool)
         if self._send_decided(retry_id, self._encode(resend), generation):
             return True
         self.ledger.answered_locally(retry_id)
@@ -2247,7 +2262,7 @@ class StdioRelay:
         with self._retry_lock:
             self._client_of[retry_id] = client_id
             self._attempts[client_id] = attempts + 1
-        self.ledger.received(retry_id, TOOLS_CALL, tool)
+        self._repeats(client_id, retry_id, tool)
         # Only to the server it was decided for (send failures resolve as unknown inside).
         if self._send_decided(retry_id, self._encode(message), generation):
             return True
@@ -2322,7 +2337,7 @@ class StdioRelay:
             self._calls[client_id] = (payload, tool, generation)
         message = json.loads(payload)
         message["id"] = retry_id
-        self.ledger.received(retry_id, TOOLS_CALL, tool)
+        self._repeats(client_id, retry_id, tool)
         self._log("reread_sent", category="I", id=client_id, generation=generation)
         sent = self._send_decided(retry_id, self._encode(message), generation)
         with self._retry_lock:
@@ -2583,7 +2598,10 @@ class StdioRelay:
             if held.earlier == "unknown" and not held.other_relay and not named:
                 return None
             can_look = any(self._reads(entry) for entry in self.registry.tools())
-            return frozenset(self._looks) if can_look else None
+            if not can_look:
+                return None
+            with self._looks_lock:
+                return frozenset(reader for reader, _ in self._looks)
         if self._look_with(held.tool) is None:
             return None
         reader = self._known.shown_by[held.tool]
@@ -2595,7 +2613,12 @@ class StdioRelay:
         if shows is None or held.ended_ago is None:
             return False
         ended = time.monotonic() - held.ended_ago
-        return any(self._looks.get(reader, ended) > ended for reader in shows)
+        with self._looks_lock:
+            looks = [look for look, asked in self._looks.items() if asked > ended]
+        return any(
+            reader in shows and not names.elsewhere(dict(named), held.names)
+            for reader, named in looks
+        )
 
     def _look_settles(self, tool: str) -> bool:
         """Whether the client can find out what a call of another session did."""
@@ -2607,11 +2630,25 @@ class StdioRelay:
         entry = self.registry.find(invocation.tool) if invocation and invocation.tool else None
         if invocation is None or entry is None or reports_failure(message):
             return
+        reader = entry.name
         if invocation.runs is not None and self._known is not None:
-            if self._known.kinds.get(invocation.runs) == "read":
-                self._looks[invocation.runs] = invocation.received_at
-        elif self._reads(entry):
-            self._looks[entry.name] = invocation.received_at
+            reader = invocation.runs
+            if self._known.kinds.get(reader) != "read":
+                return
+        elif not self._reads(entry):
+            return
+        look = (reader, tuple(sorted(invocation.names.items(), key=itemgetter(0))))
+        with self._looks_lock:
+            self._looks[look] = invocation.received_at
+            self._looks.move_to_end(look)
+            while len(self._looks) > LOOKS_KEPT:
+                self._looks.popitem(last=False)  # forgotten: the agent has to look once more
+
+    def _repeats(self, client_id: Any, retry_id: str, tool: str | None) -> None:
+        """The relay sends the call *client_id* once more itself, as *retry_id*: record that."""
+        first, again = self.ledger.get(client_id), self.ledger.received(retry_id, TOOLS_CALL, tool)
+        if first is not None:  # its answer is a look at the same thing, no more
+            again.runs, again.names = first.runs, first.names
 
     def _unknown_answer(
         self, client_id: Any, reason: str, verdict: Verdict | None = None
@@ -3054,6 +3091,7 @@ class StdioRelay:
     def _set_link(self, state: str) -> None:
         with self._link_cond:
             self._link = state
+            self._up_since = time.monotonic() if state == LINK_UP else None
             self._link_cond.notify_all()
         with self._listing_done:  # calls gated on discovery watch the link too
             self._listing_done.notify_all()
@@ -3064,6 +3102,9 @@ class StdioRelay:
         True when a new server is connected and pumping should go on.
         """
         will_try = self._restart is not None and not self._shadow and not self._client_gone
+        up_since = self._up_since
+        if up_since is not None and time.monotonic() - up_since >= RESTART_RECOVERED_SECONDS:
+            self._restarts = 0
         # From here no request is written to the dead process. Taken under
         # _to_server: a call between its link check and its write finishes
         # first (and is then SENT, so settled below), or sees the link down.
@@ -4027,7 +4068,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         type=int,
         default=0,
         metavar="N",
-        help="Restart the server process if it exits, at most N times (default: 0, never).",
+        help="Restart the server process if it exits, at most N times in a row; one that then "
+        "runs for a minute starts a new count (default: 0, never).",
     )
     parser.add_argument(
         "--restart-policy",

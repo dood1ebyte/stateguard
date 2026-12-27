@@ -37,7 +37,7 @@ Setting it up:
 - **`stateguard tools`** starts the guarded servers, sorts their tools into writes, reads and
   undecided, and declares them in the config with `--writes`, `--reads` and `--key`.
 - **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers. It starts a
-  server again when it crashes, up to three times. A call that it took with it is answered "outcome
+  server again when it crashes, up to three times in a row. A call that it took with it is answered "outcome
   unknown" and never sent again by the relay, but there is a server to look with.
 - **StateGuard knows 74 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
   of their tools change something, which only read, and which take an idempotency key, 2373 tools in all,
@@ -160,6 +160,14 @@ Seeing what happens:
 - `--hold-resends` stopped a write that asks the user something first (`input_required`, since revision
   2026-07-28): the client goes on with such a call by sending it again with the user's reply, and that
   was taken for a repeat. It now goes through, once. In both relays.
+- **A look at another order no longer releases a held call.** On a server that is not on record, any
+  answer of a tool that reads let the held call through, also when it was about something else:
+  `get_order` for order 43, after a refund of order 42 with an open outcome. Agents that work beside each
+  other share one relay, so that happened to them. A read that names another thing (`order_id`,
+  `issueNumber`, `email`) does not count any more, and neither does the relay's own repeat of one.
+- **`--restart N` now counts crashes in a row.** It was the limit for the relay's whole life, so in an
+  agent that runs for days the server was gone for good after the Nth crash, however far apart they
+  were. A server that has been up for a minute starts a new count.
 - **Memory in long sessions with `--hold-resends`.** Every different guarded call stayed in memory with
   all its arguments, until the same call came again. It is now forgotten when it no longer counts, and
   only a hash of the arguments is kept until then. Answers to guarded calls no longer search the whole

@@ -179,6 +179,8 @@ class Invocation:
     failed: bool = False
     #: The tool this call runs, where *tool* only passes it on (``stateguard.known``, ``runners``).
     runs: str | None = None
+    #: What the arguments name (``stateguard.names.things``), to tell a look at this from another.
+    names: Mapping[str, frozenset[str]] = field(default_factory=dict, repr=False)
     #: Why the state is UNKNOWN: "transport_closed", "send_failed", "deadline".
     unknown_reason: str | None = None
     #: A server answer that arrived after the request was resolved UNKNOWN.

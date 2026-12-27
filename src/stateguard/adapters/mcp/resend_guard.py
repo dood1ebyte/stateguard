@@ -65,13 +65,15 @@ With ``--hold-hinted`` the guard also covers tools the operator declared nothing
 server itself annotates them as writes (``hinted_write``). A hint is weaker than a declaration, so
 the rule is narrower: an identical call is held only while nobody can know what the earlier one
 did. That is while it has **no answer** (still running, cancelled by the client, or resolved
-"outcome unknown"), or when its answer is an error that leaves it open: the service's own reply
-was lost, or no reason is given (``lost_reply``). Once the earlier call has ended, looking settles
-it: when the client has called a tool that shows what the call did, and got an answer, the repeat
-goes through (``looked``). Any other answer settles it too, so an agent that clicks "Next" twice is
-not stopped. A client that gave up silently and re-sends after the late answer arrived is not
-caught; declaring the tool catches it. ``--hold-named`` adds the tools that nobody says anything
-about, but whose name says that they make something (``stateguard.names``), under the same rule.
+"outcome unknown"), or when its answer is an error that leaves it open: the service's own reply was
+lost, or no reason is given (``lost_reply``). Once the earlier call has ended, looking settles it:
+when the client has called a tool that shows what the call did, and got an answer, the repeat goes
+through (``looked``). A look that names another thing (order 43, where the call was about 42) does
+not count: agents that work beside each other share one relay. Any other answer settles it too, so
+an agent that clicks "Next" twice is not stopped. A client that gave up silently and re-sends after
+the late answer arrived is not caught; declaring the tool catches it. ``--hold-named`` adds the
+tools that nobody says anything about, but whose name says that they make something
+(``stateguard.names``), under the same rule.
 
 For the calls of other relay processes (``--hold-record``) the rule differs in two points. A job is
 often started again after minutes, so where looking settles it, a call nobody saw answered counts
@@ -96,7 +98,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -148,6 +150,8 @@ class Held:
     window: float
     #: Let through by another relay process, or by this one before a restart.
     other_relay: bool = False
+    #: What both calls name (``stateguard.names.things``): a look at another thing settles nothing.
+    names: Mapping[str, frozenset[str]] = field(default_factory=dict, repr=False)
 
     def message(self, look_with: str | None = None, *, until_looked: bool = False) -> str:
         """
@@ -624,7 +628,7 @@ class ResendGuard:
                     found is not None
                     and key is None
                     and not declared
-                    and self.looked(self._held_from(tool, found, window))
+                    and self.looked(self._held_from(tool, found, window, invocation))
                 ):
                     self.record.settle(fingerprint)
                     found = None
@@ -638,15 +642,20 @@ class ResendGuard:
             self._rows[id(invocation)] = row
             invocation.on_finish = self._finished
             self.record.watch(row)
-        return None if found is None else (self._held_from(tool, found, window), found)
+        if found is None:
+            return None
+        return self._held_from(tool, found, window, invocation), found
 
-    def _held_from(self, tool: str, call: RecordedCall, window: float) -> Held:
-        if call.state == "running":
-            return Held(tool, call.request_id, call.state, None, self.window, other_relay=True)
-        if call.state in ("answered", "failed", "settled"):
-            ended = (call.request_id, "answered", call.ago, self.window)
-            return Held(tool, *ended, other_relay=True)
-        return Held(tool, call.request_id, call.state, call.ago, window, other_relay=True)
+    def _held_from(
+        self, tool: str, call: RecordedCall, window: float, repeat: Invocation | None
+    ) -> Held:
+        names = repeat.names if repeat is not None else {}  # the same call: it names the same
+        how, ago = call.state, call.ago
+        if how == "running":
+            return Held(tool, call.request_id, how, None, self.window, True, names)
+        if how in ("answered", "failed", "settled"):
+            return Held(tool, call.request_id, "answered", ago, self.window, True, names)
+        return Held(tool, call.request_id, how, ago, window, True, names)
 
     def _finished(self, invocation: Invocation) -> None:
         row = self._rows.pop(id(invocation), None)
@@ -689,7 +698,7 @@ class ResendGuard:
         kind = "doubtful" if earlier.doubtful else "answered"
         if state is ExecutionState.UNKNOWN:
             kind = "unknown"
-        held = Held(tool, earlier.request_id, kind, ago, self.window)
+        held = Held(tool, earlier.request_id, kind, ago, self.window, names=earlier.names)
         # Only hinted, and the client has looked: it is not guessing. A keyed tool's first key
         # stays the safe way to repeat it.
         if tool not in self._ignore and not self.keyed(tool) and self.looked(held):
