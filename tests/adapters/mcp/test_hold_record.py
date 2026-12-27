@@ -6,6 +6,7 @@ import sqlite3
 import stat
 import threading
 import time
+import uuid
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -163,7 +164,7 @@ def test_a_keyed_repeat_carries_the_key_from_before_the_restart(start: Start, cl
         )
 
     sent, repeat = claim(start(keys=keys), 1, {"amount": 5})
-    assert repeat is None and sent["key"].startswith("sg-")
+    assert repeat is None and uuid.UUID(sent["key"]).version == 4
     clock.now += 30
     again, repeat = claim(start(keys=keys), 1, {"amount": 5, "key": "the client's new one"})
     assert again == sent and repeat.other_relay and repeat.earlier == "interrupted"

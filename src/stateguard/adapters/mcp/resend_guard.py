@@ -46,9 +46,10 @@ held::
                 "resend_key": "idempotency_key"}]}
 
 An identical call inside the window is not held: it is sent on with the same value in that
-argument as the earlier call (the relay mints one, ``sg-...``, for a first call that carries
+argument as the earlier call (the relay mints one, a UUID, for a first call that carries
 none, and keeps a client's own). The provider then decides once: a call that ran is answered
-with its original result, one that never ran is made now. A relay cannot tell those two apart
+with its original result, one that never ran is made now. If the repeat came with a value of its
+own, the answer says which one was sent instead (``with_note``). A relay cannot tell those two apart
 (a lost answer and a call that never arrived look the same from here); the provider can. In
 agent-crashtest (benchmarks/agent-crashtest), holding lost every refund whose first call never
 ran.
@@ -169,11 +170,33 @@ class Keyed:
     earlier: str
     window: float
     other_relay: bool = False
+    #: The argument, the client's own value in it, and the value sent, when those two differ.
+    replaced: tuple[str, str, str] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {"tool": self.tool, "earlier_id": self.earlier_id, "earlier": self.earlier,
                 "window_s": self.window,
-                **({"other_relay": True} if self.other_relay else {})}  # fmt: skip
+                **({"other_relay": True} if self.other_relay else {}),
+                **({"replaced": self.replaced[0]} if self.replaced else {})}  # fmt: skip
+
+
+def with_note(answer: dict[str, Any], keyed: Keyed) -> dict[str, Any]:
+    """
+    The tool result *answer* with a line that names the key the call went out with, if that is not
+    the one the client gave. It may use its own to look the call up (a refund number), and would
+    find nothing. An answer without content is returned as it is.
+    """
+    result = answer.get("result")
+    content = result.get("content") if isinstance(result, dict) else None
+    if keyed.replaced is None or not isinstance(result, dict) or not isinstance(content, list):
+        return answer
+    argument, own, sent = keyed.replaced
+    text = (
+        f"StateGuard: this repeats a call to {keyed.tool} that may already have run, so it was "
+        f"sent with that call's {argument}, {json.dumps(sent)}, not {json.dumps(own)}. The "
+        f"service can then do it only once. Use {json.dumps(sent)} from here on."
+    )
+    return {**answer, "result": {**result, "content": [*content, {"type": "text", "text": text}]}}
 
 
 def hinted_write(annotations: Mapping[str, Any] | None) -> bool:
@@ -303,7 +326,7 @@ class ResendGuard:
         }
         #: Whether an undeclared tool is one its server annotates as a write (``--hold-hinted``).
         self.hinted: Callable[[str], bool] = hinted if hinted is not None else lambda _: False
-        #: The argument an undeclared tool's provider deduplicates on, if known (``--known``).
+        #: The argument path an undeclared tool's provider deduplicates on, if known (``--known``).
         self.hinted_key: Callable[[str], str | None] = lambda _: None
         self.window = window
         self._clock = clock if clock is not None else time.monotonic
@@ -335,8 +358,8 @@ class ResendGuard:
     def _key_path(self, tool: str) -> tuple[str, ...] | None:
         if tool in self._ignore:
             return self._key_paths.get(tool)
-        name = self.hinted_key(tool)
-        return None if name is None else (name,)
+        path = self.hinted_key(tool)
+        return None if path is None else tuple(path.split("."))
 
     def claim_keyed(
         self, tool: str, arguments: Any, invocation: Invocation | None
@@ -364,7 +387,7 @@ class ResendGuard:
                     if repeat is None and id(earlier) in self._keys:
                         repeat = (earlier, verdict)
             own = _get(arguments, path)
-            key = own if isinstance(own, str) and own else asked or "sg-" + uuid.uuid4().hex
+            key = own if isinstance(own, str) and own else asked or str(uuid.uuid4())
             if repeat is not None:
                 key = self._keys[id(repeat[0])]
             verdict = repeat[1] if repeat is not None else None
@@ -389,8 +412,11 @@ class ResendGuard:
         sent = arguments if _get(arguments, path) == key else _with(arguments, path, key)
         if verdict is None:
             return sent, None
+        replaced = None
+        if isinstance(own, str) and own and own != key:
+            replaced = (".".join(path), own, key)
         return sent, Keyed(
-            tool, verdict.earlier_id, verdict.earlier, self.window, verdict.other_relay
+            tool, verdict.earlier_id, verdict.earlier, self.window, verdict.other_relay, replaced
         )
 
     def fingerprint(self, tool: str, arguments: Any) -> str:

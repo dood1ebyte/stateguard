@@ -38,6 +38,177 @@
    "note": "Marks none of its tools, refund_payment included."
   },
   {
+   "names": ["npm:@alipay/mcp-server-alipay"],
+   "version": "2.0.0",
+   "read": ["query-alipay-payment", "query-alipay-refund"],
+   "write": [
+    "create-alipay-payment-agent", "create-mobile-alipay-payment",
+    "create-web-page-alipay-payment", "refund-alipay-payment"
+   ],
+   "keys": {"refund-alipay-payment": "outRequestNo"},
+   "note": "Marks none of its tools. Alipay refunds one outRequestNo only once."
+  },
+  {
+   "names": ["pypi:alpaca-mcp-server"],
+   "version": "2.4.1",
+   "keys": {
+    "place_stock_order": "client_order_id", "place_crypto_order": "client_order_id",
+    "place_option_order": "client_order_id"
+   },
+   "note": "Marks its tools itself. Alpaca rejects a second order with the same client_order_id."
+  },
+  {
+   "names": ["npm:argocd-mcp"],
+   "version": "0.9.0",
+   "read": [
+    "get_application", "get_application_events", "get_application_managed_resources",
+    "get_application_resource_tree", "get_application_workload_logs", "get_appproject",
+    "get_resource_actions", "get_resource_events", "get_resources", "list_applications",
+    "list_clusters"
+   ],
+   "write": ["run_resource_action", "sync_application"],
+   "repeatable": ["create_application", "delete_application", "update_application"],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@atlassian-dc-mcp/bitbucket"],
+   "version": "0.49.0",
+   "read": [
+    "bitbucket_browseRepository", "bitbucket_canMergePullRequest", "bitbucket_getBranchDiff",
+    "bitbucket_getCommits", "bitbucket_getDashboardPullRequests", "bitbucket_getFileContent",
+    "bitbucket_getInboxPullRequests", "bitbucket_getPR_CommentsAndAction",
+    "bitbucket_getProject", "bitbucket_getProjects", "bitbucket_getPullRequest",
+    "bitbucket_getPullRequestBuilds", "bitbucket_getPullRequestChanges",
+    "bitbucket_getPullRequestDiff", "bitbucket_getPullRequests", "bitbucket_getRepositories",
+    "bitbucket_getRepository", "bitbucket_getRequiredReviewers", "bitbucket_getUser",
+    "bitbucket_searchCode"
+   ],
+   "write": [
+    "bitbucket_createBranch", "bitbucket_createPullRequest", "bitbucket_postPullRequestComment",
+    "bitbucket_submitPullRequestReview", "bitbucket_uploadAttachment"
+   ],
+   "repeatable": [
+    "bitbucket_declinePullRequest", "bitbucket_mergePullRequest",
+    "bitbucket_reactToPullRequestComment", "bitbucket_reopenPullRequest",
+    "bitbucket_updatePullRequest", "bitbucket_updatePullRequestComment"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@atlassian-dc-mcp/confluence"],
+   "version": "0.49.0",
+   "read": [
+    "confluence_getComments", "confluence_getContent", "confluence_searchContent",
+    "confluence_searchSpace"
+   ],
+   "write": ["confluence_createComment", "confluence_createContent", "confluence_uploadAttachment"],
+   "repeatable": [
+    "confluence_downloadAttachment", "confluence_resolveComment", "confluence_updateContent"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@atlassian-dc-mcp/jira"],
+   "version": "0.49.0",
+   "read": [
+    "jira_getIssue", "jira_getIssueComments", "jira_getIssueDevelopmentInfo",
+    "jira_getIssueLinkTypes", "jira_getProjectVersions", "jira_getTransitions",
+    "jira_getVersion", "jira_searchIssues"
+   ],
+   "write": [
+    "jira_createIssue", "jira_createVersion", "jira_linkIssues", "jira_postIssueComment",
+    "jira_transitionIssue", "jira_uploadAttachment"
+   ],
+   "repeatable": [
+    "jira_assignIssue", "jira_deleteVersion", "jira_downloadAttachment", "jira_unlinkIssues",
+    "jira_unwatchIssue", "jira_updateIssue", "jira_updateIssueComment", "jira_updateVersion",
+    "jira_watchIssue"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:bitbucket-mcp"],
+   "version": "5.0.6",
+   "read": [
+    "getEffectiveDefaultReviewers", "getEffectiveRepositoryBranchingModel",
+    "getPendingReviewPRs", "getPipelineRun", "getPipelineStep", "getPipelineStepLogs",
+    "getPipelineSteps", "getProjectBranchingModel", "getProjectBranchingModelSettings",
+    "getPullRequest", "getPullRequestActivity", "getPullRequestComment",
+    "getPullRequestComments", "getPullRequestCommits", "getPullRequestDiff",
+    "getPullRequestDiffStat", "getPullRequestPatch", "getPullRequestStatuses",
+    "getPullRequestTask", "getPullRequestTasks", "getPullRequests", "getRepository",
+    "getRepositoryBranchingModel", "getRepositoryBranchingModelSettings", "listPipelineRuns",
+    "listRepositories"
+   ],
+   "write": [
+    "addPendingPullRequestComment", "addPullRequestComment", "createDraftPullRequest",
+    "createPullRequest", "createPullRequestTask", "runPipeline"
+   ],
+   "repeatable": [
+    "approvePullRequest", "convertTodraft", "declinePullRequest", "deletePullRequestComment",
+    "deletePullRequestTask", "mergePullRequest", "publishDraftPullRequest",
+    "publishPendingComments", "reopenComment", "resolveComment", "stopPipeline",
+    "unapprovePullRequest", "updateProjectBranchingModelSettings", "updatePullRequest",
+    "updatePullRequestComment", "updatePullRequestTask",
+    "updateRepositoryBranchingModelSettings"
+   ],
+   "note": "Marks none of its tools, runPipeline included."
+  },
+  {
+   "names": ["npm:canvas-mcp-server"],
+   "version": "2.2.3",
+   "read": [
+    "canvas_get_account", "canvas_get_account_reports", "canvas_get_assignment",
+    "canvas_get_conversation", "canvas_get_course", "canvas_get_course_grades",
+    "canvas_get_dashboard", "canvas_get_dashboard_cards", "canvas_get_discussion_topic",
+    "canvas_get_file", "canvas_get_module", "canvas_get_module_item", "canvas_get_page",
+    "canvas_get_quiz", "canvas_get_rubric", "canvas_get_submission", "canvas_get_syllabus",
+    "canvas_get_upcoming_assignments", "canvas_get_user_grades", "canvas_get_user_profile",
+    "canvas_health_check", "canvas_list_account_courses", "canvas_list_account_users",
+    "canvas_list_announcements", "canvas_list_assignment_groups", "canvas_list_assignments",
+    "canvas_list_calendar_events", "canvas_list_conversations", "canvas_list_courses",
+    "canvas_list_discussion_topics", "canvas_list_files", "canvas_list_folders",
+    "canvas_list_module_items", "canvas_list_modules", "canvas_list_notifications",
+    "canvas_list_pages", "canvas_list_quizzes", "canvas_list_rubrics",
+    "canvas_list_sub_accounts"
+   ],
+   "write": [
+    "canvas_create_account_report", "canvas_create_assignment", "canvas_create_conversation",
+    "canvas_create_course", "canvas_create_quiz", "canvas_create_user", "canvas_enroll_user",
+    "canvas_post_to_discussion", "canvas_start_quiz_attempt", "canvas_submit_assignment",
+    "canvas_submit_grade"
+   ],
+   "repeatable": [
+    "canvas_mark_module_item_complete", "canvas_update_assignment", "canvas_update_course",
+    "canvas_update_user_profile"
+   ],
+   "note": "Marks none of its tools. submit_grade posts its comment again."
+  },
+  {
+   "names": ["pypi:chroma-mcp"],
+   "version": "0.2.6",
+   "read": [
+    "chroma_get_collection_count", "chroma_get_collection_info", "chroma_get_documents",
+    "chroma_list_collections", "chroma_peek_collection", "chroma_query_documents"
+   ],
+   "repeatable": [
+    "chroma_add_documents", "chroma_create_collection", "chroma_delete_collection",
+    "chroma_delete_documents", "chroma_fork_collection", "chroma_modify_collection",
+    "chroma_update_documents"
+   ],
+   "note": "Marks none of its tools. Refuses a document id or collection name it already has."
+  },
+  {
+   "names": ["npm:@circleci/mcp-server-circleci"],
+   "version": "0.21.0",
+   "read": [
+    "config_helper", "find_underused_resource_classes", "get_build_failure_logs",
+    "get_job_test_results", "list_artifacts", "list_component_versions",
+    "list_followed_projects"
+   ],
+   "note": "Marks its writes; these are the reads it leaves unmarked."
+  },
+  {
    "names": ["npm:@delorenj/mcp-server-trello"],
    "version": "1.8.1",
    "read": [
@@ -63,6 +234,56 @@
    "note": "Marks none of its tools."
   },
   {
+   "names": ["npm:douyinpay_mcp"],
+   "version": "1.0.0",
+   "read": ["query-douyin-payment", "query-refund-douyin-payment"],
+   "write": ["create-douyin-payment", "refund-douyin-payment"],
+   "repeatable": ["close-douyin-payment"],
+   "keys": {"refund-douyin-payment": "refundNo"},
+   "note": "Marks none of its tools. Douyin Pay refunds one refundNo only once."
+  },
+  {
+   "names": ["pypi:elevenlabs-mcp"],
+   "version": "0.12.2",
+   "write": [
+    "add_knowledge_base_to_agent", "create_agent", "create_voice_from_preview",
+    "upload_music_for_inpainting", "voice_clone"
+   ],
+   "note": "Marks its reads and phone calls; what it creates only as not destructive."
+  },
+  {
+   "names": ["npm:email-mcp-pro"],
+   "version": "1.0.2",
+   "read": [
+    "get_email_content", "get_recent_emails", "list_supported_providers",
+    "test_email_connection"
+   ],
+   "write": ["send_email"],
+   "repeatable": ["configure_email_server", "setup_email_account"],
+   "note": "Marks none of its tools, send_email included."
+  },
+  {
+   "names": ["npm:@fanyangmeng/ghost-mcp"],
+   "version": "0.2.0",
+   "read": [
+    "invites_browse", "members_browse", "members_read", "newsletters_browse",
+    "newsletters_read", "offers_browse", "offers_read", "posts_browse", "posts_read",
+    "roles_browse", "roles_read", "tags_browse", "tags_read", "tiers_browse", "tiers_read",
+    "users_browse", "users_read"
+   ],
+   "write": [
+    "invites_add", "members_add", "newsletters_add", "offers_add", "posts_add", "tags_add",
+    "tiers_add", "webhooks_add"
+   ],
+   "repeatable": [
+    "invites_delete", "members_delete", "members_edit", "newsletters_delete",
+    "newsletters_edit", "offers_delete", "offers_edit", "posts_delete", "posts_edit",
+    "tags_delete", "tags_edit", "tiers_delete", "tiers_edit", "users_delete", "users_edit",
+    "webhooks_delete", "webhooks_edit"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
    "names": ["npm:@gongrzhe/server-gmail-autoauth-mcp"],
    "version": "1.1.11",
    "read": [
@@ -75,6 +296,46 @@
     "delete_filter", "delete_label", "get_or_create_label", "modify_email", "update_label"
    ],
    "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@junjan/jira-server-mcp"],
+   "version": "0.2.0",
+   "read": [
+    "jira_analyze_issue", "jira_get_attachment", "jira_get_comments", "jira_get_current_user",
+    "jira_get_issue", "jira_list_transitions", "jira_search_issues"
+   ],
+   "write": ["jira_add_comment", "jira_transition_issue"],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@larksuiteoapi/lark-mcp"],
+   "version": "0.5.1",
+   "read": [
+    "bitable_v1_appTableField_list", "bitable_v1_appTableRecord_search",
+    "bitable_v1_appTable_list", "calendar_v4_calendarEvent_get", "calendar_v4_calendar_primary",
+    "calendar_v4_freebusy_list", "contact_v3_user_batchGetId", "docx_builtin_search",
+    "docx_v1_document_rawContent", "im_v1_chatMembers_get", "im_v1_chat_list",
+    "im_v1_chat_search", "im_v1_message_list", "wiki_v1_node_search", "wiki_v2_space_getNode"
+   ],
+   "write": [
+    "bitable_v1_appTableRecord_batchCreate", "bitable_v1_appTableRecord_create",
+    "bitable_v1_appTable_create", "bitable_v1_app_create", "calendar_v4_calendarEvent_create",
+    "docx_builtin_import", "drive_v1_permissionMember_create", "im_v1_chat_create",
+    "im_v1_message_create", "im_v1_message_forward", "im_v1_message_reply",
+    "task_v2_task_addReminders", "task_v2_task_create"
+   ],
+   "repeatable": [
+    "bitable_v1_appTableRecord_batchUpdate", "bitable_v1_appTableRecord_update",
+    "calendar_v4_calendarEvent_patch", "task_v2_task_addMembers", "task_v2_task_patch"
+   ],
+   "keys": {
+    "im_v1_message_create": "data.uuid", "im_v1_message_reply": "data.uuid",
+    "im_v1_message_forward": "params.uuid", "im_v1_chat_create": "params.uuid",
+    "bitable_v1_appTableRecord_create": "params.client_token",
+    "bitable_v1_appTableRecord_batchCreate": "params.client_token", "task_v2_task_create":
+    "data.client_token", "calendar_v4_calendarEvent_create": "params.idempotency_key"
+   },
+   "note": "Marks none of its tools; its presets are on record. Lark deduplicates on these ids."
   },
   {
    "names": ["npm:@launchdarkly/mcp-server"],
@@ -120,10 +381,31 @@
    "note": "Marks its reads, and marks its create tools only as not destructive, which says nothing about a repeat."
   },
   {
+   "names": ["npm:mcp-email"],
+   "version": "1.0.1",
+   "read": [
+    "get_email_content", "get_recent_emails", "list_supported_providers",
+    "test_email_connection"
+   ],
+   "write": ["send_email"],
+   "repeatable": ["configure_email_server", "setup_email_account"],
+   "note": "Marks none of its tools, send_email included."
+  },
+  {
    "names": ["npm:mcp-server-axiom"],
    "version": "1.1.0",
    "read": ["getDatasetInfoAndSchema", "listDatasets", "queryApl"],
    "note": "Marks none of its tools; all of them query."
+  },
+  {
+   "names": ["pypi:mcp-server-docker"],
+   "version": "0.3.0",
+   "write": ["create_container", "create_network", "run_container"],
+   "repeatable": [
+    "build_image", "create_volume", "pull_image", "push_image", "start_container",
+    "stop_container"
+   ],
+   "note": "Marks its reads and deletes; its other tools only as not destructive."
   },
   {
    "names": ["pypi:mcp-server-qdrant"],
@@ -138,6 +420,47 @@
    "read": ["describe_table", "list_tables", "read_query"],
    "write": ["append_insight", "create_table", "write_query"],
    "note": "read_query refuses anything but a SELECT."
+  },
+  {
+   "names": ["pypi:meta-ads-mcp"],
+   "version": "1.0.128",
+   "read": [
+    "compute_image_crops", "estimate_audience_size", "get_account_info", "get_account_pages",
+    "get_ad_accounts", "get_ad_creatives", "get_ad_details", "get_ad_image", "get_ad_video",
+    "get_ads", "get_adset_details", "get_adsets", "get_campaign_details", "get_campaigns",
+    "get_creative_details", "get_image_by_hash", "get_insights", "get_interest_suggestions",
+    "search_ads_archive", "search_behaviors", "search_demographics", "search_geo_locations",
+    "search_interests", "search_pages_by_name"
+   ],
+   "write": [
+    "create_ad", "create_ad_creative", "create_adset", "create_budget_schedule",
+    "create_campaign", "duplicate_ad", "duplicate_adset", "duplicate_campaign",
+    "duplicate_creative", "upload_ad_image"
+   ],
+   "repeatable": [
+    "save_ad_image_locally", "update_ad", "update_ad_creative", "update_adset",
+    "update_campaign"
+   ],
+   "note": "Marks none of its tools, though most of its writes decide what an ad account spends."
+  },
+  {
+   "names": ["pypi:metatrader-mcp-server"],
+   "version": "0.5.1",
+   "read": [
+    "get_account_info", "get_all_pending_orders", "get_all_positions", "get_all_symbols",
+    "get_candles_latest", "get_deals", "get_orders", "get_pending_orders_by_id",
+    "get_pending_orders_by_symbol", "get_positions_by_id", "get_positions_by_symbol",
+    "get_symbol_price", "get_symbols"
+   ],
+   "write": [
+    "close_all_losing_positions", "close_all_positions", "close_all_positions_by_symbol",
+    "close_all_profitable_positions", "place_market_order", "place_pending_order"
+   ],
+   "repeatable": [
+    "cancel_all_pending_orders", "cancel_pending_order", "cancel_pending_orders_by_symbol",
+    "close_position", "modify_pending_order", "modify_position"
+   ],
+   "note": "Marks none of its tools, its trading orders included."
   },
   {
    "names": ["npm:@modelcontextprotocol/server-brave-search"],
@@ -219,6 +542,24 @@
    "note": "Marks every tool that is not a GET as destructive, its searches included."
   },
   {
+   "names": ["pypi:office-word-mcp-server"],
+   "version": "1.1.11",
+   "write": [
+    "add_endnote_to_document", "add_footnote_after_text", "add_footnote_before_text",
+    "add_footnote_enhanced", "add_footnote_robust", "add_footnote_to_document", "add_heading",
+    "add_page_break", "add_paragraph", "add_picture", "add_table", "insert_header_near_text",
+    "insert_line_or_paragraph_near_text", "insert_numbered_list_near_text"
+   ],
+   "repeatable": [
+    "apply_table_alternating_rows", "auto_fit_table_columns", "customize_footnote_style",
+    "format_table", "format_table_cell_text", "format_text", "highlight_table_header",
+    "set_table_alignment_all", "set_table_cell_alignment", "set_table_cell_padding",
+    "set_table_cell_shading", "set_table_column_width", "set_table_column_widths",
+    "set_table_width"
+   ],
+   "note": "Marks its reads and deletes, and leaves its other writes unmarked."
+  },
+  {
    "names": ["npm:@paddle/paddle-mcp"],
    "version": "0.1.6",
    "read": [
@@ -281,6 +622,38 @@
     "update_shipment_tracking", "update_subscription"
    ],
    "note": "Marks none of its tools, create_refund included, and sends no key PayPal could recognise a repeat by."
+  },
+  {
+   "names": ["npm:@piotr-agier/google-drive-mcp"],
+   "version": "3.1.0",
+   "write": [
+    "addComment", "addDataValidation", "addDimensionGroup", "addDocumentTab",
+    "addGoogleSheetConditionalFormat", "addNamedRange", "addPermission", "addSheet",
+    "addSpreadsheetSheet", "appendSpreadsheetRows", "bulkConvertFolderPdfs",
+    "convertPdfToGoogleDoc", "copyFile", "createCalendarEvent", "createDocFromHTML",
+    "createFolder", "createFootnote", "createGoogleDoc", "createGoogleSheet",
+    "createGoogleSlides", "createGoogleSlidesShape", "createGoogleSlidesTextBox",
+    "createShortcut", "createTextFile", "deleteDimensionGroup", "deleteRange", "duplicateSlide",
+    "findAndReplaceInDoc", "insertImageFromUrl", "insertLocalImage", "insertSheetDimension",
+    "insertSlidesImageFromUrl", "insertSlidesLocalImage", "insertSmartChip", "insertTable",
+    "insertText", "protectRange", "replaceAllTextInSlides", "replyToComment", "restoreRevision",
+    "setElementZOrder", "shareFile", "uploadFile", "uploadPdfWithSplit"
+   ],
+   "repeatable": [
+    "applyParagraphStyle", "applyTextStyle", "autoResizeColumns", "autoResizeRows",
+    "batchUpdateGoogleSheetValues", "createParagraphBullets", "deleteCalendarEvent",
+    "deleteComment", "deleteGoogleSlide", "deleteItem", "deleteSheet", "deleteSlideElement",
+    "formatGoogleDocParagraph", "formatGoogleDocText", "formatGoogleSheetCells",
+    "formatGoogleSheetNumbers", "formatGoogleSheetText", "formatGoogleSlidesParagraph",
+    "formatGoogleSlidesText", "hideSheetDimension", "lockFile", "mergeGoogleSheetCells",
+    "moveItem", "removePermission", "renameDocumentTab", "renameItem", "renameSheet",
+    "setColumnWidth", "setElementText", "setGoogleSheetBorders", "setGoogleSlidesBackground",
+    "setRowHeight", "setSlideVisibility", "showSheetDimension", "styleDocTable",
+    "styleGoogleSlidesShape", "unlockFile", "updateCalendarEvent", "updateDimensionGroup",
+    "updateGoogleDoc", "updateGoogleSheet", "updateGoogleSheetIfUnchanged",
+    "updateGoogleSlides", "updateGoogleSlidesSpeakerNotes", "updatePermission", "updateTextFile"
+   ],
+   "note": "Marks its reads and leaves its writes unmarked."
   },
   {
    "names": ["pypi:redis-mcp-server"],
@@ -363,6 +736,17 @@
     "saved_update", "usergroups_me", "usergroups_update", "usergroups_users_update"
    ],
    "note": "From the package's own documentation; its program is a compiled binary."
+  },
+  {
+   "names": ["pypi:snowflake-labs-mcp"],
+   "version": "1.4.2",
+   "read": [
+    "describe_object", "describe_semantic_view", "get_semantic_view_ddl", "list_objects",
+    "list_semantic_views", "query_semantic_view", "show_semantic_dimensions",
+    "show_semantic_metrics", "write_semantic_view_query_tool"
+   ],
+   "repeatable": ["create_object", "create_or_alter_object", "drop_object"],
+   "note": "Marks none of its tools. run_snowflake_query runs any SQL it is given, so it stays undecided."
   },
   {
    "names": ["npm:square-mcp-server"],
@@ -473,6 +857,29 @@
    "note": "Marks none of its tools; all of them search or read pages."
   },
   {
+   "names": ["npm:@tsmztech/mcp-server-salesforce"],
+   "version": "0.0.8",
+   "write": ["salesforce_dml_records", "salesforce_execute_anonymous"],
+   "repeatable": [
+    "salesforce_manage_field", "salesforce_manage_field_permissions",
+    "salesforce_manage_object", "salesforce_write_apex", "salesforce_write_apex_trigger"
+   ],
+   "note": "Marks its reads and leaves its writes unmarked."
+  },
+  {
+   "names": ["npm:@winor30/mcp-server-datadog"],
+   "version": "1.8.0",
+   "read": [
+    "get_active_hosts_count", "get_all_services", "get_dashboard", "get_incident", "get_logs",
+    "get_monitors", "get_rum_applications", "get_rum_events", "get_rum_grouped_event_count",
+    "get_rum_page_performance", "get_rum_page_waterfall", "list_dashboards", "list_downtimes",
+    "list_hosts", "list_incidents", "list_traces", "query_metrics"
+   ],
+   "write": ["schedule_downtime"],
+   "repeatable": ["cancel_downtime", "mute_host", "unmute_host"],
+   "note": "Marks none of its tools."
+  },
+  {
    "names": ["npm:@xeroapi/xero-mcp-server"],
    "version": "0.0.18",
    "read": [
@@ -497,6 +904,17 @@
     "update-timesheet-line", "update-tracking-category", "update-tracking-options"
    ],
    "note": "Marks none of its tools and passes Xero no key, though Xero's API accepts one."
+  },
+  {
+   "names": ["npm:@zencoderai/slack-mcp-server"],
+   "version": "0.0.1",
+   "read": [
+    "slack_get_channel_history", "slack_get_thread_replies", "slack_get_user_profile",
+    "slack_get_users", "slack_list_channels"
+   ],
+   "write": ["slack_post_message", "slack_reply_to_thread"],
+   "repeatable": ["slack_add_reaction"],
+   "note": "Marks none of its tools."
   },
   {
    "names": ["npm:@zereight/mcp-gitlab"],

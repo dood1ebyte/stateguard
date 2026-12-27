@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -62,11 +63,14 @@ def start(package: str, tools: list[dict[str, Any]], silent: str, *options: str)
     return session
 
 
-def repeat(session: _Session, name: str, arguments: dict[str, Any]) -> tuple[dict[str, Any], Any]:
+def repeat(
+    session: _Session, name: str, arguments: dict[str, Any], *, lost: bool = True
+) -> tuple[dict[str, Any], Any]:
     """Give up on one call, make it again. (the second answer, the calls the server got)"""
     params = {"name": name, "arguments": arguments}
     try:
-        assert session.request("tools/call", params, timeout=1) is None
+        if lost:
+            assert session.request("tools/call", params, timeout=1) is None
         answer = session.request("tools/call", params, timeout=20)
         seen = session.request("tools/call", {"name": "count", "arguments": {}}, timeout=20)
         assert answer is not None
@@ -179,8 +183,31 @@ def test_an_email_repeated_without_an_answer_goes_out_with_the_same_key(npx: Non
     _, calls = repeat(session, "send-email", {"to": "a@example.org"})
     keys = [c["arguments"]["idempotencyKey"] for c in calls if c["name"] == "send-email"]
     assert len(keys) == 2
-    assert keys[0].startswith("sg-")
+    assert uuid.UUID(keys[0]).version == 4
     assert keys[0] == keys[1]
+
+
+def test_a_refund_repeated_under_a_new_number_goes_out_under_the_first(npx: None) -> None:
+    refund = tool("refund-alipay-payment", "outTradeNo", "outRequestNo")
+    session = start("@alipay/mcp-server-alipay", [refund, tool("count")], refund["name"])
+    order = {"outTradeNo": "o1"}
+    params = {"name": refund["name"], "arguments": {**order, "outRequestNo": "R-1"}}
+    assert session.request("tools/call", params, timeout=1) is None
+    answer, calls = repeat(session, refund["name"], {**order, "outRequestNo": "R-2"}, lost=False)
+    assert [c["arguments"].get("outRequestNo") for c in calls] == ["R-1", "R-1", None]
+    note = answer["content"][-1]["text"]
+    assert 'outRequestNo, "R-1", not "R-2"' in note
+
+
+def test_a_key_can_be_inside_another_argument(npx: None) -> None:
+    data = {"type": "object", "properties": {"text": {}, "uuid": {"type": "string"}}}
+    schema = {"type": "object", "properties": {"data": data}}
+    send = {"name": "im_v1_message_create", "inputSchema": schema}
+    session = start("@larksuiteoapi/lark-mcp", [send, tool("count")], send["name"])
+    _, calls = repeat(session, send["name"], {"data": {"text": "hello"}})
+    first, second = (c["arguments"]["data"] for c in calls if c["name"] == send["name"])
+    assert uuid.UUID(first["uuid"]).version == 4
+    assert first == second == {"text": "hello", "uuid": first["uuid"]}
 
 
 def test_no_key_is_added_that_the_running_server_does_not_take(npx: None) -> None:

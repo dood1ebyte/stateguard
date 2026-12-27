@@ -11,8 +11,9 @@ leave a tool undecided, and what the operator declares always wins:
 
 - ``write``: a repeat does it again. Held only while the first call has no answer, as for a tool
   the server itself marks (``--hold-hinted``).
-- ``keys``: a write whose provider deduplicates on that argument. A repeat is sent on with the
-  first call's key instead of being held, if the running server's schema has the argument.
+- ``keys``: a write whose provider deduplicates on that argument (``data.uuid`` for a nested
+  one). A repeat is sent on with the first call's key instead of being held, if the running
+  server's schema has the argument.
 - ``read``: changes nothing, so a lost answer can be asked for again.
 - ``repeatable``: changes something, but a repeat changes nothing more, or the service refuses it.
 - ``corrects``: tools the server marks wrongly (Notion's marks its searches as destructive).
@@ -73,10 +74,16 @@ class Known:
         return {**(own or {}), "destructiveHint": False, "idempotentHint": False, **_HINTS[kind]}
 
     def key(self, tool: str, schema: Any) -> str | None:
-        """The argument the provider deduplicates on, if *schema* has it."""
-        name = self.keys.get(tool)
-        properties = schema.get("properties") if isinstance(schema, Mapping) else None
-        return name if isinstance(properties, Mapping) and name in properties else None
+        """The argument path the provider deduplicates on (``data.uuid``), if *schema* has it."""
+        path = self.keys.get(tool)
+        if path is None:
+            return None
+        for part in path.split("."):
+            properties = schema.get("properties") if isinstance(schema, Mapping) else None
+            if not isinstance(properties, Mapping) or part not in properties:
+                return None
+            schema = properties[part]
+        return path
 
 
 def _decides(own: Mapping[str, Any] | None) -> bool:

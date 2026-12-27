@@ -334,6 +334,11 @@ def test_a_keyed_repeat_goes_to_the_provider_with_the_first_key_and_runs_once(
         (keyed,) = relay.events("resend_keyed")
         assert keyed["id"] == 2 and keyed["earlier_id"] == 1
         assert relay.events("resend_held") == []
+        assert all(len(a["result"]["content"]) == 1 for a in (first, second, third))
+        # A repeat with a key of its own is told which one was used instead.
+        relay.call(4, "charge", {"payment": "p1", "amount": 2000, "idempotency_key": "mine"})
+        fourth = relay.wait(4)["result"]["content"]
+        assert fourth[0]["text"] == text[0] and '"mine"' in fourth[1]["text"]
     finally:
         relay.close()
 

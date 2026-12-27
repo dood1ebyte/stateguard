@@ -21,8 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   keeps the lines for it in `~/.stateguard/activity`: times, server and tool names, outcomes; no
   arguments or results. The files are never sent anywhere and are deleted after the next month.
   `STATEGUARD_ACTIVITY=off` keeps nothing. For a bare relay it is opt-in: `--activity`.
-- **StateGuard now knows 33 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
-  of their tools change something, which only read, and which take an idempotency key, 1045 tools in all,
+- **StateGuard now knows 59 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
+  of their tools change something, which only read, and which take an idempotency key, 1601 tools in all,
   read from their published source. Most of them do not say so themselves. `stateguard guard` uses it
   where the server leaves a tool undecided, and what you declare still wins. `stateguard known` shows it;
   for a bare relay it is opt-in: `--known`.
@@ -45,7 +45,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   whose stream broke before the answer is an unknown outcome. `stateguard tools` and `doctor` can read
   both.
 
+- **Install it from inside your agent.** In Claude Code: `/plugin install stateguard --marketplace
+  dood1ebyte/stateguard`. For Codex, Cursor, Gemini CLI and others: `npx skills add
+  dood1ebyte/stateguard`. Both bring two skills: one puts the guard in front of the project's servers
+  and checks or removes it, the other tells the agent what to do when a call may or may not have run.
+- **When a repeat goes out with the first call's key, the agent is told**, if it had put another value
+  there: a line under the tool's answer names the argument, the value that was sent and the one that
+  was not. An agent that makes up a new refund number for its second try would otherwise look that
+  number up later and find no refund.
+
 ### Changed
+- The key the relay makes up for a first call without one is now a plain UUID, not `sg-...`: some
+  services accept nothing else (Lark's table rows).
 - For a server on that record, `stateguard guard` now holds an unanswered write that it let through
   before, asks again for a read that got no answer, and gives a write with a known key argument a key.
 - `stateguard guard` starts a server again when it crashes between calls, up to three times
@@ -54,6 +65,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   command that fixes it.
 
 ### Fixed
+- A call that came in while the relay was stopping could be answered "outcome unknown", or get two
+  answers, although it was never sent. It is now answered once, "not sent".
 - `--hold-resends` stopped a write that asks the user something first (`input_required`, since revision
   2026-07-28): the client goes on with such a call by sending it again with the user's reply, and that
   was taken for a repeat. It now goes through, once. In both relays.

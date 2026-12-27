@@ -33,6 +33,15 @@ INSIDE = {"npm:@paypal/mcp": "npm:@paypal/agent-toolkit"}
 ADDED = re.compile(r"^(jira_|confluence_|API-)")
 
 
+def in_source(tool: str) -> str:
+    """A pattern for *tool* as the source writes it (Lark's has dots for the underscores)."""
+    return (
+        "(?:"
+        + "|".join(re.escape(t) for t in (tool, ADDED.sub("", tool))).replace("_", "[._]")
+        + ")"
+    )
+
+
 def fetch(url: str) -> bytes:
     with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as answer:
         data: bytes = answer.read(LARGEST + 1)
@@ -68,7 +77,7 @@ def check(entry: dict[str, Any]) -> tuple[bool, str]:
         version, text = source(INSIDE.get(name, name))
     except (OSError, ValueError, KeyError, StopIteration) as exc:
         return False, f"{name}: could not be read ({type(exc).__name__}: {exc})"
-    gone = sorted(t for t in tools if not re.search(rf"\b{re.escape(ADDED.sub('', t))}\b", text))
+    gone = sorted(t for t in tools if not re.search(rf"\b{in_source(t)}\b", text))
     declared = r"""(?:name|method)["']?\s*[:=]\s*["']([a-z]+(?:[_-][a-z]+)+)["']"""
     gained = sorted(set(re.findall(declared, text)) - tools)
     says = [f"{name}: {len(tools)} tools"]
