@@ -65,12 +65,13 @@ With ``--hold-hinted`` the guard also covers tools the operator declared nothing
 server itself annotates them as writes (``hinted_write``). A hint is weaker than a declaration, so
 the rule is narrower: an identical call is held only while nobody can know what the earlier one
 did. That is while it has **no answer** (still running, cancelled by the client, or resolved
-"outcome unknown"), or when its answer says that the service's own reply was lost
-(``lost_reply``). Once the earlier call has ended, looking settles it: when the client has called a
-tool that shows what the call did, and got an answer, the repeat goes through (``looked``). Any
-other answer settles it too, so an agent that clicks "Next" twice is not stopped. A client that
-gave up silently and re-sends after the late answer arrived is not caught; declaring the tool
-catches it.
+"outcome unknown"), or when its answer is an error that leaves it open: the service's own reply
+was lost, or no reason is given (``lost_reply``). Once the earlier call has ended, looking settles
+it: when the client has called a tool that shows what the call did, and got an answer, the repeat
+goes through (``looked``). Any other answer settles it too, so an agent that clicks "Next" twice is
+not stopped. A client that gave up silently and re-sends after the late answer arrived is not
+caught; declaring the tool catches it. ``--hold-named`` adds the tools that nobody says anything
+about, but whose name says that they make something (``stateguard.names``), under the same rule.
 
 For the calls of other relay processes (``--hold-record``) the rule differs in two points. A job is
 often started again after minutes, so where looking settles it, a call nobody saw answered counts
@@ -160,7 +161,8 @@ class Held:
         elif self.earlier == "interrupted":
             what = f"was cut off {self.ended_ago:.0f} s ago before it was answered"
         elif self.earlier == "doubtful":
-            what = f"was answered {self.ended_ago:.0f} s ago, but the service's own reply was lost"
+            ago = f"{self.ended_ago:.0f} s ago"
+            what = f"was answered {ago} with an error that leaves open whether it ran"
         else:
             what = f"was answered {self.ended_ago:.0f} s ago"
         where = ", in another session or before a restart" if self.other_relay else ""
@@ -237,9 +239,13 @@ def with_note(answer: dict[str, Any], keyed: Keyed) -> dict[str, Any]:
 
 
 def with_doubt(answer: dict[str, Any], tool: str, look_with: str | None = None) -> dict[str, Any]:
-    """The tool result *answer*, a ``lost_reply``, with a line that says what it leaves open."""
+    """*answer*, a ``lost_reply``, with a line that says what it leaves open."""
     then = look_first(look_with) if look_with else "Check what it did before you send it again."
     text = f"StateGuard: this error leaves open whether {tool} ran. It may have. {then}"
+    error = answer.get("error")
+    if isinstance(error, dict):  # its message is what most clients show the model
+        said = str(error.get("message") or "Error").rstrip(". ")
+        return {**answer, "error": {**error, "message": f"{said}. {text}"}}
     return _with_text(answer, text)
 
 

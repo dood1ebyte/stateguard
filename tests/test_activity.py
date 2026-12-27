@@ -196,7 +196,7 @@ def test_every_kind_of_line_has_words(capsys: pytest.CaptureFixture[str]) -> Non
     one.note("relay_started", {})
     activity.main(["--last", "3"])
     out = capsys.readouterr().out
-    assert "a: the service's own reply was lost; told the agent that it may have run" in out
+    assert "a: its error left open whether it ran; told the agent that it may have run" in out
     assert "1 answered with an error that hid a lost reply" in (activity.one_line() or "")
     assert "the last 3 of 4" in out and "unnamed server" in out
     assert "a: it never reached the server; told the agent that it did not run" in out

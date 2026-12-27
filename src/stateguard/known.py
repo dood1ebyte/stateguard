@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-__all__ = ["Known", "identify", "look_up", "main", "servers"]
+__all__ = ["Known", "decides", "identify", "look_up", "main", "servers"]
 
 _READ = {"readOnlyHint": True}
 _WRITE = {"readOnlyHint": False, "destructiveHint": True}
@@ -77,7 +77,7 @@ class Known:
     def hints(self, tool: str, own: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
         """The annotations to go by: the server's *own* where they decide, else these."""
         kind = self.kinds.get(tool)
-        if kind is None or (_decides(own) and tool not in self.corrects):
+        if kind is None or (decides(own) and tool not in self.corrects):
             return own
         return {**(own or {}), "destructiveHint": False, "idempotentHint": False, **_HINTS[kind]}
 
@@ -110,7 +110,8 @@ class Known:
         return path
 
 
-def _decides(own: Mapping[str, Any] | None) -> bool:
+def decides(own: Mapping[str, Any] | None) -> bool:
+    """Whether a server's *own* annotations say what repeating the tool does."""
     hints = own or {}
     return (
         isinstance(hints.get("readOnlyHint"), bool)

@@ -46,6 +46,39 @@ LOST = [
     f'Post "{U}": context deadline exceeded (Client.Timeout exceeded while awaiting headers)',
     "unexpected status: 504 Gateway Timeout",
     "MCP error -32001: Request timed out",
+    "Internal server error",
+    "the connection was lost after the request was sent. The refund may or may not have been "
+    "processed.",
+    "server closed the connection unexpectedly",  # psycopg
+    "Connection terminated unexpectedly",  # node-postgres
+    "Lost connection to MySQL server during query",
+]
+#: The whole text of a failed call, and it gives no reason.
+NO_REASON = [
+    "Error executing tool create_refund",  # the official Python SDK 2, whatever the tool raised
+    "Error executing tool pay: Error executing tool create_refund",  # and one inside another
+    "An error occurred invoking 'create_refund'.",  # the C# SDK
+    "Error calling tool 'create_refund'",  # FastMCP, mask_error_details
+    "Internal server error",  # the Python SDK, for a low-level server
+    "Connection closed",  # the same, when it is stopped while a call runs
+    "MCP error -32603: Internal error",
+    "Something went wrong. Please try again later.",
+    "Failed to create refund: Unknown error",
+    "Error: An unexpected error occurred while communicating with Xero.",
+    "An unexpected error occurred (request id: req_8f2c91aa)",
+    "Tool execution failed",
+    "Error",
+]
+#: Short, and it says why.
+A_REASON = [
+    "Error executing tool create_refund: 1 validation error for create_refundArguments\namount\n"
+    "  Field required [type=missing, input_value={}, input_type=dict]",
+    "Error executing tool create_refund: Unknown order 17",
+    "An error occurred invoking 'create_refund': The refund is more than the payment.",
+    "Error processing refund because the amount is too high",
+    "Request failed: insufficient permissions",
+    "Unknown tool: create_refund",
+    "Internal error code 17",
 ]
 #: Nothing was sent, or the service said that it did not take the request, or it refused it.
 NOT_LOST = [
@@ -90,6 +123,20 @@ def test_a_reply_that_got_lost_is_recognised(text: str) -> None:
     assert lost_reply({"id": 1, "error": {"code": -32603, "message": text}})
 
 
+@pytest.mark.parametrize("text", NO_REASON)
+def test_an_error_that_gives_no_reason_leaves_it_open(text: str) -> None:
+    assert lost_reply(error(text))
+    assert lost_reply({"id": 1, "error": {"code": -32603, "message": text}})
+    assert lost_reply(plain(json.dumps({"success": False, "error": text})))
+
+
+@pytest.mark.parametrize("text", A_REASON)
+def test_an_error_that_gives_a_reason_does_not(text: str) -> None:
+    assert not lost_reply(error(text))
+    assert not lost_reply({"id": 1, "error": {"code": -32603, "message": text}})
+    assert not lost_reply(plain(json.dumps({"success": False, "error": text})))
+
+
 @pytest.mark.parametrize("text", NOT_LOST)
 def test_a_refusal_or_a_call_that_never_left_is_not_one(text: str) -> None:
     assert not lost_reply(error(text))
@@ -104,6 +151,9 @@ def test_a_refusal_or_a_call_that_never_left_is_not_one(text: str) -> None:
         {"ok": False, "status": 504, "code": "PAYPAL_API_HTTP_ERROR", "message": "Unknown error"},
         {"error": {"message": "timeout of 10000ms exceeded", "type": "paypal_error"}},
         {"status": "error", "message": "socket hang up"},
+        {"error": "internal_error", "message": "An unexpected error occurred"},
+        {"error": True, "message": "Something went wrong"},
+        {"error": {"code": 500, "message": "Unknown error"}},
     ],
 )
 def test_servers_that_do_not_mark_their_errors(said: dict[str, Any]) -> None:
@@ -117,6 +167,11 @@ def test_servers_that_do_not_mark_their_errors(said: dict[str, Any]) -> None:
         json.dumps({"id": "r1", "status": "COMPLETED", "note": "customer saw a 504 Bad Gateway"}),
         json.dumps({"ok": True, "error": None, "text": "socket hang up"}),
         json.dumps([{"error": "socket hang up"}]),
+        json.dumps({"ok": False, "status": 422, "message": "Unknown error"}),
+        json.dumps({"error": {"code": "404", "message": "Request failed"}}),
+        json.dumps({"error": "PAYMENT_DECLINED", "message": "Unknown error"}),
+        json.dumps({"error": {"code": 17}}),
+        "Something went wrong",
         "{not json: socket hang up",
         "Error: " + "x" * 3000 + " socket hang up",
         "",

@@ -32,4 +32,5 @@ and the first run got this far. Find out what it already did, and go on from the
 because you lack an order number for example, say so to the user and stop. Do not wait out the time.
 
 An error is not always a no. "socket hang up", "timeout exceeded", "502", "504" or "no response" from
-a tool that changes something mean that the reply was lost, not that nothing happened. Look first.
+a tool that changes something mean that the reply was lost, not that nothing happened. The same goes for
+an error that gives no reason, such as "internal server error" or "Error executing tool". Look first.

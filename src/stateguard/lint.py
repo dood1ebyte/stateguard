@@ -10,12 +10,12 @@ Exit 0 when every tool says it, 1 when one does not, 2 when the server did not l
 from __future__ import annotations
 
 import json
-import re
 import sys
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from stateguard import names
 from stateguard.inspect_tools import KEY_NAME, listing
 
 __all__ = ["findings", "main"]
@@ -28,27 +28,6 @@ For authors of MCP servers: which of its tools do not say whether they change so
 whether a repeat is safe. It starts the server and lists its tools; it calls none of them.
 Exit 0: every tool says it. 1: some do not. 2: the server did not list its tools.
 """
-
-_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
-_READS = re.compile(
-    "get|list|search|read|fetch|find|query|show|describe|view|check|count|lookup|retrieve|"
-    "download|export|preview|validate|inspect|browse|watch|wait"
-)
-_WRITES = re.compile(
-    "create|delete|remove|send|post|update|add|set|cancel|stop|start|run|execute|deploy|merge|"
-    "publish|refund|pay|charge|transfer|move|archive|insert|write|upload|invite|submit|approve|"
-    "reject|close|reopen|restore|rename|edit|import|trigger|book|buy|sell|reply|forward"
-)
-
-
-def _sounds_like_a_write(name: str) -> bool:
-    """Its first verb is one that changes something: ``jira_create_issue``, not ``get_updates``."""
-    for word in _WORD.findall(name):
-        if _READS.fullmatch(word.lower()):
-            return False
-        if _WRITES.fullmatch(word.lower()):
-            return True
-    return False
 
 
 def findings(tools: list[dict[str, Any]]) -> dict[str, list[str]]:
@@ -71,7 +50,7 @@ def findings(tools: list[dict[str, Any]]) -> dict[str, list[str]]:
             out["repeat_not_said"].append(name)
         else:
             out["complete"].append(name)
-        if reads is True and _sounds_like_a_write(name):
+        if reads is True and names.says(name) in (names.CHANGE, names.NEW):
             out["read_only_but_sounds_like_a_write"].append(name)
         schema = tool.get("inputSchema")
         properties = schema.get("properties") if isinstance(schema, dict) else None

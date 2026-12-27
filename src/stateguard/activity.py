@@ -186,7 +186,7 @@ def _told(line: Mapping[str, Any]) -> str | None:
     first = _FIRST.get(str(line.get("first")), "the first may have run")
     return {
         "repeat_stopped": f"stopped an identical repeat, because {first}",
-        "reply_lost": "the service's own reply was lost; told the agent that it may have run",
+        "reply_lost": "its error left open whether it ran; told the agent that it may have run",
         "repeat_keyed": "sent a repeat on with the first call's key, so the provider runs it once",
         "outcome_unknown": f"{why}; told the agent that it may have run",
         "not_run": "it never reached the server; told the agent that it did not run",

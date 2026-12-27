@@ -32,6 +32,7 @@ None of them was made with StateGuard in mind. The pages say where StateGuard ma
 | Test | Question | Result | To run it |
 |---|---|---|---|
 | [restarted-job](restarted-job/README.md) | A job is stopped in the middle of a refund and started again. | Refunded twice in 57 of 80, with StateGuard in 0 of 80. | `claude`, signed in; uses its credits |
+| [no-reason](no-reason/README.md) | A refund tool crashes after its work, and its error gives no reason. The agent was told to retry. | Refunded twice in 54 of 60, with StateGuard in 0 of 60. A better error text does the same. | the same |
 | [retrying-agent](retrying-agent/README.md) | The reply to a refund is lost, and the agent was told to retry. | Refunded twice in 11 of 60, with StateGuard in 0 of 60. An agent without the rule did not refund twice: 0 of 33. | the same |
 
 ## Our own scenarios

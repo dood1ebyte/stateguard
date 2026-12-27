@@ -313,7 +313,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import IO, Any, NamedTuple, NoReturn
 
-from stateguard import ContractGuard, bridge, usage
+from stateguard import ContractGuard, bridge, names, usage
 from stateguard.activity import Activity, is_off
 from stateguard.adapters.mcp import (
     Effect,
@@ -417,7 +417,7 @@ from stateguard.adapters.mcp.resend_guard import (
 )
 from stateguard.changes import server_id
 from stateguard.core.models.config import GuardConfig, RepairMode
-from stateguard.known import Known, identify
+from stateguard.known import Known, decides, identify
 from stateguard.relay import keys as relay_keys
 from stateguard.relay.ending import Ending
 
@@ -515,6 +515,7 @@ class StdioRelay:
         resend_guard: ResendGuard | None = None,
         held_as: str = HELD_AS[0],
         hold_hinted: bool = False,
+        hold_named: bool = False,
         bridged: bool = False,
         activity: Activity | None = None,
         known: Known | None = None,
@@ -534,6 +535,7 @@ class StdioRelay:
         #: Calls sent on with the key of the call they repeat, not the one the client gave.
         self._rekeyed: OrderedDict[Any, Keyed] = OrderedDict()
         self._hold_hinted = resend_guard is not None and hold_hinted
+        self._hold_named = self._hold_hinted and hold_named
         self._hints_late = False  # the listing did not come in time once
         if resend_guard is not None and hold_hinted:
             resend_guard.hinted = self._hinted_write
@@ -2526,8 +2528,19 @@ class StdioRelay:
         return (
             entry is not None
             and self._effects.of(tool).source != "operator"
-            and hinted_write(self._annotations(entry))
+            and (hinted_write(self._annotations(entry)) or self._named(entry) == names.NEW)
         )
+
+    def _named(self, entry: RegisteredTool | None) -> str | None:
+        """``--hold-named``: what the tool's name says, where nobody else says anything."""
+        if entry is None or not self._hold_named or decides(self._annotations(entry)):
+            return None
+        return names.says(entry.name)
+
+    def _reads(self, entry: RegisteredTool) -> bool:
+        """An answer of this tool can show what another call did."""
+        marked = (self._annotations(entry) or {}).get("readOnlyHint") is True
+        return marked or self._named(entry) == names.READ
 
     def _annotations(self, entry: RegisteredTool) -> Mapping[str, Any] | None:
         """The server's annotations; with ``--known``, the record's where they decide nothing."""
@@ -2566,8 +2579,11 @@ class StdioRelay:
         if held.earlier == "running":
             return None
         if self._known is None:
-            newly_held = held.earlier == "doubtful" or held.other_relay
-            return frozenset(self._looks) if newly_held else None
+            named = self._named(self.registry.find(held.tool)) is not None
+            if held.earlier == "unknown" and not held.other_relay and not named:
+                return None
+            can_look = any(self._reads(entry) for entry in self.registry.tools())
+            return frozenset(self._looks) if can_look else None
         if self._look_with(held.tool) is None:
             return None
         reader = self._known.shown_by[held.tool]
@@ -2583,10 +2599,6 @@ class StdioRelay:
 
     def _look_settles(self, tool: str) -> bool:
         """Whether the client can find out what a call of another session did."""
-        if self._known is None and not any(
-            (entry.annotations or {}).get("readOnlyHint") is True for entry in self.registry.tools()
-        ):
-            return False
         return self._shows(Held(tool, None, "unknown", 0.0, 0.0, other_relay=True)) is not None
 
     def _note_look(self, identifier: Any, message: dict[str, Any]) -> None:
@@ -2598,7 +2610,7 @@ class StdioRelay:
         if invocation.runs is not None and self._known is not None:
             if self._known.kinds.get(invocation.runs) == "read":
                 self._looks[invocation.runs] = invocation.received_at
-        elif (self._annotations(entry) or {}).get("readOnlyHint") is True:
+        elif self._reads(entry):
             self._looks[entry.name] = invocation.received_at
 
     def _unknown_answer(
@@ -3994,6 +4006,14 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "has no answer (running, cancelled, or outcome unknown).",
     )
     parser.add_argument(
+        "--hold-named",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="With --hold-hinted: where neither you, the server nor --known says anything about "
+        "a tool, go by its name: one that makes something (create_ticket, send_email) is guarded "
+        "like one the server annotates as a write.",
+    )
+    parser.add_argument(
         "--hold-record",
         metavar="FILE",
         help="With --hold-resends: also keep the guarded calls in FILE (SQLite, created if "
@@ -4307,6 +4327,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         parser.error("--hold-record needs --hold-resends")
     if args.hold_resends is None and args.hold_hinted:
         parser.error("--hold-hinted needs --hold-resends")
+    if args.hold_named and not args.hold_hinted:
+        parser.error("--hold-named needs --hold-hinted")
     if args.hold_resends is not None:
         guarded = effects.tools_declared(Effect.NON_IDEMPOTENT) if effects is not None else []
         if args.hold_resends <= 0:
@@ -4363,6 +4385,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         resend_guard=resend_guard,
         held_as=args.held_as,
         hold_hinted=args.hold_hinted,
+        hold_named=args.hold_named,
         bridged=bridged,
         activity=Activity(asked) if args.activity else None,
         known=known,
@@ -4392,6 +4415,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
                     "window_s": resend_guard.window,
                     "held_as": args.held_as,
                     **({"hinted": True} if args.hold_hinted else {}),
+                    **({"named": True} if args.hold_named else {}),
                     **({"record": True} if resend_guard.record is not None else {}),
                 }
             }

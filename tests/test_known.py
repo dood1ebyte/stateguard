@@ -39,7 +39,10 @@ for line in sys.stdin:
         if name != silent and name != "count":
             text = os.environ.get("LOOK")
         r = {{"content": [{{"type": "text", "text": text or json.dumps(calls)}}]}}
-    print(json.dumps({{"jsonrpc": "2.0", "id": m["id"], "result": r}}), flush=True)
+        if text == "crash":
+            m, r = {{"id": m["id"]}}, {{"code": -32603, "message": "Internal server error"}}
+    kind = "result" if "method" in m else "error"
+    print(json.dumps({{"jsonrpc": "2.0", "id": m["id"], kind: r}}), flush=True)
 """
 
 
@@ -319,7 +322,7 @@ def test_a_reply_lost_behind_the_server_is_not_taken_for_an_answer(
     assert "leaves open whether create_refund ran" in added
     assert "use get_order" in added
     assert second["isError"] is True
-    assert "the service's own reply was lost" in second["content"][0]["text"]
+    assert "with an error that leaves open whether it ran" in second["content"][0]["text"]
     assert "Once you have looked, StateGuard lets this same call" in second["content"][0]["text"]
     assert [c["name"] for c in calls] == ["create_refund", "count"]
 
@@ -409,11 +412,61 @@ def test_an_answer_that_settles_it_is_passed_on_as_it_came(
     assert [c["name"] for c in calls].count("create_refund") == 2
 
 
-def test_a_server_not_on_record_is_left_alone(npx: None) -> None:
-    tools = [tool("create_refund", "capture_id"), tool("count")]
+@pytest.mark.parametrize(
+    ("name", "options", "sent"),
+    [
+        ("create_refund", (), 1),  # nobody says what it does, except its name
+        ("create_refund", ("--no-hold-named",), 2),
+        ("create_refund", ("--reads", "create_refund"), 2),
+        ("update_refund", (), 2),  # a repeat of a change often changes nothing more
+        ("refund_status", (), 2),
+    ],
+)
+def test_a_tool_of_a_server_not_on_record_goes_by_its_name(
+    npx: None, name: str, options: tuple[str, ...], sent: int
+) -> None:
+    session = start("someone-elses-server", [tool(name, "id"), tool("count")], name, *options)
+    answer, calls = repeat(session, name, {"id": "c1"})
+    assert [c["name"] for c in calls] == [name] * sent + ["count"]
+    assert (answer.get("isError") is True) == (sent == 1)
+
+
+@pytest.mark.parametrize(
+    ("looks", "own", "sent"),
+    [
+        ("get_order", {}, 2),  # by its name it shows what happened
+        ("ping", {}, 1),
+        ("find_order", {"readOnlyHint": False}, 1),  # the server says that it changes something
+    ],
+)
+def test_after_a_look_at_a_server_that_marks_nothing_the_call_goes_out(
+    npx: None, monkeypatch: pytest.MonkeyPatch, looks: str, own: dict[str, bool], sent: int
+) -> None:
+    monkeypatch.setenv("ANSWER", "Error executing tool create_refund")
+    tools = [tool("create_refund", "id"), tool(looks, **own), tool("count_them")]
     session = start("someone-elses-server", tools, "create_refund")
-    _, calls = repeat(session, "create_refund", {"capture_id": "c1"})
-    assert [c["name"] for c in calls] == ["create_refund", "create_refund", "count"]
+    refund = {"name": "create_refund", "arguments": {"id": "c1"}}
+    first = session.request("tools/call", refund, timeout=20)
+    assert first is not None
+    assert "leaves open whether create_refund ran" in first["result"]["content"][-1]["text"]
+    assert session.request("tools/call", {"name": looks, "arguments": {}}, timeout=20) is not None
+    _, calls = repeat(session, "create_refund", {"id": "c1"}, lost=False)
+    assert [c["name"] for c in calls].count("create_refund") == sent
+
+
+def test_an_error_of_the_protocol_that_gives_no_reason_says_what_it_leaves_open(
+    npx: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ANSWER", "crash")
+    session = start("someone-elses-server", [tool("send_email"), tool("count")], "send_email")
+    send = {"name": "send_email", "arguments": {}}
+    first = session.request("tools/call", send, timeout=20)
+    assert first is not None
+    assert first["error"]["code"] == -32603
+    said = "Internal server error. StateGuard: this error leaves open whether send_email ran."
+    assert first["error"]["message"].startswith(said)
+    _, calls = repeat(session, "send_email", {}, lost=False)
+    assert [c["name"] for c in calls] == ["send_email", "count"]
 
 
 def test_what_the_operator_declares_wins(npx: None) -> None:
@@ -477,7 +530,10 @@ def test_tools_says_where_it_knows_it_from(npx: None, monkeypatch: pytest.Monkey
     assert refund["kind"] == "write"
     assert refund["why"].startswith("StateGuard's list says so")
     assert inspect_tools.classify(tool("get_order"), [], paypal)["kind"] == "read"
-    assert inspect_tools.classify(tool("create_refund"), [])["kind"] == "undecided"
+    unknown = inspect_tools.classify(tool("create_refund"), [])
+    assert (unknown["kind"], unknown["why"].partition(";")[0]) == ("write", "its name says so")
+    assert inspect_tools.classify(tool("refund"), ["--no-hold-named"])["kind"] == "undecided"
+    assert inspect_tools.classify(tool("get_refund"), [])["kind"] == "undecided"
 
     monkeypatch.setenv("TOOLS", json.dumps([tool("send_invoice")]))
     monkeypatch.setenv("SILENT", "")

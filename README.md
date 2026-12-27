@@ -48,9 +48,11 @@ the change first. `--user` includes your own client settings, such as the server
 
 **What you get straight away.** For a tool that changes something, an identical call is not sent
 while the first has no answer: the agent is told the first may have run. The same goes for an
-answer that says the service's own reply was lost ("socket hang up", a 504), and the agent may
-call again as soon as it has looked. An agent told to retry failed calls refunded twice in 11 of 60
-trials without StateGuard, in none of 60 with it ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/retrying-agent/README.md)).
+answer that says the service's own reply was lost ("socket hang up", a 504), and for an error that
+gives no reason ("Error executing tool issue_refund" is all that the official Python SDK passes on
+when a tool crashes). The agent may call again as soon as it has looked. After such a crash, agents
+told to retry failed calls, on a server without a tool to check, refunded twice in 54 of 60 trials
+without StateGuard and in none of 60 with it ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/no-reason/README.md)).
 
 StateGuard goes by what the server says about its tools. Many popular servers say nothing (PayPal's
 marks none of its 47, refunds included), so it also keeps
@@ -67,11 +69,16 @@ session is told that the refund was already made, or may have been, and where to
 to survive the restart: for a job that starts on a new disk each time, put it on a volume, or pass
 `--hold-record FILE`.
 
-**What needs one more step.** For your own servers, and others that are not marked and not on record,
-`stateguard tools` starts each server, lists the undecided tools, and lets you or your agent declare
-them. A declared write is also held for two minutes after its answer, which catches a client that gave
-up without saying so. One whose provider honours an idempotency key is sent on with the first call's
-key.
+**Your own servers.** Where a server marks nothing and is not on record, StateGuard goes by the
+tool's name: one that makes something (`create_ticket`, `send_email`, `issue_refund`) has a repeat
+held while nobody knows what the first call did. We checked that rule on the 2,373 tools whose code
+or documentation we have read: 510 have such a name, none of them only reads, and 90% do it again when
+repeated. `--no-hold-named` switches it off.
+
+**What needs one more step.** Names do not tell everything. `stateguard tools` starts each server,
+lists the tools that are left undecided, and lets you or your agent declare them. A declared write is
+also held for two minutes after its answer, which catches a client that gave up without saying so. One
+whose provider honours an idempotency key is sent on with the first call's key.
 
 **Servers reached by URL** are guarded when their config has headers (a token) or they run on your
 machine. The rest are listed, because they may want a sign-in. `stateguard login NAME`
