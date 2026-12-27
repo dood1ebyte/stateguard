@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -62,6 +63,20 @@ def test_a_test_that_cannot_run_says_why(
     assert _run(monkeypatch, "refund-twice") == 2
     assert "not run:" in (out := capsys.readouterr().out)
     assert "no such thing" in out
+
+
+def test_it_also_runs_without_the_rest_of_the_repository(tmp_path: Path) -> None:
+    """As with `uv run https://.../reproduce.py`: it fetches the rest, here from this checkout."""
+    alone = tmp_path / "reproduce.py"
+    text = _PATH.read_text(encoding="utf-8")
+    assert reproduce.HOME in text
+    checkout = _PATH.parent.parent.as_uri()
+    alone.write_text(text.replace(reproduce.HOME, checkout, 1), encoding="utf-8")
+    command = [sys.executable, str(alone), "--only", "refund-twice"]
+    done = subprocess.run(command, capture_output=True, text=True, cwd=tmp_path)
+    assert done.returncode == 0, done.stderr
+    assert "| 9998 | 9998 | same |" in done.stdout
+    assert list(tmp_path.iterdir()) == [alone]
 
 
 def test_the_link_opens_a_form_that_exists() -> None:

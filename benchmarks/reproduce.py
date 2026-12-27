@@ -4,12 +4,14 @@
 # ///
 """Run four of our tests on your machine and compare them with what we published.
 
-    uv run benchmarks/reproduce.py                    # with the newest sguard on PyPI
+    uv run https://raw.githubusercontent.com/dood1ebyte/stateguard/main/benchmarks/reproduce.py
+    uv run benchmarks/reproduce.py                    # the same, in a copy of the repository
     python benchmarks/reproduce.py                    # with the one you have installed
     python benchmarks/reproduce.py --only relay-restart
 
-A minute or two. No model, no account and no real service. It downloads mcp-retry-lab, which
-somebody else wrote, from GitHub, works in a temporary folder, and sends nothing to anyone. The last
+A minute or two. No model, no account and no real service. It uses the newest sguard on PyPI. It
+downloads mcp-retry-lab, which somebody else wrote, from GitHub, and our own repository if it is not
+in it. It works in a temporary folder, and sends nothing to anyone. The last
 thing it prints is a report that you can post. Exit code: 0 if everything matches, 1 if something
 does not, 2 if a test could not run.
 """
@@ -32,9 +34,10 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 HERE = Path(__file__).resolve().parent
+HOME = "https://github.com/dood1ebyte/stateguard"
 LAB = "https://github.com/mekala27-45/mcp-retry-lab"
 LAB_COMMIT = "5032c2cd12b72f0f0794690457c72c7d9760aa77"
-REPORT = "https://github.com/dood1ebyte/stateguard/issues/new?template=reproduction.yml"
+REPORT = f"{HOME}/issues/new?template=reproduction.yml"
 
 
 class Row(NamedTuple):
@@ -161,6 +164,17 @@ TESTS: dict[str, Callable[[Path], list[Row]]] = {
 }
 
 
+def from_our_repository() -> int:
+    """This file came alone, by its address: fetch the tests it runs, and run it beside them."""
+    if not shutil.which("git"):
+        raise SystemExit("git is not installed")
+    with tempfile.TemporaryDirectory() as name:
+        print(f"Downloading {HOME}.", flush=True)
+        subprocess.run(["git", "clone", "--quiet", "--depth", "1", HOME, name], check=True)
+        script = Path(name) / "benchmarks" / "reproduce.py"
+        return subprocess.call([sys.executable, str(script), *sys.argv[1:]])
+
+
 def matches(row: Row) -> bool:
     return row.here.startswith(row.published)
 
@@ -170,6 +184,8 @@ def main() -> int:
     parser.add_argument("--only", nargs="+", choices=TESTS, default=list(TESTS), metavar="TEST",
                         help=f"run only these: {', '.join(TESTS)}")  # fmt: skip
     chosen = parser.parse_args().only
+    if not (HERE / "lost-response").is_dir():
+        return from_our_repository()
     # Nothing you run here is counted, and nothing is added to your own activity log.
     os.environ |= {"STATEGUARD_TELEMETRY": "off", "STATEGUARD_ACTIVITY": "off"}
     installed = f"sguard {version('sguard')}, mcp {version('mcp')}"

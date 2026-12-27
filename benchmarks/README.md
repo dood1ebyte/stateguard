@@ -7,13 +7,14 @@ or not.
 ## One command, a minute or two
 
 ```bash
-git clone https://github.com/dood1ebyte/stateguard && cd stateguard
-uv run benchmarks/reproduce.py
+uv run https://raw.githubusercontent.com/dood1ebyte/stateguard/main/benchmarks/reproduce.py
 ```
 
-It needs [uv](https://docs.astral.sh/uv/) and git. No account, no model, no real service. It runs four of the tests
-below, one of them written by somebody else, compares the counts with the published ones, and prints a table that you
-can post. It sends nothing. Without uv: `pip install 'sguard[mcp]'`, then `python benchmarks/reproduce.py`.
+It needs [uv](https://docs.astral.sh/uv/) and git, and leaves nothing behind but uv's cache. No account, no model,
+no real service. It runs four of the tests below, one of them written by somebody else, compares the counts with
+the published ones, and prints a table that you can post. It sends nothing. In a copy of this repository, `uv run
+benchmarks/reproduce.py` does the same. Without uv: `pip install 'sguard[mcp]'`, then `python
+benchmarks/reproduce.py`.
 
 ## Test tools that other people wrote
 
