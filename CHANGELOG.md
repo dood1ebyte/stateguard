@@ -39,8 +39,8 @@ Setting it up:
 - **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers. It starts a
   server again when it crashes, up to three times. A call that it took with it is answered "outcome
   unknown" and never sent again by the relay, but there is a server to look with.
-- **StateGuard knows 68 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
-  of their tools change something, which only read, and which take an idempotency key, 2179 tools in all,
+- **StateGuard knows 74 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
+  of their tools change something, which only read, and which take an idempotency key, 2373 tools in all,
   read from their published source or the vendor's own documentation. The hosted servers of GitHub,
   Notion, Atlassian, Asana, Sentry, Supabase, Intercom, monday.com, PayPal, Razorpay and Stripe are
   among them. Most do not say it themselves. `stateguard guard` uses it where the server leaves a tool

@@ -4,10 +4,10 @@ An agent that got no answer from a tool has to know one thing before it tries ag
 change something? MCP servers can say so (`readOnlyHint` and the other annotations). Many popular
 ones do not. PayPal's has 47 tools, `create_refund` among them, and marks none.
 
-StateGuard keeps a record of such servers: 68 servers and 2179 tools so far, GitHub's, Notion's and
-Atlassian's own among them. The packages alone have about 14 million downloads a month. A server run
-through `stateguard guard` is looked up in it by its package, container or address, so nobody has to
-declare anything.
+StateGuard keeps a record of such servers: 74 servers and 2373 tools so far, GitHub's, Notion's and
+Atlassian's own among them. The packages alone have about 22 million downloads a month, build machines included. A
+server run through `stateguard guard` is looked up in it by its package, container or address, so
+nobody has to declare anything.
 
 ```
 stateguard known              # every server on record
@@ -24,7 +24,7 @@ stateguard known paypal       # each of its tools
 | **read** | A call that got no answer is asked again. |
 | not on record | Nothing, unless the server marks the tool or you declare it. |
 
-For 403 of the writes the record also names the tool of the same server that shows whether the call
+For 439 of the writes the record also names the tool of the same server that shows whether the call
 ran, from what the agent already knows: a refund's own id is lost with the answer, so for PayPal's
 `create_refund` it is `get_order`, whose answer lists the order's refunds. When a call may have run,
 the message to the agent names that tool, if the running server lists it. Where a server has no such
@@ -41,7 +41,7 @@ Nobody can know what a call did when it got no answer, and also when the answer 
 made. StateGuard recognises such texts (a closed connection, a timeout, a status 500, 502, 504 or
 524), adds a line that says so, and holds a repeat until the agent has called the tool that shows it,
 or for two minutes. A refused connection or an unknown host is not one of them: nothing was sent. For
-15 servers the look-up goes through a search, which may not have it yet; there only the two minutes
+16 servers the look-up goes through a search, which may not have it yet; there only the two minutes
 count.
 
 The same holds after a restart. A session that repeats a call of an earlier session, one that was cut
@@ -77,9 +77,11 @@ Downloads are per month, December 2026.
 
 | Server | Downloads | Writes | Repeatable | Reads | Keys | |
 |---|---|---|---|---|---|---|
+| `@processon/mcp-server-processon-node` | 5.7M | 1 | - | 1 | - | Marks none of its tools. |
 | `@notionhq/notion-mcp-server` | 1.8M | - | - | 2 | - | Marks every tool that is not a GET as destructive, its searches included. |
 | `@modelcontextprotocol/server-gitlab` | 1.6M | 4 | 3 | 2 | - | Marks none of its tools. GitLab refuses a second branch, project or open merge request of the same name or source. |
 | `mcp-atlassian` | 1.5M | 12 | 2 | - | - | Marks its reads, and marks its create tools only as not destructive, which says nothing about a repeat. |
+| `@cnbcool/mcp-server` | 1.5M | 4 | 15 | 21 | - | Marks none of its tools. |
 | `@sentry/mcp-server` | 1.0M | 13 | - | - | - | Marks its tools itself, and well. |
 | `@zereight/mcp-gitlab` | 815K | 78 | 66 | 145 | - | Marks its reads and its deletions, not the tools that create something. |
 | `@modelcontextprotocol/server-slack` | 794K | 2 | 1 | 5 | - | Marks none of its tools. |
@@ -89,12 +91,14 @@ Downloads are per month, December 2026.
 | `@modelcontextprotocol/server-github` | 442K | 6 | 6 | 14 | - | Marks none of its tools. GitHub refuses a second branch, repository, merge or pull request of the same name or head. |
 | `mcp-server-axiom` | 383K | - | - | 3 | - | Marks none of its tools; all of them query. |
 | `slack-mcp-server` | 286K | 2 | 8 | 8 | - | From the package's own documentation; its program is a compiled binary. |
+| `creem` | 285K | 18 | 31 | 47 | 5 | Marks none of its tools. Takes a key for customer credits; a refund is always for the full rest, so a second one finds nothing. |
 | `@modelcontextprotocol/server-google-maps` | 223K | - | - | 7 | - | Marks none of its tools; all of them look something up. |
 | `@tacticlaunch/mcp-linear` | 212K | 44 | 73 | 76 | - | Marks 4 of its tools. |
 | `@xeroapi/xero-mcp-server` | 208K | 14 | 11 | 26 | - | Marks none of its tools and passes Xero no key, though Xero's API accepts one. |
 | `email-mcp-pro` | 201K | 1 | 2 | 4 | - | Marks none of its tools, send_email included. |
 | `chroma-mcp` | 200K | - | 7 | 6 | - | Marks none of its tools. Refuses a document id or collection name it already has. |
 | `@zencoderai/slack-mcp-server` | 179K | 2 | 1 | 5 | - | Marks none of its tools. |
+| `@infimind/image-mcp-cli` | 162K | 14 | - | 3 | - | Marks none of its tools; every task it creates or submits is a new job. |
 | `elevenlabs-mcp` | 134K | 5 | - | - | - | Marks its reads and phone calls; what it creates only as not destructive. |
 | `resend-mcp` | 119K | - | - | - | 8 | Marks its tools itself. Resend deduplicates on the key for these. |
 | `@winor30/mcp-server-datadog` | 115K | 1 | 3 | 17 | - | Marks none of its tools. |
@@ -104,8 +108,10 @@ Downloads are per month, December 2026.
 | `office-word-mcp-server` | 92K | 14 | 14 | - | - | Marks its reads and deletes, and leaves its other writes unmarked. |
 | `@stripe/mcp` | 88K | 6 | - | 7 | - | From Stripe's own tool table; the package forwards to mcp.stripe.com. |
 | `@aashari/mcp-server-atlassian-jira` | 86K | 2 | 2 | 1 | - | One tool per HTTP method of the Jira API; marks none. |
+| `@thirdstrandstudio/mcp-figma` | 85K | 2 | 5 | 24 | - | Marks none of its tools. |
 | `@larksuiteoapi/lark-mcp` | 79K | 13 | 5 | 15 | 8 | Marks none of its tools; its presets are on record. Lark deduplicates on these ids. |
 | `@gongrzhe/server-gmail-autoauth-mcp` | 70K | 4 | 9 | 6 | - | Marks none of its tools. |
+| `@google-cloud/cloud-run-mcp` | 66K | 4 | - | 4 | - | Marks none of its tools. Every deploy makes a new revision. |
 | `mcp-email` | 64K | 1 | 2 | 4 | - | Marks none of its tools, send_email included. |
 | `douyinpay_mcp` | 59K | 2 | 1 | 2 | 1 | Marks none of its tools. Douyin Pay refunds one refundNo only once. |
 | `@piotr-agier/google-drive-mcp` | 56K | 44 | 46 | - | - | Marks its reads and leaves its writes unmarked. |
