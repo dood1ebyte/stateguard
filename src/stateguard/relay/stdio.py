@@ -305,7 +305,7 @@ import sys
 import threading
 import time
 from collections import Counter, OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import IO, Any, NamedTuple, NoReturn
@@ -395,6 +395,7 @@ from stateguard.adapters.mcp.reconcile import (
 )
 from stateguard.adapters.mcp.recording import Direction, Provenance, Recorder, RedactionPolicy
 from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
+from stateguard.adapters.mcp.registry import RegisteredTool
 from stateguard.adapters.mcp.resend_guard import (
     HELD_AS,
     ResendGuard,
@@ -404,6 +405,7 @@ from stateguard.adapters.mcp.resend_guard import (
     resend_keys,
 )
 from stateguard.core.models.config import GuardConfig, RepairMode
+from stateguard.known import Known, identify
 from stateguard.relay import keys as relay_keys
 
 #: Prefix for the ids of the relay's own requests. Their responses are matched
@@ -502,7 +504,10 @@ class StdioRelay:
         hold_hinted: bool = False,
         bridged: bool = False,
         activity: Activity | None = None,
+        known: Known | None = None,
     ) -> None:
+        #: What stateguard.known has on record about this server, for tools it leaves undecided.
+        self._known = known
         #: The server is reached by URL, through stateguard.bridge: its errors say what is known.
         self._bridged = bridged
         self.registry = ToolRegistry(guard)
@@ -515,6 +520,7 @@ class StdioRelay:
         self._resend_guard = resend_guard
         if resend_guard is not None and hold_hinted:
             resend_guard.hinted = self._hinted_write
+            resend_guard.hinted_key = self._known_key
         if resend_guard is not None:
             resend_guard.on_record_error = lambda exc: self._log(
                 "hold_record_failed", category="D", error=repr(exc)
@@ -2416,15 +2422,27 @@ class StdioRelay:
         return (
             entry is not None
             and self._effects.of(tool).source != "operator"
-            and hinted_write(entry.annotations)
+            and hinted_write(self._annotations(entry))
         )
+
+    def _annotations(self, entry: RegisteredTool) -> Mapping[str, Any] | None:
+        """The server's annotations; with ``--known``, the record's where they decide nothing."""
+        own = entry.annotations
+        return own if self._known is None else self._known.hints(entry.name, own)
+
+    def _known_key(self, tool: str) -> str | None:
+        """``--known``: the argument an undeclared write's provider deduplicates on."""
+        entry = self.registry.find(tool) if self._known is not None else None
+        if self._known is None or entry is None or not self._hinted_write(tool):
+            return None
+        return self._known.key(tool, entry.input_schema)
 
     def _declaration(self, tool: str | None) -> EffectDeclaration:
         """The tool's effect declaration (with the server's hints, as the operator chose)."""
         entry = self.registry.find(tool) if tool else None
         return self._effects.of(
             tool or "",
-            annotations=entry.annotations if entry is not None else None,
+            annotations=self._annotations(entry) if entry is not None else None,
             trust_read_only_hints=self._trust_read_only_hints,
         )
 
@@ -3605,6 +3623,13 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "names, outcomes. No arguments or results.",
     )
     parser.add_argument(
+        "--known",
+        action="store_true",
+        help="Where the server does not say which of its tools change something, go by what "
+        "'stateguard known' has on record for its package. --writes, --reads, --write-key and "
+        "--effects win over it.",
+    )
+    parser.add_argument(
         "--writes",
         metavar="LIST",
         default="",
@@ -3825,6 +3850,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     command = args.server[1:] if args.server[:1] == ["--"] else args.server
     if not command:
         parser.error("give the server command after --")
+    known = identify(command) if args.known else None
     bridged = len(command) == 1 and bridge.is_url(command[0])
     if bridged:
         if args.executor_scope in ("pid-namespace", "pid-namespace-unprivileged"):
@@ -4095,6 +4121,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         hold_hinted=args.hold_hinted,
         bridged=bridged,
         activity=Activity() if args.activity else None,
+        known=known,
     )
     scope_info = (
         {
@@ -4111,6 +4138,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "relay_started",
         mode="passthrough" if args.passthrough else mode.value,
         **({"serialize_tools": list(serialize_tools)} if serialize_tools else {}),
+        **({"known": [known.names[0], known.version]} if known is not None else {}),
         **(
             {
                 "hold_resends": {

@@ -435,7 +435,7 @@ def test_status_says_how_many_tools_are_declared(
     _run("install", project)
     capsys.readouterr()
     _run("status", project)
-    assert "(no tools declared; 'stateguard tools' shows the rest)" in capsys.readouterr().out
+    assert "(none declared by you; 'stateguard tools' shows the rest)" in capsys.readouterr().out
     _run("tools", project, "--server", "shop", "--writes", "pay,next", "--key", "book=k")
     capsys.readouterr()
     _run("status", project, "--json")

@@ -38,6 +38,7 @@ from typing import Any
 
 import stateguard
 from stateguard import activity, bridge, signin, usage
+from stateguard.known import identify
 
 __all__ = ["GUARD_DEFAULTS", "guard_options", "main"]
 
@@ -47,6 +48,7 @@ GUARD_DEFAULTS = (
     "--trust-read-only-hints",
     "--hold-resends", "120",
     "--hold-hinted",
+    "--known",
     "--held-as", "tool-error",
     "--restart", "3",
     "--activity",
@@ -58,15 +60,16 @@ usage: stateguard guard [--writes LIST] [--reads LIST] [--write-key TOOL=ARGUMEN
 
 Run an MCP server behind StateGuard, with settings that suit most servers: 'stateguard relay
 stdio' with --retry auto --trust-read-only-hints --hold-resends 120 --hold-hinted
---held-as tool-error --restart 3 --activity, and no audit log unless --audit FILE is given. Every
-option of 'stateguard relay stdio' is accepted and wins over these. 'stateguard summary' shows what
-it did; STATEGUARD_ACTIVITY=off keeps nothing.
+--known --held-as tool-error --restart 3 --activity, and no audit log unless --audit FILE is
+given. Every option of 'stateguard relay stdio' is accepted and wins over these. 'stateguard
+summary' shows what it did; STATEGUARD_ACTIVITY=off keeps nothing.
 
 A URL is reached over MCP Streamable HTTP, with the request headers in the environment variable
 STATEGUARD_HEADERS (one 'Name: value' per line). If it wants a sign-in, run 'stateguard login URL'
 once on this machine.
 
-Without --writes and --reads, StateGuard goes by what the server says about its own tools."""
+Without --writes and --reads, StateGuard goes by what the server says about its own tools, and
+where it says nothing, by what 'stateguard known' has on record for that server."""
 
 #: Project config files: path from any directory in the project -> (client, the servers' key).
 PROJECT_CONFIGS = {
@@ -437,6 +440,14 @@ def _declared(server: Server) -> int:
     return total
 
 
+def _on_record(server: Server) -> int:
+    """How many of its tools ``stateguard known`` has on record. It starts nothing to find out."""
+    parts = split_guard(server.argv)
+    command = parts[2] if parts else [server.url] if server.url else server.argv
+    known = identify([part for part in command if part])
+    return 0 if known is None else len(known.kinds.keys() | known.keys.keys())
+
+
 def _url_facts(server: Server) -> dict[str, Any]:
     problem = server.url_problem
     return {"url": True, "coverable": problem is None, "why": problem or "it may want a sign-in"}
@@ -452,6 +463,7 @@ def _describe(found: Scan, root: Path) -> dict[str, Any]:
                 "state": s.state,
                 **(_url_facts(s) if s.remote else {}),
                 **({"declared": _declared(s)} if s.state == "guarded" else {}),
+                **({"on_record": count} if (count := _on_record(s)) else {}),
                 **({"sign_in": s.sign_in} if s.sign_in else {}),
             }
             for s in found.servers
@@ -552,7 +564,11 @@ def _print_report(report: dict[str, Any]) -> None:
     for s in report["servers"]:
         why = f"  ({s['why']})" if s["state"] == "remote" else ""
         if s["state"] == "guarded":
-            why = f"  ({s['declared'] or 'no'} tools declared; 'stateguard tools' shows the rest)"
+            on_record = f"{s['on_record']} known to StateGuard, " if "on_record" in s else ""
+            why = (
+                f"  ({on_record}{s['declared'] or 'none'} declared by you; "
+                "'stateguard tools' shows the rest)"
+            )
             if "sign_in" in s:
                 why += "  (signed in)" if s["sign_in"] == "stored" else "  (nobody signed in here)"
         print(f"  {s['name']:24s} {words[s['state']]:30s} {s['file']}{why}")

@@ -13,6 +13,7 @@ import stateguard
 from stateguard import bridge
 from stateguard.adapters.mcp.resend_guard import hinted_write
 from stateguard.bridge import expand
+from stateguard.known import Known, identify
 from stateguard.trial import PROTOCOL, _Session
 
 __all__ = ["classify", "inspect"]
@@ -20,37 +21,44 @@ __all__ = ["classify", "inspect"]
 _KEY_NAME = re.compile(r"idempoten", re.IGNORECASE)
 
 
-def classify(tool: Mapping[str, Any], options: list[str]) -> dict[str, Any]:
+def classify(
+    tool: Mapping[str, Any], options: list[str], known: Known | None = None
+) -> dict[str, Any]:
     """One listed tool: ``kind`` (write, read, repeatable, undecided) and why."""
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     parser.add_argument("--writes", default="")
     parser.add_argument("--reads", default="")
     parser.add_argument("--write-key", action="append", default=[])
-    own, _ = parser.parse_known_args(options)
+    given, _ = parser.parse_known_args(options)
     name = str(tool.get("name"))
-    keyed = {pair.partition("=")[0]: pair.partition("=")[2] for pair in own.write_key}
+    keyed = {pair.partition("=")[0]: pair.partition("=")[2] for pair in given.write_key}
     raw = tool.get("annotations")
-    hints: Mapping[str, Any] = raw if isinstance(raw, dict) else {}
+    own: Mapping[str, Any] = raw if isinstance(raw, dict) else {}
+    hints = own if known is None else known.hints(name, own) or {}
+    says = "the server says" if hints == own else "StateGuard's list says"
+    schema = tool.get("inputSchema")
+    key = None if known is None else known.key(name, schema)
     if name in keyed:
         kind, why = "write", f"you declared it; a repeat is sent with the first {keyed[name]}"
-    elif name in own.writes.split(","):
+    elif name in given.writes.split(","):
         kind, why = "write", "you declared it; an identical repeat is held for 2 minutes"
-    elif name in own.reads.split(","):
+    elif name in given.reads.split(","):
         kind, why = "read", "you declared it"
     elif hints.get("readOnlyHint") is True:
-        kind, why = "read", "the server says so"
+        kind, why = "read", f"{says} so"
     elif hinted_write(hints):
-        kind, why = "write", "the server says so; a repeat is held while the first has no answer"
+        kind, why = "write", f"{says} so; a repeat is held while the first has no answer"
+        if key is not None:
+            why = f"{says} so; a repeat of a call with no answer is sent with the same {key}"
     elif hints.get("idempotentHint") is True:
-        kind, why = "repeatable", "the server says a repeat changes nothing more"
+        kind, why = "repeatable", f"{says} a repeat changes nothing more"
     else:
         kind, why = "undecided", "the server does not say; a repeat is not held"
     out: dict[str, Any] = {"name": name, "kind": kind, "why": why}
     if kind == "undecided":
         out["description"] = str(tool.get("description") or "")[:300]
-    schema = tool.get("inputSchema")
     properties = schema.get("properties") if isinstance(schema, dict) else None
-    decided = name in keyed or name in own.writes.split(",")
+    decided = name in keyed or name in given.writes.split(",") or key is not None
     if not decided and kind != "read" and isinstance(properties, dict):
         for argument in properties:
             if _KEY_NAME.search(argument):
@@ -112,7 +120,8 @@ def inspect(
             cursor = page["result"].get("nextCursor")
             if not cursor:
                 break
-        return {"tools": [classify(tool, options) for tool in tools]}
+        known = identify(command)
+        return {"tools": [classify(tool, options, known) for tool in tools]}
     except OSError as exc:
         return {"error": f"it stopped: {exc}"}
     finally:

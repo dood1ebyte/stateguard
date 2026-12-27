@@ -21,9 +21,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   keeps the lines for it in `~/.stateguard/activity`: times, server and tool names, outcomes; no
   arguments or results. The files are never sent anywhere and are deleted after the next month.
   `STATEGUARD_ACTIVITY=off` keeps nothing. For a bare relay it is opt-in: `--activity`.
+- **StateGuard now knows 33 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
+  of their tools change something, which only read, and which take an idempotency key, 1045 tools in all,
+  read from their published source. Most of them do not say so themselves. `stateguard guard` uses it
+  where the server leaves a tool undecided, and what you declare still wins. `stateguard known` shows it;
+  for a bare relay it is opt-in: `--known`.
 - `stateguard status` shows for each guarded URL whether somebody has signed in on this machine.
 
 ### Changed
+- For a server on that record, `stateguard guard` now holds an unanswered write that it let through
+  before, asks again for a read that got no answer, and gives a write with a known key argument a key.
 - `stateguard guard` starts a server again when it crashes between calls, up to three times
   (`--restart 3`). After a crash during a call that may have run it does not: the relay stops, as before.
 - When a server refuses with HTTP 401, or with 403 for a missing permission, the error names the

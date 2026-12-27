@@ -57,13 +57,17 @@ uvx --from sguard stateguard uninstall   # put the configs back
 `stateguard guard --` in front of each server's own command, or its URL. It edits those files and
 starts nothing. `--dry-run` shows the change first.
 
-**What you get straight away.** For a tool its server marks as changing something, an identical
-call is not sent while the first has no answer: the agent is told the first may have run.
+**What you get straight away.** For a tool that changes something, an identical call is not sent
+while the first has no answer: the agent is told the first may have run. StateGuard goes by what the
+server says about its tools. Many popular servers say nothing (PayPal's marks none of its 47, refunds
+included), so it also keeps [a record of 33 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from
+their source. `stateguard known` shows it.
 
-**What needs one more step.** Many servers do not mark their tools. `stateguard tools` starts each
-server, lists the undecided ones, and lets you or your agent declare them. A declared write is also
-held for two minutes after its answer, which catches a client that gave up without saying so. One whose provider honours an idempotency key is sent on
-with the first call's key.
+**What needs one more step.** For your own servers, and others that are not marked and not on record,
+`stateguard tools` starts each server, lists the undecided tools, and lets you or your agent declare
+them. A declared write is also held for two minutes after its answer, which catches a client that gave
+up without saying so. One whose provider honours an idempotency key is sent on with the first call's
+key.
 
 **Servers reached by URL** are guarded when their config has headers (a token) or they run on your
 machine. The rest are listed, because they may want a sign-in. `stateguard login NAME` (after 0.4.0)
