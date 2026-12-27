@@ -94,6 +94,9 @@ Not doing things twice:
   names the tool of that server that shows it: `get_order` for a PayPal refund, `list_adjustments` for
   a Paddle one, 403 writes in all. Only if the running server lists that tool. Also in
   `io.stateguard/lookWith`, for programs.
+- **It sees through tools that run other tools.** Atlassian's server keeps most of its tools behind
+  `executeRead`, `executeWrite` and `executeDestructive`. The tool inside decides whether a repeat is
+  held, and the message says where to look and through which of them.
 - **When a repeat goes out with the first call's key, the agent is told**, if it had put another value
   there: a line under the tool's answer names the argument, the value that was sent and the one that
   was not. An agent that makes up a new refund number for its second try would otherwise look that

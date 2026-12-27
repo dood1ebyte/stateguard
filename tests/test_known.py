@@ -61,8 +61,10 @@ def npx(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def start(package: str, tools: list[dict[str, Any]], silent: str, *options: str) -> _Session:
-    argv = [sys.executable, "-m", "stateguard", "guard", *options, "--", "npx", "-y", package]
-    session = _Session(argv, {**os.environ, "TOOLS": json.dumps(tools), "SILENT": silent})
+    argv = [sys.executable, "-m", "stateguard", "guard", *options, "--", "npx", "-y"]
+    session = _Session(
+        argv + package.split(), {**os.environ, "TOOLS": json.dumps(tools), "SILENT": silent}
+    )
     params = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}}
     assert session.request("initialize", params, timeout=20) is not None
     session.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
@@ -155,6 +157,7 @@ def test_every_entry_says_one_thing_about_a_tool() -> None:
         assert len(kinds) == len(set(kinds)), entry["names"]
         assert kinds or entry["keys"], entry["names"]
         assert set(entry.get("corrects", [])) <= set(kinds), entry["names"]
+        assert set(entry.get("runners", [])) <= set(kinds), entry["names"]
         assert entry["version"], entry["names"]
         writes = {*entry.get("write", []), *entry.get("keys", {})}
         assert set(entry.get("shown_by", {})) <= writes, entry["names"]
@@ -201,6 +204,62 @@ def test_a_server_that_marks_its_tools_gets_the_place_to_look(npx: None) -> None
     answer, calls = repeat(session, "add_issue_note", {"note": "Fixed in 2.1"})
     assert [call["name"] for call in calls] == ["add_issue_note", "count"]
     assert "get_issue_activity" in answer["content"][0]["text"]
+
+
+RUNNERS = [tool(name) for name in ("executeRead", "executeWrite", "executeDestructive")]
+
+
+def test_the_tool_inside_a_runner_is_the_one_that_counts() -> None:
+    atlassian = known.look_up("url:mcp.atlassian.com")
+    assert atlassian is not None
+    call = {"cloudId": "c1", "name": "createJiraIssue", "arguments": {"summary": "getJiraIssue"}}
+    assert atlassian.runs("executeWrite", call) == "createJiraIssue"
+    assert atlassian.runs("executeWrite", {**call, "name": "somethingNew"}) is None
+    assert atlassian.runs("executeWrite", {**call, "other": "getJiraIssue"}) is None  # which one?
+    assert atlassian.runs("createJiraIssue", call) is None
+    assert atlassian.runs("executeWrite", None) is None
+
+
+def test_a_write_inside_a_runner_is_named_and_so_is_the_place_to_look(npx: None) -> None:
+    session = start("mcp-remote https://mcp.atlassian.com/v2/mcp", RUNNERS, "executeWrite")
+    comment = {"name": "addOrEditJiraIssueComment", "arguments": {"issue": "A-1", "body": "Hi"}}
+    answer, calls = repeat(session, "executeWrite", comment)
+    assert [call["name"] for call in calls] == ["executeWrite", "count"]
+    text = answer["content"][0]["text"]
+    assert "an identical call to addOrEditJiraIssueComment" in text
+    assert "use listJiraIssueComments (through executeRead)" in text
+    assert answer["_meta"]["io.stateguard/lookWith"] == "listJiraIssueComments"
+
+
+@pytest.mark.parametrize(
+    ("reader", "goes_out"), [("listJiraIssueComments", True), ("getJiraIssue", False)]
+)
+def test_a_look_through_a_runner_counts_if_it_shows_the_write(
+    npx: None, monkeypatch: pytest.MonkeyPatch, reader: str, goes_out: bool
+) -> None:
+    monkeypatch.setenv("ANSWER", NO_RESPONSE)
+    session = start("mcp-remote https://mcp.atlassian.com/v2/mcp", RUNNERS, "executeWrite")
+    comment = {"name": "addOrEditJiraIssueComment", "arguments": {"issue": "A-1", "body": "Hi"}}
+    look = {"name": reader, "arguments": {"issue": "A-1"}}
+    for name, arguments in (("executeWrite", comment), ("executeRead", look)):
+        call = {"name": name, "arguments": arguments}
+        assert session.request("tools/call", call, timeout=20) is not None
+    _, calls = repeat(session, "executeWrite", comment, lost=False)
+    assert [call["name"] for call in calls].count("executeWrite") == (2 if goes_out else 1)
+
+
+@pytest.mark.parametrize("inside", ["editJiraIssue", "getJiraIssue"])
+def test_a_harmless_call_inside_a_runner_is_not_held(npx: None, inside: str) -> None:
+    session = start("mcp-remote https://mcp.atlassian.com/v2/mcp", RUNNERS, "executeWrite")
+    _, calls = repeat(session, "executeWrite", {"name": inside, "arguments": {"issue": "A-1"}})
+    assert [call["name"] for call in calls] == ["executeWrite", "executeWrite", "count"]
+
+
+def test_a_runner_with_a_tool_nobody_knows_is_held_as_a_whole(npx: None) -> None:
+    session = start("mcp-remote https://mcp.atlassian.com/v2/mcp", RUNNERS, "executeWrite")
+    answer, calls = repeat(session, "executeWrite", {"name": "sendRocket", "arguments": {}})
+    assert [call["name"] for call in calls] == ["executeWrite", "count"]
+    assert "an identical call to executeWrite" in answer["content"][0]["text"]
 
 
 def test_a_refund_repeated_without_an_answer_is_held(npx: None) -> None:

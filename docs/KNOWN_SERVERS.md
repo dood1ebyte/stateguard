@@ -30,6 +30,11 @@ ran, from what the agent already knows: a refund's own id is lost with the answe
 the message to the agent names that tool, if the running server lists it. Where a server has no such
 tool, as Adyen's has none for a refund, nothing is named.
 
+Some servers put most of their tools behind a few that run them: Atlassian's `executeWrite` is told
+which tool to run. StateGuard goes by the tool inside. A new Jira comment is held, the same edit of an
+issue is not, and the message says to use `listJiraIssueComments` through `executeRead`. If the tool
+inside is not on record, the outer one decides.
+
 Nobody can know what a call did when it got no answer, and also when the answer says that the
 *service's* reply was lost. PayPal's server passes that on as an ordinary result with the text
 `{"ok":false,"code":"PAYPAL_API_NO_RESPONSE","message":"socket hang up"}`. The refund may have been
@@ -57,7 +62,7 @@ Reached at a URL, or run as a program or a container, so there is no download co
 |---|---|---|---|---|---|---|
 | GitHub | `ghcr.io/github/github-mcp-server`, `api.githubcopilot.com/mcp` | 18 | 49 | - | - | Marks its tools itself, and marks nearly every write as not repeatable, a new title or a star included. |
 | Razorpay | `razorpay/mcp`, `mcp.razorpay.com` | 10 | 8 | - | 1 | Marks every write as destructive. Razorpay makes one refund per idempotency_key; the hosted server has no refunds. |
-| Atlassian | `mcp.atlassian.com` | 61 | 69 | 181 | - | From Atlassian's own tool list. Most tools run through executeWrite, which is held when it is repeated as it was. |
+| Atlassian | `mcp.atlassian.com` | 61 | 69 | 181 | - | From Atlassian's own tool list. Most tools run through executeRead, executeWrite or executeDestructive; what counts is the tool inside. |
 | Notion | `mcp.notion.com` | 15 | 15 | 36 | - | From Notion's own tool list. Setting the same reaction twice changes nothing, it says. |
 | Asana | `mcp.asana.com` | 11 | 5 | 26 | - | From Asana's own tool reference. |
 | Intercom | `mcp.intercom.com`, `mcp.eu.intercom.com` | 3 | 2 | 16 | - | From Intercom's own tool reference. |

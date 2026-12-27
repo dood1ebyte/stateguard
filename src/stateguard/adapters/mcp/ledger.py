@@ -177,6 +177,8 @@ class Invocation:
     doubtful: bool = False
     #: The answer reports a failure, in whatever form (``lost_reply.reports_failure``).
     failed: bool = False
+    #: The tool this call runs, where *tool* only passes it on (``stateguard.known``, ``runners``).
+    runs: str | None = None
     #: Why the state is UNKNOWN: "transport_closed", "send_failed", "deadline".
     unknown_reason: str | None = None
     #: A server answer that arrived after the request was resolved UNKNOWN.
@@ -193,6 +195,11 @@ class Invocation:
     recorded: bool = False
     #: Called once with this record when it has finished, outside the ledger's lock. Must not raise.
     on_finish: Callable[[Invocation], None] | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def does(self) -> str | None:
+        """The tool that does the work: *runs* where there is one, else *tool*."""
+        return self.runs or self.tool
 
     def notify_finished(self) -> None:
         callback, self.on_finish = self.on_finish, None

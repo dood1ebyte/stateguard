@@ -618,6 +618,7 @@
    "names": ["url:mcp.atlassian.com"],
    "version": "2026-12-27",
    "basis": "docs",
+   "runners": ["executeDestructive", "executeRead", "executeWrite"],
    "read": [
     "atlassianUserInfo", "describeJiraAlignItemType", "diffCodeSymbols",
     "diffConfluenceContentVersions", "discover", "downloadConfluenceAttachment",
@@ -751,7 +752,7 @@
     "searchAsks", "searchConfluence", "searchGoals", "searchJiraIssuesUsingJql",
     "searchJsmRequests", "searchProjects"
    ],
-   "note": "From Atlassian's own tool list. Most tools run through executeWrite, which is held when it is repeated as it was."
+   "note": "From Atlassian's own tool list. Most tools run through executeRead, executeWrite or executeDestructive; what counts is the tool inside."
   },
   {
    "names": ["url:mcp.intercom.com", "url:mcp.eu.intercom.com"],
