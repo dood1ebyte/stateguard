@@ -227,6 +227,18 @@ command>` checks your machine and one server before you start.
 
 ## Evidence from controlled tests
 
+Run part of it yourself. This takes a minute or two, needs [uv](https://docs.astral.sh/uv/) and git, and
+compares your counts with ours:
+
+```
+git clone https://github.com/dood1ebyte/stateguard && cd stateguard
+uv run benchmarks/reproduce.py
+```
+
+[All tests, and what each needs](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/README.md). So
+far only we have run them. If you do,
+[post what you got](https://github.com/dood1ebyte/stateguard/issues/new?template=reproduction.yml), the same or not.
+
 - **An independent harness:** [double-take](https://github.com/terminalstate/double-take)
   runs the Square and Adyen MCP toolkits against fakes of the providers. In its 22 layer-1
   cells, StateGuard 0.2.0 prevented none of the 6 duplicate payments, because each came from
@@ -618,7 +630,7 @@ performance characteristics, and recommended next steps.
 
 ## Benchmarks
 
-A correctness benchmark suite in [`benchmarks/`](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/README.md) covers
+The repair engine's [correctness suite](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/REPAIR_ENGINE.md) covers
 alias repair, fuzzy renames, type coercion, default-fill, nested structures,
 and known-unrecoverable cases:
 

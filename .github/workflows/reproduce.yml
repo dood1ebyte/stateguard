@@ -1,0 +1,46 @@
+name: reproduce
+
+# Does the command that we give to others still work, with the version that is on PyPI? See
+# benchmarks/README.md.
+
+on:
+  schedule:
+    - cron: "52 5 * * 1"
+  pull_request:
+    branches: [main]
+    paths:
+      - "benchmarks/reproduce.py"
+      - "benchmarks/lost-response/**"
+      - "benchmarks/mcp-retry-lab/**"
+      - "benchmarks/relay-restart/**"
+      - "examples/refund-twice/**"
+      - ".github/workflows/reproduce.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: Published results (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: pip install uv
+
+      - name: Run and compare
+        shell: bash
+        run: |
+          # Exit code 2: a test cannot run on this system, for example without SIGKILL on Windows.
+          uv run benchmarks/reproduce.py | tee table.txt || [ "${PIPESTATUS[0]}" = 2 ]
+          grep '^|' table.txt >> "$GITHUB_STEP_SUMMARY"

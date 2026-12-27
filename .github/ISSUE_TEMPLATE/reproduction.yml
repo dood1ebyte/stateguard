@@ -1,0 +1,37 @@
+name: I ran your tests
+description: You ran one of our tests yourself. Post what you got, the same or not.
+title: "Reproduction: "
+labels: ["reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. All numbers in this repository are our own until somebody else gets them too.
+        A different result helps us more than the same one.
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you get?
+      description: "Paste the table that `uv run benchmarks/reproduce.py` prints, or the output of another test."
+    validations:
+      required: true
+  - type: textarea
+    id: changed
+    attributes:
+      label: Did you change or notice anything? (optional)
+      description: "A step that didn't work, another version, a test that you think is unfair."
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Do you know us?
+      description: "A result from a friend is welcome too. We only want to be able to say which it is."
+      options: ["No", "Yes"]
+    validations:
+      required: true
+  - type: dropdown
+    id: quote
+    attributes:
+      label: May we link to this report from our README?
+      options: ["Yes", "No"]
+    validations:
+      required: true
