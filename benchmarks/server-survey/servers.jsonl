@@ -50,7 +50,7 @@
 {"package": "@sellable/mcp", "version": "0.1.1217", "downloads": 59085, "marks_changes": "all", "says_repeatable": "all", "takes_key": true, "on_record": false}
 {"package": "@tableau/mcp-server", "version": "8.2.4", "downloads": 58136, "marks_changes": "all", "says_repeatable": "all", "takes_key": false, "on_record": false}
 {"package": "@aventurevc/mcp-server", "version": "0.8.695", "downloads": 57008, "marks_changes": "all", "says_repeatable": "some", "takes_key": false, "on_record": false}
-{"package": "@piotr-agier/google-drive-mcp", "version": "3.1.0", "downloads": 56406, "marks_changes": "none", "says_repeatable": "none", "takes_key": false, "on_record": true}
+{"package": "@piotr-agier/google-drive-mcp", "version": "3.1.0", "downloads": 56406, "marks_changes": "some", "says_repeatable": "none", "takes_key": false, "on_record": true}
 {"package": "argocd-mcp", "version": "0.9.0", "downloads": 51722, "marks_changes": "none", "says_repeatable": "none", "takes_key": false, "on_record": true}
 {"package": "@shortcut/mcp", "version": "0.25.0", "downloads": 50706, "marks_changes": "all", "says_repeatable": "all", "takes_key": false, "on_record": false}
 {"package": "@discourse/mcp", "version": "0.4.1", "downloads": 50458, "marks_changes": "all", "says_repeatable": "some", "takes_key": false, "on_record": false}

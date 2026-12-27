@@ -120,7 +120,7 @@ a test you can run.
 [What ten MCP clients do when a server fails](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/when-an-mcp-server-fails.md)
 measures what your client does today, and what you can do about it.
 [Is it safe to ask again?](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/is-it-safe-to-ask-again.md)
-looks at 56 popular MCP servers: 18 do not mark any of the tools that change something.
+looks at 56 popular MCP servers: 17 mark nothing, and 25 never say whether a repeat is safe.
 
 ## How it works
 

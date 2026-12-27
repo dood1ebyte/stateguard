@@ -24,11 +24,12 @@ From the text of the published package, at the version named. Nothing was run.
 - **On record**: are its tools in [StateGuard's record](../../docs/KNOWN_SERVERS.md)?
 
 "Nearly all" and "some" are judgements. Whether a mark is right was not checked against the service.
-`@piotr-agier/google-drive-mcp` counts as "none" because its marks are only on its reads.
+`@piotr-agier/google-drive-mcp` counts as "some": it marks its reads, and leaves the rest unmarked on purpose.
+`argocd-mcp` has the marks in its source, but not in the version on npm.
 
 | | all or nearly all | some | none |
 |---|---|---|---|
-| Changes marked | 34 | 4 | 18 |
+| Changes marked | 34 | 5 | 17 |
 | Repeat marked | 20 | 11 | 25 |
 
 ## The list
@@ -87,7 +88,7 @@ From the text of the published package, at the version named. Nothing was run.
 | `@sellable/mcp` | 0.1.1217 | 59K | all or nearly all | all or nearly all | yes |  |
 | `@tableau/mcp-server` | 8.2.4 | 58K | all or nearly all | all or nearly all |  |  |
 | `@aventurevc/mcp-server` | 0.8.695 | 57K | all or nearly all | some |  |  |
-| `@piotr-agier/google-drive-mcp` | 3.1.0 | 56K | **none** | **none** |  | yes |
+| `@piotr-agier/google-drive-mcp` | 3.1.0 | 56K | some | **none** |  | yes |
 | `argocd-mcp` | 0.9.0 | 52K | **none** | **none** |  | yes |
 | `@shortcut/mcp` | 0.25.0 | 51K | all or nearly all | all or nearly all |  |  |
 | `@discourse/mcp` | 0.4.1 | 50K | all or nearly all | some |  |  |

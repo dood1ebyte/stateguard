@@ -31,20 +31,24 @@ For each one we asked two questions:
 
 | | All, or nearly all | Some | None |
 |---|---|---|---|
-| Tools that change something are marked | 34 | 4 | **18** |
+| Tools that change something are marked | 34 | 5 | **17** |
 | Marks say whether a repeat is safe | 20 | 11 | **25** |
 
 **It is better than we expected.** We build a tool for servers that say nothing, and thought most of them did. In fact
 20 of the 56 answer both questions for all or nearly all of their tools. Hostinger, Azure DevOps, Supabase,
 Netlify, HubSpot, Browserstack and Tableau are among them.
 
-**18 servers mark none of the tools that change something.** To a client, their `create` and `delete` tools look the
-same as each other, and in 17 of the 18 the same as their reads. A careful client then has to treat every lost answer
-as dangerous, a lost `list` included. A careless one repeats everything.
+**17 servers mark nothing.** To a client, their `create` and `delete` tools look the same as their `list` and `get`. A
+careful client then has to treat every lost answer as dangerous, a lost `list` included. A careless one repeats
+everything. (Argo CD's has the marks in its source by now, but not in the package on npm.)
 
-**7 more mark their tools, but leave out the repeat.** They say that a tool changes something, and stop there. By the
+**8 more mark their tools, but leave out the repeat.** They say what changes something, and stop there. By the
 specification, a missing `idempotentHint` means "not safe to repeat". But nobody can tell whether the author meant
 that or forgot it. Setting a page's title twice and adding a comment twice look the same.
+
+That is not always an oversight. The [Google Drive server](https://github.com/piotr-agier/google-drive-mcp) marks its
+reads and nothing else, and a comment in its code says why: the rest "takes a per-tool judgement across 92 tools",
+and until somebody has made it, the careful default stands. That is the right order to do it in.
 
 **5 of the 56 have tools that take an idempotency key.** This is the best answer of all: the service recognises the
 second request and does not carry it out again. The agent only has to send the same key twice, which it often
@@ -96,7 +100,7 @@ uvx --from sguard stateguard lint -- node dist/index.js
 
 We make [StateGuard](https://github.com/dood1ebyte/stateguard), an open-source relay between an MCP client and its
 servers, so read this part with that in mind. It goes by the server's marks where there are any. Where there are none, it
-uses [a record](../KNOWN_SERVERS.md) of what the tools do, which we read from the servers' code. All 18 servers that mark
+uses [a record](../KNOWN_SERVERS.md) of what the tools do, which we read from the servers' code. All 17 servers that mark
 nothing are now in it. A repeat of a call that may have run is held back until the agent has looked, and a lost
 read is asked again.
 
