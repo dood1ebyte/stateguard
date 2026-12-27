@@ -116,6 +116,7 @@ def repeat(
         ("npx mcp-remote https://mcp.razorpay.com/mcp", "docker:razorpay/mcp"),
         ("https://mcp.sentry.dev/mcp/acme/web?agent=1", "npm:@sentry/mcp-server"),
         ("https://mcp.paypal.com/http", "npm:@paypal/mcp"),
+        ("https://mcp.monday.com/mcp", "npm:@mondaydotcomorg/monday-api-mcp"),
     ],
 )  # fmt: skip
 def test_a_server_is_found_by_what_its_command_runs(command: str, name: str) -> None:

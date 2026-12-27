@@ -29,7 +29,10 @@ RECORD = Path(__file__).parent.parent / "src" / "stateguard" / "known.json"
 AGENT = {"User-Agent": "known-servers-check/1.0"}
 LARGEST = 60_000_000
 #: Where a package keeps the tools it serves, when that is another package.
-INSIDE = {"npm:@paypal/mcp": "npm:@paypal/agent-toolkit"}
+INSIDE = {
+    "npm:@paypal/mcp": "npm:@paypal/agent-toolkit",
+    "npm:@mondaydotcomorg/monday-api-mcp": "npm:@mondaydotcomorg/agent-toolkit",
+}
 #: Programs whose source is on GitHub.
 PROGRAMS = {
     "docker:ghcr.io/github/github-mcp-server": "github/github-mcp-server",

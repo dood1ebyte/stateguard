@@ -4,7 +4,7 @@ An agent that got no answer from a tool has to know one thing before it tries ag
 change something? MCP servers can say so (`readOnlyHint` and the other annotations). Many popular
 ones do not. PayPal's has 47 tools, `create_refund` among them, and marks none.
 
-StateGuard keeps a record of such servers: 67 servers and 2148 tools so far, GitHub's, Notion's and
+StateGuard keeps a record of such servers: 68 servers and 2179 tools so far, GitHub's, Notion's and
 Atlassian's own among them. The packages alone have about 14 million downloads a month. A server run
 through `stateguard guard` is looked up in it by its package, container or address, so nobody has to
 declare anything.
@@ -24,7 +24,7 @@ stateguard known paypal       # each of its tools
 | **read** | A call that got no answer is asked again. |
 | not on record | Nothing, unless the server marks the tool or you declare it. |
 
-For 387 of the writes the record also names the tool of the same server that shows whether the call
+For 403 of the writes the record also names the tool of the same server that shows whether the call
 ran, from what the agent already knows: a refund's own id is lost with the answer, so for PayPal's
 `create_refund` it is `get_order`, whose answer lists the order's refunds. When a call may have run,
 the message to the agent names that tool, if the running server lists it. Where a server has no such
@@ -63,7 +63,8 @@ Reached at a URL, or run as a program or a container, so there is no download co
 | Intercom | `mcp.intercom.com`, `mcp.eu.intercom.com` | 3 | 2 | 16 | - | From Intercom's own tool reference. |
 
 The hosted servers of Sentry (`mcp.sentry.dev`), Supabase (`mcp.supabase.com`), Stripe
-(`mcp.stripe.com`) and PayPal (`mcp.paypal.com`) are looked up in their packages' entries below.
+(`mcp.stripe.com`), PayPal (`mcp.paypal.com`) and monday.com (`mcp.monday.com`) are looked up in their
+packages' entries below.
 
 ### Packages
 
@@ -121,6 +122,7 @@ Downloads are per month, December 2026.
 | `canvas-mcp-server` | 24K | 11 | 4 | 39 | - | Marks none of its tools. submit_grade posts its comment again. |
 | `@delorenj/mcp-server-trello` | 23K | 14 | 19 | 18 | - | Marks none of its tools. |
 | `@roychri/mcp-server-asana` | 23K | 7 | 16 | 18 | - | Marks none of its tools. |
+| `@mondaydotcomorg/monday-api-mcp` | 19K | 25 | 6 | - | - | Marks its tools itself, and well. |
 | `shopify-mcp` | 15K | 3 | 5 | 6 | - | Marks none of its tools. |
 | `square-mcp-server` | 14K | 1 | - | 2 | - | make_api_request reaches every Square method, reads and payments alike. |
 | `mcp-server-docker` | 13K | 3 | 6 | - | - | Marks its reads and deletes; its other tools only as not destructive. |
@@ -133,9 +135,9 @@ Downloads are per month, December 2026.
 | `@paypal/mcp` | 4K | 18 | 11 | 18 | - | Marks none of its tools, create_refund included, and sends no key PayPal could recognise a repeat by. |
 | `metatrader-mcp-server` | 1K | 6 | 6 | 13 | - | Marks none of its tools, its trading orders included. |
 
-A server that marks its tools well needs no entry for that. The ones of GitHub, Sentry and Supabase are
-here because of what markings cannot say: which tool shows whether a call ran. A dash under Reads
-means that the server marks its reads itself.
+A server that marks its tools well needs no entry for that. The ones of GitHub, Sentry, Supabase and
+monday.com are here because of what markings cannot say: which tool shows whether a call ran. A dash
+under Reads means that the server marks its reads itself.
 
 ## How an entry is made
 

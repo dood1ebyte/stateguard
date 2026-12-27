@@ -953,6 +953,39 @@
    "note": "Marks none of its tools."
   },
   {
+   "names": [
+    "npm:@mondaydotcomorg/monday-api-mcp", "npm:@mondaydotcomorg/agent-toolkit",
+    "url:mcp.monday.com"
+   ],
+   "version": "5.81.0",
+   "write": [
+    "add_content_to_doc", "all_api_write", "all_monday_api", "create_automation",
+    "create_board", "create_column", "create_custom_activity", "create_dashboard", "create_doc",
+    "create_folder", "create_form", "create_form_submission", "create_group", "create_item",
+    "create_items", "create_notification", "create_object_schema", "create_timeline_item",
+    "create_update", "create_updates", "create_view", "create_view_table", "create_widget",
+    "create_workspace", "use_template"
+   ],
+   "repeatable": [
+    "delete_column", "delete_item", "delete_object_schema", "delete_object_schema_columns",
+    "delete_update", "set_object_schema_column_active_state"
+   ],
+   "corrects": [
+    "delete_column", "delete_item", "delete_object_schema", "delete_object_schema_columns",
+    "delete_update", "set_object_schema_column_active_state"
+   ],
+   "shown_by": {
+    "add_content_to_doc": "read_docs", "create_automation": "list_automations", "create_board":
+    "workspace_info", "create_column": "get_board_schema", "create_custom_activity":
+    "fetch_custom_activity", "create_doc": "workspace_info", "create_folder": "workspace_info",
+    "create_group": "get_board_schema", "create_item": "get_board_items_page", "create_items":
+    "get_board_items_page", "create_object_schema": "get_object_schemas", "create_update":
+    "get_updates", "create_updates": "get_updates", "create_view": "get_board_info",
+    "create_view_table": "get_board_info", "create_workspace": "list_workspaces"
+   },
+   "note": "Marks its tools itself, and well."
+  },
+  {
    "names": ["npm:@notionhq/notion-mcp-server"],
    "version": "2.7.0",
    "read": ["API-post-search", "API-query-data-source"],
