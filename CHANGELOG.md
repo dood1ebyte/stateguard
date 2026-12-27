@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Windsurf configs). It only edits config files, can be run again, and is undone by `uninstall`.
   It lists what it cannot guard: servers the client signs in to, configs in TOML or with comments,
   and code that starts a server itself. With `--json` it ends with the steps left, for a coding agent.
-- **`stateguard status`** shows what is guarded; `--check` exits 1 while anything is open.
+- **`stateguard status`** shows what is guarded and how many tools are declared; `--check` exits 1 while anything is open.
 - **`stateguard tools`** starts the guarded servers, sorts their tools into writes, reads and
   undecided, and declares them in the config with `--writes`, `--reads` and `--key`.
 - **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers.

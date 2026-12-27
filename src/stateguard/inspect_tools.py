@@ -50,7 +50,8 @@ def classify(tool: Mapping[str, Any], options: list[str]) -> dict[str, Any]:
         out["description"] = str(tool.get("description") or "")[:300]
     schema = tool.get("inputSchema")
     properties = schema.get("properties") if isinstance(schema, dict) else None
-    if name not in keyed and kind != "read" and isinstance(properties, dict):
+    decided = name in keyed or name in own.writes.split(",")
+    if not decided and kind != "read" and isinstance(properties, dict):
         for argument in properties:
             if _KEY_NAME.search(argument):
                 out["possible_key"] = argument

@@ -183,6 +183,7 @@ def test_every_kind_of_place_is_found(project: Path, capsys: pytest.CaptureFixtu
     }
     steps = " ".join(report["next"])
     assert "agent.py:3" in steps and "far" in steps and ".codex/config.toml" in steps
+    assert "--writes a,b --reads c,d -- <the command it runs now>" in steps
 
 
 def test_status_check_fails_while_something_is_open(project: Path) -> None:
@@ -426,3 +427,25 @@ def test_servers_reached_by_url(project: Path, capsys: pytest.CaptureFixture[str
     assert "command" in _read(project / ".mcp.json")["mcpServers"]["token"]
     assert _run("uninstall", project) == 0
     assert {name: _read(project / name) for name in files} == before
+
+
+def test_status_says_how_many_tools_are_declared(
+    project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _run("install", project)
+    capsys.readouterr()
+    _run("status", project)
+    assert "(no tools declared; 'stateguard tools' shows the rest)" in capsys.readouterr().out
+    _run("tools", project, "--server", "shop", "--writes", "pay,next", "--key", "book=k")
+    capsys.readouterr()
+    _run("status", project, "--json")
+    assert next(s for s in _json(capsys)["servers"] if s["name"] == "shop")["declared"] == 3
+
+
+def test_the_steps_name_the_uvx_dependency(
+    project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = ["--dir", str(project), "--runner", "uvx", "--package", "sguard==9", "--json"]
+    assert install.main("install", args) == 0
+    steps = " ".join(_json(capsys)["next"])
+    assert "now need 'uvx'" in steps and "pinned to sguard==9" in steps
