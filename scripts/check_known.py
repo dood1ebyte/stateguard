@@ -2,9 +2,10 @@
 
     python scripts/check_known.py [PART OF A NAME]
 
-Downloads each package from npm or PyPI at its latest version and looks for every tool name on
-record in the files. Nothing in a package is run or imported. It reports tool names that are gone,
-tool names the package has gained, and packages that have moved on from the version on record.
+Downloads each package from npm or PyPI at its latest version, or a program's source from GitHub at
+its latest tag, and looks for every tool name on record in the files. Nothing in a package is run
+or imported. It reports tool names that are gone, tool names the package has gained, and packages
+that have moved on from the version on record.
 Exit 1 when a name on record is gone: read the new source, then correct the entry and its version.
 
 A finding here is a reason to read, not a result: whether a tool writes, and whether a repeat does
@@ -29,6 +30,11 @@ AGENT = {"User-Agent": "known-servers-check/1.0"}
 LARGEST = 60_000_000
 #: Where a package keeps the tools it serves, when that is another package.
 INSIDE = {"npm:@paypal/mcp": "npm:@paypal/agent-toolkit"}
+#: Programs whose source is on GitHub.
+PROGRAMS = {
+    "docker:ghcr.io/github/github-mcp-server": "github/github-mcp-server",
+    "docker:razorpay/mcp": "razorpay/razorpay-mcp-server",
+}
 #: Prefixes the server adds to a tool name when it starts, so the source has the rest.
 ADDED = re.compile(r"^(jira_|confluence_|API-)")
 
@@ -50,17 +56,32 @@ def fetch(url: str) -> bytes:
     return data
 
 
+def words(archive: tarfile.TarFile) -> str:
+    files = [archive.extractfile(m) for m in archive if m.isfile()]
+    return "\n".join(f.read().decode("utf-8", "replace") for f in files if f is not None)
+
+
+def tagged(repository: str) -> tuple[str, str]:
+    """The source of a GitHub repository at its highest version tag."""
+    refs = fetch(f"https://github.com/{repository}.git/info/refs?service=git-upload-pack").decode()
+    tags = re.findall(r"refs/tags/v(\d+\.\d+\.\d+)$", refs, re.MULTILINE)
+    version = max(tags, key=lambda tag: [int(part) for part in tag.split(".")])
+    data = fetch(f"https://codeload.github.com/{repository}/tar.gz/refs/tags/v{version}")
+    with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+        return version, words(archive)
+
+
 def source(name: str) -> tuple[str, str]:
     """The latest version of a package, and the text of its files."""
+    if name in PROGRAMS:
+        return tagged(PROGRAMS[name])
     kind, _, package = name.partition(":")
     if kind == "npm":
         about = json.loads(
             fetch(f"https://registry.npmjs.org/{package.replace('/', '%2f')}/latest")
         )
         with tarfile.open(fileobj=io.BytesIO(fetch(about["dist"]["tarball"]))) as archive:
-            files = [archive.extractfile(m) for m in archive if m.isfile()]
-            text = "\n".join(f.read().decode("utf-8", "replace") for f in files if f is not None)
-        return about["version"], text
+            return about["version"], words(archive)
     about = json.loads(fetch(f"https://pypi.org/pypi/{package}/json"))
     wheel = next(u for u in about["urls"] if u["packagetype"] == "bdist_wheel")
     with zipfile.ZipFile(io.BytesIO(fetch(wheel["url"]))) as archive:
@@ -72,7 +93,7 @@ def check(entry: dict[str, Any]) -> tuple[bool, str]:
     name = next((n for n in entry["names"] if n.startswith(("npm:", "pypi:"))), entry["names"][0])
     tools = {t for kind in ("read", "write", "repeatable", "keys") for t in entry.get(kind, ())}
     tools |= set(entry.get("shown_by", {}).values())
-    if any(n.startswith("url:") for n in entry["names"]):
+    if entry.get("basis") == "docs":
         return True, f"{name}: hosted; compare it with the vendor's documentation"
     try:
         version, text = source(INSIDE.get(name, name))

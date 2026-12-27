@@ -4,9 +4,10 @@ An agent that got no answer from a tool has to know one thing before it tries ag
 change something? MCP servers can say so (`readOnlyHint` and the other annotations). Many popular
 ones do not. PayPal's has 47 tools, `create_refund` among them, and marks none.
 
-StateGuard keeps a record of those servers: 59 servers and 1601 tools so far, together about
-12 million downloads a month. A server run through
-`stateguard guard` is looked up in it by its package name, so nobody has to declare anything.
+StateGuard keeps a record of such servers: 67 servers and 2148 tools so far, GitHub's, Notion's and
+Atlassian's own among them. The packages alone have about 14 million downloads a month. A server run
+through `stateguard guard` is looked up in it by its package, container or address, so nobody has to
+declare anything.
 
 ```
 stateguard known              # every server on record
@@ -23,7 +24,7 @@ stateguard known paypal       # each of its tools
 | **read** | A call that got no answer is asked again. |
 | not on record | Nothing, unless the server marks the tool or you declare it. |
 
-For 295 of the writes the record also names the tool of the same server that shows whether the call
+For 387 of the writes the record also names the tool of the same server that shows whether the call
 ran, from what the agent already knows: a refund's own id is lost with the answer, so for PayPal's
 `create_refund` it is `get_order`, whose answer lists the order's refunds. When a call may have run,
 the message to the agent names that tool, if the running server lists it. Where a server has no such
@@ -35,7 +36,7 @@ Nobody can know what a call did when it got no answer, and also when the answer 
 made. StateGuard recognises such texts (a closed connection, a timeout, a status 500, 502, 504 or
 524), adds a line that says so, and holds a repeat until the agent has called the tool that shows it,
 or for two minutes. A refused connection or an unknown host is not one of them: nothing was sent. For
-12 servers the look-up goes through a search, which may not have it yet; there only the two minutes
+15 servers the look-up goes through a search, which may not have it yet; there only the two minutes
 count.
 
 The same holds after a restart. A session that repeats a call of an earlier session, one that was cut
@@ -48,6 +49,24 @@ marks its two searches as destructive.
 
 ## The record
 
+### Vendors' own servers
+
+Reached at a URL, or run as a program or a container, so there is no download count.
+
+| Vendor | Known as | Writes | Repeatable | Reads | Keys | |
+|---|---|---|---|---|---|---|
+| GitHub | `ghcr.io/github/github-mcp-server`, `api.githubcopilot.com/mcp` | 18 | 49 | - | - | Marks its tools itself, and marks nearly every write as not repeatable, a new title or a star included. |
+| Razorpay | `razorpay/mcp`, `mcp.razorpay.com` | 10 | 8 | - | 1 | Marks every write as destructive. Razorpay makes one refund per idempotency_key; the hosted server has no refunds. |
+| Atlassian | `mcp.atlassian.com` | 61 | 69 | 181 | - | From Atlassian's own tool list. Most tools run through executeWrite, which is held when it is repeated as it was. |
+| Notion | `mcp.notion.com` | 15 | 15 | 36 | - | From Notion's own tool list. Setting the same reaction twice changes nothing, it says. |
+| Asana | `mcp.asana.com` | 11 | 5 | 26 | - | From Asana's own tool reference. |
+| Intercom | `mcp.intercom.com`, `mcp.eu.intercom.com` | 3 | 2 | 16 | - | From Intercom's own tool reference. |
+
+The hosted servers of Sentry (`mcp.sentry.dev`), Supabase (`mcp.supabase.com`), Stripe
+(`mcp.stripe.com`) and PayPal (`mcp.paypal.com`) are looked up in their packages' entries below.
+
+### Packages
+
 Downloads are per month, December 2026.
 
 | Server | Downloads | Writes | Repeatable | Reads | Keys | |
@@ -55,8 +74,10 @@ Downloads are per month, December 2026.
 | `@notionhq/notion-mcp-server` | 1.8M | - | - | 2 | - | Marks every tool that is not a GET as destructive, its searches included. |
 | `@modelcontextprotocol/server-gitlab` | 1.6M | 4 | 3 | 2 | - | Marks none of its tools. GitLab refuses a second branch, project or open merge request of the same name or source. |
 | `mcp-atlassian` | 1.5M | 12 | 2 | - | - | Marks its reads, and marks its create tools only as not destructive, which says nothing about a repeat. |
+| `@sentry/mcp-server` | 1.0M | 13 | - | - | - | Marks its tools itself, and well. |
 | `@zereight/mcp-gitlab` | 815K | 78 | 66 | 145 | - | Marks its reads and its deletions, not the tools that create something. |
 | `@modelcontextprotocol/server-slack` | 794K | 2 | 1 | 5 | - | Marks none of its tools. |
+| `@supabase/mcp-server-supabase` | 711K | 6 | 3 | - | - | Marks its tools itself. |
 | `@launchdarkly/mcp-server` | 666K | 9 | 6 | 15 | - | Marks none of its tools. LaunchDarkly refuses a second flag, config or metric with the same key. |
 | `@modelcontextprotocol/server-postgres` | 563K | - | - | 1 | - | Runs every query in a read-only transaction. |
 | `@modelcontextprotocol/server-github` | 442K | 6 | 6 | 14 | - | Marks none of its tools. GitHub refuses a second branch, repository, merge or pull request of the same name or head. |
@@ -112,13 +133,15 @@ Downloads are per month, December 2026.
 | `@paypal/mcp` | 4K | 18 | 11 | 18 | - | Marks none of its tools, create_refund included, and sends no key PayPal could recognise a repeat by. |
 | `metatrader-mcp-server` | 1K | 6 | 6 | 13 | - | Marks none of its tools, its trading orders included. |
 
-Servers that mark their tools well (Sentry's, Supabase's and HubSpot's, for example) are not on it,
-because they do not need it.
+A server that marks its tools well needs no entry for that. The ones of GitHub, Sentry and Supabase are
+here because of what markings cannot say: which tool shows whether a call ran. A dash under Reads
+means that the server marks its reads itself.
 
 ## How an entry is made
 
-- Each comes from reading the published package's source, at the version it names. Two come from
-  the vendor's documentation, because the source is not in the package (Stripe, `slack-mcp-server`).
+- Each comes from reading the published package's source, at the version it names. Six come
+  from the vendor's own documentation, because the source is not public (Stripe, Atlassian, Notion,
+  Asana, Intercom, `slack-mcp-server`).
   Nothing was tried against a live account.
 - A tool is a **read** only if its code asks for something and changes nothing.
 - A tool that changes something is a **write** unless a repeat is plainly harmless: it sets the same
@@ -127,7 +150,8 @@ because they do not need it.
 - A **key** is on record only where the package itself or the provider's documentation says that a
   second request with the same value is not carried out again
   ([Alipay](https://opendocs.alipay.com/open/f60979b3_alipay.trade.refund),
-  [Douyin Pay](https://pay.douyinpay.com/wiki/639fd48f17c2f3021d237f61/65bf8d013ba7e102fb44d69e)).
+  [Douyin Pay](https://pay.douyinpay.com/wiki/639fd48f17c2f3021d237f61/65bf8d013ba7e102fb44d69e),
+  [Razorpay](https://razorpay.com/docs/api/refunds/normal-refunds-idempotent)).
 - The tool that shows whether a call ran is chosen by the inputs and descriptions in the source. It
   must work without the id that got lost. None of them was tried.
 - A tool we are not sure about is left out.

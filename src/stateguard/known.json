@@ -345,6 +345,70 @@
    "note": "Marks none of its tools."
   },
   {
+   "names": [
+    "docker:ghcr.io/github/github-mcp-server", "url:api.githubcopilot.com/mcp",
+    "program:github-mcp-server"
+   ],
+   "version": "2.4.2",
+   "write": [
+    "actions_run_trigger", "add_comment_to_pending_review", "add_issue_comment",
+    "add_pull_request_review_comment", "add_reply_to_pull_request_comment", "create_automation",
+    "create_automation_group", "create_gist", "create_issue", "create_pull_request_review",
+    "create_repository_ruleset", "discussion_comment_write", "issue_artifact_write",
+    "issue_write", "projects_write", "pull_request_review_write", "push_files", "run_automation"
+   ],
+   "repeatable": [
+    "add_issue_comment_reaction", "add_issue_reaction",
+    "add_pull_request_review_comment_reaction", "create_branch", "create_or_update_file",
+    "create_pull_request", "create_repository", "custom_properties_write",
+    "delete_pending_pull_request_review", "delete_repository", "dismiss_notification",
+    "fork_repository", "hide_issue_comment", "hide_pull_request_review",
+    "hide_pull_request_review_comment", "label_write", "manage_notification_subscription",
+    "manage_repository_notification_subscription", "merge_pull_request",
+    "remove_automation_from_group", "remove_issue_comment_reaction", "remove_issue_reaction",
+    "remove_pull_request_review_comment_reaction", "remove_sub_issue", "reprioritize_sub_issue",
+    "resolve_review_thread", "set_issue_fields", "star_repository", "unhide_issue_comment",
+    "unhide_pull_request_review", "unhide_pull_request_review_comment",
+    "unresolve_review_thread", "unstar_repository", "update_automation", "update_gist",
+    "update_issue_assignees", "update_issue_body", "update_issue_comment",
+    "update_issue_labels", "update_issue_milestone", "update_issue_state",
+    "update_issue_status", "update_issue_title", "update_issue_type", "update_pull_request",
+    "update_pull_request_body", "update_pull_request_draft_state", "update_pull_request_state",
+    "update_pull_request_title"
+   ],
+   "corrects": [
+    "add_issue_comment_reaction", "add_issue_reaction",
+    "add_pull_request_review_comment_reaction", "create_branch", "create_or_update_file",
+    "create_pull_request", "create_repository", "custom_properties_write",
+    "delete_pending_pull_request_review", "delete_repository", "dismiss_notification",
+    "fork_repository", "hide_issue_comment", "hide_pull_request_review",
+    "hide_pull_request_review_comment", "label_write", "manage_notification_subscription",
+    "manage_repository_notification_subscription", "merge_pull_request",
+    "remove_automation_from_group", "remove_issue_comment_reaction", "remove_issue_reaction",
+    "remove_pull_request_review_comment_reaction", "remove_sub_issue", "reprioritize_sub_issue",
+    "resolve_review_thread", "set_issue_fields", "star_repository", "unhide_issue_comment",
+    "unhide_pull_request_review", "unhide_pull_request_review_comment",
+    "unresolve_review_thread", "unstar_repository", "update_automation", "update_gist",
+    "update_issue_assignees", "update_issue_body", "update_issue_comment",
+    "update_issue_labels", "update_issue_milestone", "update_issue_state",
+    "update_issue_status", "update_issue_title", "update_issue_type", "update_pull_request",
+    "update_pull_request_body", "update_pull_request_draft_state", "update_pull_request_state",
+    "update_pull_request_title"
+   ],
+   "shown_by": {
+    "add_issue_comment": "issue_read", "create_issue": "list_issues", "issue_write":
+    "list_issues", "add_reply_to_pull_request_comment": "pull_request_read",
+    "create_pull_request_review": "pull_request_read", "pull_request_review_write":
+    "pull_request_read", "create_gist": "list_gists", "push_files": "list_commits",
+    "discussion_comment_write": "get_discussion_comments", "projects_write": "projects_list",
+    "actions_run_trigger": "actions_list", "create_automation": "list_automations",
+    "create_automation_group": "list_automation_groups", "create_repository_ruleset":
+    "repository_ruleset_read", "issue_artifact_write": "issue_artifact_read"
+   },
+   "lags": ["actions_list"],
+   "note": "Marks its tools itself, and marks nearly every write as not repeatable, a new title or a star included."
+  },
+  {
    "names": ["npm:@gongrzhe/server-gmail-autoauth-mcp"],
    "version": "1.1.11",
    "read": [
@@ -520,6 +584,236 @@
    "write": ["append_insight", "create_table", "write_query"],
    "shown_by": {"create_table": "list_tables", "write_query": "read_query"},
    "note": "read_query refuses anything but a SELECT."
+  },
+  {
+   "names": ["url:mcp.asana.com"],
+   "version": "2026-12-27",
+   "basis": "docs",
+   "read": [
+    "get_agent", "get_attachments", "get_items_for_portfolio", "get_me", "get_my_tasks",
+    "get_notifications", "get_portfolio", "get_portfolios", "get_project", "get_projects",
+    "get_record", "get_records", "get_status_overview", "get_table", "get_tables", "get_task",
+    "get_task_stories", "get_tasks", "get_teams", "get_user", "get_users",
+    "get_workspace_agents", "search_objects", "search_records", "search_tasks",
+    "search_tasks_preview"
+   ],
+   "write": [
+    "add_comment", "add_record_comment", "create_project", "create_project_from_template",
+    "create_project_status_update", "create_records", "create_table",
+    "create_task_from_template", "create_tasks", "update_project", "update_table"
+   ],
+   "repeatable": [
+    "delete_record", "delete_task", "update_notifications", "update_records", "update_tasks"
+   ],
+   "shown_by": {
+    "create_tasks": "get_tasks", "create_project": "get_projects", "create_task_from_template":
+    "get_tasks", "create_project_from_template": "get_projects", "update_project":
+    "get_project", "add_comment": "get_task_stories", "create_project_status_update":
+    "get_status_overview", "create_table": "get_tables", "update_table": "get_table",
+    "create_records": "get_records", "add_record_comment": "get_record"
+   },
+   "note": "From Asana's own tool reference."
+  },
+  {
+   "names": ["url:mcp.atlassian.com"],
+   "version": "2026-12-27",
+   "basis": "docs",
+   "read": [
+    "atlassianUserInfo", "describeJiraAlignItemType", "diffCodeSymbols",
+    "diffConfluenceContentVersions", "discover", "downloadConfluenceAttachment",
+    "downloadJiraIssueAttachment", "executeRead", "exportConfluenceContent",
+    "generateFocusAreaStatusUpdateSummary", "getAccessibleAtlassianResources", "getArtifact",
+    "getAsk", "getAskConfiguration", "getAssetsObject", "getAssetsObjectSchema",
+    "getAssetsObjectType", "getAssetsObjectsById", "getAssetsServiceObjectsById",
+    "getBitbucketRepoBranch", "getBitbucketRepoCommit", "getBitbucketRepoCommitReport",
+    "getBitbucketRepoCommitReportAnnotations", "getBitbucketRepoDefaultReviewers",
+    "getBitbucketRepoDeployment", "getBitbucketRepoEnvironment", "getBitbucketRepoFileContent",
+    "getBitbucketRepoPipeline", "getBitbucketRepoPipelineStep",
+    "getBitbucketRepoPipelineStepLog", "getBitbucketRepoPullRequest",
+    "getBitbucketRepoPullRequestDiff", "getBitbucketRepository", "getBitbucketWorkspace",
+    "getCapacityPlanAllocations", "getCodeFile", "getCodeSymbol", "getCollaborators",
+    "getConfluenceApproval", "getConfluenceAttachment", "getConfluenceComment",
+    "getConfluenceContent", "getConfluenceContentAnalytics", "getConfluenceContentLabels",
+    "getConfluenceContentPermissions", "getConfluenceContentRestrictionState",
+    "getConfluenceContentSuggestions", "getConfluenceContentVersion", "getConfluenceMauiApp",
+    "getConfluencePersonalSpace", "getConfluencePublicLinkStatus", "getConfluenceReactions",
+    "getConfluenceSpace", "getConfluenceSpaceInstructions", "getConfluenceTask",
+    "getConfluenceTemplate", "getContentFormatGuide", "getFocusArea",
+    "getFocusAreaCustomFields", "getFocusAreaStatuses", "getFocusAreaTypes", "getGoal",
+    "getGoalTypes", "getGoalUpdate", "getInsightsResource", "getInsightsResourceLineage",
+    "getJiraAlignAcceptanceCriteria", "getJiraAlignBenefitsAndApprovers", "getJiraAlignItem",
+    "getJiraAlignTerminology", "getJiraBoardConfig", "getJiraBoardIssueData",
+    "getJiraBoardSprintData", "getJiraCurrentUser", "getJiraEntityProperty", "getJiraIssue",
+    "getJiraIssueTypeMetaWithFields", "getJiraProjectVersionRelatedWork",
+    "getJiraProjectVersions", "getJiraScreen", "getJiraUser", "getJiraWorkflowEditorLink",
+    "getJiraWorkflows", "getJsmAgentAvailability", "getJsmOpsAlerts", "getJsmOpsScheduleInfo",
+    "getJsmOpsTeamInfo", "getJsmRequest", "getJsmRequestActionMetadata",
+    "getJsmRequestCreationOptions", "getJsmRequestResolverPlans", "getJsmRequestTypeFields",
+    "getLoomObjectsContent", "getLoomVideoDownloadUrl", "getPeopleInfo", "getProject",
+    "getProjectUpdate", "getPullRequests", "getTalentFields", "getTalentGroupMetrics",
+    "getTalentPosition", "getTalentPositionsByEntity", "getTalentUser", "getTeam",
+    "getTeamworkGraphContext", "getTeamworkGraphObject", "getWorkActivity", "getWorkPortfolio",
+    "listArtifacts", "listAssetsObjectSchemas", "listAssetsObjectTypeAttributes",
+    "listBitbucketRepoCommitPullRequests", "listBitbucketRepoCommitReports",
+    "listBitbucketRepoCommits", "listBitbucketRepoDeployments", "listBitbucketRepoEnvironments",
+    "listBitbucketRepoPipelineStepTestCases", "listBitbucketRepoPipelineSteps",
+    "listBitbucketRepoPipelines", "listBitbucketRepoPullRequestComments",
+    "listBitbucketRepoPullRequestTasks", "listBitbucketRepoPullRequests",
+    "listBitbucketRepositories", "listBitbucketWorkspaceProjects",
+    "listBitbucketWorkspacePullRequests", "listBitbucketWorkspaces", "listCodeDirectory",
+    "listConfluenceAttachments", "listConfluenceAvailableContentStatuses",
+    "listConfluenceComments", "listConfluenceContent", "listConfluenceContentVersions",
+    "listConfluenceSpaces", "listConfluenceTasks", "listConfluenceTemplates",
+    "listJiraAlignItems", "listJiraBoardSprints", "listJiraBoards", "listJiraDashboards",
+    "listJiraFilters", "listJiraIssueAssignableUsers", "listJiraIssueChangelogs",
+    "listJiraIssueComments", "listJiraIssueLinkTypes", "listJiraIssueRemoteIssueLinks",
+    "listJiraIssueTransitions", "listJiraIssueWorklogs", "listJiraProjectComponents",
+    "listJiraProjectIssueTypesMetadata", "listJiraProjects", "listJiraStatuses",
+    "listLoomObjectFolders", "listLoomObjects", "listMyBitbucketPullRequests",
+    "lookupJiraAccountId", "queryAssetsObjectSchemaAttributes", "queryAssetsObjectTypes",
+    "queryAssetsObjects", "queryAssetsObjectsUsingAql", "queryAssetsReferenceTypes",
+    "queryInsightsSql", "resolveConfluenceContentMacros", "scanCodeRepo", "search",
+    "searchAsks", "searchAssetsObjects", "searchCapacityPlanNonProjectWork", "searchCode",
+    "searchConfluence", "searchFocusAreas", "searchGoalCustomFieldDefinitions",
+    "searchGoalMetrics", "searchGoals", "searchInsightsResources", "searchJiraIssuesUsingJql",
+    "searchJsmRequests", "searchProjectCustomFieldDefinitions", "searchProjects",
+    "searchTalentPositions", "searchTalentSkillTaxonomy", "searchTeams"
+   ],
+   "write": [
+    "addBitbucketRepoPullRequestComment", "addConfluenceContentSuggestions", "addFocusComment",
+    "addLoomInteraction", "addOrEditJiraIssueComment", "addOrEditJiraIssueWorklog",
+    "addTeamworkGraphContext", "convertConfluenceContentMode", "convertJiraIssueHierarchy",
+    "copyConfluenceContent", "createAsk", "createBitbucketRepoCommit",
+    "createBitbucketRepoPullRequest", "createBitbucketRepoPullRequestTask",
+    "createCapacityPlanNonProjectWork", "createConfluenceAttachment", "createConfluenceComment",
+    "createConfluenceContent", "createConfluenceInfographicForPage", "createConfluenceMauiApp",
+    "createConfluenceSpace", "createFocusArea", "createFocusAreaStatusUpdate", "createGoal",
+    "createGoalComment", "createGoalMetric", "createGoalUpdate", "createJiraAlignItem",
+    "createJiraBoard", "createJiraIssue", "createJiraIssueLink",
+    "createJiraIssueRemoteIssueLink", "createJiraProject", "createJsmRequest",
+    "createLoomObjectFolder", "createProject", "createProjectComment", "createProjectUpdate",
+    "createTalentSkill", "createTeam", "duplicateAsk", "editConfluenceInfographicForPage",
+    "editConfluenceMauiApp", "executeDestructive", "executeWrite", "linkToFocusArea",
+    "manageConfluenceApproval", "manageJiraProjectVersion",
+    "manageJiraProjectVersionRelatedWork", "manageJiraSprint", "recoverLoomVideo",
+    "restoreConfluenceContentVersion", "runBitbucketRepoPipeline", "shareArtifact",
+    "shareLoomObject", "transitionJiraIssue", "transitionJsmRequest", "updateConfluenceContent",
+    "updateJiraScreen", "updateJsmOpsAlert", "uploadAttachmentToJiraIssue"
+   ],
+   "repeatable": [
+    "addConfluenceContentPermissions", "addConnectionsToGoals", "addConnectionsToProjects",
+    "addLabelsToConfluenceContent", "approveBitbucketRepoPullRequest",
+    "archiveConfluenceContent", "completeConfluenceTask", "createBitbucketRepoBranch",
+    "declineBitbucketRepoPullRequest", "deleteJiraComment", "deleteJiraIssue",
+    "deleteJiraIssueAttachment", "disableConfluencePublicLink", "editGoalUpdate",
+    "editJiraEntityProperty", "editJiraIssue", "editProjectUpdate",
+    "enableConfluencePublicLink", "manageFocusComment", "manageFollowers", "manageGoalAccess",
+    "manageProjectAccess", "manageStarred", "mergeBitbucketRepoPullRequest",
+    "moveConfluenceContent", "moveLoomObjectToFolder", "removeConfluenceContentPermissions",
+    "removeConfluenceReaction", "removeConnectionsFromGoals", "removeConnectionsFromProjects",
+    "reopenBitbucketRepoPullRequestComment", "reopenConfluenceTask",
+    "replaceConfluenceContentPermissions", "requestChangesOnBitbucketRepoPullRequest",
+    "resolveBitbucketRepoPullRequestComment", "revokeArtifactShare",
+    "setBitbucketRepoPullRequestTaskState", "setConfluenceContentRestrictionState",
+    "setConfluenceContentStatus", "setConfluenceSpaceInstructions", "setJsmAgentAvailability",
+    "starConfluenceContent", "starConfluenceSpace", "unarchiveConfluenceContent",
+    "unstarConfluenceContent", "unstarConfluenceSpace", "unwatchConfluenceContent",
+    "unwatchConfluenceLabel", "unwatchConfluenceSpace", "updateBitbucketRepoPullRequest",
+    "updateBitbucketRepoPullRequestComment", "updateCapacityPlanAllocation",
+    "updateCapacityPlanNonProjectWork", "updateConfluenceComment",
+    "updateConfluenceCommentResolution", "updateFocusArea", "updateGoal", "updateJiraAlignItem",
+    "updateJiraProject", "updateLoomObjectMetadata", "updateLoomObjectVisibility",
+    "updateProject", "updateTalentPositionFocusAreaMappings", "updateTalentWorkerSkillMappings",
+    "updateTeam", "watchConfluenceContent", "watchConfluenceLabel", "watchConfluenceSpace",
+    "watchJiraIssue"
+   ],
+   "shown_by": {
+    "createJiraIssue": "searchJiraIssuesUsingJql", "addOrEditJiraIssueComment":
+    "listJiraIssueComments", "addOrEditJiraIssueWorklog": "listJiraIssueWorklogs",
+    "transitionJiraIssue": "getJiraIssue", "createJiraIssueLink": "getJiraIssue",
+    "createJiraIssueRemoteIssueLink": "listJiraIssueRemoteIssueLinks",
+    "manageJiraProjectVersion": "getJiraProjectVersions", "manageJiraSprint":
+    "listJiraBoardSprints", "createJiraBoard": "listJiraBoards", "createConfluenceContent":
+    "searchConfluence", "updateConfluenceContent": "getConfluenceContent",
+    "createConfluenceSpace": "listConfluenceSpaces", "copyConfluenceContent":
+    "searchConfluence", "createConfluenceComment": "listConfluenceComments",
+    "addConfluenceContentSuggestions": "getConfluenceContentSuggestions", "createJsmRequest":
+    "searchJsmRequests", "transitionJsmRequest": "getJsmRequest",
+    "addBitbucketRepoPullRequestComment": "listBitbucketRepoPullRequestComments",
+    "createBitbucketRepoPullRequestTask": "listBitbucketRepoPullRequestTasks",
+    "createBitbucketRepoCommit": "listBitbucketRepoCommits", "createBitbucketRepoPullRequest":
+    "listBitbucketRepoPullRequests", "runBitbucketRepoPipeline": "listBitbucketRepoPipelines",
+    "createGoal": "searchGoals", "createProject": "searchProjects", "createGoalUpdate":
+    "getGoal", "createProjectUpdate": "getProject", "createAsk": "searchAsks",
+    "createJiraProject": "listJiraProjects"
+   },
+   "lags": [
+    "searchAsks", "searchConfluence", "searchGoals", "searchJiraIssuesUsingJql",
+    "searchJsmRequests", "searchProjects"
+   ],
+   "note": "From Atlassian's own tool list. Most tools run through executeWrite, which is held when it is repeated as it was."
+  },
+  {
+   "names": ["url:mcp.intercom.com", "url:mcp.eu.intercom.com"],
+   "version": "2026-12-27",
+   "basis": "docs",
+   "read": [
+    "fetch", "get_article", "get_company", "get_contact", "get_conversation",
+    "get_operator_response", "get_proposal_details", "list_admins", "list_articles",
+    "list_audiences", "list_companies", "list_teams", "search", "search_articles",
+    "search_contacts", "search_conversations"
+   ],
+   "write": ["add_internal_note", "create_article", "send_operator_message"],
+   "repeatable": ["update_article", "update_conversation"],
+   "shown_by": {
+    "create_article": "list_articles", "add_internal_note": "get_conversation",
+    "send_operator_message": "get_operator_response"
+   },
+   "note": "From Intercom's own tool reference."
+  },
+  {
+   "names": ["url:mcp.notion.com"],
+   "version": "2026-12-27",
+   "basis": "docs",
+   "read": [
+    "notion-ai-search", "notion-calendar-list-calendar-resources",
+    "notion-calendar-list-calendars", "notion-calendar-list-contacts",
+    "notion-calendar-list-coworkers-events", "notion-calendar-list-events",
+    "notion-connector-search", "notion-download-attachment", "notion-download-skill",
+    "notion-fetch", "notion-get-async-task", "notion-get-comments", "notion-get-enabled-skills",
+    "notion-get-file-content", "notion-get-file-download-urls", "notion-get-groups",
+    "notion-get-self", "notion-get-session-status", "notion-get-suggested-edit",
+    "notion-get-teams", "notion-get-tool-access", "notion-get-users",
+    "notion-get-version-changes", "notion-list-page-backlinks", "notion-list-pages",
+    "notion-list-session-events", "notion-memory-search", "notion-query-data-sources",
+    "notion-query-meeting-notes", "notion-query-sessions", "notion-read-session-event",
+    "notion-search", "notion-search-agents", "notion-search-sessions", "notion-view-version",
+    "notion-wait-session"
+   ],
+   "write": [
+    "notion-calendar-create-events", "notion-create-attachment", "notion-create-comment",
+    "notion-create-database", "notion-create-folder", "notion-create-pages",
+    "notion-create-suggested-edit", "notion-create-view", "notion-duplicate-page",
+    "notion-send-message-to-session", "notion-spawn-session", "notion-update-data-source",
+    "notion-update-folder", "notion-update-page", "notion-upload-skill"
+   ],
+   "repeatable": [
+    "notion-calendar-cancel-events", "notion-calendar-update-events", "notion-delete-comment",
+    "notion-delete-databases", "notion-delete-pages", "notion-move-pages",
+    "notion-resolve-suggested-edit", "notion-restore-pages", "notion-restore-version",
+    "notion-set-comment-reaction", "notion-set-discussion-resolved", "notion-stop-session",
+    "notion-update-comment", "notion-update-enabled-skills", "notion-update-view"
+   ],
+   "shown_by": {
+    "notion-calendar-create-events": "notion-calendar-list-events", "notion-create-comment":
+    "notion-get-comments", "notion-create-database": "notion-search", "notion-create-pages":
+    "notion-search", "notion-create-suggested-edit": "notion-get-comments",
+    "notion-duplicate-page": "notion-search", "notion-send-message-to-session":
+    "notion-list-session-events", "notion-spawn-session": "notion-query-sessions",
+    "notion-update-data-source": "notion-fetch", "notion-update-page": "notion-fetch"
+   },
+   "lags": ["notion-search"],
+   "note": "From Notion's own tool list. Setting the same reaction twice changes nothing, it says."
   },
   {
    "names": ["pypi:meta-ads-mcp"],
@@ -736,7 +1030,10 @@
    "note": "Marks none of its tools. create_adjustment is how Paddle refunds."
   },
   {
-   "names": ["npm:@paypal/mcp", "npm:@paypal/agent-toolkit"],
+   "names": [
+    "npm:@paypal/mcp", "npm:@paypal/agent-toolkit", "url:mcp.paypal.com",
+    "url:mcp.sandbox.paypal.com"
+   ],
    "version": "1.11.0",
    "read": [
     "generate_invoice_number", "generate_invoice_qr_code", "get_dispute", "get_invoice",
@@ -816,6 +1113,31 @@
    "note": "Marks its reads and leaves its writes unmarked."
   },
   {
+   "names": ["docker:razorpay/mcp", "url:mcp.razorpay.com", "program:razorpay-mcp-server"],
+   "version": "1.3.0",
+   "write": [
+    "create_instant_settlement", "create_order", "create_payment_link", "create_qr_code",
+    "create_registration_link", "initiate_payment", "payment_link_notify",
+    "payment_link_upi_create", "resend_otp", "submit_otp"
+   ],
+   "repeatable": [
+    "capture_payment", "close_qr_code", "fetch_tokens", "revoke_token", "update_order",
+    "update_payment", "update_payment_link", "update_refund"
+   ],
+   "keys": {"create_refund": "idempotency_key"},
+   "corrects": [
+    "capture_payment", "close_qr_code", "fetch_tokens", "revoke_token", "update_order",
+    "update_payment", "update_payment_link", "update_refund"
+   ],
+   "shown_by": {
+    "create_refund": "fetch_multiple_refunds_for_payment", "create_order": "fetch_all_orders",
+    "create_payment_link": "fetch_all_payment_links", "payment_link_upi_create":
+    "fetch_all_payment_links", "create_qr_code": "fetch_all_qr_codes", "initiate_payment":
+    "fetch_order_payments", "create_instant_settlement": "fetch_all_instant_settlements"
+   },
+   "note": "Marks every write as destructive. Razorpay makes one refund per idempotency_key; the hosted server has no refunds."
+  },
+  {
    "names": ["pypi:redis-mcp-server"],
    "version": "0.5.1",
    "read": [
@@ -879,6 +1201,26 @@
    },
    "lags": ["asana_search_projects"],
    "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@sentry/mcp-server", "url:mcp.sentry.dev"],
+   "version": "4.9.0",
+   "write": [
+    "add_issue_note", "create_alert_rule", "create_dashboard", "create_dsn",
+    "create_metric_monitor", "create_monitor", "create_project", "create_team",
+    "create_uptime_monitor", "update_alert_rule", "update_dashboard", "update_issue",
+    "update_metric_monitor"
+   ],
+   "shown_by": {
+    "add_issue_note": "get_issue_activity", "create_alert_rule": "find_alert_rules",
+    "create_dashboard": "find_dashboards", "create_dsn": "find_dsns", "create_metric_monitor":
+    "find_metric_monitors", "create_monitor": "find_monitors", "create_project":
+    "find_projects", "create_team": "find_teams", "create_uptime_monitor":
+    "find_uptime_monitors", "update_alert_rule": "get_alert_rule", "update_dashboard":
+    "get_dashboard_details", "update_issue": "get_issue_details", "update_metric_monitor":
+    "get_metric_monitor_details"
+   },
+   "note": "Marks its tools itself, and well."
   },
   {
    "names": ["npm:shopify-mcp"],
@@ -950,6 +1292,22 @@
    "shown_by": {"stripe_api_write": "stripe_api_read"},
    "lags": ["stripe_api_read"],
    "note": "From Stripe's own tool table; the package forwards to mcp.stripe.com."
+  },
+  {
+   "names": ["npm:@supabase/mcp-server-supabase", "url:mcp.supabase.com"],
+   "version": "0.23.0",
+   "write": [
+    "apply_migration", "create_branch", "create_notebook", "create_project",
+    "deploy_edge_function", "execute_sql"
+   ],
+   "repeatable": ["delete_branch", "delete_notebook", "update_storage_config"],
+   "corrects": ["delete_branch", "delete_notebook", "update_storage_config"],
+   "shown_by": {
+    "apply_migration": "list_migrations", "create_branch": "list_branches", "create_notebook":
+    "list_notebooks", "create_project": "list_projects", "deploy_edge_function":
+    "get_edge_function"
+   },
+   "note": "Marks its tools itself."
   },
   {
    "names": ["npm:@tacticlaunch/mcp-linear"],

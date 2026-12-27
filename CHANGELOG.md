@@ -39,9 +39,11 @@ Setting it up:
 - **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers. It starts a
   server again when it crashes, up to three times. A call that it took with it is answered "outcome
   unknown" and never sent again by the relay, but there is a server to look with.
-- **StateGuard knows 59 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
-  of their tools change something, which only read, and which take an idempotency key, 1601 tools in all,
-  read from their published source. Most of them do not say so themselves. `stateguard guard` uses it
+- **StateGuard knows 67 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
+  of their tools change something, which only read, and which take an idempotency key, 2148 tools in all,
+  read from their published source or the vendor's own documentation. The hosted servers of GitHub,
+  Notion, Atlassian, Asana, Sentry, Supabase, Intercom, PayPal, Razorpay and Stripe are among them.
+  Most do not say it themselves. `stateguard guard` uses it
   where the server leaves a tool undecided, and what you declare still wins. `stateguard known` shows it;
   for a bare relay it is opt-in: `--known`.
 
@@ -90,7 +92,7 @@ Not doing things twice:
   whether the first one ran and got an answer.
 - **The agent is told where to look.** When a call to a server on record may have run, the message
   names the tool of that server that shows it: `get_order` for a PayPal refund, `list_adjustments` for
-  a Paddle one, 295 writes in all. Only if the running server lists that tool. Also in
+  a Paddle one, 387 writes in all. Only if the running server lists that tool. Also in
   `io.stateguard/lookWith`, for programs.
 - **When a repeat goes out with the first call's key, the agent is told**, if it had put another value
   there: a line under the tool's answer names the argument, the value that was sent and the one that
