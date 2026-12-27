@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Stands in for Razorpay's MCP server, to check run.py without an account.
+
+It has the two refund tools, with the arguments of the real server (v1.3.0), and does what Razorpay's
+documentation says of X-Refund-Idempotency: the same key and the same body give the same refund. The
+refunds are kept in $STAND_IN_LEDGER. It proves nothing about Razorpay.
+"""
+
+import json
+import os
+import sqlite3
+import sys
+import threading
+import time
+import uuid
+
+LEDGER = os.environ["STAND_IN_LEDGER"]
+OUT = threading.Lock()
+TEXT, NUMBER = {"type": "string"}, {"type": "number"}
+CHANGES = {"readOnlyHint": False, "destructiveHint": True}
+TOOLS = [
+    {"name": "create_refund", "annotations": CHANGES, "inputSchema": {
+        "type": "object", "required": ["payment_id", "amount"], "properties": {
+            "payment_id": TEXT, "amount": NUMBER, "speed": TEXT, "notes": {"type": "object"},
+            "receipt": TEXT, "idempotency_key": TEXT}}},
+    {"name": "fetch_multiple_refunds_for_payment", "annotations": {"readOnlyHint": True},
+     "inputSchema": {"type": "object", "required": ["payment_id"], "properties": {
+         "payment_id": TEXT, "from": NUMBER, "to": NUMBER, "count": NUMBER, "skip": NUMBER}}},
+]  # fmt: skip
+
+
+def ledger():
+    db = sqlite3.connect(LEDGER, timeout=30)
+    db.execute("CREATE TABLE IF NOT EXISTS refunds (n INTEGER PRIMARY KEY, key TEXT UNIQUE, r TEXT)")
+    return db
+
+
+def call(name, given):
+    with ledger() as db:
+        if name == "create_refund":
+            time.sleep(0.5)
+            key = given.get("idempotency_key") or None
+            refund = {"id": "rfnd_" + uuid.uuid4().hex[:14], "entity": "refund",
+                      "amount": given["amount"], "payment_id": given["payment_id"],
+                      "notes": given.get("notes") or []}  # fmt: skip
+            db.execute("INSERT OR IGNORE INTO refunds (key, r) VALUES (?, ?)",
+                       (key, json.dumps(refund)))  # fmt: skip
+            if key is None:
+                return refund
+            return json.loads(db.execute("SELECT r FROM refunds WHERE key = ?", (key,)).fetchone()[0])
+        rows = [json.loads(row[0]) for row in db.execute("SELECT r FROM refunds ORDER BY n DESC")]
+        rows = [r for r in rows if r["payment_id"] == given["payment_id"]]
+        skip = int(given.get("skip", 0))
+        items = rows[skip:skip + int(given.get("count", 10))]
+        return {"entity": "collection", "count": len(items), "items": items}
+
+
+def answer(message):
+    method = message["method"]
+    if method == "initialize":
+        result = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}},
+                  "serverInfo": {"name": "razorpay-stand-in", "version": "1"}}  # fmt: skip
+    elif method == "tools/list":
+        result = {"tools": TOOLS}
+    elif method == "tools/call":
+        done = call(message["params"]["name"], message["params"]["arguments"])
+        result = {"content": [{"type": "text", "text": json.dumps(done)}]}
+    else:
+        result = {}
+    with OUT:
+        print(json.dumps({"jsonrpc": "2.0", "id": message["id"], "result": result}), flush=True)
+
+
+for line in sys.stdin:
+    asked = json.loads(line)
+    if "id" in asked:
+        threading.Thread(target=answer, args=(asked,)).start()

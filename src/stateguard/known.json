@@ -248,6 +248,93 @@
    "note": "Marks its writes; these are the reads it leaves unmarked."
   },
   {
+   "names": ["npm:@cnbcool/mcp-server"],
+   "version": "0.6.7",
+   "read": [
+    "cnb_buildRunnerDownloadLog", "cnb_getBuildLogs", "cnb_getBuildStage", "cnb_getBuildStatus",
+    "cnb_getKnowledgeBaseInfo", "cnb_get_current_repository", "cnb_get_group", "cnb_get_issue",
+    "cnb_get_pull", "cnb_get_repository", "cnb_list_group_repositories", "cnb_list_groups",
+    "cnb_list_issue_comments", "cnb_list_issue_labels", "cnb_list_issues",
+    "cnb_list_pull_comments", "cnb_list_pulls", "cnb_list_repositories", "cnb_list_sub_groups",
+    "cnb_list_workspaces", "cnb_queryKnowledgeBase"
+   ],
+   "write": [
+    "cnb_create_issue", "cnb_create_issue_comment", "cnb_create_pull_comment", "cnb_startBuild"
+   ],
+   "repeatable": [
+    "cnb_add_issue_labels", "cnb_buildLogsDelete", "cnb_clear_issue_labels", "cnb_create_group",
+    "cnb_create_pull", "cnb_create_repository", "cnb_delete_workspace", "cnb_merge_pull",
+    "cnb_remove_issue_label", "cnb_set_issue_labels", "cnb_start_workspace", "cnb_stopBuild",
+    "cnb_update_issue", "cnb_update_issue_comment", "cnb_update_pull"
+   ],
+   "shown_by": {
+    "cnb_create_issue": "cnb_list_issues", "cnb_create_issue_comment":
+    "cnb_list_issue_comments", "cnb_create_pull_comment": "cnb_list_pull_comments"
+   },
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:creem"],
+   "version": "2.7.0",
+   "read": [
+    "affiliates-list", "affiliates-list-commissions", "affiliates-list-invites",
+    "affiliates-retrieve", "catalog-get-revision", "catalog-validate", "checkouts-retrieve",
+    "client-licenses-validate", "customer-credits-get-account",
+    "customer-credits-get-account-balance", "customer-credits-get-transaction",
+    "customer-credits-list-accounts", "customer-credits-list-entries",
+    "customer-credits-list-transactions-by-reference", "customers-get-orders", "customers-list",
+    "customers-list-licenses", "customers-list-subscriptions", "customers-retrieve",
+    "discounts-get", "discounts-search", "events-list-events", "events-preview-events",
+    "licenses-list-instances", "licenses-validate", "meters-get-consumed-units",
+    "meters-get-meter", "meters-list-meters", "meters-preview-existing-meter",
+    "meters-preview-meter", "moderation-screen-prompt", "product-groups-get",
+    "product-groups-list", "products-get", "products-list-prices", "products-search",
+    "splits-list", "splits-retrieve", "stats-get-summary", "subscriptions-get",
+    "subscriptions-search", "transactions-get-by-id", "transactions-search", "webhooks-get",
+    "webhooks-get-secret", "webhooks-list", "webhooks-list-pending-events"
+   ],
+   "write": [
+    "affiliates-create-invite", "checkouts-create", "client-licenses-activate",
+    "customer-credits-create-account", "customer-credits-credit-account",
+    "customer-credits-debit-account", "customer-credits-post-transaction",
+    "customer-credits-reverse-transaction", "customer-credits-reverse-transaction-by-id",
+    "customers-create", "discounts-create", "files-create-upload", "licenses-activate",
+    "product-groups-create", "products-create", "splits-create", "subscriptions-upgrade",
+    "webhooks-create"
+   ],
+   "repeatable": [
+    "catalog-promote", "client-licenses-deactivate", "customer-credits-close-account",
+    "customer-credits-freeze-account", "customer-credits-unfreeze-account",
+    "customers-generate-billing-links", "customers-update", "discounts-delete",
+    "discounts-update", "files-confirm-upload", "licenses-deactivate", "meters-archive-meter",
+    "meters-create-meter", "meters-unarchive-meter", "meters-update-meter",
+    "product-groups-add-product", "product-groups-delete", "product-groups-remove-product",
+    "product-groups-update", "products-archive", "products-update", "splits-delete",
+    "subscriptions-cancel", "subscriptions-end-trial", "subscriptions-pause",
+    "subscriptions-resume", "subscriptions-update", "transactions-refund",
+    "webhooks-acknowledge-event", "webhooks-delete", "webhooks-update"
+   ],
+   "keys": {
+    "products-create": "request.Idempotency-Key", "discounts-create": "request.Idempotency-Key",
+    "customer-credits-post-transaction": "request.idempotency_key",
+    "customer-credits-credit-account": "request.CreditDebitRequestDto.idempotency_key",
+    "customer-credits-debit-account": "request.DebitRequestDto.idempotency_key"
+   },
+   "shown_by": {
+    "affiliates-create-invite": "affiliates-list-invites", "customer-credits-create-account":
+    "customer-credits-list-accounts", "customer-credits-reverse-transaction":
+    "customer-credits-list-entries", "customer-credits-credit-account":
+    "customer-credits-list-entries", "customer-credits-debit-account":
+    "customer-credits-list-entries", "customer-credits-post-transaction":
+    "customer-credits-list-transactions-by-reference", "customers-create": "customers-list",
+    "discounts-create": "discounts-search", "product-groups-create": "product-groups-list",
+    "products-create": "products-search", "splits-create": "splits-list",
+    "subscriptions-upgrade": "subscriptions-get", "webhooks-create": "webhooks-list"
+   },
+   "lags": ["discounts-search", "products-search"],
+   "note": "Marks none of its tools. Creem takes a key for customer credits; a refund is always the full rest, so a second finds nothing."
+  },
+  {
    "names": ["npm:@delorenj/mcp-server-trello"],
    "version": "1.8.1",
    "read": [
@@ -426,6 +513,43 @@
    },
    "lags": ["search_emails"],
    "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@google-cloud/cloud-run-mcp"],
+   "version": "1.14.0",
+   "read": ["get_service", "get_service_log", "list_projects", "list_services"],
+   "write": [
+    "create_project", "deploy_container_image", "deploy_file_contents", "deploy_local_folder"
+   ],
+   "shown_by": {
+    "create_project": "list_projects", "deploy_container_image": "get_service",
+    "deploy_file_contents": "get_service", "deploy_local_folder": "get_service"
+   },
+   "note": "Marks none of its tools. Every deploy makes a new revision."
+  },
+  {
+   "names": ["npm:@infimind/image-mcp-cli"],
+   "version": "1.0.9",
+   "read": ["get_user_credits", "get_user_products", "get_user_tasks"],
+   "write": [
+    "create_color_change_task", "create_detail_page_task", "create_image_expand_task",
+    "create_koc_collage_task", "create_koc_note_package_task", "create_product_main_image_task",
+    "create_smart_refine_task", "create_visual_migration_task", "prepare_image_expand_task",
+    "prepare_koc_collage_task", "prepare_koc_note_package_task", "submit_image_expand_task",
+    "submit_koc_collage_task", "submit_koc_note_package_task"
+   ],
+   "shown_by": {
+    "create_color_change_task": "get_user_tasks", "create_detail_page_task": "get_user_tasks",
+    "create_image_expand_task": "get_user_tasks", "create_koc_collage_task": "get_user_tasks",
+    "create_koc_note_package_task": "get_user_tasks", "create_product_main_image_task":
+    "get_user_tasks", "create_smart_refine_task": "get_user_tasks",
+    "create_visual_migration_task": "get_user_tasks", "prepare_image_expand_task":
+    "get_user_tasks", "prepare_koc_collage_task": "get_user_tasks",
+    "prepare_koc_note_package_task": "get_user_tasks", "submit_image_expand_task":
+    "get_user_tasks", "submit_koc_collage_task": "get_user_tasks",
+    "submit_koc_note_package_task": "get_user_tasks"
+   },
+   "note": "Marks none of its tools; every task it creates or submits is a new job."
   },
   {
    "names": ["npm:@junjan/jira-server-mcp"],
@@ -618,6 +742,7 @@
    "names": ["url:mcp.atlassian.com"],
    "version": "2026-12-27",
    "basis": "docs",
+   "runners": ["executeDestructive", "executeRead", "executeWrite"],
    "read": [
     "atlassianUserInfo", "describeJiraAlignItemType", "diffCodeSymbols",
     "diffConfluenceContentVersions", "discover", "downloadConfluenceAttachment",
@@ -751,7 +876,7 @@
     "searchAsks", "searchConfluence", "searchGoals", "searchJiraIssuesUsingJql",
     "searchJsmRequests", "searchProjects"
    ],
-   "note": "From Atlassian's own tool list. Most tools run through executeWrite, which is held when it is repeated as it was."
+   "note": "From Atlassian's own tool list. Most tools run through executeRead, executeWrite or executeDestructive; what counts is the tool inside."
   },
   {
    "names": ["url:mcp.intercom.com", "url:mcp.eu.intercom.com"],
@@ -1105,34 +1230,34 @@
    "version": "3.1.0",
    "write": [
     "addComment", "addDataValidation", "addDimensionGroup", "addDocumentTab",
-    "addGoogleSheetConditionalFormat", "addNamedRange", "addPermission", "addSheet",
-    "addSpreadsheetSheet", "appendSpreadsheetRows", "bulkConvertFolderPdfs",
-    "convertPdfToGoogleDoc", "copyFile", "createCalendarEvent", "createDocFromHTML",
-    "createFolder", "createFootnote", "createGoogleDoc", "createGoogleSheet",
-    "createGoogleSlides", "createGoogleSlidesShape", "createGoogleSlidesTextBox",
-    "createShortcut", "createTextFile", "deleteDimensionGroup", "deleteRange", "duplicateSlide",
-    "findAndReplaceInDoc", "insertImageFromUrl", "insertLocalImage", "insertSheetDimension",
-    "insertSlidesImageFromUrl", "insertSlidesLocalImage", "insertSmartChip", "insertTable",
-    "insertText", "protectRange", "replaceAllTextInSlides", "replyToComment", "restoreRevision",
-    "setElementZOrder", "shareFile", "uploadFile", "uploadPdfWithSplit"
+    "addGoogleSheetConditionalFormat", "addNamedRange", "addSheet", "addSpreadsheetSheet",
+    "appendSpreadsheetRows", "bulkConvertFolderPdfs", "convertPdfToGoogleDoc", "copyFile",
+    "createCalendarEvent", "createDocFromHTML", "createFolder", "createFootnote",
+    "createGoogleDoc", "createGoogleSheet", "createGoogleSlides", "createGoogleSlidesShape",
+    "createGoogleSlidesTextBox", "createShortcut", "createTextFile", "deleteDimensionGroup",
+    "deleteRange", "duplicateSlide", "findAndReplaceInDoc", "insertImageFromUrl",
+    "insertLocalImage", "insertSheetDimension", "insertSlidesImageFromUrl",
+    "insertSlidesLocalImage", "insertSmartChip", "insertTable", "insertText", "protectRange",
+    "replaceAllTextInSlides", "replyToComment", "restoreRevision", "setElementZOrder",
+    "uploadFile", "uploadPdfWithSplit"
    ],
    "repeatable": [
-    "applyParagraphStyle", "applyTextStyle", "autoResizeColumns", "autoResizeRows",
-    "batchUpdateGoogleSheetValues", "createParagraphBullets", "deleteCalendarEvent",
-    "deleteComment", "deleteGoogleSlide", "deleteItem", "deleteSheet", "deleteSlideElement",
-    "formatGoogleDocParagraph", "formatGoogleDocText", "formatGoogleSheetCells",
-    "formatGoogleSheetNumbers", "formatGoogleSheetText", "formatGoogleSlidesParagraph",
-    "formatGoogleSlidesText", "hideSheetDimension", "lockFile", "mergeGoogleSheetCells",
-    "moveItem", "removePermission", "renameDocumentTab", "renameItem", "renameSheet",
-    "setColumnWidth", "setElementText", "setGoogleSheetBorders", "setGoogleSlidesBackground",
-    "setRowHeight", "setSlideVisibility", "showSheetDimension", "styleDocTable",
-    "styleGoogleSlidesShape", "unlockFile", "updateCalendarEvent", "updateDimensionGroup",
-    "updateGoogleDoc", "updateGoogleSheet", "updateGoogleSheetIfUnchanged",
-    "updateGoogleSlides", "updateGoogleSlidesSpeakerNotes", "updatePermission", "updateTextFile"
+    "addPermission", "applyParagraphStyle", "applyTextStyle", "autoResizeColumns",
+    "autoResizeRows", "batchUpdateGoogleSheetValues", "createParagraphBullets",
+    "deleteCalendarEvent", "deleteComment", "deleteGoogleSlide", "deleteItem", "deleteSheet",
+    "deleteSlideElement", "formatGoogleDocParagraph", "formatGoogleDocText",
+    "formatGoogleSheetCells", "formatGoogleSheetNumbers", "formatGoogleSheetText",
+    "formatGoogleSlidesParagraph", "formatGoogleSlidesText", "hideSheetDimension", "lockFile",
+    "mergeGoogleSheetCells", "moveItem", "removePermission", "renameDocumentTab", "renameItem",
+    "renameSheet", "setColumnWidth", "setElementText", "setGoogleSheetBorders",
+    "setGoogleSlidesBackground", "setRowHeight", "setSlideVisibility", "shareFile",
+    "showSheetDimension", "styleDocTable", "styleGoogleSlidesShape", "unlockFile",
+    "updateCalendarEvent", "updateDimensionGroup", "updateGoogleDoc", "updateGoogleSheet",
+    "updateGoogleSheetIfUnchanged", "updateGoogleSlides", "updateGoogleSlidesSpeakerNotes",
+    "updatePermission", "updateTextFile"
    ],
    "shown_by": {
-    "addComment": "listComments", "replyToComment": "getComment", "addPermission":
-    "listPermissions", "shareFile": "listPermissions", "createCalendarEvent":
+    "addComment": "listComments", "replyToComment": "getComment", "createCalendarEvent":
     "getCalendarEvents", "createFolder": "listFolder", "createGoogleDoc": "listFolder",
     "createDocFromHTML": "listFolder", "createGoogleSheet": "listFolder", "createGoogleSlides":
     "listFolder", "createTextFile": "listFolder", "copyFile": "listFolder", "createShortcut":
@@ -1143,7 +1268,14 @@
     "duplicateSlide": "getGoogleSlidesContent", "createGoogleSlidesTextBox":
     "getGoogleSlidesContent"
    },
-   "note": "Marks its reads and leaves its writes unmarked."
+   "note": "Marks its reads, and leaves the rest unmarked on purpose. Sharing a file twice changes nothing: it looks for the permission first."
+  },
+  {
+   "names": ["npm:@processon/mcp-server-processon-node"],
+   "version": "1.0.10",
+   "read": ["check"],
+   "write": ["createProcessOnMind"],
+   "note": "Marks none of its tools."
   },
   {
    "names": ["docker:razorpay/mcp", "url:mcp.razorpay.com", "program:razorpay-mcp-server"],
@@ -1451,6 +1583,30 @@
    "version": "0.2.22",
    "read": ["tavily_crawl", "tavily_extract", "tavily_map", "tavily_search"],
    "note": "Marks none of its tools; all of them search or read pages."
+  },
+  {
+   "names": ["npm:@thirdstrandstudio/mcp-figma"],
+   "version": "0.7.0",
+   "read": [
+    "figma_get_comment_reactions", "figma_get_comments", "figma_get_component",
+    "figma_get_component_set", "figma_get_file", "figma_get_file_component_sets",
+    "figma_get_file_components", "figma_get_file_nodes", "figma_get_file_styles",
+    "figma_get_file_versions", "figma_get_image_fills", "figma_get_images",
+    "figma_get_library_analytics_component_usages", "figma_get_library_analytics_style_usages",
+    "figma_get_library_analytics_variable_usages", "figma_get_me", "figma_get_project_files",
+    "figma_get_style", "figma_get_team_component_sets", "figma_get_team_components",
+    "figma_get_team_projects", "figma_get_team_styles", "figma_get_team_webhooks",
+    "figma_get_webhook"
+   ],
+   "write": ["figma_post_comment", "figma_post_webhook"],
+   "repeatable": [
+    "figma_delete_comment", "figma_delete_comment_reaction", "figma_delete_webhook",
+    "figma_post_comment_reaction", "figma_update_webhook"
+   ],
+   "shown_by": {
+    "figma_post_comment": "figma_get_comments", "figma_post_webhook": "figma_get_team_webhooks"
+   },
+   "note": "Marks none of its tools."
   },
   {
    "names": ["npm:@tsmztech/mcp-server-salesforce"],

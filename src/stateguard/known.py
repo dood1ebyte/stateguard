@@ -20,6 +20,8 @@ leave a tool undecided, and what the operator declares always wins:
   caller already knows. The answer to a call that may have run names it, if the server lists it.
 - ``lags``: of those, the ones that search an index, which may not have it yet.
 - ``corrects``: tools the server marks wrongly (Notion's marks its searches as destructive).
+- ``runners``: tools that run another tool of the server, named in one of their arguments
+  (Atlassian's ``executeWrite``). What counts is the tool inside.
 """
 
 from __future__ import annotations
@@ -69,6 +71,7 @@ class Known:
     corrects: frozenset[str] = frozenset()
     shown_by: Mapping[str, str] = field(default_factory=dict)
     lags: frozenset[str] = frozenset()
+    runners: frozenset[str] = frozenset()
     note: str = ""
 
     def hints(self, tool: str, own: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
@@ -81,6 +84,18 @@ class Known:
     def repeats(self, tool: str) -> bool:
         """Calling *tool* again does the same thing again."""
         return self.kinds.get(tool) == "write" or tool in self.keys
+
+    def runs(self, tool: str, arguments: Any) -> str | None:
+        """The tool on record that this call of a runner names, if it names exactly one."""
+        if tool not in self.runners or not isinstance(arguments, Mapping):
+            return None
+        texts = {value for value in arguments.values() if isinstance(value, str)}
+        inside = (texts & self.kinds.keys()) - self.runners
+        return inside.pop() if len(inside) == 1 else None
+
+    def runner(self, kind: str) -> str | None:
+        """The runner for tools of that *kind*, if there is one."""
+        return next((r for r in sorted(self.runners) if self.kinds.get(r) == kind), None)
 
     def key(self, tool: str, schema: Any) -> str | None:
         """The argument path the provider deduplicates on (``data.uuid``), if *schema* has it."""
@@ -118,6 +133,7 @@ def servers() -> tuple[Known, ...]:
             corrects=frozenset(entry.get("corrects", ())),
             shown_by=entry.get("shown_by", {}),
             lags=frozenset(entry.get("lags", ())),
+            runners=frozenset(entry.get("runners", ())),
             note=entry.get("note", ""),
         )
         for entry in raw["servers"]
@@ -223,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
         rows = [
             {"names": k.names, "version": k.version, "basis": k.basis, "tools": dict(k.kinds),
              "keys": dict(k.keys), "shown_by": dict(k.shown_by), "lags": sorted(k.lags),
-             "corrects": sorted(k.corrects), "note": k.note}
+             "corrects": sorted(k.corrects), "runners": sorted(k.runners), "note": k.note}
             for k in wanted
         ]  # fmt: skip
         print(json.dumps(rows, indent=2))
@@ -246,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
             for tool, reader in sorted(known.shown_by.items()):
                 late = ", after a while" if reader in known.lags else ""
                 print(f"  {tool}: {reader} shows whether it ran{late}")
+            if known.runners:
+                print(f"  {', '.join(sorted(known.runners))}: the tool it is told to run counts")
             if known.note:
                 print(f"  {known.note}")
     return 0

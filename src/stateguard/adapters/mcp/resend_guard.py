@@ -288,7 +288,7 @@ def held_response(
     """
     facts = {state_key: "not_sent", "io.stateguard/heldFor": held.earlier_id}
     if look_with:
-        facts["io.stateguard/lookWith"] = look_with
+        facts["io.stateguard/lookWith"] = look_with.partition(" ")[0]  # not what it goes through
     text = held.message(look_with, until_looked=until_looked)
     answer: dict[str, Any] = {"jsonrpc": JSONRPC_VERSION, "id": message.get("id")}
     if held_as != "tool-error":

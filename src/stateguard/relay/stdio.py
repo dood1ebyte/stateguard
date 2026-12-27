@@ -322,6 +322,7 @@ from stateguard.adapters.mcp import (
     ExecutionState,
     FailureClassification,
     ForwardingInvariantError,
+    Invocation,
     InvocationLedger,
     MalformedMessageError,
     Observed,
@@ -1119,15 +1120,14 @@ class StdioRelay:
         if self._resend_guard is None or identifier is None or not _hashable(identifier):
             return False
         params = message.get("params") if isinstance(message, dict) else None
-        if not isinstance(params, dict) or not self._resend_guard.guards(params.get("name")):
+        if not isinstance(params, dict):
             return False
-        if self._resend_guard.keyed(params.get("name")):
-            return False  # keyed, never held (_key_resend)
-        tool = params["name"]
+        invocation = self.ledger.get(identifier)
         try:
-            held = self._resend_guard.claim(
-                tool, params.get("arguments"), self.ledger.get(identifier)
-            )
+            tool = self._does(params, invocation)
+            if not self._resend_guard.guards(tool) or self._resend_guard.keyed(tool):
+                return False  # keyed, never held (_key_resend)
+            held = self._resend_guard.claim(tool, params.get("arguments"), invocation)
         except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
             self._internal_error("resend guard", exc, id=identifier)
             return False
@@ -1143,7 +1143,7 @@ class StdioRelay:
             code=UNKNOWN_OUTCOME_CODE,
             state_key=UNKNOWN_OUTCOME_KEY,
             held_as=self._held_as,
-            look_with=self._look_with(params["name"]),
+            look_with=self._look_with(tool),
             until_looked=self._shows(held) is not None,
         )
         with self._answering():
@@ -2497,9 +2497,32 @@ class StdioRelay:
         declaration = self._declaration(invocation.tool)
         return declaration.declared and declaration.effect is Effect.READ_ONLY
 
+    def _does(self, params: dict[str, Any], invocation: Invocation | None) -> Any:
+        """
+        The tool whose work a call does: the one it names, or, where that is known to run another
+        one (``Known.runners``) and the operator declared nothing for it, the one inside.
+        """
+        tool = params.get("name")
+        if self._known is None or not isinstance(tool, str):
+            return tool
+        if self._effects.of(tool).source == "operator" or self.registry.find(tool) is None:
+            return tool
+        inside = self._known.runs(tool, params.get("arguments"))
+        if invocation is not None:
+            invocation.runs = inside
+        return inside or tool
+
+    def _inside(self, tool: str) -> str | None:
+        """The runner that *tool*, on record but not listed by the server, is reached through."""
+        kind = self._known.kinds.get(tool) if self._known is not None else None
+        runner = self._known.runner(kind) if self._known is not None and kind is not None else None
+        return runner if runner is not None and self.registry.find(runner) is not None else None
+
     def _hinted_write(self, tool: str) -> bool:
         """``--hold-hinted``: undeclared by the operator, and the server says it is a write."""
         entry = self.registry.find(tool)
+        if entry is None and self._known is not None and self._known.kinds.get(tool) == "write":
+            return self._inside(tool) is not None and self._effects.of(tool).source != "operator"
         return (
             entry is not None
             and self._effects.of(tool).source != "operator"
@@ -2519,9 +2542,15 @@ class StdioRelay:
         return self._known.key(tool, entry.input_schema)
 
     def _look_with(self, tool: str | None) -> str | None:
-        """``--known``: the tool of this server that shows whether *tool* ran, if it lists one."""
+        """
+        ``--known``: the tool of this server that shows whether *tool* ran, if it lists one or
+        reaches it through a runner, which is then named after it: ``getIssue (through read)``.
+        """
         reader = self._known.shown_by.get(tool) if self._known is not None and tool else None
-        return reader if reader is not None and self.registry.find(reader) is not None else None
+        if reader is None or self.registry.find(reader) is not None:
+            return reader
+        runner = self._inside(reader)
+        return None if runner is None else f"{reader} (through {runner})"
 
     def _shows(self, held: Held) -> frozenset[str] | None:
         """
@@ -2539,8 +2568,10 @@ class StdioRelay:
         if self._known is None:
             newly_held = held.earlier == "doubtful" or held.other_relay
             return frozenset(self._looks) if newly_held else None
-        reader = self._look_with(held.tool)
-        return None if reader is None or reader in self._known.lags else frozenset((reader,))
+        if self._look_with(held.tool) is None:
+            return None
+        reader = self._known.shown_by[held.tool]
+        return None if reader in self._known.lags else frozenset((reader,))
 
     def _looked(self, held: Held) -> bool:
         """The client has asked, since that call ended, for what shows whether it ran."""
@@ -2564,14 +2595,17 @@ class StdioRelay:
         entry = self.registry.find(invocation.tool) if invocation and invocation.tool else None
         if invocation is None or entry is None or reports_failure(message):
             return
-        if (self._annotations(entry) or {}).get("readOnlyHint") is True:
+        if invocation.runs is not None and self._known is not None:
+            if self._known.kinds.get(invocation.runs) == "read":
+                self._looks[invocation.runs] = invocation.received_at
+        elif (self._annotations(entry) or {}).get("readOnlyHint") is True:
             self._looks[entry.name] = invocation.received_at
 
     def _unknown_answer(
         self, client_id: Any, reason: str, verdict: Verdict | None = None
     ) -> dict[str, Any]:
         invocation = self.ledger.get(client_id)
-        look_with = self._look_with(invocation.tool) if invocation is not None else None
+        look_with = self._look_with(invocation.does) if invocation is not None else None
         return unknown_outcome_response(client_id, reason, verdict, look_with)
 
     def _declaration(self, tool: str | None) -> EffectDeclaration:
@@ -2634,7 +2668,7 @@ class StdioRelay:
         that the call failed."""
         guard = self._resend_guard
         invocation = self.ledger.get(identifier) if guard is not None else None
-        if guard is None or invocation is None or not guard.guards(invocation.tool):
+        if guard is None or invocation is None or not guard.guards(invocation.does):
             return False, False
         return lost_reply(message), reports_failure(message)
 
@@ -2644,10 +2678,10 @@ class StdioRelay:
         if repeat is not None:
             message = with_note(message, repeat)
         answered = self.ledger.get(message.get("id"))
-        if self._shadow or answered is None or not answered.doubtful or not answered.tool:
+        if self._shadow or answered is None or not answered.doubtful or not answered.does:
             return message
-        self._log("reply_lost_upstream", category="I", id=client_id, tool=answered.tool)
-        return with_doubt(message, answered.tool, self._look_with(answered.tool))
+        self._log("reply_lost_upstream", category="I", id=client_id, tool=answered.does)
+        return with_doubt(message, answered.does, self._look_with(answered.does))
 
     def _internal_error(self, where: str, exc: BaseException, **fields: Any) -> None:
         """Record a StateGuard failure (category Z). The caller fails open."""
@@ -3632,7 +3666,7 @@ def unknown_outcome_response(
     )
     if look_with:
         message += f" {look_first(look_with)}"
-        data["io.stateguard/lookWith"] = look_with
+        data["io.stateguard/lookWith"] = look_with.partition(" ")[0]  # not what it goes through
     if verdict is not None:
         data[CONTRACT_KEY] = RECONCILIATION_CONTRACT
         data[POSTCONDITION_KEY] = verdict.postcondition.value

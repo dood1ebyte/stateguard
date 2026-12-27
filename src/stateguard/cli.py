@@ -716,6 +716,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("summary", help="What StateGuard did on this machine lately.")
     sub.add_parser("changes", help="Servers whose tools changed since an earlier run.")
     sub.add_parser("known", help="The popular servers whose tools StateGuard already knows.")
+    sub.add_parser("lint", help="For server authors: what your tools do not say: lint -- SERVER...")
     sub.add_parser("login", help="Guard a server reached by URL, signing in to it if needed.")
     sub.add_parser("logout", help="Delete the sign-in for a server on this machine.")
     sub.add_parser("uninstall", help="Put the MCP configs back.")
@@ -1177,6 +1178,10 @@ def main(argv: list[str] | None = None) -> None:
         from stateguard import known  # noqa: PLC0415 -- only when asked
 
         sys.exit(known.main(raw[1:]))
+    if raw[:1] == ["lint"]:
+        from stateguard import lint  # noqa: PLC0415 -- only when asked
+
+        sys.exit(lint.main(raw[1:]))
     if raw[:1] == ["telemetry"]:
         from stateguard import usage  # noqa: PLC0415 -- only when asked
 

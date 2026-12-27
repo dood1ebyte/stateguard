@@ -39,11 +39,11 @@ Setting it up:
 - **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers. It starts a
   server again when it crashes, up to three times. A call that it took with it is answered "outcome
   unknown" and never sent again by the relay, but there is a server to look with.
-- **StateGuard knows 68 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
-  of their tools change something, which only read, and which take an idempotency key, 2179 tools in all,
+- **StateGuard knows 74 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
+  of their tools change something, which only read, and which take an idempotency key, 2373 tools in all,
   read from their published source or the vendor's own documentation. The hosted servers of GitHub,
   Notion, Atlassian, Asana, Sentry, Supabase, Intercom, monday.com, PayPal, Razorpay and Stripe are
-  among them. Most do not say it themselves. `stateguard guard` uses it where the server leaves a tool
+  among them. Many do not say it themselves. `stateguard guard` uses it where the server leaves a tool
   undecided, and what you declare still wins. `stateguard known` shows it; for a bare relay it is
   opt-in: `--known`.
 
@@ -94,6 +94,9 @@ Not doing things twice:
   names the tool of that server that shows it: `get_order` for a PayPal refund, `list_adjustments` for
   a Paddle one, 403 writes in all. Only if the running server lists that tool. Also in
   `io.stateguard/lookWith`, for programs.
+- **It sees through tools that run other tools.** Atlassian's server keeps most of its tools behind
+  `executeRead`, `executeWrite` and `executeDestructive`. The tool inside decides whether a repeat is
+  held, and the message says where to look and through which of them.
 - **When a repeat goes out with the first call's key, the agent is told**, if it had put another value
   there: a line under the tool's answer names the argument, the value that was sent and the one that
   was not. An agent that makes up a new refund number for its second try would otherwise look that
@@ -112,6 +115,9 @@ Seeing what happens:
   `stateguard changes` shows the old and the new text. Most servers are fetched fresh each time, and an
   agent acts on whatever their descriptions say that day. For this a guarded server's list of tools is
   kept in `~/.stateguard/tools`, on this machine only.
+- **`stateguard lint -- SERVER`**, for people who write MCP servers: which tools do not say whether they
+  change something, which do not say whether a repeat is safe, and which are marked read-only but do not
+  sound like it. It lists the tools and calls none. Exit 1 if something is open, for CI; `--json`.
 - **Anonymous usage counts** (`docs/TELEMETRY.md`): versions, the operating system, and how many
   servers and calls are guarded. Never tool names, arguments, results, server names or paths.
   `stateguard telemetry show` prints what is waiting to be sent. Never in CI.

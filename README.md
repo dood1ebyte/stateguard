@@ -54,7 +54,7 @@ trials without StateGuard, in none of 60 with it ([how](https://github.com/dood1
 
 StateGuard goes by what the server says about its tools. Many popular servers say nothing (PayPal's
 marks none of its 47, refunds included), so it also keeps
-[a record of 68 servers](https://github.com/dood1ebyte/stateguard/blob/main/docs/KNOWN_SERVERS.md), read from their source or the
+[a record of 74 servers](https://github.com/dood1ebyte/stateguard/blob/main/docs/KNOWN_SERVERS.md), read from their source or the
 vendor's documentation. GitHub's, Notion's, Atlassian's and Razorpay's own are among them.
 `stateguard known` shows it. For many of their tools it also knows where to look, so the agent is
 told, say, to use `get_order` to see whether the refund was made.
@@ -96,6 +96,10 @@ shows the old and the new text. It only tells you; it does not block the change.
 are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
 so CI can hold the line.
 
+**If you write an MCP server.** `stateguard lint -- node dist/index.js` (or `-- https://...`) names the tools that do
+not say whether they change something, or whether a repeat is safe. It calls none of them, and exits
+with 1 if there are any, for your CI. [Why it matters](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/is-it-safe-to-ask-again.md).
+
 **It sends [anonymous usage counts](https://github.com/dood1ebyte/stateguard/blob/main/docs/TELEMETRY.md)**: its version, your operating system, and how
 many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says
 so the first time you run it. `stateguard telemetry off` or `DO_NOT_TRACK=1` stops it.
@@ -115,6 +119,8 @@ the first call ran. Developers keep reporting both, for example in
 a test you can run.
 [What ten MCP clients do when a server fails](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/when-an-mcp-server-fails.md)
 measures what your client does today, and what you can do about it.
+[Is it safe to ask again?](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/is-it-safe-to-ask-again.md)
+looks at 56 popular MCP servers: 17 mark nothing, and 25 never say whether a repeat is safe.
 
 ## How it works
 
