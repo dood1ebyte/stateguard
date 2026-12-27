@@ -305,7 +305,7 @@ import sys
 import threading
 import time
 from collections import Counter, OrderedDict
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import IO, Any, NamedTuple, NoReturn
@@ -399,11 +399,14 @@ from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
 from stateguard.adapters.mcp.registry import RegisteredTool
 from stateguard.adapters.mcp.resend_guard import (
     HELD_AS,
+    Keyed,
     ResendGuard,
     held_response,
     hinted_write,
+    look_first,
     resend_ignore_paths,
     resend_keys,
+    with_note,
 )
 from stateguard.core.models.config import GuardConfig, RepairMode
 from stateguard.known import Known, identify
@@ -519,6 +522,8 @@ class StdioRelay:
         # --hold-resends: a client's identical re-send of a declared non_idempotent call that
         # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         self._resend_guard = resend_guard
+        #: Calls sent on with the key of the call they repeat, not the one the client gave.
+        self._rekeyed: OrderedDict[Any, Keyed] = OrderedDict()
         if resend_guard is not None and hold_hinted:
             resend_guard.hinted = self._hinted_write
             resend_guard.hinted_key = self._known_key
@@ -633,7 +638,8 @@ class StdioRelay:
         self.generation = 0
         self._link = LINK_UP
         self._link_cond = threading.Condition()
-        self._link_waiters = 0  # client requests waiting for a restart to finish
+        #: Client requests waiting for a restart to finish, or being answered here.
+        self._link_waiters = 0
         self._client_gone = False  # the client closed its side: nothing to restart for
         # The client's initialize, replayed to a restarted server.
         self._client_init: dict[str, Any] | None = None
@@ -1080,18 +1086,20 @@ class StdioRelay:
             self._log("resend_would_hold", category="D", id=identifier, **held.to_dict())
             return False
         self._log("resend_held", category="D", id=identifier, **held.to_dict())
-        self.ledger.answered_locally(identifier)
-        self._forget(identifier)
         response = held_response(
             message,
             held,
             code=UNKNOWN_OUTCOME_CODE,
             state_key=UNKNOWN_OUTCOME_KEY,
             held_as=self._held_as,
+            look_with=self._look_with(params["name"]),
         )
-        with contextlib.suppress(OSError, ValueError):
-            self._send_json(self._client_out, self._to_client, response)
-        self._record_invocation(identifier, None, kind="refused")
+        with self._answering():
+            self.ledger.answered_locally(identifier)
+            self._forget(identifier)
+            with contextlib.suppress(OSError, ValueError):
+                self._send_json(self._client_out, self._to_client, response)
+            self._record_invocation(identifier, None, kind="refused")
         return True
 
     def _key_resend(self, message: Any, identifier: Any) -> dict[str, Any] | None:
@@ -1102,13 +1110,10 @@ class StdioRelay:
         """
         guard = self._resend_guard
         params = message.get("params") if isinstance(message, dict) else None
-        if (
-            guard is None
-            or identifier is None
-            or not _hashable(identifier)
-            or not isinstance(params, dict)
-            or not guard.keyed(params.get("name"))
-        ):
+        if guard is None or identifier is None or not _hashable(identifier):
+            return None
+        self._rekeyed.pop(identifier, None)  # an earlier call's, if the client reuses its id
+        if not isinstance(params, dict) or not guard.keyed(params.get("name")):
             return None
         tool = params["name"]
         try:
@@ -1121,6 +1126,10 @@ class StdioRelay:
         if repeat is not None:
             event = "resend_would_key" if self._shadow else "resend_keyed"
             self._log(event, category="D", id=identifier, **repeat.to_dict())
+            if repeat.replaced is not None and not self._shadow:
+                self._rekeyed[identifier] = repeat
+                while len(self._rekeyed) > 4096:  # calls that never got an answer
+                    self._rekeyed.popitem(last=False)
         if self._shadow or arguments == params.get("arguments"):
             return None
         return {**message, "params": {**params, "arguments": arguments}}
@@ -1160,8 +1169,6 @@ class StdioRelay:
             id=identifier,
             reason="tools/call params is not an object",
         )
-        self.ledger.answered_locally(identifier)
-        self._forget(identifier)
         response = {
             "jsonrpc": "2.0",
             "id": identifier,
@@ -1172,8 +1179,11 @@ class StdioRelay:
                 "data": {UNKNOWN_OUTCOME_KEY: "not_sent"},
             },
         }
-        with contextlib.suppress(OSError, ValueError):
-            self._send_json(self._client_out, self._to_client, response)
+        with self._answering():
+            self.ledger.answered_locally(identifier)
+            self._forget(identifier)
+            with contextlib.suppress(OSError, ValueError):
+                self._send_json(self._client_out, self._to_client, response)
         return True
 
     # -- --serialize-tools: one lane, one call at a time -------------------------------
@@ -1327,7 +1337,23 @@ class StdioRelay:
                     connection_available=False,
                 )
 
+    @contextlib.contextmanager
+    def _answering(self) -> Iterator[None]:
+        """Around a local answer, from the ledger's transition to the write: stopping waits."""
+        with self._link_cond:
+            self._link_waiters += 1
+        try:
+            yield
+        finally:
+            with self._link_cond:
+                self._link_waiters -= 1
+                self._link_cond.notify_all()
+
     def _answer_not_sent(self, identifier: Any, reason: str) -> None:
+        with self._answering():
+            self._answer_not_sent_now(identifier, reason)
+
+    def _answer_not_sent_now(self, identifier: Any, reason: str) -> None:
         """
         A request that was never written: it certainly did not execute. Say so --
         but only if the ledger accepted that transition. A request the ledger
@@ -1354,7 +1380,7 @@ class StdioRelay:
             if state is not None and state.finished:
                 return  # never two answers for one request
             self.ledger.unknown(identifier, "not_sent_unconfirmed")
-            response = unknown_outcome_response(identifier, "not_sent_unconfirmed")
+            response = self._unknown_answer(identifier, "not_sent_unconfirmed")
         with contextlib.suppress(OSError, ValueError):  # the client may be gone too
             self._send_json(self._client_out, self._to_client, response)
 
@@ -1519,7 +1545,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(client_id, reason, verdict),
+                    self._unknown_answer(client_id, reason, verdict),
                 )
             except OSError:
                 written = False
@@ -1605,7 +1631,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(client_id, reason),
+                    self._unknown_answer(client_id, reason),
                 )
 
     # -- retry ---------------------------------------------------------------
@@ -2309,7 +2335,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(client_id, f"idempotency_{outcome.value}"),
+                    self._unknown_answer(client_id, f"idempotency_{outcome.value}"),
                 )
 
         if wait:
@@ -2355,7 +2381,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(client_id, "in_doubt"),
+                    self._unknown_answer(client_id, "in_doubt"),
                 )
 
         if wait:
@@ -2440,6 +2466,18 @@ class StdioRelay:
             return None
         return self._known.key(tool, entry.input_schema)
 
+    def _look_with(self, tool: str | None) -> str | None:
+        """``--known``: the tool of this server that shows whether *tool* ran, if it lists one."""
+        reader = self._known.shown_by.get(tool) if self._known is not None and tool else None
+        return reader if reader is not None and self.registry.find(reader) is not None else None
+
+    def _unknown_answer(
+        self, client_id: Any, reason: str, verdict: Verdict | None = None
+    ) -> dict[str, Any]:
+        invocation = self.ledger.get(client_id)
+        look_with = self._look_with(invocation.tool) if invocation is not None else None
+        return unknown_outcome_response(client_id, reason, verdict, look_with)
+
     def _declaration(self, tool: str | None) -> EffectDeclaration:
         """The tool's effect declaration (with the server's hints, as the operator chose)."""
         entry = self.registry.find(tool) if tool else None
@@ -2492,6 +2530,9 @@ class StdioRelay:
         """Write a retried call's answer to the client, under the client's id."""
         self._forget(client_id)
         self._check_result(client_id, message)
+        repeat = self._rekeyed.pop(client_id, None)
+        if repeat is not None:
+            message = with_note(message, repeat)
         self._send_json(self._client_out, self._to_client, {**message, "id": client_id})
 
     def _internal_error(self, where: str, exc: BaseException, **fields: Any) -> None:
@@ -2582,10 +2623,11 @@ class StdioRelay:
                 )
                 to_server, payload = True, line
             if not to_server:
-                if identifier is not None:
-                    self.ledger.answered_locally(identifier)
-                self._send(self._client_out, self._to_client, payload)
-                self._record_invocation(identifier, None, kind="refused")
+                with self._answering():
+                    if identifier is not None:
+                        self.ledger.answered_locally(identifier)
+                    self._send(self._client_out, self._to_client, payload)
+                    self._record_invocation(identifier, None, kind="refused")
                 return
             params = message.get("params") if isinstance(message, dict) else None
             tool = params.get("name") if isinstance(params, dict) else None
@@ -2796,14 +2838,16 @@ class StdioRelay:
             self._settle_reconciliations("no probe channel: the relay is stopping")
             self._settle_rereads("the relay is stopping")
             self._answer_unanswered()
+            with self._link_cond:  # an answer the other thread is still writing goes out first
+                self._link_cond.wait_for(lambda: self._link_waiters == 0, timeout=2.0)
             self._stopped.set()
 
     def _answer_unanswered(self) -> None:
         """
         The relay is stopping: every client request it has not answered gets its one answer
         now, never "Connection closed". A request never written is "not sent"; any other
-        (written, or waiting between attempts after an UNKNOWN one) is UNKNOWN. A COMPLETED
-        one's answer is already on its way.
+        (written, or waiting between attempts after an UNKNOWN one) is UNKNOWN. The answer to
+        one that is COMPLETED or ANSWERED_LOCALLY is already on its way (``_answering``).
 
         Never in shadow or passthrough mode: the relay does not answer on the server's behalf
         there. Never for a request a reconciliation still holds or is answering: that path owns
@@ -2821,7 +2865,7 @@ class StdioRelay:
                 continue
             if isinstance(identifier, str) and identifier.startswith(RETRY_ID_PREFIX):
                 continue  # the relay's own resend: no client is waiting on that id
-            if invocation.state is ExecutionState.COMPLETED:
+            if invocation.state in (ExecutionState.COMPLETED, ExecutionState.ANSWERED_LOCALLY):
                 continue
             if invocation.state is ExecutionState.PENDING and ExecutionState.SENT not in (
                 invocation.history
@@ -2837,7 +2881,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(identifier, "relay_stopping"),
+                    self._unknown_answer(identifier, "relay_stopping"),
                 )
 
     def _set_link(self, state: str) -> None:
@@ -3158,6 +3202,11 @@ class StdioRelay:
             except Exception as exc:  # noqa: BLE001 -- fail open
                 self._internal_error("server message", exc)
                 self._listing_ready.set()
+            if self._rekeyed and is_response(message) and _hashable(identifier):
+                repeat = self._rekeyed.pop(identifier, None)
+                if repeat is not None:
+                    self._send_json(self._client_out, self._to_client, with_note(message, repeat))
+                    continue
             self._send(self._client_out, self._to_client, line, message)  # untouched
 
     @staticmethod
@@ -3418,7 +3467,7 @@ ATTRIBUTION_KEY = "io.stateguard/attribution"
 
 
 def unknown_outcome_response(
-    identifier: Any, reason: str, verdict: Verdict | None = None
+    identifier: Any, reason: str, verdict: Verdict | None = None, look_with: str | None = None
 ) -> dict[str, Any]:
     """
     The relay's answer for a request whose outcome it cannot know.
@@ -3449,6 +3498,9 @@ def unknown_outcome_response(
         f"Outcome unknown: {why}. The request may or may not have been executed; "
         "do not retry it unless it is safe to run twice."
     )
+    if look_with:
+        message += f" {look_first(look_with)}"
+        data["io.stateguard/lookWith"] = look_with
     if verdict is not None:
         data[CONTRACT_KEY] = RECONCILIATION_CONTRACT
         data[POSTCONDITION_KEY] = verdict.postcondition.value

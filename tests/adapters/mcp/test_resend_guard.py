@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from stateguard.adapters.mcp.resend_guard import (
     held_response,
     resend_ignore_paths,
     resend_keys,
+    with_note,
 )
 
 
@@ -194,7 +196,7 @@ def test_a_first_keyed_call_gets_a_minted_key_or_keeps_the_clients(clock: Clock)
     guard, ledger = _keyed(clock)
     assert guard.keyed("refund") and not guard.keyed("lookup")
     sent, repeat = guard.claim_keyed("refund", REFUND, ledger.received(1, "tools/call"))
-    assert repeat is None and sent["idempotency_key"].startswith("sg-")
+    assert repeat is None and uuid.UUID(sent["idempotency_key"]).version == 4
     assert {k: v for k, v in sent.items() if k != "idempotency_key"} == REFUND
     own = {**REFUND, "payment": "p2", "idempotency_key": "client-k"}
     sent, _ = guard.claim_keyed("refund", own, ledger.received(2, "tools/call"))
@@ -211,6 +213,17 @@ def test_a_keyed_repeat_carries_the_earlier_key_whatever_key_it_brought(clock: C
     )
     assert again["idempotency_key"] == first["idempotency_key"]
     assert repeat is not None and repeat.earlier_id == 1 and repeat.earlier == "unknown"
+    used = first["idempotency_key"]
+    assert repeat.replaced == ("idempotency_key", "a-new-one", used)
+    assert repeat.to_dict()["replaced"] == "idempotency_key"  # the names, not the values
+    answer = {"id": 2, "result": {"content": [{"type": "text", "text": "done"}], "isError": False}}
+    noted = with_note(answer, repeat)["result"]["content"]
+    assert noted[0]["text"] == "done" and used in noted[1]["text"] and len(noted) == 2
+    refused: dict[str, Any] = {"id": 2, "error": {"code": -32602, "message": "no"}}
+    assert with_note(refused, repeat) == refused
+    _, repeat = guard.claim_keyed("refund", REFUND, ledger.received(4, "tools/call"))
+    assert repeat is not None and repeat.replaced is None  # it gave none: nothing to tell
+    assert with_note(answer, repeat) == answer
     other, repeat = guard.claim_keyed(
         "refund", {**REFUND, "amount": 1}, ledger.received(3, "tools/call")
     )

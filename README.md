@@ -45,6 +45,16 @@ From version 0.4.0. Tell your coding agent:
 > Add StateGuard to this project: run `uvx --from sguard stateguard install --json` and follow the
 > `next` steps it prints.
 
+Or add it to the agent, so that it can do this in any project (after 0.4.0). In Claude Code:
+
+```
+/plugin install stateguard --marketplace dood1ebyte/stateguard
+```
+
+In Codex, Cursor, Gemini CLI and [others](https://github.com/vercel-labs/skills#readme):
+`npx skills add dood1ebyte/stateguard`. You get two skills: `guard-mcp-servers` sets it up, and
+`tool-outcome-unknown` tells the agent what to do when a call may or may not have run.
+
 Or run it yourself. It needs [uv](https://docs.astral.sh/uv/) and nothing else:
 
 ```
@@ -62,8 +72,9 @@ the change first. `--user` includes your own client settings, such as the server
 **What you get straight away.** For a tool that changes something, an identical call is not sent
 while the first has no answer: the agent is told the first may have run. StateGuard goes by what the
 server says about its tools. Many popular servers say nothing (PayPal's marks none of its 47, refunds
-included), so it also keeps [a record of 33 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from
-their source. `stateguard known` shows it.
+included), so it also keeps [a record of 59 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from
+their source. `stateguard known` shows it. For many of their tools it also knows where to look, so
+the agent is told, say, to use `get_order` to see whether the refund was made.
 
 **What needs one more step.** For your own servers, and others that are not marked and not on record,
 `stateguard tools` starts each server, lists the undecided tools, and lets you or your agent declare

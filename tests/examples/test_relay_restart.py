@@ -602,6 +602,47 @@ def test_restart_off_by_default() -> None:
         rig.close()
 
 
+def test_a_call_refused_while_the_relay_stops_gets_one_answer_not_sent() -> None:
+    """The stopping relay must not answer "unknown" for a call that is just being refused."""
+    rig = _rig(max_restarts=0)
+    relay = rig.relay
+    refused, answered = threading.Event(), threading.Event()
+    answer_unanswered, answered_locally = relay._answer_unanswered, relay.ledger.answered_locally
+
+    def stopping() -> None:  # a call arrives now, and is refused by the other thread
+        rig.send(
+            {
+                "jsonrpc": "2.0",
+                "id": 78,
+                "method": "tools/call",
+                "params": {"name": "search", "arguments": {"q": "x"}, "_meta": META},
+            }
+        )
+        assert refused.wait(5.0)
+        answer_unanswered()
+        answered.set()
+
+    def refuse(identifier: Any) -> bool:  # held up between the decision and the answer
+        accepted = answered_locally(identifier)
+        if identifier == 78 and accepted:
+            refused.set()
+            answered.wait(5.0)
+            time.sleep(0.2)
+        return accepted
+
+    relay._answer_unanswered = stopping  # type: ignore[method-assign]
+    relay.ledger.answered_locally = refuse  # type: ignore[method-assign]
+    try:
+        _discover(rig)
+        rig.kill_server()
+        assert relay._stopped.wait(5.0)
+        time.sleep(0.05)
+        answers = [m for m in rig.client_received if isinstance(m, dict) and m.get("id") == 78]
+        assert [_state(a) for a in answers] == ["not_sent"]
+    finally:
+        rig.close()
+
+
 # ---------------------------------------------------------------------------
 # Property: random kill / call / restart-failure sequences
 # ---------------------------------------------------------------------------

@@ -4,8 +4,8 @@ An agent that got no answer from a tool has to know one thing before it tries ag
 change something? MCP servers can say so (`readOnlyHint` and the other annotations). Many popular
 ones do not. PayPal's has 47 tools, `create_refund` among them, and marks none.
 
-StateGuard keeps a record of those servers: 33 servers and 1045 tools so far, together about
-10 million downloads a month. A server run through
+StateGuard keeps a record of those servers: 59 servers and 1601 tools so far, together about
+12 million downloads a month. A server run through
 `stateguard guard` is looked up in it by its package name, so nobody has to declare anything.
 
 ```
@@ -18,10 +18,16 @@ stateguard known paypal       # each of its tools
 | On record as | What StateGuard does |
 |---|---|
 | **write**: a repeat does it again | While the first call has no answer, an identical one is not sent. The agent is told that the first may have run. |
-| **write with a key**: the provider deduplicates on an argument | The repeat is sent with the first call's key, so the provider answers with the first result, or does it now if it never ran. Only if the running server's tool has that argument. |
+| **write with a key**: the provider deduplicates on an argument | The repeat is sent with the first call's key, so the provider answers with the first result, or does it now if it never ran. Only if the running server's tool has that argument. If the agent had put another value there, such as a new refund number, the answer tells it which one was sent. |
 | **repeatable**: a repeat changes nothing more, or is refused | Nothing. A repeat goes through. |
 | **read** | A call that got no answer is asked again. |
 | not on record | Nothing, unless the server marks the tool or you declare it. |
+
+For 295 of the writes the record also names the tool of the same server that shows whether the call
+ran, from what the agent already knows: a refund's own id is lost with the answer, so for PayPal's
+`create_refund` it is `get_order`, whose answer lists the order's refunds. When a call may have run,
+the message to the agent names that tool, if the running server lists it. Where a server has no such
+tool, as Adyen's has none for a refund, nothing is named.
 
 What you declare (`--writes`, `--reads`, `--write-key`) wins over everything. What the server says
 about its own tools wins over the record, except where it is known to be wrong: Notion's server
@@ -46,26 +52,52 @@ Downloads are per month, December 2026.
 | `@modelcontextprotocol/server-google-maps` | 223K | - | - | 7 | - | Marks none of its tools; all of them look something up. |
 | `@tacticlaunch/mcp-linear` | 212K | 44 | 73 | 76 | - | Marks 4 of its tools. |
 | `@xeroapi/xero-mcp-server` | 208K | 14 | 11 | 26 | - | Marks none of its tools and passes Xero no key, though Xero's API accepts one. |
+| `email-mcp-pro` | 201K | 1 | 2 | 4 | - | Marks none of its tools, send_email included. |
+| `chroma-mcp` | 200K | - | 7 | 6 | - | Marks none of its tools. Refuses a document id or collection name it already has. |
+| `@zencoderai/slack-mcp-server` | 179K | 2 | 1 | 5 | - | Marks none of its tools. |
+| `elevenlabs-mcp` | 134K | 5 | - | - | - | Marks its reads and phone calls; what it creates only as not destructive. |
 | `resend-mcp` | 119K | - | - | - | 8 | Marks its tools itself. Resend deduplicates on the key for these. |
+| `@winor30/mcp-server-datadog` | 115K | 1 | 3 | 17 | - | Marks none of its tools. |
 | `tavily-mcp` | 97K | - | - | 4 | - | Marks none of its tools; all of them search or read pages. |
 | `@modelcontextprotocol/server-brave-search` | 94K | - | - | 2 | - | Marks none of its tools; both search. |
+| `@circleci/mcp-server-circleci` | 93K | - | - | 7 | - | Marks its writes; these are the reads it leaves unmarked. |
+| `office-word-mcp-server` | 92K | 14 | 14 | - | - | Marks its reads and deletes, and leaves its other writes unmarked. |
 | `@stripe/mcp` | 88K | 6 | - | 7 | - | From Stripe's own tool table; the package forwards to mcp.stripe.com. |
 | `@aashari/mcp-server-atlassian-jira` | 86K | 2 | 2 | 1 | - | One tool per HTTP method of the Jira API; marks none. |
+| `@larksuiteoapi/lark-mcp` | 79K | 13 | 5 | 15 | 8 | Marks none of its tools; its presets are on record. Lark deduplicates on these ids. |
 | `@gongrzhe/server-gmail-autoauth-mcp` | 70K | 4 | 9 | 6 | - | Marks none of its tools. |
+| `mcp-email` | 64K | 1 | 2 | 4 | - | Marks none of its tools, send_email included. |
+| `douyinpay_mcp` | 59K | 2 | 1 | 2 | 1 | Marks none of its tools. Douyin Pay refunds one refundNo only once. |
+| `@piotr-agier/google-drive-mcp` | 56K | 44 | 46 | - | - | Marks its reads and leaves its writes unmarked. |
+| `argocd-mcp` | 52K | 2 | 3 | 11 | - | Marks none of its tools. |
+| `@atlassian-dc-mcp/jira` | 47K | 6 | 9 | 8 | - | Marks none of its tools. |
+| `@fanyangmeng/ghost-mcp` | 43K | 8 | 17 | 17 | - | Marks none of its tools. |
 | `mcp-server-sqlite` | 40K | 3 | - | 3 | - | read_query refuses anything but a SELECT. |
+| `snowflake-labs-mcp` | 40K | - | 3 | 9 | - | Marks none of its tools. run_snowflake_query runs any SQL it is given, so it stays undecided. |
+| `@atlassian-dc-mcp/confluence` | 39K | 3 | 3 | 4 | - | Marks none of its tools. |
+| `bitbucket-mcp` | 39K | 6 | 17 | 26 | - | Marks none of its tools, runPipeline included. |
 | `@aashari/mcp-server-atlassian-confluence` | 39K | 2 | 2 | 1 | - | One tool per HTTP method of the Confluence API; marks none. |
+| `alpaca-mcp-server` | 38K | - | - | - | 3 | Marks its tools itself. Alpaca rejects a second order with the same client_order_id. |
+| `@tsmztech/mcp-server-salesforce` | 35K | 2 | 5 | - | - | Marks its reads and leaves its writes unmarked. |
+| `@atlassian-dc-mcp/bitbucket` | 33K | 5 | 6 | 20 | - | Marks none of its tools. |
+| `@junjan/jira-server-mcp` | 33K | 2 | - | 7 | - | Marks none of its tools. |
+| `@alipay/mcp-server-alipay` | 29K | 4 | - | 2 | 1 | Marks none of its tools. Alipay refunds one outRequestNo only once. |
 | `mcp-server-qdrant` | 26K | 1 | - | 1 | - | Marks none of its tools; every store adds a new point. |
 | `@modelcontextprotocol/server-gdrive` | 24K | - | - | 1 | - | Its one tool searches. |
+| `canvas-mcp-server` | 24K | 11 | 4 | 39 | - | Marks none of its tools. submit_grade posts its comment again. |
 | `@delorenj/mcp-server-trello` | 23K | 14 | 19 | 18 | - | Marks none of its tools. |
 | `@roychri/mcp-server-asana` | 23K | 7 | 16 | 18 | - | Marks none of its tools. |
 | `shopify-mcp` | 15K | 3 | 5 | 6 | - | Marks none of its tools. |
 | `square-mcp-server` | 14K | 1 | - | 2 | - | make_api_request reaches every Square method, reads and payments alike. |
+| `mcp-server-docker` | 13K | 3 | 6 | - | - | Marks its reads and deletes; its other tools only as not destructive. |
 | `redis-mcp-server` | 10K | 7 | 15 | 23 | - | Marks none of its tools. |
 | `@line/line-bot-mcp-server` | 10K | 5 | 3 | 4 | - | Marks its reads; a message sent twice is sent twice. |
 | `@paddle/paddle-mcp` | 9K | 24 | 14 | 52 | - | Marks none of its tools. create_adjustment is how Paddle refunds. |
 | `@modelcontextprotocol/server-redis` | 7K | - | 2 | 2 | - | Marks none of its tools. |
 | `@adyen/mcp` | 6K | 6 | 3 | 21 | - | Marks none of its tools, refund_payment included. |
+| `meta-ads-mcp` | 5K | 10 | 5 | 24 | - | Marks none of its tools, though most of its writes decide what an ad account spends. |
 | `@paypal/mcp` | 4K | 18 | 11 | 18 | - | Marks none of its tools, create_refund included, and sends no key PayPal could recognise a repeat by. |
+| `metatrader-mcp-server` | 1K | 6 | 6 | 13 | - | Marks none of its tools, its trading orders included. |
 
 Servers that mark their tools well (Sentry's, Supabase's and HubSpot's, for example) are not on it,
 because they do not need it.
@@ -79,6 +111,12 @@ because they do not need it.
 - A tool that changes something is a **write** unless a repeat is plainly harmless: it sets the same
   values again, deletes what is gone, or the service refuses a second one of the same name. That last
   step is a judgement, from the tool's name, its description and the API behind it.
+- A **key** is on record only where the package itself or the provider's documentation says that a
+  second request with the same value is not carried out again
+  ([Alipay](https://opendocs.alipay.com/open/f60979b3_alipay.trade.refund),
+  [Douyin Pay](https://pay.douyinpay.com/wiki/639fd48f17c2f3021d237f61/65bf8d013ba7e102fb44d69e)).
+- The tool that shows whether a call ran is chosen by the inputs and descriptions in the source. It
+  must work without the id that got lost. None of them was tried.
 - A tool we are not sure about is left out.
 
 `python scripts/check_known.py` downloads every package again and reports tools that are gone and new

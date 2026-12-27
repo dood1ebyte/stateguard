@@ -1,0 +1,15 @@
+{
+  "name": "stateguard",
+  "description": "StateGuard: safe retries for MCP tool calls",
+  "owner": {
+    "name": "StateGuard",
+    "url": "https://github.com/dood1ebyte/stateguard"
+  },
+  "plugins": [
+    {
+      "name": "stateguard",
+      "source": "./plugins/stateguard",
+      "description": "Puts a guard in front of your MCP servers, so a payment, message or booking whose answer got lost is not made twice"
+    }
+  ]
+}

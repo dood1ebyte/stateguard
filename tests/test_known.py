@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,8 @@ for line in sys.stdin:
     else:
         calls.append(m["params"])
         if m["params"]["name"] == silent and len(calls) == 1:
+            if m["params"]["arguments"].get("crash"):
+                sys.exit(1)
             continue
         r = {{"content": [{{"type": "text", "text": json.dumps(calls)}}]}}
     print(json.dumps({{"jsonrpc": "2.0", "id": m["id"], "result": r}}), flush=True)
@@ -62,11 +65,14 @@ def start(package: str, tools: list[dict[str, Any]], silent: str, *options: str)
     return session
 
 
-def repeat(session: _Session, name: str, arguments: dict[str, Any]) -> tuple[dict[str, Any], Any]:
+def repeat(
+    session: _Session, name: str, arguments: dict[str, Any], *, lost: bool = True
+) -> tuple[dict[str, Any], Any]:
     """Give up on one call, make it again. (the second answer, the calls the server got)"""
     params = {"name": name, "arguments": arguments}
     try:
-        assert session.request("tools/call", params, timeout=1) is None
+        if lost:
+            assert session.request("tools/call", params, timeout=1) is None
         answer = session.request("tools/call", params, timeout=20)
         seen = session.request("tools/call", {"name": "count", "arguments": {}}, timeout=20)
         assert answer is not None
@@ -135,6 +141,10 @@ def test_every_entry_says_one_thing_about_a_tool() -> None:
         assert kinds or entry["keys"], entry["names"]
         assert set(entry.get("corrects", [])) <= set(kinds), entry["names"]
         assert entry["version"], entry["names"]
+        writes = {*entry.get("write", []), *entry.get("keys", {})}
+        assert set(entry.get("shown_by", {})) <= writes, entry["names"]
+        if "read" in entry:  # else the server marks its own reads
+            assert set(entry.get("shown_by", {}).values()) <= set(entry["read"]), entry["names"]
 
 
 def test_what_the_server_says_wins_unless_it_is_known_to_be_wrong() -> None:
@@ -159,6 +169,35 @@ def test_a_refund_repeated_without_an_answer_is_held(npx: None) -> None:
     assert [c["name"] for c in calls] == ["create_refund", "count"]
 
 
+def test_the_agent_is_told_which_tool_shows_what_happened(npx: None) -> None:
+    order, refund = tool("get_order", "id"), tool("create_refund", "capture_id")
+    session = start("@paypal/mcp", [refund, order, tool("count")], "create_refund")
+    answer, _ = repeat(session, "create_refund", {"capture_id": "c1"})
+    assert "whether the first call ran, use get_order" in answer["content"][0]["text"]
+    assert answer["_meta"]["io.stateguard/lookWith"] == "get_order"
+
+
+def test_no_tool_is_named_that_the_running_server_does_not_have(npx: None) -> None:
+    session = start("@paypal/mcp", [tool("create_refund"), tool("count")], "create_refund")
+    answer, _ = repeat(session, "create_refund", {})
+    assert "get_order" not in answer["content"][0]["text"]
+    assert "Check what the first call did" in answer["content"][0]["text"]
+
+
+def test_an_unknown_outcome_says_where_to_look(npx: None) -> None:
+    order, refund = tool("get_order", "id"), tool("create_refund", "capture_id")
+    session = start("@paypal/mcp", [refund, order], "create_refund")
+    params = {"name": "create_refund", "arguments": {"capture_id": "c1", "crash": "yes"}}
+    try:
+        answer = session.request("tools/call", params, timeout=20)
+    finally:
+        session.close(timeout=5)
+    assert answer is not None
+    assert answer["error"]["message"].startswith("Outcome unknown")
+    assert "whether it ran, use get_order" in answer["error"]["message"]
+    assert answer["error"]["data"]["io.stateguard/lookWith"] == "get_order"
+
+
 def test_a_server_not_on_record_is_left_alone(npx: None) -> None:
     tools = [tool("create_refund", "capture_id"), tool("count")]
     session = start("someone-elses-server", tools, "create_refund")
@@ -179,8 +218,31 @@ def test_an_email_repeated_without_an_answer_goes_out_with_the_same_key(npx: Non
     _, calls = repeat(session, "send-email", {"to": "a@example.org"})
     keys = [c["arguments"]["idempotencyKey"] for c in calls if c["name"] == "send-email"]
     assert len(keys) == 2
-    assert keys[0].startswith("sg-")
+    assert uuid.UUID(keys[0]).version == 4
     assert keys[0] == keys[1]
+
+
+def test_a_refund_repeated_under_a_new_number_goes_out_under_the_first(npx: None) -> None:
+    refund = tool("refund-alipay-payment", "outTradeNo", "outRequestNo")
+    session = start("@alipay/mcp-server-alipay", [refund, tool("count")], refund["name"])
+    order = {"outTradeNo": "o1"}
+    params = {"name": refund["name"], "arguments": {**order, "outRequestNo": "R-1"}}
+    assert session.request("tools/call", params, timeout=1) is None
+    answer, calls = repeat(session, refund["name"], {**order, "outRequestNo": "R-2"}, lost=False)
+    assert [c["arguments"].get("outRequestNo") for c in calls] == ["R-1", "R-1", None]
+    note = answer["content"][-1]["text"]
+    assert 'outRequestNo, "R-1", not "R-2"' in note
+
+
+def test_a_key_can_be_inside_another_argument(npx: None) -> None:
+    data = {"type": "object", "properties": {"text": {}, "uuid": {"type": "string"}}}
+    schema = {"type": "object", "properties": {"data": data}}
+    send = {"name": "im_v1_message_create", "inputSchema": schema}
+    session = start("@larksuiteoapi/lark-mcp", [send, tool("count")], send["name"])
+    _, calls = repeat(session, send["name"], {"data": {"text": "hello"}})
+    first, second = (c["arguments"]["data"] for c in calls if c["name"] == send["name"])
+    assert uuid.UUID(first["uuid"]).version == 4
+    assert first == second == {"text": "hello", "uuid": first["uuid"]}
 
 
 def test_no_key_is_added_that_the_running_server_does_not_take(npx: None) -> None:
@@ -236,6 +298,7 @@ def test_the_command_shows_the_record(capsys: pytest.CaptureFixture[str]) -> Non
     assert known.main(["paypal", "--json"]) == 0
     [paypal] = json.loads(capsys.readouterr().out)
     assert paypal["tools"]["create_refund"] == "write"
+    assert paypal["shown_by"]["create_refund"] == "get_order"
     assert known.main(["no-such-server"]) == 1
 
 

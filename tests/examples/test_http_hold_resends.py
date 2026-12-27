@@ -166,31 +166,54 @@ def test_two_relays_on_one_file_write_once(rig: _Rig, tmp_path: Path) -> None:
     assert rig.notes() == ["a"]
 
 
-def test_a_write_that_asks_the_user_first_can_go_on(rig: _Rig, tmp_path: Path) -> None:
+@pytest.fixture
+def shop(rig: _Rig, tmp_path: Path) -> Iterator[Any]:
+    """A server without sessions behind the relay; ``shop.call`` is a client's call to it."""
     from tests.test_stateless import META, NEW, Shop  # noqa: PLC0415
 
-    shop = Shop()
+    shop: Any = Shop()
     threading.Thread(target=shop.serve_forever, args=(0.05,), daemon=True).start()
+    refund = {"name": "refund", "effect": "non_idempotent"}
+    look = {"name": "look", "effect": "non_idempotent", "resend_key": "number"}
     effects = tmp_path / "effects.json"
-    effects.write_text(json.dumps({"tools": [{"name": "refund", "effect": "non_idempotent"}]}))
+    effects.write_text(json.dumps({"tools": [refund, look]}))
     rig.proxy_port = shop.server_address[1]
     rig.relay("--effects", str(effects), "--hold-resends", "60")
     ids = itertools.count(1)
 
-    def call(**more: Any) -> dict[str, Any]:
-        params = {"name": "refund", "arguments": {}, "_meta": META, **more}
+    def call(name: str, arguments: dict[str, Any], **more: Any) -> dict[str, Any]:
+        params = {"name": name, "arguments": arguments, "_meta": META, **more}
         message = {"jsonrpc": "2.0", "id": next(ids), "method": "tools/call", "params": params}
-        headers = {"MCP-Protocol-Version": NEW, "Mcp-Method": "tools/call", "Mcp-Name": "refund"}
+        headers = {"MCP-Protocol-Version": NEW, "Mcp-Method": "tools/call", "Mcp-Name": name}
         headers["Accept"] = "application/json, text/event-stream"
         answer = httpx2.post(rig.relay_url, json=message, headers=headers, timeout=20).text
         lines = [one[5:] for one in answer.splitlines() if one.startswith("data:")] or [answer]
         return dict(json.loads(lines[-1]))
 
-    shop.faults = ["ask"]
-    assert call()["result"]["resultType"] == "input_required" and shop.ran == []
-    reply = {"ok": {"action": "accept", "content": {}}}
-    assert call(inputResponses=reply)["result"]["resultType"] == "complete"
-    assert call(inputResponses=reply)["error"]["data"]["io.stateguard/executionState"] == "not_sent"
-    assert shop.ran == ["refund"]
+    shop.call = call
+    yield shop
     shop.shutdown()
     shop.server_close()
+
+
+def test_a_write_that_asks_the_user_first_can_go_on(shop: Any) -> None:
+    shop.faults = ["ask"]
+    assert shop.call("refund", {})["result"]["resultType"] == "input_required" and shop.ran == []
+    reply = {"ok": {"action": "accept", "content": {}}}
+    assert shop.call("refund", {}, inputResponses=reply)["result"]["resultType"] == "complete"
+    held = shop.call("refund", {}, inputResponses=reply)
+    assert held["error"]["data"]["io.stateguard/executionState"] == "not_sent"
+    assert shop.ran == ["refund"]
+
+
+@pytest.mark.parametrize("form", ["", "plain"])
+def test_a_repeat_with_a_key_of_its_own_is_told_which_one_was_used(shop: Any, form: str) -> None:
+    shop.faults = ["lost", form, form]
+    assert _unknown(shop.call("look", {"number": "R1"}))
+    again = shop.call("look", {"number": "R2"})["result"]["content"]
+    assert again[0]["text"] == "done 2" and '"R1", not "R2"' in again[1]["text"]
+    assert len(shop.call("look", {"number": "R1"})["result"]["content"]) == 1  # nothing to tell
+
+
+def _unknown(answer: dict[str, Any]) -> bool:
+    return bool(answer["error"]["data"]["io.stateguard/executionState"] == "unknown")

@@ -125,7 +125,7 @@ import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, TypeVar
 
 import anyio
 import httpx2
@@ -186,6 +186,7 @@ from stateguard.adapters.mcp.resend_guard import (
     held_response,
     resend_ignore_paths,
     resend_keys,
+    with_note,
 )
 from stateguard.core.models.config import GuardConfig, RepairMode
 
@@ -724,6 +725,8 @@ class Relay:
         if repeat is not None:
             event = "resend_would_key" if self.shadow else "resend_keyed"
             self.log(event, category="D", id=client_id, session=session_id, **repeat.to_dict())
+            if repeat.replaced is not None and not self.shadow:
+                state["rekeyed"] = repeat
         if self.shadow or arguments == params.get("arguments"):
             return message
         return {**message, "params": {**params, "arguments": arguments}}
@@ -1052,7 +1055,7 @@ class Relay:
             if original is not None and self._falls_back(raced, message.get("id"), tool):
                 return await self._send_call(request, original, session, state, method)
             self._record(session, sent, state, raced)
-            return self._json_answer(method, raced, session)
+            return self._json_answer(method, _noted(raced, state), session)
         first = await self._attempt(request, sent, session, state)
         # The response form follows the first answer: an event stream is relayed as one.
         if (
@@ -1070,7 +1073,7 @@ class Relay:
         if original is not None and self._falls_back(final, message.get("id"), tool):
             return await self._send_call(request, original, session, state, method)
         self._record(session, sent, state, final)
-        return self._json_answer(method, final, session)
+        return self._json_answer(method, _noted(final, state), session)
 
     def _falls_back(
         self, final: dict[str, Any] | Response, client_id: Any, tool: str | None
@@ -1448,7 +1451,7 @@ class Relay:
                 self._learn(str(message.get("method")), final)
                 self._release(session, client_id, state)
                 state["final"] = final
-                yield sse(final)
+                yield sse(_noted(final, state))
                 return
             # The stream ended without the answer, and could not be resumed.
             if self.passthrough:
@@ -1495,7 +1498,7 @@ class Relay:
                 self._release(session, client_id, state)
                 self._learn(str(message.get("method")), final)
                 state["final"] = final
-                yield sse(final)
+                yield sse(_noted(final, state))
                 return
 
     async def _settle(
@@ -1866,6 +1869,15 @@ async def _released(
     finally:
         relay._release(session, message.get("id"), state)
         relay._record(session, message, state, state.get("final"))
+
+
+_Answer = TypeVar("_Answer", dict[str, Any], dict[str, Any] | Response)
+
+
+def _noted(final: _Answer, state: dict[str, Any]) -> _Answer:
+    """*final*, saying so if the call went out with another key than the client gave."""
+    repeat = state.get("rekeyed")
+    return with_note(final, repeat) if repeat is not None and isinstance(final, dict) else final
 
 
 def _as_message(client_id: Any, settled: dict[str, Any] | Response) -> dict[str, Any]:

@@ -139,6 +139,8 @@ class Handler(BaseHTTPRequestHandler):
         done = {"content": [{"type": "text", "text": f"done {len(shop.ran)}"}]}
         if fault == "lost":
             self.connection.close()
+        elif fault == "plain":  # as one JSON body
+            self.answer(identifier, **done)
         elif fault == "cut":
             self.stream({"method": "notifications/progress", "params": {"progress": 1}})
         elif fault == "slow":
