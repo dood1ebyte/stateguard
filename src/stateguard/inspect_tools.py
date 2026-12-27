@@ -67,13 +67,8 @@ def classify(
     return out
 
 
-def _home_of(file: Path) -> Path:
-    """The directory a client runs this config's servers in: the project, not ``.cursor``."""
-    return file.parent.parent if file.parent.name.startswith(".") else file.parent
-
-
 def inspect(
-    spec: Mapping[str, Any], file: Path, options: list[str], command: list[str], timeout: float = 60
+    spec: Mapping[str, Any], home: Path, options: list[str], command: list[str], timeout: float = 60
 ) -> dict[str, Any]:
     """``{"tools": [...]}``, or ``{"error": why}`` when the server did not list them."""
     declared = spec.get("env")
@@ -87,7 +82,7 @@ def inspect(
     if unset:
         return {"error": f"it needs a value your editor asks for ({', '.join(unset)})"}
     cwd = spec.get("cwd")
-    folder = Path(cwd) if isinstance(cwd, str) else _home_of(file)
+    folder = Path(cwd) if isinstance(cwd, str) else home
     try:
         session = _Session(argv, env, cwd=folder)
     except OSError as exc:

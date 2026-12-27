@@ -154,6 +154,8 @@ def test_every_kind_of_place_is_found(project: Path, capsys: pytest.CaptureFixtu
     (project / "b/.vscode").mkdir(parents=True)
     commented = '{\n  // ours\n  "servers": {}\n}\n'
     (project / "b/.vscode/mcp.json").write_text(commented)
+    (project / "b/.cursor").mkdir()
+    (project / "b/.cursor/mcp.json").write_text("{ nonsense")
     (project / ".codex").mkdir()
     (project / ".codex/config.toml").write_text("[mcp_servers.x]\n")
     (project / "agent.py").write_text(
@@ -171,18 +173,16 @@ def test_every_kind_of_place_is_found(project: Path, capsys: pytest.CaptureFixtu
         ("far", "remote"),
         ("c", "guarded"),
         ("v", "guarded"),
+        ("x", "remote"),
     }
-    assert [i["file"] for i in report["not_rewritten"]] == [
-        ".codex/config.toml",
-        "b/.vscode/mcp.json",
-    ]
+    assert [i["file"] for i in report["not_rewritten"]] == ["b/.cursor/mcp.json"]
     assert (project / "b/.vscode/mcp.json").read_text() == commented
     assert {(c["file"], c["line"], c["kind"]) for c in report["in_code"]} == {
         ("agent.py", 3, "starts"),
         ("a.ts", 1, "connects"),
     }
     steps = " ".join(report["next"])
-    assert "agent.py:3" in steps and "far" in steps and ".codex/config.toml" in steps
+    assert "agent.py:3" in steps and "far" in steps and "b/.cursor/mcp.json" in steps
     assert "--writes a,b --reads c,d -- <the command it runs now>" in steps
 
 

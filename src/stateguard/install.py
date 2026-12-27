@@ -24,20 +24,19 @@ rewrite safely (TOML, JSON with comments), and code that starts an MCP server it
 from __future__ import annotations
 
 import argparse
-import contextlib
 import json
 import os
 import re
 import shutil
 import sys
-import tempfile
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import stateguard
-from stateguard import activity, bridge, signin, usage
+from stateguard import activity, bridge, configs, signin, usage
+from stateguard.configs import ConfigError, Where
 from stateguard.known import identify
 
 __all__ = ["GUARD_DEFAULTS", "guard_options", "main"]
@@ -77,9 +76,19 @@ PROJECT_CONFIGS = {
     ".cursor/mcp.json": ("Cursor", "mcpServers"),
     ".vscode/mcp.json": ("VS Code", "servers"),
     ".gemini/settings.json": ("Gemini CLI", "mcpServers"),
+    ".codex/config.toml": ("Codex", "mcp_servers"),
+    ".roo/mcp.json": ("Roo Code", "mcpServers"),
+    ".kiro/settings/mcp.json": ("Kiro", "mcpServers"),
+    ".amazonq/mcp.json": ("Amazon Q", "mcpServers"),
 }
 #: Where the clients write a server's URL.
 URL_KEYS = ("httpUrl", "serverUrl", "url")
+#: Settings with which a client signs in to a server itself, in ways the guard cannot take over.
+OWN_SIGN_IN = {
+    "auth", "oauth", "headersHelper", "bearer_token_env_var", "env_http_headers", "oauth_resource",
+}  # fmt: skip
+#: Where the clients write the request headers of a server's URL.
+HEADER_KEYS = ("headers", "http_headers")
 SKIP_DIRS = {
     ".git", ".hg", ".svn", "node_modules", "site-packages", "__pycache__", ".venv", "venv", ".tox",
     ".nox", "dist", "build", "target", "vendor", ".next", ".mypy_cache", ".ruff_cache",
@@ -98,10 +107,6 @@ CODE_CONNECTS = re.compile(
 _NOT_A_USE = re.compile(r"^\s*(#|//|\*|class\s|(async\s+)?def\s|(export\s+)?(async\s+)?function\s)")
 
 
-class ConfigError(Exception):
-    """A config file that cannot be read, or rewritten without losing something."""
-
-
 @dataclass
 class Server:
     """One server entry of one config file."""
@@ -110,6 +115,8 @@ class Server:
     client: str
     name: str
     spec: dict[str, Any]
+    #: Where in the file its table of servers is.
+    where: Where = ("mcpServers",)
 
     @property
     def argv(self) -> list[str]:
@@ -117,6 +124,16 @@ class Server:
         if not isinstance(command, str) or not isinstance(args, list):
             return []
         return [command, *(str(a) for a in args)]
+
+    @property
+    def folder(self) -> Path:
+        """Where its client runs it: in the project, not in ``.cursor``."""
+        if self.where[0] == "projects":
+            return Path(self.where[1])
+        up = self.file.parent
+        if up.parent.name == ".kiro":
+            up = up.parent
+        return up.parent if up.name.startswith(".") else up
 
     @property
     def remote(self) -> bool:
@@ -139,14 +156,14 @@ class Server:
         old = self.client == "Gemini CLI" and "url" in self.spec and "type" not in self.spec
         if old or self.spec.get("type") == "sse":
             return "it uses the old HTTP+SSE transport"
-        if "oauth" in self.spec or "auth" in self.spec or "headersHelper" in self.spec:
+        if not OWN_SIGN_IN.isdisjoint(self.spec):
             return "its config has sign-in settings of the client's own"
         return None
 
     @property
     def needs_no_sign_in(self) -> bool:
         """Its config shows how it is reached: by its own headers, or on this machine."""
-        return bool(self.spec.get("headers")) or bridge.is_loopback(self.url or "")
+        return any(self.spec.get(key) for key in HEADER_KEYS) or bridge.is_loopback(self.url or "")
 
     @property
     def guarded_url(self) -> str | None:
@@ -185,6 +202,8 @@ class Scan:
     unreadable: list[tuple[Path, str]] = field(default_factory=list)
     #: (file, line number, what is called, "starts" or "connects")
     code: list[tuple[Path, int, str, str]] = field(default_factory=list)
+    #: Unguarded servers in this person's own client settings, when those were not asked for.
+    yours: list[Server] = field(default_factory=list)
 
 
 # -- the guarded command -----------------------------------------------------------------------
@@ -243,9 +262,9 @@ def _with_argv(spec: Mapping[str, Any], argv: list[str]) -> dict[str, Any]:
 
 def _by_command(server: Server, run: list[str]) -> dict[str, Any]:
     """The entry of a server reached by URL, as one that is started: the guard, with its URL."""
-    gone = {*URL_KEYS, "type", "headers"}
+    gone = {*URL_KEYS, *HEADER_KEYS, "type"}
     spec = {k: v for k, v in server.spec.items() if k not in gone}
-    headers = server.spec.get("headers")
+    headers = next((server.spec[key] for key in HEADER_KEYS if key in server.spec), None)
     if isinstance(headers, dict) and headers:
         lines = "\n".join(f"{name}: {value}" for name, value in headers.items())
         own = spec.get("env")
@@ -264,11 +283,14 @@ def _by_url(server: Server, url: str) -> dict[str, Any]:
         spec["serverUrl"] = url
     elif server.client in ("Claude Code", "VS Code"):
         spec.update(type="http", url=url)
+    elif server.client == "Roo Code":
+        spec.update(type="streamable-http", url=url)
     else:
         spec["url"] = url
     pairs = [line.partition(":") for line in lines.splitlines() if ":" in line]
     if pairs:
-        spec["headers"] = {name.strip(): value.strip() for name, _, value in pairs}
+        headers = "http_headers" if server.client == "Codex" else "headers"
+        spec[headers] = {name.strip(): value.strip() for name, _, value in pairs}
     if env:
         spec["env"] = env
     return spec
@@ -292,34 +314,40 @@ def _repinned(prefix: list[str]) -> list[str]:
 # -- finding -----------------------------------------------------------------------------------
 
 
-def user_configs() -> list[tuple[Path, str, str]]:
-    """This person's own client configs (which may not exist): path, client, servers' key."""
+def user_configs() -> list[tuple[Path, str, Where]]:
+    """This person's own client configs (which may not exist): path, client, the servers' place."""
     home = Path.home()
     if sys.platform == "darwin":
-        desktop = home / "Library" / "Application Support" / "Claude"
+        apps = home / "Library" / "Application Support"
     elif os.name == "nt":
-        desktop = Path(os.environ.get("APPDATA", home / "AppData" / "Roaming")) / "Claude"
+        apps = Path(os.environ.get("APPDATA", home / "AppData" / "Roaming"))
     else:
-        desktop = home / ".config" / "Claude"
+        apps = home / ".config"
+    cline = Path("User", "globalStorage", "saoudrizwan.claude-dev", "settings")
     return [
-        (home / ".cursor" / "mcp.json", "Cursor", "mcpServers"),
-        (desktop / "claude_desktop_config.json", "Claude Desktop", "mcpServers"),
-        (home / ".gemini" / "settings.json", "Gemini CLI", "mcpServers"),
-        (home / ".codeium" / "windsurf" / "mcp_config.json", "Windsurf", "mcpServers"),
+        (home / ".claude.json", "Claude Code", ("mcpServers",)),
+        (home / ".cursor" / "mcp.json", "Cursor", ("mcpServers",)),
+        (home / ".codex" / "config.toml", "Codex", ("mcp_servers",)),
+        (apps / "Claude" / "claude_desktop_config.json", "Claude Desktop", ("mcpServers",)),
+        (apps / "Code" / "User" / "mcp.json", "VS Code", ("servers",)),
+        (apps / "Code" / cline / "cline_mcp_settings.json", "Cline", ("mcpServers",)),
+        (home / ".gemini" / "settings.json", "Gemini CLI", ("mcpServers",)),
+        (home / ".codeium" / "windsurf" / "mcp_config.json", "Windsurf", ("mcpServers",)),
+        (home / ".kiro" / "settings" / "mcp.json", "Kiro", ("mcpServers",)),
     ]
 
 
-def _load(path: Path, key: str) -> dict[str, Any]:
-    """The file's JSON, checked to hold a table of servers under *key* (or none at all)."""
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, UnicodeDecodeError) as exc:
-        raise ConfigError(f"cannot be read ({exc})") from exc
-    except ValueError as exc:
-        raise ConfigError("not plain JSON (comments or a trailing comma?)") from exc
-    if not isinstance(data, dict) or not isinstance(data.get(key, {}), dict):
-        raise ConfigError(f"no table of servers under {key!r}")
-    return data
+def _local_places(root: Path) -> list[Where]:
+    """
+    Where ``claude mcp add`` puts a server without ``--scope``: in ``~/.claude.json``, under the
+    folder Claude Code runs in, which is this project's or one above it in the same repository.
+    """
+    folders = [root]
+    while not (folders[-1] / ".git").exists() and folders[-1] != folders[-1].parent:
+        folders.append(folders[-1].parent)
+    if not (folders[-1] / ".git").exists():
+        folders = [root]
+    return [("projects", str(folder), "mcpServers") for folder in folders]
 
 
 def _walk(root: Path) -> Iterator[Path]:
@@ -349,72 +377,65 @@ def _code_uses(path: Path) -> Iterator[tuple[Path, int, str, str]]:
             yield path, i + 1, found[1], kind
 
 
+def _add(out: Scan, path: Path, client: str, places: list[Where]) -> None:
+    try:
+        data = configs.load(path)
+        tables = [(where, configs.servers_at(data, where)) for where in places]
+    except ConfigError as exc:
+        out.unreadable.append((path, str(exc)))
+        return
+    for where, entries in tables:
+        for name, spec in entries.items():
+            if isinstance(spec, dict):
+                out.servers.append(Server(path, client, str(name), spec, where))
+
+
+def _add_user_configs(out: Scan, root: Path, *, skip: set[Path]) -> None:
+    for path, client, where in user_configs():
+        if path.is_file() and path not in skip:
+            local = _local_places(root) if path.name == ".claude.json" else []
+            _add(out, path, client, [where, *local])
+
+
 def scan(root: Path, *, user: bool = False, code: bool = True) -> Scan:
     """Every MCP server the project (and, with *user*, this person) has configured."""
     out = Scan()
-
-    def add(path: Path, client: str, key: str) -> None:
-        try:
-            entries = _load(path, key).get(key, {})
-        except ConfigError as exc:
-            out.unreadable.append((path, str(exc)))
-            return
-        for name, spec in entries.items():
-            if isinstance(spec, dict):
-                out.servers.append(Server(path, client, str(name), spec))
-
     for path in _walk(root):
         for suffix, (client, key) in PROJECT_CONFIGS.items():
             if path.as_posix().endswith("/" + suffix):
-                add(path, client, key)
-        if path.as_posix().endswith("/.codex/config.toml"):
-            with contextlib.suppress(OSError, UnicodeDecodeError):
-                if "[mcp_servers" in path.read_text(encoding="utf-8"):
-                    out.unreadable.append((path, "TOML, which StateGuard does not rewrite"))
+                _add(out, path, client, [(key,)])
         if code and path.suffix in CODE_SUFFIXES:
             out.code.extend(_code_uses(path))
     if user:
-        for path, client, key in user_configs():
-            if path.is_file():
-                add(path, client, key)
+        _add_user_configs(out, root, skip={server.file for server in out.servers})
     return out
+
+
+def _yours(root: Path, found: Scan) -> list[Server]:
+    """The unguarded servers that ``--user`` would add. Only looked at, for their names."""
+    here = {server.file for server in found.servers}
+    own = Scan()
+    _add_user_configs(own, root, skip=here)
+    return [s for s in own.servers if s.state in ("unguarded", "remote")]
 
 
 # -- writing -----------------------------------------------------------------------------------
 
 
-def _key_of(server: Server) -> str:
-    return "servers" if server.client == "VS Code" else "mcpServers"
-
-
-def _save(path: Path, data: dict[str, Any]) -> None:
-    """Replace *path*, whole or not at all, in its own indentation and with its own mode."""
-    path = path.resolve()  # a symlinked config stays a symlink
-    before = path.read_text(encoding="utf-8-sig")
-    found = re.search(r"\n([ \t]+)\S", before)
-    text = json.dumps(data, indent=found[1] if found else 2, ensure_ascii=False)
-    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".")
-    try:
-        with os.fdopen(handle, "w", encoding="utf-8") as out:
-            out.write(text + ("\n" if before.endswith("\n") else ""))
-        shutil.copymode(path, temporary)
-        os.replace(temporary, path)
-    except BaseException:
-        with contextlib.suppress(OSError):
-            os.unlink(temporary)
-        raise
-
-
-def _apply(changes: list[tuple[Server, dict[str, Any]]]) -> None:
-    by_file: dict[Path, list[tuple[Server, dict[str, Any]]]] = {}
+def _apply(
+    changes: list[tuple[Server, dict[str, Any]]], failed: dict[Path, str] | None = None
+) -> None:
+    """Write the changes, file by file. A file that cannot be is noted in *failed*, or raises."""
+    by_file: dict[Path, list[tuple[Where, str, dict[str, Any]]]] = {}
     for server, spec in changes:
-        by_file.setdefault(server.file, []).append((server, spec))
-    for path, group in by_file.items():
-        key = _key_of(group[0][0])
-        data = _load(path, key)
-        for server, spec in group:
-            data[key][server.name] = spec
-        _save(path, data)
+        by_file.setdefault(server.file, []).append((server.where, server.name, spec))
+    for path, entries in by_file.items():
+        try:
+            configs.save(path, entries)
+        except ConfigError as exc:
+            if failed is None:
+                raise
+            failed[path] = str(exc)
 
 
 # -- what each command reports -------------------------------------------------------------------
@@ -475,6 +496,11 @@ def _describe(found: Scan, root: Path) -> dict[str, Any]:
             {"file": _relative(path, root), "line": line, "call": call, "kind": kind}
             for path, line, call, kind in found.code
         ],
+        **(
+            {"yours": [{"name": s.name, "client": s.client, "file": str(s.file)} for s in own]}
+            if (own := found.yours)
+            else {}
+        ),
     }
 
 
@@ -513,6 +539,12 @@ def _next_steps(report: dict[str, Any], run: list[str]) -> list[str]:
         steps.append(
             f"{item['file']} was left alone: {item['why']}. Edit it by hand: each server's "
             f"command becomes '{command} -- <its own command>'."
+        )
+    if own := report.get("yours"):
+        names = ", ".join(f"{s['name']} ({s['client']})" for s in own)
+        steps.append(
+            f"The user's own client settings, outside this project, have more servers: {names}. "
+            f"Ask whether to guard those too; if yes, run '{' '.join(run)} install --user --json'."
         )
     remote = [s for s in report["servers"] if s["state"] == "remote"]
     if maybe := [s["name"] for s in remote if s["coverable"]]:
@@ -576,7 +608,10 @@ def _print_report(report: dict[str, Any]) -> None:
         print(f"  {item['file']}: left alone, {item['why']}")
     for c in report["in_code"]:
         print(f"  {c['file']}:{c['line']}: {c['call']} {c['kind']} a server in code, NOT guarded")
-    if not any(report[k] for k in ("servers", "not_rewritten", "in_code")):
+    if own := report.get("yours"):
+        names = ", ".join(f"{s['name']} ({s['client']})" for s in own)
+        print(f"  in your own client settings, NOT guarded: {names}. '--user' includes them.")
+    if not any(report.get(k) for k in ("servers", "not_rewritten", "in_code", "yours")):
         print("  no MCP servers found here")
 
 
@@ -602,7 +637,6 @@ def _install(args: argparse.Namespace) -> int:
     root = Path(args.dir).resolve()
     found = scan(root, user=args.user)
     changes: list[tuple[Server, dict[str, Any]]] = []
-    changed: list[str] = []
     unknown = set(args.url_server) - {s.name for s in found.servers}
     if unknown:
         raise ConfigError(f"--url-server: no server named {', '.join(sorted(unknown))} here")
@@ -623,15 +657,18 @@ def _install(args: argparse.Namespace) -> int:
             and (server.needs_no_sign_in or server.name in args.url_server)
         ):
             changes.append((server, _by_command(server, run)))
-            changed.append(f"{_relative(server.file, root)}: {server.name}")
             continue
         else:
             continue
         changes.append((server, _with_argv(server.spec, argv)))
-        changed.append(f"{_relative(server.file, root)}: {server.name}")
+    failed: dict[Path, str] = {}
     if not args.dry_run:
-        _apply(changes)
+        _apply(changes, failed)
         found = scan(root, user=args.user)
+        found.unreadable.extend(failed.items())
+    changed = [f"{_relative(s.file, root)}: {s.name}" for s, _ in changes if s.file not in failed]
+    if not args.user:
+        found.yours = _yours(root, found)
     report = {"changed": changed, "dry_run": args.dry_run, **_describe(found, root)}
     if not args.dry_run:
         # The steps name a command that works in this shell, which may not have it installed.
@@ -759,7 +796,10 @@ def _uninstall(args: argparse.Namespace) -> int:
 
 def _status(args: argparse.Namespace) -> int:
     root = Path(args.dir).resolve()
-    report = _describe(scan(root, user=args.user), root)
+    found = scan(root, user=args.user)
+    if not args.user:
+        found.yours = _yours(root, found)
+    report = _describe(found, root)
     seen = activity.one_line()
     if args.json and seen:
         report["activity"] = seen
@@ -848,7 +888,7 @@ def _tools(args: argparse.Namespace) -> int:
             {
                 "server": server.name,
                 "file": _relative(server.file, root),
-                **inspect_tools.inspect(server.spec, server.file, parts[1], parts[2]),
+                **inspect_tools.inspect(server.spec, server.folder, parts[1], parts[2]),
             }
         )
     if args.json:

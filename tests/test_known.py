@@ -206,7 +206,7 @@ def test_tools_says_where_it_knows_it_from(npx: None, monkeypatch: pytest.Monkey
 
     monkeypatch.setenv("TOOLS", json.dumps([tool("send_invoice")]))
     monkeypatch.setenv("SILENT", "")
-    found = inspect_tools.inspect({}, Path.cwd() / "x", [], ["npx", "-y", "@paypal/mcp"])
+    found = inspect_tools.inspect({}, Path.cwd(), [], ["npx", "-y", "@paypal/mcp"])
     assert found["tools"][0]["kind"] == "write"
 
 

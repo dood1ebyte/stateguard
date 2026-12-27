@@ -53,9 +53,11 @@ uvx --from sguard stateguard status      # what is guarded, and what is not
 uvx --from sguard stateguard uninstall   # put the configs back
 ```
 
-`install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI) and puts
-`stateguard guard --` in front of each server's own command, or its URL. It edits those files and
-starts nothing. `--dry-run` shows the change first.
+`install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI; after 0.4.0 also
+Codex, Roo Code, Kiro and Amazon Q) and puts `stateguard guard --` in front of each server's own
+command, or its URL. It edits those files, comments and all, and starts nothing. `--dry-run` shows
+the change first. `--user` includes your own client settings, such as the servers you added with
+`claude mcp add` or in Claude Desktop.
 
 **What you get straight away.** For a tool that changes something, an identical call is not sent
 while the first has no answer: the agent is told the first may have run. StateGuard goes by what the
