@@ -70,11 +70,24 @@ the change first. `--user` includes your own client settings, such as the server
 `claude mcp add` or in Claude Desktop.
 
 **What you get straight away.** For a tool that changes something, an identical call is not sent
-while the first has no answer: the agent is told the first may have run. StateGuard goes by what the
-server says about its tools. Many popular servers say nothing (PayPal's marks none of its 47, refunds
-included), so it also keeps [a record of 59 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from
-their source. `stateguard known` shows it. For many of their tools it also knows where to look, so
-the agent is told, say, to use `get_order` to see whether the refund was made.
+while the first has no answer: the agent is told the first may have run. After 0.4.0 the same goes for
+an answer that says the service's own reply was lost ("socket hang up", a 504), and the agent may
+call again as soon as it has looked. An agent told to retry failed calls refunded twice in 11 of 60
+trials without StateGuard, in none of 60 with it ([how](benchmarks/retrying-agent/README.md)).
+
+StateGuard goes by what the server says about its tools. Many popular servers say nothing (PayPal's
+marks none of its 47, refunds included), so it also keeps
+[a record of 59 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from their source.
+`stateguard known` shows it. For many of their tools it also knows where to look, so the agent is
+told, say, to use `get_order` to see whether the refund was made.
+
+**When the agent itself is restarted** (after 0.4.0). A job that is stopped in the middle and started
+again does not know what it already did. In our trials that is where most double refunds came from:
+57 of 80 without StateGuard, none of 80 with it ([how](benchmarks/restarted-job/README.md)). A guarded
+server remembers for a day which calls changed something, as hashes in `~/.stateguard/calls`. The new
+session is told that the refund was already made, or may have been, and where to look. That folder has
+to survive the restart: for a job that starts on a new disk each time, put it on a volume, or pass
+`--hold-record FILE`.
 
 **What needs one more step.** For your own servers, and others that are not marked and not on record,
 `stateguard tools` starts each server, lists the undecided tools, and lets you or your agent declare
@@ -177,8 +190,8 @@ command>` checks your machine and one server before you start.
   the provider runs it once, whether or not the first call ran. In the same harness that made
   exactly one refund in 30 of 30 network-fault trials. By default the relay remembers calls
   in memory only. To cover an agent that crashes and restarts, give the relay a file with
-  `--hold-record FILE` (0.3.0 and later), or run `relay http` as its own service rather than
-  letting the agent start the relay. The file also covers a restart of the relay itself: with the
+  `--hold-record FILE` (0.3.0 and later; `stateguard guard` keeps one by itself after 0.4.0), or run
+  `relay http` as its own service rather than letting the agent start the relay. The file also covers a restart of the relay itself: with the
   relay [killed at 200 random moments](benchmarks/relay-restart/README.md) around a refund and a
   declared `resend_key`, there was one refund in 200 of 200 trials. Without the key none ran
   twice, but 38 never ran. Without a `resend_key`, turn

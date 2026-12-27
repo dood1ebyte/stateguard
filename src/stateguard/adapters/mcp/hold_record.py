@@ -10,10 +10,14 @@ running at the same time.
 What a row says
 ---------------
 ``running``    the call was let through and its relay has seen no end. The relay refreshes the
-               row's time every few seconds while it is alive, so a row that stops being refreshed
+               row's time every second while it is alive, so a row that stops being refreshed
                belongs to a relay that stopped: the call counts as *interrupted*, outcome unknown,
-               from the last refresh on. No process ids and no start-up recovery are involved.
-``answered``, ``unknown``, ``cancelled``  how it ended, and when.
+               from the last refresh on. No process ids and no start-up recovery are involved. The
+               refreshes are a second apart, so that the next relay finds this out within seconds;
+               they are written only while a call runs.
+``answered``, ``failed``, ``unknown``, ``cancelled``  how it ended, and when. ``failed``: answered
+               with an error.
+``settled``    another session has looked at what it did since: it holds back nothing undeclared.
 
 A call the relay answered itself (refused, never sent) ran nothing, and its row is deleted.
 
@@ -60,6 +64,9 @@ VERSION = 1
 #: Rows are kept at least this long after their last change (and ten windows, if longer).
 KEEP_SECONDS = 24 * 3600.0
 
+#: States in which it is known what the call did.
+_KNOWN = ("answered", "failed", "settled")
+
 _SCHEMA = (
     "CREATE TABLE calls (id INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL, tool TEXT NOT NULL,"
     " request_id TEXT NOT NULL, owner TEXT NOT NULL, state TEXT NOT NULL, at REAL NOT NULL,"
@@ -100,7 +107,7 @@ class HoldRecord:
         self.path = str(path)
         self.window = window
         #: How often a running call's row is refreshed; well inside the window.
-        self.beat = min(5.0, window / 4) if beat is None else beat
+        self.beat = min(1.0, window / 4) if beat is None else beat
         self.owner = uuid.uuid4().hex
         self._clock = clock
         self._lock = threading.RLock()
@@ -164,11 +171,19 @@ class HoldRecord:
     def _digest(fingerprint: str) -> str:
         return hashlib.sha256(fingerprint.encode("utf-8", "surrogatepass")).hexdigest()
 
-    def earlier(self, fingerprint: str, *, keyed: bool = False) -> RecordedCall | None:
+    def earlier(
+        self,
+        fingerprint: str,
+        *,
+        keyed: bool = False,
+        window: float | None = None,
+        ignore: tuple[str, ...] = (),
+    ) -> RecordedCall | None:
         """
         The latest identical call of *another* relay process inside the window (this one's own
         are the guard's, in memory). *keyed*: only one that was sent with a provider key.
-        Inside ``transaction``.
+        *window*: for one nobody knows the outcome of, if longer. *ignore*: states that do not
+        count. Inside ``transaction``.
         """
         now = self._clock()
         digest = self._digest(fingerprint)
@@ -176,21 +191,32 @@ class HoldRecord:
         self._db.execute(
             "UPDATE calls SET at = ? WHERE fingerprint = ? AND at > ?", (now, digest, now)
         )
-        row = self._db.execute(
+        rows = self._db.execute(
             "SELECT request_id, state, at, provider_key FROM calls WHERE fingerprint = ?"
             " AND owner != ? AND at > ?"
             + (" AND provider_key IS NOT NULL" if keyed else "")
-            # One still running first: it is the one the client can wait for.
-            + " ORDER BY state = 'running' DESC, at DESC LIMIT 1",
-            (digest, self.owner, now - self.window),
-        ).fetchone()
-        if row is None:
-            return None
-        request_id, state, at, provider_key = row
-        ago = max(0.0, now - at)
-        if state == "running" and ago > 3 * self.beat:
-            state = "interrupted"
-        return RecordedCall(json.loads(request_id), state, ago, provider_key)
+            + " ORDER BY at DESC",
+            (digest, self.owner, now - max(self.window, window or 0.0)),
+        ).fetchall()
+        found = None
+        for request_id, state, at, provider_key in rows:
+            ago = max(0.0, now - at)
+            if state in ignore or (state in _KNOWN and ago >= self.window):
+                continue
+            if state == "running" and ago > 3 * self.beat:
+                state = "interrupted"
+            if found is None or state == "running":
+                found = RecordedCall(json.loads(request_id), state, ago, provider_key)
+            if state == "running":
+                break  # the one the client can wait for
+        return found
+
+    def settle(self, fingerprint: str) -> None:
+        """What the other relays' identical calls did is known now. Inside ``transaction``."""
+        self._db.execute(
+            "UPDATE calls SET state = 'settled' WHERE fingerprint = ? AND owner != ?",
+            (self._digest(fingerprint), self.owner),
+        )
 
     def add(
         self, fingerprint: str, tool: str, request_id: Any, provider_key: str | None = None
@@ -230,6 +256,12 @@ class HoldRecord:
             self._db.execute(
                 "UPDATE calls SET state = ?, at = ? WHERE id = ?", (state, self._clock(), row)
             )
+            if state == "answered":  # the provider's answer for a key is that of every call with it
+                self._db.execute(
+                    "UPDATE calls SET state = 'answered' WHERE provider_key ="
+                    " (SELECT provider_key FROM calls WHERE id = ?)",
+                    (row,),
+                )
 
     def never_ran(self, row: int) -> None:
         with self._lock:

@@ -49,6 +49,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dood1ebyte/stateguard`. For Codex, Cursor, Gemini CLI and others: `npx skills add
   dood1ebyte/stateguard`. Both bring two skills: one puts the guard in front of the project's servers
   and checks or removes it, the other tells the agent what to do when a call may or may not have run.
+- **A job that is stopped and started again does not do things twice.** `stateguard guard` now keeps
+  the calls that change something for a day (`--hold-record auto`: one file per server in
+  `~/.stateguard/calls`, hashes only, never sent anywhere). When a new session makes a call that the
+  last one was cut off from, it is held until the agent has looked, for at most an hour; without a tool
+  that shows it, for two minutes. A write on record that was answered in another session less than two
+  minutes ago is held the same way, unless the answer was an error. A tool with a key gets the first
+  session's key. In trials, 57 of 80 restarted jobs refunded twice without it and none of 80 with it
+  ([benchmarks/restarted-job](benchmarks/restarted-job/README.md)).
+  Such a call is on disk before it is sent, which took about 1.5 ms where we measured it.
+  `STATEGUARD_ACTIVITY=off` keeps nothing, and then this protection ends with the session.
+- `--hold-record` also covers the writes that `--hold-hinted` and `--known` find, and a relay that was
+  killed is noticed after three seconds instead of fifteen.
+- **An answer can hide a lost reply.** When PayPal's server loses its connection to PayPal, it answers
+  with `{"ok":false,"code":"PAYPAL_API_NO_RESPONSE","message":"socket hang up"}`. The refund may have
+  been made, but to StateGuard the call looked answered, so a repeat went through. Such texts are now
+  recognised (collected from nine HTTP clients in Node, Python and Go): the answer gets a line that
+  says the call may have run, and an identical call is held until the agent has looked, or for two
+  minutes. In 60 trials with an agent told to retry failed calls, 11 refunded twice without StateGuard
+  and none with it ([benchmarks/retrying-agent](benchmarks/retrying-agent/README.md)).
+- **Look, then repeat.** After an unknown outcome, a repeat of an undeclared write used to be held for the
+  full two minutes. It now goes through as soon as the agent has called the tool that shows whether the
+  first one ran and got an answer.
 - **The agent is told where to look.** When a call to a server on record may have run, the message
   names the tool of that server that shows it: `get_order` for a PayPal refund, `list_adjustments` for
   a Paddle one, 295 writes in all. Only if the running server lists that tool. Also in

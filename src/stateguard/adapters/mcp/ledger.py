@@ -173,6 +173,10 @@ class Invocation:
     is_error: bool | None = None
     #: The answer was a question to the user (``jsonrpc.asks_client``): the work is still to do.
     asked: bool = False
+    #: The answer says that the service behind the server may have done it (``lost_reply``).
+    doubtful: bool = False
+    #: The answer reports a failure, in whatever form (``lost_reply.reports_failure``).
+    failed: bool = False
     #: Why the state is UNKNOWN: "transport_closed", "send_failed", "deadline".
     unknown_reason: str | None = None
     #: A server answer that arrived after the request was resolved UNKNOWN.
@@ -357,7 +361,13 @@ class InvocationLedger:
         return self._unknown(request_id, "send_failed")
 
     def response(
-        self, request_id: Any, *, is_error: bool, asked: bool = False
+        self,
+        request_id: Any,
+        *,
+        is_error: bool,
+        asked: bool = False,
+        doubtful: bool = False,
+        failed: bool = False,
     ) -> ResponseDisposition:
         """A response with this id came from the server: deliver it or not?"""
         key = _key(request_id)
@@ -372,6 +382,8 @@ class InvocationLedger:
                 invocation.state = ExecutionState.COMPLETED
                 invocation.is_error = is_error
                 invocation.asked = asked
+                invocation.doubtful = doubtful
+                invocation.failed = failed or is_error
                 invocation.finished_at = self._clock()
                 invocation.history.append(ExecutionState.COMPLETED)
                 self._live.pop(key)

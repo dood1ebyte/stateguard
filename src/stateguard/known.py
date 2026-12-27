@@ -18,6 +18,7 @@ leave a tool undecided, and what the operator declares always wins:
 - ``repeatable``: changes something, but a repeat changes nothing more, or the service refuses it.
 - ``shown_by``: for a write, the tool of the same server that shows whether it ran, from what the
   caller already knows. The answer to a call that may have run names it, if the server lists it.
+- ``lags``: of those, the ones that search an index, which may not have it yet.
 - ``corrects``: tools the server marks wrongly (Notion's marks its searches as destructive).
 """
 
@@ -67,6 +68,7 @@ class Known:
     keys: Mapping[str, str] = field(default_factory=dict)
     corrects: frozenset[str] = frozenset()
     shown_by: Mapping[str, str] = field(default_factory=dict)
+    lags: frozenset[str] = frozenset()
     note: str = ""
 
     def hints(self, tool: str, own: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
@@ -75,6 +77,10 @@ class Known:
         if kind is None or (_decides(own) and tool not in self.corrects):
             return own
         return {**(own or {}), "destructiveHint": False, "idempotentHint": False, **_HINTS[kind]}
+
+    def repeats(self, tool: str) -> bool:
+        """Calling *tool* again does the same thing again."""
+        return self.kinds.get(tool) == "write" or tool in self.keys
 
     def key(self, tool: str, schema: Any) -> str | None:
         """The argument path the provider deduplicates on (``data.uuid``), if *schema* has it."""
@@ -111,6 +117,7 @@ def servers() -> tuple[Known, ...]:
             keys=entry.get("keys", {}),
             corrects=frozenset(entry.get("corrects", ())),
             shown_by=entry.get("shown_by", {}),
+            lags=frozenset(entry.get("lags", ())),
             note=entry.get("note", ""),
         )
         for entry in raw["servers"]
@@ -213,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         rows = [
             {"names": k.names, "version": k.version, "basis": k.basis, "tools": dict(k.kinds),
-             "keys": dict(k.keys), "shown_by": dict(k.shown_by),
+             "keys": dict(k.keys), "shown_by": dict(k.shown_by), "lags": sorted(k.lags),
              "corrects": sorted(k.corrects), "note": k.note}
             for k in wanted
         ]  # fmt: skip
@@ -235,7 +242,8 @@ def main(argv: list[str] | None = None) -> int:
             for tool, key in sorted(known.keys.items()):
                 print(f"  {tool} takes a key: {key}")
             for tool, reader in sorted(known.shown_by.items()):
-                print(f"  {tool}: {reader} shows whether it ran")
+                late = ", after a while" if reader in known.lags else ""
+                print(f"  {tool}: {reader} shows whether it ran{late}")
             if known.note:
                 print(f"  {known.note}")
     return 0

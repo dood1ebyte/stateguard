@@ -10,6 +10,7 @@ it knows nothing of StateGuard. ``add_note`` appends one line to a notes file
 client can resume a cut response stream with ``Last-Event-ID``. ``--slow S`` makes
 ``add_note`` wait S seconds before it writes (TEST-ONLY), so a call can be in flight when
 the server is killed; ``--slow-read S`` makes ``list_notes`` wait S seconds (a slow read).
+A note whose text is "hang up" is written, and answered as by a server whose service's reply was lost.
 """
 
 from __future__ import annotations
@@ -66,7 +67,7 @@ def main() -> None:
             out.write(text + "\n")
             out.flush()
             os.fsync(out.fileno())
-        return f"added {text}"
+        return "Error: socket hang up" if text == "hang up" else f"added {text}"
 
     @app.tool(annotations=ToolAnnotations(readOnlyHint=True))
     async def list_notes() -> str:
