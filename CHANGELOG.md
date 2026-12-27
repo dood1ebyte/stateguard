@@ -43,7 +43,7 @@ Setting it up:
   of their tools change something, which only read, and which take an idempotency key, 2373 tools in all,
   read from their published source or the vendor's own documentation. The hosted servers of GitHub,
   Notion, Atlassian, Asana, Sentry, Supabase, Intercom, monday.com, PayPal, Razorpay and Stripe are
-  among them. Most do not say it themselves. `stateguard guard` uses it where the server leaves a tool
+  among them. Many do not say it themselves. `stateguard guard` uses it where the server leaves a tool
   undecided, and what you declare still wins. `stateguard known` shows it; for a bare relay it is
   opt-in: `--known`.
 
@@ -115,6 +115,9 @@ Seeing what happens:
   `stateguard changes` shows the old and the new text. Most servers are fetched fresh each time, and an
   agent acts on whatever their descriptions say that day. For this a guarded server's list of tools is
   kept in `~/.stateguard/tools`, on this machine only.
+- **`stateguard lint -- SERVER`**, for people who write MCP servers: which tools do not say whether they
+  change something, which do not say whether a repeat is safe, and which are marked read-only but do not
+  sound like it. It lists the tools and calls none. Exit 1 if something is open, for CI; `--json`.
 - **Anonymous usage counts** (`docs/TELEMETRY.md`): versions, the operating system, and how many
   servers and calls are guarded. Never tool names, arguments, results, server names or paths.
   `stateguard telemetry show` prints what is waiting to be sent. Never in CI.

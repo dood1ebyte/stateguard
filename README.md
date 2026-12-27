@@ -96,6 +96,10 @@ shows the old and the new text. It only tells you; it does not block the change.
 are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
 so CI can hold the line.
 
+**If you write an MCP server.** `stateguard lint -- node dist/index.js` (or `-- https://...`) names the tools that do
+not say whether they change something, or whether a repeat is safe. It calls none of them, and exits
+with 1 if there are any, for your CI. [Why it matters](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/is-it-safe-to-ask-again.md).
+
 **It sends [anonymous usage counts](https://github.com/dood1ebyte/stateguard/blob/main/docs/TELEMETRY.md)**: its version, your operating system, and how
 many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says
 so the first time you run it. `stateguard telemetry off` or `DO_NOT_TRACK=1` stops it.

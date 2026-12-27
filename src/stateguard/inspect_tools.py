@@ -16,9 +16,10 @@ from stateguard.bridge import expand
 from stateguard.known import Known, identify
 from stateguard.trial import _Session
 
-__all__ = ["classify", "inspect"]
+__all__ = ["KEY_NAME", "classify", "inspect", "listing"]
 
-_KEY_NAME = re.compile(r"idempoten", re.IGNORECASE)
+#: What an argument that takes an idempotency key is called.
+KEY_NAME = re.compile(r"idempoten", re.IGNORECASE)
 
 
 def classify(
@@ -61,7 +62,7 @@ def classify(
     decided = name in keyed or name in given.writes.split(",") or key is not None
     if not decided and kind != "read" and isinstance(properties, dict):
         for argument in properties:
-            if _KEY_NAME.search(argument):
+            if KEY_NAME.search(argument):
                 out["possible_key"] = argument
                 break
     return out
@@ -70,7 +71,18 @@ def classify(
 def inspect(
     spec: Mapping[str, Any], home: Path, options: list[str], command: list[str], timeout: float = 60
 ) -> dict[str, Any]:
-    """``{"tools": [...]}``, or ``{"error": why}`` when the server did not list them."""
+    """``{"tools": [...]}``, each sorted, or ``{"error": why}`` when it did not list them."""
+    found = listing(spec, home, command, timeout)
+    if "error" in found:
+        return found
+    known = identify(command)
+    return {"tools": [classify(tool, options, known) for tool in found["tools"]]}
+
+
+def listing(
+    spec: Mapping[str, Any], home: Path, command: list[str], timeout: float = 60
+) -> dict[str, Any]:
+    """Start the server and list its tools as they are, or ``{"error": why}``."""
     declared = spec.get("env")
     env = dict(os.environ)
     for name, value in (declared if isinstance(declared, dict) else {}).items():
@@ -106,8 +118,7 @@ def inspect(
             cursor = page["result"].get("nextCursor")
             if not cursor:
                 break
-        known = identify(command)
-        return {"tools": [classify(tool, options, known) for tool in tools]}
+        return {"tools": tools}
     except OSError as exc:
         return {"error": f"it stopped: {exc}"}
     finally:

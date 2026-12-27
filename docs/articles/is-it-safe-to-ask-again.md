@@ -68,6 +68,13 @@ server.registerTool("create_comment", {
 }, handler);
 ```
 
+This lists the tools of your server that leave something open. It starts the server, calls none of its tools, and exits
+with 1 if there are any, so it can run in CI (needs StateGuard 0.4.0):
+
+```
+uvx --from sguard stateguard lint -- node dist/index.js
+```
+
 - `idempotentHint: true` fits tools that set a value, delete one thing by its id, or are refused the second time.
 - `idempotentHint: false` fits tools that add something: a comment, a message, a payment, a run.
 - If you fill in defaults in one place, fill in the careful ones. A forgotten tool should look dangerous, not harmless.
