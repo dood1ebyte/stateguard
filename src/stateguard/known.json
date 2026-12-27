@@ -124,6 +124,7 @@
     "confluence_createComment": "confluence_getComments", "confluence_createContent":
     "confluence_searchContent"
    },
+   "lags": ["confluence_searchContent"],
    "note": "Marks none of its tools."
   },
   {
@@ -148,6 +149,7 @@
     "jira_linkIssues": "jira_getIssue", "jira_postIssueComment": "jira_getIssueComments",
     "jira_transitionIssue": "jira_getIssue", "jira_uploadAttachment": "jira_getIssue"
    },
+   "lags": ["jira_searchIssues"],
    "note": "Marks none of its tools."
   },
   {
@@ -302,6 +304,7 @@
     "create_agent": "list_agents", "add_knowledge_base_to_agent": "get_agent", "voice_clone":
     "search_voices"
    },
+   "lags": ["search_voices"],
    "note": "Marks its reads and phone calls; what it creates only as not destructive."
   },
   {
@@ -357,6 +360,7 @@
     "create_filter": "list_filters", "create_filter_from_template": "list_filters",
     "draft_email": "search_emails", "send_email": "search_emails"
    },
+   "lags": ["search_emails"],
    "note": "Marks none of its tools."
   },
   {
@@ -406,6 +410,7 @@
     "im_v1_message_list", "im_v1_message_forward": "im_v1_message_list", "docx_builtin_import":
     "docx_builtin_search"
    },
+   "lags": ["bitable_v1_appTableRecord_search", "docx_builtin_search"],
    "note": "Marks none of its tools; its presets are on record. Lark deduplicates on these ids."
   },
   {
@@ -465,6 +470,7 @@
     "confluence_create_page_from_template": "confluence_get_page", "confluence_add_comment":
     "confluence_get_comments", "confluence_reply_to_comment": "confluence_get_comments"
    },
+   "lags": ["jira_search"],
    "note": "Marks its reads, and marks its create tools only as not destructive, which says nothing about a repeat."
   },
   {
@@ -504,6 +510,7 @@
    "read": ["qdrant-find"],
    "write": ["qdrant-store"],
    "shown_by": {"qdrant-store": "qdrant-find"},
+   "lags": ["qdrant-find"],
    "note": "Marks none of its tools; every store adds a new point."
   },
   {
@@ -611,6 +618,7 @@
     "create_or_update_file": "get_file_contents", "push_files": "get_file_contents",
     "fork_repository": "search_repositories"
    },
+   "lags": ["search_repositories"],
    "note": "Marks none of its tools. GitLab refuses a second branch, project or open merge request of the same name or source."
   },
   {
@@ -759,6 +767,7 @@
     "get_shipment_tracking", "accept_dispute_claim": "get_dispute", "activate_recurring_series":
     "get_recurring_series", "update_plan": "show_subscription_plan_details"
    },
+   "lags": ["search_invoicing"],
    "note": "Marks none of its tools, create_refund included, and sends no key PayPal could recognise a repeat by."
   },
   {
@@ -868,6 +877,7 @@
     "asana_get_tags_for_workspace", "asana_create_task": "asana_get_tasks_for_project",
     "asana_create_task_story": "asana_get_task_stories"
    },
+   "lags": ["asana_search_projects"],
    "note": "Marks none of its tools."
   },
   {
@@ -938,6 +948,7 @@
     "stripe_api_write", "transfer_money"
    ],
    "shown_by": {"stripe_api_write": "stripe_api_read"},
+   "lags": ["stripe_api_read"],
    "note": "From Stripe's own tool table; the package forwards to mcp.stripe.com."
   },
   {
@@ -1041,6 +1052,7 @@
     "linear_transferIssue": "linear_getIssueById", "linear_convertIssueToSubtask":
     "linear_getIssueById", "linear_addProjectMember": "linear_getProjectMembers"
    },
+   "lags": ["linear_searchIssues"],
    "note": "Marks 4 of its tools."
   },
   {

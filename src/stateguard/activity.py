@@ -37,6 +37,7 @@ LIMIT = 10_000_000
 #: Relay audit events that are a line of their own -> the word for it here.
 _STEPS = {
     "resend_keyed": "repeat_keyed",
+    "reply_lost_upstream": "reply_lost",
     "server_crashed": "crashed",
     "server_restarted": "restarted",
 }
@@ -185,6 +186,7 @@ def _told(line: Mapping[str, Any]) -> str | None:
     first = _FIRST.get(str(line.get("first")), "the first may have run")
     return {
         "repeat_stopped": f"stopped an identical repeat, because {first}",
+        "reply_lost": "the service's own reply was lost; told the agent that it may have run",
         "repeat_keyed": "sent a repeat on with the first call's key, so the provider runs it once",
         "outcome_unknown": f"{why}; told the agent that it may have run",
         "not_run": "it never reached the server; told the agent that it did not run",
@@ -207,6 +209,7 @@ def one_line(days: int = 7) -> str | None:
             ("repeat_stopped", "repeat(s) stopped"),
             ("repeat_keyed", "repeat(s) made safe with a key"),
             ("outcome_unknown", "with an unknown outcome"),
+            ("reply_lost", "answered with an error that hid a lost reply"),
             ("recovered", "recovered"),
             ("crashed", "server crash(es)"),
             ("tools_changed", "change(s) to a server's tools ('stateguard changes' shows them)"),
@@ -222,6 +225,7 @@ _COLUMNS = (
     ("recovered", "recovered"),
     ("outcome_unknown", "unknown"),
     ("not_run", "not run"),
+    ("reply_lost", "replies lost"),
     ("repeat_stopped", "repeats stopped"),
     ("repeat_keyed", "repeats keyed"),
     ("crashed", "crashes"),

@@ -379,6 +379,8 @@ from stateguard.adapters.mcp.jsonrpc import (
 )
 from stateguard.adapters.mcp.jsonrpc import intervenes as _intervenes
 from stateguard.adapters.mcp.jsonrpc import proposal as _proposal
+from stateguard.adapters.mcp.ledger import Invocation
+from stateguard.adapters.mcp.lost_reply import lost_reply, reports_failure
 from stateguard.adapters.mcp.payload import same_json
 from stateguard.adapters.mcp.reconcile import (
     DISCOVERY_BUDGET_SECONDS,
@@ -406,6 +408,7 @@ from stateguard.adapters.mcp.resend_guard import (
     look_first,
     resend_ignore_paths,
     resend_keys,
+    with_doubt,
     with_note,
 )
 from stateguard.core.models.config import GuardConfig, RepairMode
@@ -527,6 +530,9 @@ class StdioRelay:
         if resend_guard is not None and hold_hinted:
             resend_guard.hinted = self._hinted_write
             resend_guard.hinted_key = self._known_key
+            resend_guard.looked = self._looked
+        #: Per read-only tool, when its last call that got a real answer was made.
+        self._looks: dict[str, float] = {}
         if resend_guard is not None:
             resend_guard.on_record_error = lambda exc: self._log(
                 "hold_record_failed", category="D", error=repr(exc)
@@ -1093,6 +1099,7 @@ class StdioRelay:
             state_key=UNKNOWN_OUTCOME_KEY,
             held_as=self._held_as,
             look_with=self._look_with(params["name"]),
+            until_looked=self._shows(params["name"], held.earlier) is not None,
         )
         with self._answering():
             self.ledger.answered_locally(identifier)
@@ -2471,6 +2478,37 @@ class StdioRelay:
         reader = self._known.shown_by.get(tool) if self._known is not None and tool else None
         return reader if reader is not None and self.registry.find(reader) is not None else None
 
+    def _shows(self, tool: str, earlier: str) -> frozenset[str] | None:
+        """
+        The tools whose answer settles whether an undeclared *tool* ran, once its call has ended
+        (*earlier*: how). None: nothing does, so the call is held for the whole window. For a
+        server not on record, that is any tool it marks as reading, and only after an answer that
+        left it open: such a repeat used to go through at once.
+        """
+        if self._effects.of(tool).source == "operator" or earlier not in ("unknown", "doubtful"):
+            return None
+        if self._known is None:
+            return frozenset(self._looks) if earlier == "doubtful" else None
+        reader = self._look_with(tool)
+        return None if reader is None or reader in self._known.lags else frozenset((reader,))
+
+    def _looked(self, tool: str, earlier: Invocation) -> bool:
+        """The client has asked, since *earlier* ended, for what shows whether it ran."""
+        how = "doubtful" if earlier.state is ExecutionState.COMPLETED else "unknown"
+        shows, ended = self._shows(tool, how), earlier.finished_at
+        if shows is None or ended is None:
+            return False
+        return any(self._looks.get(reader, ended) > ended for reader in shows)
+
+    def _note_look(self, identifier: Any, message: dict[str, Any]) -> None:
+        """Remember when a read-only tool was last asked something it answered."""
+        invocation = self.ledger.get(identifier)
+        entry = self.registry.find(invocation.tool) if invocation and invocation.tool else None
+        if invocation is None or entry is None or reports_failure(message):
+            return
+        if (self._annotations(entry) or {}).get("readOnlyHint") is True:
+            self._looks[entry.name] = invocation.received_at
+
     def _unknown_answer(
         self, client_id: Any, reason: str, verdict: Verdict | None = None
     ) -> dict[str, Any]:
@@ -2530,10 +2568,27 @@ class StdioRelay:
         """Write a retried call's answer to the client, under the client's id."""
         self._forget(client_id)
         self._check_result(client_id, message)
+        message = self._noted(client_id, message)
+        self._send_json(self._client_out, self._to_client, {**message, "id": client_id})
+
+    def _doubtful(self, identifier: Any, message: dict[str, Any]) -> bool:
+        """The answer to a guarded write that leaves open whether the service did it."""
+        guard = self._resend_guard
+        invocation = self.ledger.get(identifier) if guard is not None else None
+        if guard is None or invocation is None or not guard.guards(invocation.tool):
+            return False
+        return lost_reply(message)
+
+    def _noted(self, client_id: Any, message: dict[str, Any]) -> dict[str, Any]:
+        """*message*, an answer for the client, with what the relay knows and the client may not."""
         repeat = self._rekeyed.pop(client_id, None)
         if repeat is not None:
             message = with_note(message, repeat)
-        self._send_json(self._client_out, self._to_client, {**message, "id": client_id})
+        answered = self.ledger.get(message.get("id"))
+        if self._shadow or answered is None or not answered.doubtful or not answered.tool:
+            return message
+        self._log("reply_lost_upstream", category="I", id=client_id, tool=answered.tool)
+        return with_doubt(message, answered.tool, self._look_with(answered.tool))
 
     def _internal_error(self, where: str, exc: BaseException, **fields: Any) -> None:
         """Record a StateGuard failure (category Z). The caller fails open."""
@@ -3202,11 +3257,14 @@ class StdioRelay:
             except Exception as exc:  # noqa: BLE001 -- fail open
                 self._internal_error("server message", exc)
                 self._listing_ready.set()
-            if self._rekeyed and is_response(message) and _hashable(identifier):
-                repeat = self._rekeyed.pop(identifier, None)
-                if repeat is not None:
-                    self._send_json(self._client_out, self._to_client, with_note(message, repeat))
-                    continue
+            if (
+                self._resend_guard is not None
+                and is_response(message)
+                and _hashable(identifier)
+                and (noted := self._noted(identifier, message)) is not message
+            ):
+                self._send_json(self._client_out, self._to_client, noted)
+                continue
             self._send(self._client_out, self._to_client, line, message)  # untouched
 
     @staticmethod
@@ -3297,9 +3355,12 @@ class StdioRelay:
             # retry verdict; never the answer, which is delivered as sent.
             failure = classify_response(message) if is_error else None
             observed = failure.observed if failure is not None else Observed.TOOL_ERROR
+            doubtful = self._doubtful(identifier, message)
             disposition = self.ledger.response(
-                identifier, is_error=is_error, asked=asks_client(message)
+                identifier, is_error=is_error, asked=asks_client(message), doubtful=doubtful
             )
+            if self._resend_guard is not None and disposition is ResponseDisposition.DELIVER:
+                self._note_look(identifier, message)
             if _hashable(identifier) and identifier in self._client_of:
                 # Never delivered raw: the client knows its own id, not ours.
                 client_id = self._client_of.get(identifier)

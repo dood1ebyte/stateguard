@@ -178,6 +178,7 @@ from stateguard.adapters.mcp.jsonrpc import (
     proposal,
 )
 from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
+from stateguard.adapters.mcp.lost_reply import lost_reply
 from stateguard.adapters.mcp.recording import Direction, Provenance, Recorder, RedactionPolicy
 from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
 from stateguard.adapters.mcp.resend_guard import (
@@ -186,6 +187,7 @@ from stateguard.adapters.mcp.resend_guard import (
     held_response,
     resend_ignore_paths,
     resend_keys,
+    with_doubt,
     with_note,
 )
 from stateguard.core.models.config import GuardConfig, RepairMode
@@ -557,6 +559,7 @@ class Relay:
                 del self._guarded[guarded_key]
             held_record.state = _guard_state(final, kind)
             held_record.asked = asks_client(final)
+            held_record.doubtful = lost_reply(final)
             held_record.finished_at = time.monotonic()
             held_record.notify_finished()
         if kind is None:
@@ -720,6 +723,7 @@ class Relay:
             return message
         session_id = session.client_id if session is not None else None
         state["guarded"] = record
+        state["guarded_tool"] = None if self.shadow else tool
         state["guarded_key"] = (session_id, _key(client_id))
         self._guarded[state["guarded_key"]] = record
         if repeat is not None:
@@ -994,6 +998,7 @@ class Relay:
         session_id = session.client_id if session is not None else None
         if held is None:
             state["guarded"] = record
+            state["guarded_tool"] = None if self.shadow else tool
             state["guarded_key"] = (session_id, _key(client_id))
             self._guarded[state["guarded_key"]] = record
             return None
@@ -1875,9 +1880,14 @@ _Answer = TypeVar("_Answer", dict[str, Any], dict[str, Any] | Response)
 
 
 def _noted(final: _Answer, state: dict[str, Any]) -> _Answer:
-    """*final*, saying so if the call went out with another key than the client gave."""
-    repeat = state.get("rekeyed")
-    return with_note(final, repeat) if repeat is not None and isinstance(final, dict) else final
+    """*final*, saying so if the call went out with another key than the client gave, or if the
+    answer leaves open whether it ran."""
+    if not isinstance(final, dict):
+        return final
+    repeat, tool = state.get("rekeyed"), state.get("guarded_tool")
+    if repeat is not None:
+        final = with_note(final, repeat)
+    return with_doubt(final, tool) if tool is not None and lost_reply(final) else final
 
 
 def _as_message(client_id: Any, settled: dict[str, Any] | Response) -> dict[str, Any]:

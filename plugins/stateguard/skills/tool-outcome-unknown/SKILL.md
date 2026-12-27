@@ -1,6 +1,6 @@
 ---
 name: tool-outcome-unknown
-description: 'What to do when a tool call may or may not have run. Use when an MCP tool answers "Outcome unknown" or "Not sent: an identical call", or when a call that pays, refunds, books, sends, creates or deletes something timed out, was cancelled or lost its connection. Use it before you make such a call again.'
+description: 'What to do when a tool call may or may not have run. Use when an MCP tool answers "Outcome unknown" or "Not sent: an identical call", or when a call that pays, refunds, books, sends, creates or deletes something timed out, was cancelled, lost its connection or failed with "socket hang up", 502 or 504. Use it before you make such a call again.'
 license: Apache-2.0
 ---
 
@@ -24,5 +24,8 @@ the call again is a guess with someone's money, inbox or data.
    it may or may not have happened, and where they can check. Do not report it as done or as failed.
 
 "Not sent: an identical call ..." comes from StateGuard. That second request did not run; the first
-one may have. StateGuard lets an identical call through again once the time in its message is over.
-Use that time for steps 2 to 4, not for finding a way around it.
+one may have. StateGuard lets an identical call through again once the time in its message is over,
+or, where the message says so, once you have looked. Do steps 2 to 4, not a way around it.
+
+An error is not always a no. "socket hang up", "timeout exceeded", "502", "504" or "no response" from
+a tool that changes something mean that the reply was lost, not that nothing happened. Look first.

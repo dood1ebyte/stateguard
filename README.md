@@ -70,11 +70,16 @@ the change first. `--user` includes your own client settings, such as the server
 `claude mcp add` or in Claude Desktop.
 
 **What you get straight away.** For a tool that changes something, an identical call is not sent
-while the first has no answer: the agent is told the first may have run. StateGuard goes by what the
-server says about its tools. Many popular servers say nothing (PayPal's marks none of its 47, refunds
-included), so it also keeps [a record of 59 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from
-their source. `stateguard known` shows it. For many of their tools it also knows where to look, so
-the agent is told, say, to use `get_order` to see whether the refund was made.
+while the first has no answer: the agent is told the first may have run. After 0.4.0 the same goes for
+an answer that says the service's own reply was lost ("socket hang up", a 504), and the agent may
+call again as soon as it has looked. An agent told to retry failed calls refunded twice in 11 of 60
+trials without StateGuard, in none of 60 with it ([how](benchmarks/retrying-agent/README.md)).
+
+StateGuard goes by what the server says about its tools. Many popular servers say nothing (PayPal's
+marks none of its 47, refunds included), so it also keeps
+[a record of 59 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from their source.
+`stateguard known` shows it. For many of their tools it also knows where to look, so the agent is
+told, say, to use `get_order` to see whether the refund was made.
 
 **What needs one more step.** For your own servers, and others that are not marked and not on record,
 `stateguard tools` starts each server, lists the undecided tools, and lets you or your agent declare

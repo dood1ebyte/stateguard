@@ -192,10 +192,13 @@ def test_every_kind_of_line_has_words(capsys: pytest.CaptureFixture[str]) -> Non
     one.note("invocation", {"id": 1, "tool": "a", "resolution": "not_sent", "faults": []})
     one.note("invocation", {"id": 1, "tool": None, "resolution": "answered", "faults": []})
     one.note("resend_keyed", {"tool": "a", "earlier": "answered"})
+    one.note("reply_lost_upstream", {"id": 3, "tool": "a"})
     one.note("relay_started", {})
-    activity.main(["--last", "2"])
+    activity.main(["--last", "3"])
     out = capsys.readouterr().out
-    assert "the last 2 of 3" in out and "unnamed server" in out
+    assert "a: the service's own reply was lost; told the agent that it may have run" in out
+    assert "1 answered with an error that hid a lost reply" in (activity.one_line() or "")
+    assert "the last 3 of 4" in out and "unnamed server" in out
     assert "a: it never reached the server; told the agent that it did not run" in out
     assert "a: sent a repeat on with the first call's key" in out
     counts = activity.totals(7)["unnamed server"]

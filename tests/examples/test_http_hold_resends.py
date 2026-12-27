@@ -104,6 +104,31 @@ def test_a_different_write_and_a_write_after_the_window_go_through(
     assert rig.notes() == ["a", "b", "a"]
 
 
+@pytest.mark.parametrize("json_answers", [False, True])
+def test_an_answer_that_hides_a_lost_reply_says_so(
+    rig: _Rig, tmp_path: Path, json_answers: bool
+) -> None:
+    rig.server(json=json_answers)
+    rig.faults("none")
+    rig.relay("--effects", _effects(tmp_path), "--hold-resends", "60")
+    answer = _session(rig.relay_url, _add_note("hang up"))
+    said, added = (item.text for item in answer.content)
+    assert said == "Error: socket hang up"
+    assert "leaves open whether add_note ran" in added
+    held = _session(rig.relay_url, _add_note("hang up"), survive=True)
+    assert _state(held) == "not_sent"
+    assert "the service's own reply was lost" in str(held)
+    assert len(_session(rig.relay_url, _add_note("b")).content) == 1
+    assert rig.notes() == ["hang up", "b"]
+
+
+def test_shadow_mode_leaves_such_an_answer_as_it_is(rig: _Rig, tmp_path: Path) -> None:
+    rig.server()
+    rig.faults("none")
+    rig.relay("--shadow", "--effects", _effects(tmp_path), "--hold-resends", "60")
+    assert len(_session(rig.relay_url, _add_note("hang up")).content) == 1
+
+
 def test_shadow_mode_only_logs(rig: _Rig, tmp_path: Path) -> None:
     rig.server()
     rig.faults("none")

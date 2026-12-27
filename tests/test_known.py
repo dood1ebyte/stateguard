@@ -32,8 +32,13 @@ for line in sys.stdin:
         if m["params"]["name"] == silent and len(calls) == 1:
             if m["params"]["arguments"].get("crash"):
                 sys.exit(1)
-            continue
-        r = {{"content": [{{"type": "text", "text": json.dumps(calls)}}]}}
+            if "ANSWER" not in os.environ:
+                continue
+        name, first = m["params"]["name"], [c["name"] for c in calls].count(silent) == 1
+        text = os.environ.get("ANSWER") if name == silent and first else None
+        if name != silent and name != "count":
+            text = os.environ.get("LOOK")
+        r = {{"content": [{{"type": "text", "text": text or json.dumps(calls)}}]}}
     print(json.dumps({{"jsonrpc": "2.0", "id": m["id"], "result": r}}), flush=True)
 """
 
@@ -143,6 +148,7 @@ def test_every_entry_says_one_thing_about_a_tool() -> None:
         assert entry["version"], entry["names"]
         writes = {*entry.get("write", []), *entry.get("keys", {})}
         assert set(entry.get("shown_by", {})) <= writes, entry["names"]
+        assert set(entry.get("lags", [])) <= set(entry.get("shown_by", {}).values()), entry["names"]
         if "read" in entry:  # else the server marks its own reads
             assert set(entry.get("shown_by", {}).values()) <= set(entry["read"]), entry["names"]
 
@@ -196,6 +202,114 @@ def test_an_unknown_outcome_says_where_to_look(npx: None) -> None:
     assert answer["error"]["message"].startswith("Outcome unknown")
     assert "whether it ran, use get_order" in answer["error"]["message"]
     assert answer["error"]["data"]["io.stateguard/lookWith"] == "get_order"
+
+
+#: What PayPal's server answers when PayPal's reply to it is lost: no ``isError``.
+NO_RESPONSE = '{"ok":false,"code":"PAYPAL_API_NO_RESPONSE","message":"socket hang up"}'
+
+
+def test_a_reply_lost_behind_the_server_is_not_taken_for_an_answer(
+    npx: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ANSWER", NO_RESPONSE)
+    order, refund = tool("get_order", "id"), tool("create_refund", "capture_id")
+    session = start("@paypal/mcp", [refund, order, tool("count")], "create_refund")
+    params = {"name": "create_refund", "arguments": {"capture_id": "c1"}}
+    first = session.request("tools/call", params, timeout=20)
+    second, calls = repeat(session, "create_refund", {"capture_id": "c1"}, lost=False)
+    assert first is not None
+    said, added = (item["text"] for item in first["result"]["content"])
+    assert said == NO_RESPONSE
+    assert "leaves open whether create_refund ran" in added
+    assert "use get_order" in added
+    assert second["isError"] is True
+    assert "the service's own reply was lost" in second["content"][0]["text"]
+    assert "for 120 s, or until you have looked," in second["content"][0]["text"]
+    assert [c["name"] for c in calls] == ["create_refund", "count"]
+
+
+@pytest.mark.parametrize(
+    ("reader", "answered", "goes_out"),
+    [
+        ("get_order", '{"id":"o1"}', True),
+        ("get_order", "Error: Request failed with status code 401", False),  # it saw nothing
+        ("list_products", '{"products":[]}', False),  # shows no refund
+        (None, "", False),
+    ],
+)
+def test_once_the_agent_has_looked_it_may_call_again(
+    npx: None, monkeypatch: pytest.MonkeyPatch, reader: str | None, answered: str, goes_out: bool
+) -> None:
+    monkeypatch.setenv("ANSWER", NO_RESPONSE)
+    monkeypatch.setenv("LOOK", answered)
+    tools = [tool(n) for n in ("create_refund", "get_order", "list_products", "count")]
+    session = start("@paypal/mcp", tools, "create_refund")
+    refund = {"name": "create_refund", "arguments": {}}
+    # A look before the call says nothing about it.
+    assert session.request("tools/call", {"name": "get_order", "arguments": {}}, timeout=20)
+    assert session.request("tools/call", refund, timeout=20) is not None
+    if reader is not None:
+        assert session.request("tools/call", {"name": reader, "arguments": {}}, timeout=20)
+    _, calls = repeat(session, "create_refund", {}, lost=False)
+    assert [c["name"] for c in calls].count("create_refund") == (2 if goes_out else 1)
+
+
+def test_a_look_in_a_search_index_settles_nothing(
+    npx: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ANSWER", NO_RESPONSE)
+    tools = [tool("create_invoice"), tool("search_invoicing"), tool("count")]
+    session = start("@paypal/mcp", tools, "create_invoice")
+    for name in ("create_invoice", "search_invoicing"):
+        assert session.request("tools/call", {"name": name, "arguments": {}}, timeout=20)
+    answer, calls = repeat(session, "create_invoice", {}, lost=False)
+    assert "until you have looked" not in answer["content"][0]["text"]
+    assert [c["name"] for c in calls].count("create_invoice") == 1
+
+
+@pytest.mark.parametrize("look", [True, False])
+def test_a_server_not_on_record_that_marks_its_own_tools(
+    npx: None, monkeypatch: pytest.MonkeyPatch, look: bool
+) -> None:
+    monkeypatch.setenv("ANSWER", "Error: socket hang up")
+    pay = tool("pay", readOnlyHint=False)
+    tools = [pay, tool("payments", readOnlyHint=True), tool("count")]
+    session = start("someone-elses-server", tools, "pay")
+    assert session.request("tools/call", {"name": "pay", "arguments": {}}, timeout=20)
+    if look:
+        assert session.request("tools/call", {"name": "payments", "arguments": {}}, timeout=20)
+    _, calls = repeat(session, "pay", {}, lost=False)
+    assert [c["name"] for c in calls].count("pay") == (2 if look else 1)
+
+
+def test_a_reply_lost_behind_a_keyed_server_is_asked_for_with_the_same_key(
+    npx: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ANSWER", "Error: timeout of 10000ms exceeded")
+    mail = tool("send-email", "to", "idempotencyKey", readOnlyHint=False)
+    session = start("resend-mcp", [mail, tool("count")], "send-email")
+    params = {"name": "send-email", "arguments": {"to": "a@example.org"}}
+    assert session.request("tools/call", params, timeout=20) is not None
+    _, calls = repeat(session, "send-email", {"to": "a@example.org"}, lost=False)
+    keys = [c["arguments"]["idempotencyKey"] for c in calls if c["name"] == "send-email"]
+    assert len(keys) == 2
+    assert keys[0] == keys[1]
+
+
+@pytest.mark.parametrize(
+    "answer", ['{"ok":false,"status":422,"message":"Card declined"}', '{"id":"r1"}']
+)
+def test_an_answer_that_settles_it_is_passed_on_as_it_came(
+    npx: None, monkeypatch: pytest.MonkeyPatch, answer: str
+) -> None:
+    monkeypatch.setenv("ANSWER", answer)
+    session = start("@paypal/mcp", [tool("create_refund"), tool("count")], "create_refund")
+    params = {"name": "create_refund", "arguments": {}}
+    first = session.request("tools/call", params, timeout=20)
+    _, calls = repeat(session, "create_refund", {}, lost=False)
+    assert first is not None
+    assert first["result"] == {"content": [{"type": "text", "text": answer}]}
+    assert [c["name"] for c in calls].count("create_refund") == 2
 
 
 def test_a_server_not_on_record_is_left_alone(npx: None) -> None:
