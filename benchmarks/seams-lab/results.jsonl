@@ -1,0 +1,408 @@
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: rejected, status shown, 1 calls/1 req, PRM no; then recovers; c: rejected, status shown, 1 calls/1 req, PRM no", "ms": 2174}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: rejected, status shown, 1 calls/1 req, PRM no; then recovers; c: rejected, status shown, 1 calls/1 req, PRM no", "ms": 3949}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "big", "arm": "direct", "outcome": "40 MB in 34378 ms", "ms": 34378}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "big", "arm": "stateguard", "outcome": "40 MB in 36428 ms", "ms": 36428}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "cancel", "arm": "direct", "outcome": "server ran to the end", "ms": 1501}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "cancel", "arm": "stateguard", "outcome": "server ran to the end", "ms": 1501}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 16}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 5}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "errors", "arm": "direct", "outcome": "isError result", "ms": 2}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "errors", "arm": "stateguard", "outcome": "isError result", "ms": 7}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "exit", "arm": "direct", "outcome": "rejected", "ms": 520}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "exit", "arm": "stateguard", "outcome": "rejected", "ms": 537}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 8}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 27}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "hang", "arm": "direct", "outcome": "still pending after 75000 ms", "ms": 75036}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "hang", "arm": "stateguard", "outcome": "still pending after 75000 ms", "ms": 75039}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "httptransport", "arm": "direct", "outcome": "a: DELETE sent (1/1); b: works after 3 GET->405; c: ok (initialized x3, ping response -> 202); d: end: rejected: MCP HTTP Transport Error: SSE stream ended before the response for request 5; cut: rejected: MCP HTTP Transport Error: SSE stream ended before the response for request 6; e: ok; f: ok on 22 (2025-11-25); other MUSTs: ok", "ms": 4832}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 507 ms; cut: resumed via GET Last-Event-ID after 502 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 7066}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "long", "arm": "direct", "outcome": "completes, no progress token", "ms": 70098}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "long", "arm": "stateguard", "outcome": "completes, no progress token", "ms": 70098}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "mrtr", "arm": "direct", "outcome": "isError result", "ms": 9}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "mrtr", "arm": "stateguard", "outcome": "isError result", "ms": 15}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 7}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 9}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 32}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 54}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "restart", "arm": "direct", "outcome": "stays dead: rejected: Attempted to send a request from a closed client", "ms": 0}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 9}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "session", "arm": "direct", "outcome": "stays dead: rejected: MCP HTTP Transport Error: POSTing to endpoint (HTTP 404): {\"jsonrpc\":\"2.0\",\"erro", "ms": 29}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 73}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 62 ms; next ok; d: ok in 1 ms; next ok; e: HANGS (15000 ms); f: stdin closed never, SIGTERM +0 ms, gone +53 ms; close() 0 ms; f2: stdin closed never, SIGTERM +0 ms, gone RUNNING (PPID 9862); close() 0 ms; g: fails in 3 ms: Connection closed", "ms": 28066}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 109 ms; next ok; d: ok in 11 ms; next ok; e: fails in 2 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h; f: stdin closed never, SIGTERM +4 ms, gone +50 ms; close() 0 ms; f2: stdin closed never, SIGTERM +1 ms, gone +1518 ms; close() 0 ms; g: fails in 2 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h", "ms": 4687}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "struct", "arm": "direct", "outcome": "data reaches the caller", "ms": 14}
+{"client": "ai-sdk", "version": "2.0.110", "scenario": "struct", "arm": "stateguard", "outcome": "data reaches the caller", "ms": 14}
+{"client": "cline", "version": "unknown", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: rejected, body only, 1 calls/2 req, PRM no; then recovers; c: rejected, body only, 1 calls/2 req, PRM no", "ms": 2123}
+{"client": "cline", "version": "unknown", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: rejected, status shown, 1 calls/2 req, PRM no; then recovers; c: rejected, status shown, 1 calls/2 req, PRM no", "ms": 2697}
+{"client": "cline", "version": "unknown", "scenario": "big", "arm": "direct", "outcome": "40 MB in 30239 ms", "ms": 30239}
+{"client": "cline", "version": "unknown", "scenario": "big", "arm": "stateguard", "outcome": "40 MB in 27853 ms", "ms": 27853}
+{"client": "cline", "version": "unknown", "scenario": "cancel", "arm": "direct", "outcome": "server ran to the end", "ms": 1501}
+{"client": "cline", "version": "unknown", "scenario": "cancel", "arm": "stateguard", "outcome": "server ran to the end", "ms": 1501}
+{"client": "cline", "version": "unknown", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 17}
+{"client": "cline", "version": "unknown", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 9}
+{"client": "cline", "version": "unknown", "scenario": "errors", "arm": "direct", "outcome": "isError result", "ms": 35}
+{"client": "cline", "version": "unknown", "scenario": "errors", "arm": "stateguard", "outcome": "isError result", "ms": 28}
+{"client": "cline", "version": "unknown", "scenario": "exit", "arm": "direct", "outcome": "rejected", "ms": 564}
+{"client": "cline", "version": "unknown", "scenario": "exit", "arm": "stateguard", "outcome": "rejected", "ms": 556}
+{"client": "cline", "version": "unknown", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 20}
+{"client": "cline", "version": "unknown", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 45}
+{"client": "cline", "version": "unknown", "scenario": "hang", "arm": "direct", "outcome": "rejected", "ms": 60008}
+{"client": "cline", "version": "unknown", "scenario": "hang", "arm": "stateguard", "outcome": "rejected", "ms": 60015}
+{"client": "cline", "version": "unknown", "scenario": "httptransport", "arm": "direct", "outcome": "a: no DELETE (0/1 sessions); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 503 ms; cut: resumed via GET Last-Event-ID after 503 ms; e: ok; f: ok on 20 (2025-11-25); other MUSTs: ok", "ms": 5769}
+{"client": "cline", "version": "unknown", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 502 ms; cut: resumed via GET Last-Event-ID after 501 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 6568}
+{"client": "cline", "version": "unknown", "scenario": "long", "arm": "direct", "outcome": "killed after 60 s, no progress token", "ms": 60045}
+{"client": "cline", "version": "unknown", "scenario": "long", "arm": "stateguard", "outcome": "killed after 60 s, no progress token", "ms": 60033}
+{"client": "cline", "version": "unknown", "scenario": "mrtr", "arm": "direct", "outcome": "isError result", "ms": 18}
+{"client": "cline", "version": "unknown", "scenario": "mrtr", "arm": "stateguard", "outcome": "isError result", "ms": 47}
+{"client": "cline", "version": "unknown", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 25}
+{"client": "cline", "version": "unknown", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 31}
+{"client": "cline", "version": "unknown", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 66}
+{"client": "cline", "version": "unknown", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 244}
+{"client": "cline", "version": "unknown", "scenario": "restart", "arm": "direct", "outcome": "stays dead: rejected: MCP server \"lab\" is not connected.", "ms": 0}
+{"client": "cline", "version": "unknown", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 1033}
+{"client": "cline", "version": "unknown", "scenario": "session", "arm": "direct", "outcome": "stays dead: rejected: Streamable HTTP error: Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"error\":{\"cod", "ms": 17}
+{"client": "cline", "version": "unknown", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 64}
+{"client": "cline", "version": "unknown", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: connect fails: MCP server \"lab\" failed to initialize. Newline-delimited attempt: Invalid MCP response from \"lab\": U; b: one ok, two ok; c: 2 MiB in 53 ms; next ok; d: ok in 15 ms; next ok; e: HANGS (15000 ms); server RUNNING (PPID 9864) after close; f: stdin closed +0 ms, SIGTERM +251 ms, gone +302 ms; close() 256 ms; f2: stdin closed +1 ms, SIGTERM +251 ms, gone +2266 ms; close() 2253 ms; g: fails in 4 ms: MCP process exited for \"lab\" (code=3, signal=null). stderr: fatal: simulated crash, exiting with cod", "ms": 48399}
+{"client": "cline", "version": "unknown", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: connect fails: MCP server \"lab\" failed to initialize. Newline-delimited attempt: Invalid MCP response from \"lab\": U; b: one ok, two ok; c: 2 MiB in 74 ms; next ok; d: ok in 16 ms; next ok; e: fails in 1 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h; f: stdin closed +0 ms, SIGTERM +251 ms, gone +303 ms; close() 259 ms; f2: stdin closed +1 ms, SIGTERM +251 ms, gone +954 ms; close() 956 ms; g: fails in 5 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h", "ms": 13342}
+{"client": "cline", "version": "unknown", "scenario": "struct", "arm": "direct", "outcome": "data reaches the caller", "ms": 6}
+{"client": "cline", "version": "unknown", "scenario": "struct", "arm": "stateguard", "outcome": "data reaches the caller", "ms": 23}
+{"client": "genkit", "version": "1.44.0", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: rejected, body only, 1 calls/2 req, PRM no; then recovers; c: rejected, body only, 1 calls/2 req, PRM no", "ms": 2144}
+{"client": "genkit", "version": "1.44.0", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: rejected, status shown, 1 calls/2 req, PRM no; then recovers; c: rejected, status shown, 1 calls/2 req, PRM no", "ms": 3170}
+{"client": "genkit", "version": "1.44.0", "scenario": "big", "arm": "direct", "outcome": "rejected; next call: rejected: Not connected", "ms": 6929}
+{"client": "genkit", "version": "1.44.0", "scenario": "big", "arm": "stateguard", "outcome": "rejected; next call: rejected: Not connected", "ms": 5249}
+{"client": "genkit", "version": "1.44.0", "scenario": "cancel", "arm": "direct", "outcome": "server ran to the end", "ms": 5025}
+{"client": "genkit", "version": "1.44.0", "scenario": "cancel", "arm": "stateguard", "outcome": "server ran to the end", "ms": 5019}
+{"client": "genkit", "version": "1.44.0", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 13}
+{"client": "genkit", "version": "1.44.0", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 18}
+{"client": "genkit", "version": "1.44.0", "scenario": "errors", "arm": "direct", "outcome": "success", "ms": 10}
+{"client": "genkit", "version": "1.44.0", "scenario": "errors", "arm": "stateguard", "outcome": "success", "ms": 16}
+{"client": "genkit", "version": "1.44.0", "scenario": "exit", "arm": "direct", "outcome": "rejected", "ms": 589}
+{"client": "genkit", "version": "1.44.0", "scenario": "exit", "arm": "stateguard", "outcome": "rejected", "ms": 569}
+{"client": "genkit", "version": "1.44.0", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: lost (rejected: MCP error -32602: Invalid tools/call result: [\n  {)", "ms": 23}
+{"client": "genkit", "version": "1.44.0", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: lost (rejected: MCP error -32602: Invalid tools/call result: [\n  {)", "ms": 42}
+{"client": "genkit", "version": "1.44.0", "scenario": "hang", "arm": "direct", "outcome": "rejected", "ms": 60006}
+{"client": "genkit", "version": "1.44.0", "scenario": "hang", "arm": "stateguard", "outcome": "rejected", "ms": 60008}
+{"client": "genkit", "version": "1.44.0", "scenario": "httptransport", "arm": "direct", "outcome": "a: no DELETE (0/1 sessions); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 504 ms; cut: resumed via GET Last-Event-ID after 502 ms; e: ok; f: ok on 20 (2025-11-25); other MUSTs: ok", "ms": 5767}
+{"client": "genkit", "version": "1.44.0", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 502 ms; cut: resumed via GET Last-Event-ID after 504 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 6693}
+{"client": "genkit", "version": "1.44.0", "scenario": "long", "arm": "direct", "outcome": "killed after 60 s, no progress token", "ms": 60046}
+{"client": "genkit", "version": "1.44.0", "scenario": "long", "arm": "stateguard", "outcome": "killed after 60 s, no progress token", "ms": 60047}
+{"client": "genkit", "version": "1.44.0", "scenario": "mrtr", "arm": "direct", "outcome": "success", "ms": 15}
+{"client": "genkit", "version": "1.44.0", "scenario": "mrtr", "arm": "stateguard", "outcome": "success", "ms": 29}
+{"client": "genkit", "version": "1.44.0", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 23}
+{"client": "genkit", "version": "1.44.0", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 19}
+{"client": "genkit", "version": "1.44.0", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 53}
+{"client": "genkit", "version": "1.44.0", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 87}
+{"client": "genkit", "version": "1.44.0", "scenario": "restart", "arm": "direct", "outcome": "stays dead: rejected: Not connected", "ms": 0}
+{"client": "genkit", "version": "1.44.0", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 1157}
+{"client": "genkit", "version": "1.44.0", "scenario": "session", "arm": "direct", "outcome": "stays dead: rejected: Streamable HTTP error: Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"error\":{\"cod", "ms": 41}
+{"client": "genkit", "version": "1.44.0", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 71}
+{"client": "genkit", "version": "1.44.0", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 46 ms; next ok; d: ok in 5 ms; next ok; e: HANGS (15000 ms); f: stdin closed +0 ms, SIGTERM +2001 ms, gone +2013 ms; close() 2009 ms; f2: stdin closed +1 ms, SIGTERM +2001 ms, gone +4049 ms; close() 4001 ms; g: fails in 5 ms: MCP error -32000: Connection closed", "ms": 22095}
+{"client": "genkit", "version": "1.44.0", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 163 ms; next ok; d: ok in 22 ms; next ok; e: fails in 2 ms: MCP error -32000: Outcome unknown: the MCP server's connection closed before it answered. The reques; f: stdin closed +1 ms, SIGTERM +2011 ms, gone +2039 ms; close() 2021 ms; f2: stdin closed +1 ms, SIGTERM +2001 ms, gone +3530 ms; close() 3505 ms; g: fails in 4 ms: MCP error -32000: Outcome unknown: the MCP server's connection closed before it answered. The reques", "ms": 8604}
+{"client": "genkit", "version": "1.44.0", "scenario": "struct", "arm": "direct", "outcome": "data reaches the caller", "ms": 27}
+{"client": "genkit", "version": "1.44.0", "scenario": "struct", "arm": "stateguard", "outcome": "data reaches the caller", "ms": 8}
+{"client": "langchain", "version": "2.0.3", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: rejected, body only, 1 calls/1 req, PRM no; then recovers; c: rejected, body only, 1 calls/1 req, PRM no", "ms": 2185}
+{"client": "langchain", "version": "2.0.3", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: rejected, status shown, 1 calls/1 req, PRM no; then recovers; c: rejected, status shown, 1 calls/1 req, PRM no", "ms": 4913}
+{"client": "langchain", "version": "2.0.3", "scenario": "big", "arm": "direct", "outcome": "rejected; next call: rejected: Error calling tool weather: Error: Not connected", "ms": 6656}
+{"client": "langchain", "version": "2.0.3", "scenario": "big", "arm": "stateguard", "outcome": "rejected; next call: rejected: Error calling tool weather: Error: Not connected", "ms": 4951}
+{"client": "langchain", "version": "2.0.3", "scenario": "cancel", "arm": "direct", "outcome": "server stopped", "ms": 1502}
+{"client": "langchain", "version": "2.0.3", "scenario": "cancel", "arm": "stateguard", "outcome": "server stopped", "ms": 1502}
+{"client": "langchain", "version": "2.0.3", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 45}
+{"client": "langchain", "version": "2.0.3", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 28}
+{"client": "langchain", "version": "2.0.3", "scenario": "errors", "arm": "direct", "outcome": "error status", "ms": 44}
+{"client": "langchain", "version": "2.0.3", "scenario": "errors", "arm": "stateguard", "outcome": "error status", "ms": 46}
+{"client": "langchain", "version": "2.0.3", "scenario": "exit", "arm": "direct", "outcome": "rejected", "ms": 613}
+{"client": "langchain", "version": "2.0.3", "scenario": "exit", "arm": "stateguard", "outcome": "rejected", "ms": 601}
+{"client": "langchain", "version": "2.0.3", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: lost (rejected: Error calling tool future_block: ProtocolError: In)", "ms": 42}
+{"client": "langchain", "version": "2.0.3", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: lost (rejected: Error calling tool future_block: ProtocolError: In)", "ms": 28}
+{"client": "langchain", "version": "2.0.3", "scenario": "hang", "arm": "direct", "outcome": "rejected", "ms": 60014}
+{"client": "langchain", "version": "2.0.3", "scenario": "hang", "arm": "stateguard", "outcome": "rejected", "ms": 60015}
+{"client": "langchain", "version": "2.0.3", "scenario": "httptransport", "arm": "direct", "outcome": "a: no DELETE (0/1 sessions); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: HANGS; cut: HANGS; e: ok; f: ok on 18 (2025-11-25); other MUSTs: ok", "ms": 44584}
+{"client": "langchain", "version": "2.0.3", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 502 ms; cut: resumed via GET Last-Event-ID after 502 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 7548}
+{"client": "langchain", "version": "2.0.3", "scenario": "long", "arm": "direct", "outcome": "killed after 60 s, no progress token", "ms": 60051}
+{"client": "langchain", "version": "2.0.3", "scenario": "long", "arm": "stateguard", "outcome": "killed after 60 s, no progress token", "ms": 60046}
+{"client": "langchain", "version": "2.0.3", "scenario": "mrtr", "arm": "direct", "outcome": "rejected: This MCP tool requested user input. Invoke it inside a LangGraph with a checkpoi", "ms": 45}
+{"client": "langchain", "version": "2.0.3", "scenario": "mrtr", "arm": "stateguard", "outcome": "rejected: This MCP tool requested user input. Invoke it inside a LangGraph with a checkpoi", "ms": 19}
+{"client": "langchain", "version": "2.0.3", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 20}
+{"client": "langchain", "version": "2.0.3", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 12}
+{"client": "langchain", "version": "2.0.3", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 130}
+{"client": "langchain", "version": "2.0.3", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 148}
+{"client": "langchain", "version": "2.0.3", "scenario": "restart", "arm": "direct", "outcome": "stays dead: rejected: Error calling tool weather: Error: Not connected", "ms": 11}
+{"client": "langchain", "version": "2.0.3", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 865}
+{"client": "langchain", "version": "2.0.3", "scenario": "session", "arm": "direct", "outcome": "stays dead: rejected: Error calling tool echo: SdkHttpError: Error POSTing to endpoint: {\"jsonrpc\":\"2.", "ms": 11}
+{"client": "langchain", "version": "2.0.3", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 67}
+{"client": "langchain", "version": "2.0.3", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 50 ms; next ok; d: ok in 4 ms; next ok; e: HANGS (15000 ms); f: stdin closed +0 ms, SIGTERM +2001 ms, gone +0 ms, +2014 ms; close() 2004 ms; f2: stdin closed +1 ms, SIGTERM +2001 ms, gone +0 ms, +4027 ms; close() 4001 ms; g: fails in 5 ms: Error calling tool die: SdkError: Connection closed", "ms": 23329}
+{"client": "langchain", "version": "2.0.3", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 57 ms; next ok; d: ok in 6 ms; next ok; e: fails in 3 ms: Error calling tool closeout: ProtocolError: Outcome unknown: the MCP server's connection closed befo; f: stdin closed +1 ms, SIGTERM +2002 ms, gone +0 ms, +2011 ms; close() 2007 ms; f2: stdin closed +1 ms, SIGTERM +2001 ms, gone +1 ms, +3529 ms; close() 3505 ms; g: fails in 7 ms: Error calling tool die: ProtocolError: Outcome unknown: the MCP server's connection closed before it", "ms": 9956}
+{"client": "langchain", "version": "2.0.3", "scenario": "struct", "arm": "direct", "outcome": "data reaches the caller", "ms": 27}
+{"client": "langchain", "version": "2.0.3", "scenario": "struct", "arm": "stateguard", "outcome": "data reaches the caller", "ms": 28}
+{"client": "mastra", "version": "2.12.0", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: rejected, body only, 2 calls/2 req, PRM no; then recovers; c: rejected, body only, 1 calls/1 req, PRM no", "ms": 2242}
+{"client": "mastra", "version": "2.12.0", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: rejected, status shown, 1 calls/1 req, PRM no; then recovers; c: rejected, status shown, 1 calls/1 req, PRM no", "ms": 4851}
+{"client": "mastra", "version": "2.12.0", "scenario": "big", "arm": "direct", "outcome": "rejected", "ms": 5821}
+{"client": "mastra", "version": "2.12.0", "scenario": "big", "arm": "stateguard", "outcome": "rejected", "ms": 4127}
+{"client": "mastra", "version": "2.12.0", "scenario": "cancel", "arm": "direct", "outcome": "server stopped", "ms": 1466}
+{"client": "mastra", "version": "2.12.0", "scenario": "cancel", "arm": "stateguard", "outcome": "server stopped", "ms": 1464}
+{"client": "mastra", "version": "2.12.0", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 62}
+{"client": "mastra", "version": "2.12.0", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 24}
+{"client": "mastra", "version": "2.12.0", "scenario": "errors", "arm": "direct", "outcome": "thrown error", "ms": 56}
+{"client": "mastra", "version": "2.12.0", "scenario": "errors", "arm": "stateguard", "outcome": "thrown error", "ms": 76}
+{"client": "mastra", "version": "2.12.0", "scenario": "exit", "arm": "direct", "outcome": "rejected", "ms": 569}
+{"client": "mastra", "version": "2.12.0", "scenario": "exit", "arm": "stateguard", "outcome": "rejected", "ms": 591}
+{"client": "mastra", "version": "2.12.0", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 34}
+{"client": "mastra", "version": "2.12.0", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 58}
+{"client": "mastra", "version": "2.12.0", "scenario": "hang", "arm": "direct", "outcome": "rejected", "ms": 60021}
+{"client": "mastra", "version": "2.12.0", "scenario": "hang", "arm": "stateguard", "outcome": "rejected", "ms": 60025}
+{"client": "mastra", "version": "2.12.0", "scenario": "httptransport", "arm": "direct", "outcome": "a: no DELETE (0/1 sessions); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 503 ms; cut: resumed via GET Last-Event-ID after 503 ms; e: ok; f: ok on 20 (2025-11-25); other MUSTs: ok", "ms": 5869}
+{"client": "mastra", "version": "2.12.0", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 501 ms; cut: resumed via GET Last-Event-ID after 501 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 7736}
+{"client": "mastra", "version": "2.12.0", "scenario": "long", "arm": "direct", "outcome": "killed after 60 s, no progress token", "ms": 60051}
+{"client": "mastra", "version": "2.12.0", "scenario": "long", "arm": "stateguard", "outcome": "killed after 60 s, no progress token", "ms": 60052}
+{"client": "mastra", "version": "2.12.0", "scenario": "mrtr", "arm": "direct", "outcome": "rejected: Cannot request input 'confirm' (elicitation/create): the request's client capabi", "ms": 36}
+{"client": "mastra", "version": "2.12.0", "scenario": "mrtr", "arm": "stateguard", "outcome": "rejected: Cannot request input 'confirm' (elicitation/create): the request's client capabi", "ms": 17}
+{"client": "mastra", "version": "2.12.0", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 8}
+{"client": "mastra", "version": "2.12.0", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 14}
+{"client": "mastra", "version": "2.12.0", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 125}
+{"client": "mastra", "version": "2.12.0", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 296}
+{"client": "mastra", "version": "2.12.0", "scenario": "restart", "arm": "direct", "outcome": "recovers", "ms": 1489}
+{"client": "mastra", "version": "2.12.0", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 878}
+{"client": "mastra", "version": "2.12.0", "scenario": "session", "arm": "direct", "outcome": "new session", "ms": 61}
+{"client": "mastra", "version": "2.12.0", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 76}
+{"client": "mastra", "version": "2.12.0", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 38 ms; next ok; d: ok in 6 ms; next ok; e: HANGS (15000 ms); f: stdin closed +1 ms, SIGTERM +2003 ms, gone +0 ms, +2101 ms; close() 2024 ms; f2: stdin closed +1 ms, SIGTERM +2001 ms, gone +0 ms, +4035 ms; close() 4001 ms; g: fails in 4 ms: The connection to MCP server \"lab\" failed before tool \"die\" returned a result. The tool may have run", "ms": 23557}
+{"client": "mastra", "version": "2.12.0", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 137 ms; next ok; d: ok in 7 ms; next ok; e: fails in 2 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h; f: stdin closed +1 ms, SIGTERM +2001 ms, gone +0 ms, +2013 ms; close() 2007 ms; f2: stdin closed +1 ms, SIGTERM +2001 ms, gone +0 ms, +3525 ms; close() 3505 ms; g: fails in 4 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h", "ms": 10274}
+{"client": "mastra", "version": "2.12.0", "scenario": "struct", "arm": "direct", "outcome": "data reaches the caller", "ms": 19}
+{"client": "mastra", "version": "2.12.0", "scenario": "struct", "arm": "stateguard", "outcome": "data reaches the caller", "ms": 28}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: rejected, body only, 1 calls/2 req, PRM no; then recovers; c: rejected, body only, 1 calls/2 req, PRM no", "ms": 2159}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: rejected, status shown, 1 calls/2 req, PRM no; then recovers; c: rejected, status shown, 1 calls/5 req, PRM no", "ms": 4506}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "big", "arm": "direct", "outcome": "rejected; next call: rejected: Not connected", "ms": 1946}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "big", "arm": "stateguard", "outcome": "rejected; next call: rejected: Not connected", "ms": 2240}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "cancel", "arm": "direct", "outcome": "server stopped", "ms": 1501}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "cancel", "arm": "stateguard", "outcome": "server stopped", "ms": 1505}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "cancelhygiene", "arm": "direct", "outcome": "init: ok; stale: ok; abort: stops waiting; after late response: healthy", "ms": 802}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "cancelhygiene", "arm": "stateguard", "outcome": "init: ok; stale: ok; abort: stops waiting; after late response: healthy", "ms": 803}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "cancelrace", "arm": "direct", "outcome": "ignores stray cancel and response", "ms": 14}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "cancelrace", "arm": "stateguard", "outcome": "ignores stray cancel and response", "ms": 28}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "completion", "arm": "direct", "outcome": "era 2026-07-28; prompt: ok; template: ok; page: 100 values, total ok, hasMore ok; over100: rejects (Invalid result for completion/complete: [ { \"origin\": \"array\", \"code\": \"too_big\"); context: ok", "ms": 542}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "completion", "arm": "stateguard", "outcome": "era 2026-07-28; prompt: ok; template: ok; page: 100 values, total ok, hasMore ok; over100: rejects (Invalid result for completion/complete: [ { \"origin\": \"array\", \"code\": \"too_big\"); context: ok", "ms": 657}
+{"client": "mcp-sdk", "version": "n/a", "scenario": "dupname", "arm": "direct", "outcome": "n/a: single server", "ms": 0}
+{"client": "mcp-sdk", "version": "n/a", "scenario": "dupname", "arm": "stateguard", "outcome": "n/a: single server", "ms": 0}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 8}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 17}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "elicit2", "arm": "direct", "outcome": "era 2026-07-28 caps {\"form\":{}}; accept: {\"action\":\"accept\",\"content\":{\"name\":\"a\",\"age\":30}}; decline: {\"action\":\"decline\"}; cancel: {\"action\":\"cancel\"}; invalid: {\"action\":\"accept\",\"content\":{\"name\":\"d\",\"age\":\"thirty\"}}; missing: {\"action\":\"accept\",\"content\":{\"age\":30}}; throw: caller: rejected: seams handler boom seams handler boom; parallel: A ok, B ok; cancelBusy: call: rejected; server: no answer or retry; after: healthy", "ms": 7837}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "elicit2", "arm": "stateguard", "outcome": "era 2026-07-28 caps {\"form\":{}}; accept: {\"action\":\"accept\",\"content\":{\"name\":\"a\",\"age\":30}}; decline: {\"action\":\"decline\"}; cancel: {\"action\":\"cancel\"}; invalid: {\"action\":\"accept\",\"content\":{\"name\":\"d\",\"age\":\"thirty\"}}; missing: {\"action\":\"accept\",\"content\":{\"age\":30}}; throw: caller: rejected: seams handler boom seams handler boom; parallel: A ok, B ok; cancelBusy: call: rejected; server: no answer or retry; after: healthy", "ms": 7981}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "elicit2legacy", "arm": "direct", "outcome": "era legacy caps {\"form\":{}}; accept: {\"action\":\"accept\",\"content\":{\"name\":\"a\",\"age\":30}}; decline: {\"action\":\"decline\"}; cancel: {\"action\":\"cancel\"}; invalid: {\"action\":\"accept\",\"content\":{\"name\":\"d\",\"age\":\"thirty\"}}; missing: {\"action\":\"accept\",\"content\":{\"age\":30}}; throw: server got error -32603 seams handler boom; parallel: A ok, B ok; cancelBusy: call: rejected; server: elicit_case g error code=REQUEST_TIMEOUT Error: seams-lab abort; after: healthy; url: server got error -32602 Client does not support URL-mode elicitation requests", "ms": 5253}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "elicit2legacy", "arm": "stateguard", "outcome": "era legacy caps {\"form\":{}}; accept: {\"action\":\"accept\",\"content\":{\"name\":\"a\",\"age\":30}}; decline: {\"action\":\"decline\"}; cancel: {\"action\":\"cancel\"}; invalid: {\"action\":\"accept\",\"content\":{\"name\":\"d\",\"age\":\"thirty\"}}; missing: {\"action\":\"accept\",\"content\":{\"age\":30}}; throw: server got error -32603 seams handler boom; parallel: A ok, B ok; cancelBusy: call: rejected; server: elicit_case g error code=REQUEST_TIMEOUT Error: seams-lab abort; after: healthy; url: server got error -32602 Client does not support URL-mode elicitation requests", "ms": 5279}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "elicomplete", "arm": "direct", "outcome": "ignores unknown elicitation/complete", "ms": 11}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "elicomplete", "arm": "stateguard", "outcome": "ignores unknown elicitation/complete", "ms": 23}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "embedded", "arm": "direct", "outcome": "resource text reaches caller", "ms": 8}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "embedded", "arm": "stateguard", "outcome": "resource text reaches caller", "ms": 22}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "errors", "arm": "direct", "outcome": "isError result", "ms": 6}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "errors", "arm": "stateguard", "outcome": "isError result", "ms": 14}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "exit", "arm": "direct", "outcome": "rejected", "ms": 534}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "exit", "arm": "stateguard", "outcome": "rejected", "ms": 534}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 11}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 22}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "futureblock", "arm": "direct", "outcome": "a: rejects (throws); b: rejects (throws); c: rejects (throws); c-only: rejects (throws)", "ms": 3}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "futureblock", "arm": "stateguard", "outcome": "a: rejects (throws); b: rejects (throws); c: rejects (throws); c-only: rejects (throws)", "ms": 10}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "hang", "arm": "direct", "outcome": "rejected", "ms": 60002}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "hang", "arm": "stateguard", "outcome": "rejected", "ms": 60002}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "httptransport", "arm": "direct", "outcome": "a: no DELETE (0/1 sessions); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 502 ms; cut: resumed via GET Last-Event-ID after 508 ms; e: ok; f: ok on 17 (2025-11-25); other MUSTs: ok", "ms": 5830}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 502 ms; cut: resumed via GET Last-Event-ID after 502 ms; e: ok; f: ok on 23 (2025-11-25); other MUSTs: ok", "ms": 6961}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "logging", "arm": "direct", "outcome": "era 2026-07-28; levels: server sent none (threshold none); huge: server sent none; setLevel: setLevel rejects (Method 'logging/setLevel' is not supported by the negotiated protocol version (w): _meta logLevel none; server sent none; server sent none (threshold none)", "ms": 2675}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "logging", "arm": "stateguard", "outcome": "era 2026-07-28; levels: server sent none (threshold none); huge: server sent none; setLevel: setLevel rejects (Method 'logging/setLevel' is not supported by the negotiated protocol version (w): _meta logLevel none; server sent none; server sent none (threshold none)", "ms": 2800}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "loggingnone", "arm": "direct", "outcome": "era legacy; no-capability server: API rejects (Method not found), sent to server; after: healthy", "ms": 714}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "loggingnone", "arm": "stateguard", "outcome": "era legacy; no-capability server: API rejects (Method not found), sent to server; after: healthy", "ms": 726}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "long", "arm": "direct", "outcome": "killed after 60 s, no progress token", "ms": 60007}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "long", "arm": "stateguard", "outcome": "killed after 60 s, no progress token", "ms": 60047}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "maxtimeout", "arm": "direct", "outcome": "runs past 35 s (no max timeout); stray progress: ignored", "ms": 35001}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "maxtimeout", "arm": "stateguard", "outcome": "runs past 35 s (no max timeout); stray progress: ignored", "ms": 35001}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "media", "arm": "direct", "outcome": "reaches caller: text+image+link", "ms": 9}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "media", "arm": "stateguard", "outcome": "reaches caller: text+image+link", "ms": 19}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "mrtr", "arm": "direct", "outcome": "isError result", "ms": 13}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "mrtr", "arm": "stateguard", "outcome": "isError result", "ms": 20}
+{"client": "mcp-sdk", "version": null, "scenario": "oldserver", "arm": "direct", "outcome": "runner error", "ms": null}
+{"client": "mcp-sdk", "version": null, "scenario": "oldserver", "arm": "stateguard", "outcome": "runner error", "ms": null}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 5}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 9}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "pagingprompts", "arm": "direct", "outcome": "list: empty ({\"prompts\":[]}); get: rejected: Method not found", "ms": 9}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "pagingprompts", "arm": "stateguard", "outcome": "list: empty ({\"prompts\":[]}); get: rejected: Method not found", "ms": 9}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "pagingresources", "arm": "direct", "outcome": "list: empty ({\"resources\":[]}); templates: empty ({\"resourceTemplates\":[]}); read: rejected: Method not found", "ms": 8}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "pagingresources", "arm": "stateguard", "outcome": "list: empty ({\"resources\":[]}); templates: empty ({\"resourceTemplates\":[]}); read: rejected: Method not found", "ms": 9}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 17}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 41}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "promptget", "arm": "direct", "outcome": "args: intact; missing req: rejects: Missing required argument: req; roles: in order, roles kept; image: image intact, audio intact; resource: text kept, blob intact; link: uri kept; unknown: rejects: Unknown prompt: pg_nope", "ms": 21}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "promptget", "arm": "stateguard", "outcome": "args: intact; missing req: rejects: Missing required argument: req; roles: in order, roles kept; image: image intact, audio intact; resource: text kept, blob intact; link: uri kept; unknown: rejects: Unknown prompt: pg_nope", "ms": 28}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "resblob", "arm": "direct", "outcome": "png: intact mime=image/png; nomime: intact; multi: text kept, blob intact; 5MB: intact mime=application/octet-stream in 407 ms; template: ok; missing: rejects (Resource lab://missing not found); missing_old: rejects (Resource lab://missing_old not found)", "ms": 417}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "resblob", "arm": "stateguard", "outcome": "png: intact mime=image/png; nomime: intact; multi: text kept, blob intact; 5MB: intact mime=application/octet-stream in 430 ms; template: ok; missing: rejects (Resource lab://missing not found); missing_old: rejects (Resource lab://missing_old not found)", "ms": 448}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "ressub", "arm": "direct", "outcome": "updates 3/3; re-read ok; stray: survives, never->callback 1; quiet after unsubscribe; era 2025-11-25", "ms": 155}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "ressub", "arm": "stateguard", "outcome": "updates 3/3; re-read ok; stray: survives, never->callback 1; quiet after unsubscribe; era 2025-11-25", "ms": 156}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "restart", "arm": "direct", "outcome": "stays dead: rejected: Not connected", "ms": 0}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 11}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "roots", "arm": "direct", "outcome": "era 2026-07-28 caps {\"listChanged\":true}; list: ok; change: set fails: Notification 'notifications/roots/list_changed' is not supported by the negotiat; no list_changed (none in 2026-07-28), relist ok", "ms": 515}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "roots", "arm": "stateguard", "outcome": "era 2026-07-28 caps {\"listChanged\":true}; list: ok; change: set fails: Notification 'notifications/roots/list_changed' is not supported by the negotiat; no list_changed (none in 2026-07-28), relist ok", "ms": 688}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "rootsnone", "arm": "direct", "outcome": "era legacy caps null; ok -32601", "ms": 11}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "rootsnone", "arm": "stateguard", "outcome": "era legacy caps null; ok -32601", "ms": 21}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "sampling", "arm": "direct", "outcome": "era 2026-07-28 caps {\"tools\":{}}; basic: ok; params: ok; throw: caller: rejected: seams sampling boom seams sampling boom; image: ok; tools: declared; tools reach handler", "ms": 547}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "sampling", "arm": "stateguard", "outcome": "era 2026-07-28 caps {\"tools\":{}}; basic: ok; params: ok; throw: caller: rejected: seams sampling boom seams sampling boom; image: ok; tools: declared; tools reach handler", "ms": 712}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "samplingnone", "arm": "direct", "outcome": "era legacy caps null; forced: ok -32601", "ms": 12}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "samplingnone", "arm": "stateguard", "outcome": "era legacy caps null; forced: ok -32601", "ms": 24}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "serverping", "arm": "direct", "outcome": "in-request: answered in 1 ms; idle: answered in 3 ms; era 2025-11-25", "ms": 4}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "serverping", "arm": "stateguard", "outcome": "in-request: answered in 2 ms; idle: answered in 5 ms; era 2025-11-25", "ms": 6}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "session", "arm": "direct", "outcome": "stays dead: rejected: Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32001,\"message\":\"Se", "ms": 18}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 70}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "srvcancel", "arm": "direct", "outcome": "era legacy; sampling: (a) no response, handler ran to end; (c) after: ok; (d) unknown id: ok; elicitation: (a) no response, handler ran to end; (c) after: ok; (d) unknown id: ok; errors: none", "ms": 11039}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "srvcancel", "arm": "stateguard", "outcome": "era legacy; sampling: (a) no response, handler ran to end; (c) after: ok; (d) unknown id: ok; elicitation: (a) no response, handler ran to end; (c) after: ok; (d) unknown id: ok; errors: none", "ms": 11059}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "srvcancel26", "arm": "direct", "outcome": "era 2026-07-28; unknown: sent, after: healthy; errors: none", "ms": 604}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "srvcancel26", "arm": "stateguard", "outcome": "era 2026-07-28; unknown: sent, after: healthy; errors: none", "ms": 664}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "stderrflood", "arm": "direct", "outcome": "survives stderr flood", "ms": 13}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "stderrflood", "arm": "stateguard", "outcome": "survives stderr flood", "ms": 27}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 42 ms; next ok; d: ok in 2 ms; next ok; e: HANGS (15000 ms); f: stdin closed +1 ms, SIGTERM +2001 ms, gone +2010 ms; close() 2007 ms; f2: stdin closed +1 ms, SIGTERM +2001 ms, gone +4048 ms; close() 4001 ms; g: fails in 4 ms: Connection closed", "ms": 22030}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 109 ms; next ok; d: ok in 20 ms; next ok; e: fails in 4 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h; f: stdin closed +1 ms, SIGTERM +2002 ms, gone +2024 ms; close() 2016 ms; f2: stdin closed +0 ms, SIGTERM +2001 ms, gone +3526 ms; close() 3506 ms; g: fails in 5 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h", "ms": 8589}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "strayprogress", "arm": "direct", "outcome": "ignores unknown progress token", "ms": 18}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "strayprogress", "arm": "stateguard", "outcome": "ignores unknown progress token", "ms": 30}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "struct", "arm": "direct", "outcome": "data reaches the caller", "ms": 9}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "struct", "arm": "stateguard", "outcome": "data reaches the caller", "ms": 19}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "subscribe", "arm": "direct", "outcome": "updates 3/3; re-read new value; list_changed: callback, list fresh; quiet after unsubscribe; era 2025-11-25", "ms": 155}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "subscribe", "arm": "stateguard", "outcome": "updates 3/3; re-read new value; list_changed: callback, list fresh; quiet after unsubscribe; era 2025-11-25", "ms": 157}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "timeoutcancel", "arm": "direct", "outcome": "cancel sent; tool stopped after 2 s; call rejected: Request timed out at 2000 ms", "ms": 2000}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "timeoutcancel", "arm": "stateguard", "outcome": "cancel sent; tool stopped after 2 s; call rejected: Request timed out at 2002 ms", "ms": 2002}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "timeoutretry", "arm": "direct", "outcome": "success; server started the tool 1x", "ms": 40072}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "timeoutretry", "arm": "stateguard", "outcome": "success; server started the tool 1x", "ms": 40090}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "toolmeta", "arm": "direct", "outcome": "era 2025-11-25; 15/15 listed; schemas: bare: loaded, call ok; noprops: loaded, call ok; refs: $ref kept, call ok; anyof: unions kept, call ok; addprops: map kept, call ok; nullable: null kept, call ok; enum: enum kept, default kept, call ok; names: dot: call ok; dash: call ok; 128: call ok; badstruct: validates, rejects: Structured content does not match the tool's output schema: data/tempC must be number; structonly: data reaches caller; structdup: Lima x2; structarray: fails (array is invalid before 2026-07-28): Invalid tools/call result: [ { \"expected\": \"record\", \"code\": \"invalid_type\", \"path\": [ \"st; annotated: def keeps title+annotations.title+hints+icons+_meta, call ok", "ms": 28}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "toolmeta", "arm": "stateguard", "outcome": "era 2025-11-25; 15/15 listed; schemas: bare: loaded, call ok; noprops: loaded, call ok; refs: $ref kept, call ok; anyof: unions kept, call ok; addprops: map kept, call ok; nullable: null kept, call ok; enum: enum kept, default kept, call ok; names: dot: call ok; dash: call ok; 128: call ok; badstruct: validates, rejects: Structured content does not match the tool's output schema: data/tempC must be number; structonly: data reaches caller; structdup: Lima x2; structarray: fails (array is invalid before 2026-07-28): Invalid tools/call result: [ { \"expected\": \"record\", \"code\": \"invalid_type\", \"path\": [ \"st; annotated: def keeps title+annotations.title+hints+icons+_meta, call ok", "ms": 42}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "utf8", "arm": "direct", "outcome": "round-trips intact", "ms": 10}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "utf8", "arm": "stateguard", "outcome": "round-trips intact", "ms": 22}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "version", "arm": "direct", "outcome": "v0618/stdio: works (asked 2025-11-25); v0618/http: works (asked 2025-11-25; header 2025-06-18 on 2); v0326/stdio: works (asked 2025-11-25); v0326/http: works (asked 2025-11-25; header 2025-03-26 on 2); future/stdio: connect fails: Server's protocol version is not supported: 2099-01-01 (asked 2025-11-25); future/http: connect fails: Server's protocol version is not supported: 2099-01-01 (asked 2025-11-25); none/stdio: connect fails: Invalid result for initialize: [ { \"expected\": \"string\", \"code\": \"invalid_type\", \"path\": [ \"protocol (asked 2025-11-25); none/http: connect fails: Invalid result for initialize: [ { \"expected\": \"string\", \"code\": \"invalid_type\", \"path\": [ \"protocol (asked 2025-11-25); reject/stdio: connect fails: Unsupported protocol version (asked 2025-11-25); reject/http: connect fails: Unsupported protocol version (asked 2025-11-25); retry/stdio: works (asked 2025-11-25); retry/http: works (asked 2025-11-25; header 2025-11-25 on 2)", "ms": 544}
+{"client": "mcp-sdk", "version": "2.4.0", "scenario": "version", "arm": "stateguard", "outcome": "v0618/stdio: works (asked 2025-11-25); v0618/http: works (asked 2025-11-25; header 2025-06-18 on 3); v0326/stdio: works (asked 2025-11-25); v0326/http: works (asked 2025-11-25; header 2025-03-26 on 3); future/stdio: connect fails: Server's protocol version is not supported: 2099-01-01 (asked 2025-11-25); future/http: connect fails: Server's protocol version is not supported: 2099-01-01 (asked 2025-11-25); none/stdio: connect fails: Invalid result for initialize: [ { \"expected\": \"string\", \"code\": \"invalid_type\", \"path\": [ \"protocol (asked 2025-11-25); none/http: connect fails: Invalid result for initialize: [ { \"expected\": \"string\", \"code\": \"invalid_type\", \"path\": [ \"protocol (asked 2025-11-25); reject/stdio: connect fails: Unsupported protocol version (asked 2025-11-25); reject/http: connect fails: Unsupported protocol version (asked 2025-11-25); retry/stdio: works (asked 2025-11-25); retry/http: works (asked 2025-11-25; header 2025-11-25 on 3)", "ms": 2717}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: rejected, body only, 1 calls/1 req, PRM no; then recovers; c: rejected, body only, 1 calls/1 req, PRM no", "ms": 2302}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: rejected, status shown, 1 calls/2 req, PRM no; then recovers; c: rejected, status shown, 1 calls/2 req, PRM no", "ms": 4121}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "big", "arm": "direct", "outcome": "rejected; next call: rejected: Not connected", "ms": 6891}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "big", "arm": "stateguard", "outcome": "rejected; next call: rejected: Not connected", "ms": 5654}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "cancel", "arm": "direct", "outcome": "server stopped", "ms": 1500}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "cancel", "arm": "stateguard", "outcome": "server stopped", "ms": 1502}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 10}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 24}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "errors", "arm": "direct", "outcome": "isError result", "ms": 29}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "errors", "arm": "stateguard", "outcome": "isError result", "ms": 25}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "exit", "arm": "direct", "outcome": "rejected", "ms": 524}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "exit", "arm": "stateguard", "outcome": "rejected", "ms": 524}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 16}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: lost (rejected: Invalid tools/call result: [\n  {\n    \"code\": \"inva)", "ms": 23}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "hang", "arm": "direct", "outcome": "rejected", "ms": 60002}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "hang", "arm": "stateguard", "outcome": "rejected", "ms": 60005}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "httptransport", "arm": "direct", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 508 ms; cut: resumed via GET Last-Event-ID after 504 ms; e: ok; f: ok on 23 (2025-11-25); other MUSTs: ok", "ms": 5823}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 502 ms; cut: resumed via GET Last-Event-ID after 502 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 7022}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "long", "arm": "direct", "outcome": "killed after 60 s, no progress token", "ms": 60017}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "long", "arm": "stateguard", "outcome": "killed after 60 s, no progress token", "ms": 60044}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "mrtr", "arm": "direct", "outcome": "isError result", "ms": 15}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "mrtr", "arm": "stateguard", "outcome": "isError result", "ms": 19}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 15}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 12}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 39}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 69}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "restart", "arm": "direct", "outcome": "stays dead: rejected: Not connected", "ms": 0}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 20}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "session", "arm": "direct", "outcome": "stays dead: rejected: Error POSTing to endpoint: {\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32001,\"message\":\"Se", "ms": 16}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 65}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 44 ms; next ok; d: ok in 3 ms; next ok; e: HANGS (15000 ms); f: stdin closed +0 ms, SIGTERM +2001 ms, gone +2017 ms; close() 2007 ms; f2: stdin closed +0 ms, SIGTERM +2008 ms, gone +4013 ms; close() 4000 ms; g: fails in 4 ms: Connection closed", "ms": 22012}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 117 ms; next ok; d: ok in 4 ms; next ok; e: fails in 3 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h; f: stdin closed +1 ms, SIGTERM +2001 ms, gone +2025 ms; close() 2010 ms; f2: stdin closed +1 ms, SIGTERM +2002 ms, gone +3530 ms; close() 3506 ms; g: fails in 6 ms: Outcome unknown: the MCP server's connection closed before it answered. The request may or may not h", "ms": 8531}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "struct", "arm": "direct", "outcome": "data reaches the caller", "ms": 6}
+{"client": "mcp-use-ts", "version": "2.5.0", "scenario": "struct", "arm": "stateguard", "outcome": "data reaches the caller", "ms": 29}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: error value, no auth hint, 1 calls/1 req, PRM no; then recovers; c: error value, no auth hint, 1 calls/1 req, PRM no", "ms": 4804}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: error value, no auth hint, 1 calls/1 req, PRM no; then recovers; c: error value, no auth hint, 1 calls/1 req, PRM no", "ms": 5966}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "big", "arm": "direct", "outcome": "40 MB in 13149 ms", "ms": 13149}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "big", "arm": "stateguard", "outcome": "40 MB in 12914 ms", "ms": 12914}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "cancel", "arm": "direct", "outcome": "server stopped", "ms": 1507}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "cancel", "arm": "stateguard", "outcome": "server stopped", "ms": 1504}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 13}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 22}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "errors", "arm": "direct", "outcome": "success", "ms": 6}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "errors", "arm": "stateguard", "outcome": "success", "ms": 42}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "exit", "arm": "direct", "outcome": "error status", "ms": 540}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "exit", "arm": "stateguard", "outcome": "error status", "ms": 545}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: text lost", "ms": 14}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: text lost", "ms": 24}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "hang", "arm": "direct", "outcome": "resolved", "ms": 5008}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "hang", "arm": "stateguard", "outcome": "resolved", "ms": 5010}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "httptransport", "arm": "direct", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 503 ms; cut: resumed via GET Last-Event-ID after 503 ms; e: ok; f: ok on 23 (2025-11-25); other MUSTs: ok", "ms": 10657}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 502 ms; cut: resumed via GET Last-Event-ID after 502 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 11981}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "long", "arm": "direct", "outcome": "killed after 5 s, no progress token", "ms": 5009}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "long", "arm": "stateguard", "outcome": "killed after 5 s, no progress token", "ms": 5011}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "mrtr", "arm": "direct", "outcome": "error status", "ms": 13}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "mrtr", "arm": "stateguard", "outcome": "error status", "ms": 22}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 6}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 6}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 308}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 145}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "restart", "arm": "direct", "outcome": "stays dead: error status", "ms": 5}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 150}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "session", "arm": "direct", "outcome": "stays dead: error status", "ms": 12}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 45}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 72 ms; next ok; d: ok in 4 ms; next ok; e: fails in 3 ms: error status: {\"status\":\"error\",\"text\":\"An error occurred while running the tool.\"}; f: stdin closed +1 ms, SIGTERM +2010 ms, gone +2015 ms; close() 2421 ms; f2: stdin closed +2 ms, SIGTERM +2003 ms, gone +4021 ms; close() 4394 ms; g: fails in 6 ms: error status: {\"status\":\"error\",\"text\":\"An error occurred while running the tool.\"}", "ms": 19469}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 85 ms; next ok; d: ok in 5 ms; next ok; e: fails in 5 ms: error status: {\"status\":\"error\",\"text\":\"An error occurred while running the tool.\"}; f: stdin closed +1 ms, SIGTERM +2010 ms, gone +2013 ms; close() 2369 ms; f2: stdin closed +1 ms, SIGTERM +2011 ms, gone +3519 ms; close() 3877 ms; g: fails in 6 ms: error status: {\"status\":\"error\",\"text\":\"An error occurred while running the tool.\"}", "ms": 20304}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "struct", "arm": "direct", "outcome": "data lost", "ms": 158}
+{"client": "openai-agents", "version": "0.30.0", "scenario": "struct", "arm": "stateguard", "outcome": "data lost", "ms": 96}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: error value, no auth hint, 1 calls/1 req, PRM no; then recovers; c: error value, no auth hint, 1 calls/1 req, PRM no", "ms": 2249}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: error value, no auth hint, 1 calls/1 req, PRM no; then recovers; c: error value, no auth hint, 1 calls/1 req, PRM no", "ms": 4118}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "big", "arm": "direct", "outcome": "40 MB in 7217 ms; next call: error status", "ms": 7217}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "big", "arm": "stateguard", "outcome": "40 MB in 5031 ms; next call: error status", "ms": 5031}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "cancel", "arm": "direct", "outcome": "server stopped", "ms": 1502}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "cancel", "arm": "stateguard", "outcome": "server stopped", "ms": 1503}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 9}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 30}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "errors", "arm": "direct", "outcome": "success", "ms": 15}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "errors", "arm": "stateguard", "outcome": "success", "ms": 23}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "exit", "arm": "direct", "outcome": "error status", "ms": 571}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "exit", "arm": "stateguard", "outcome": "error status", "ms": 624}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: text lost", "ms": 42}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: text lost", "ms": 40}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "hang", "arm": "direct", "outcome": "resolved", "ms": 60003}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "hang", "arm": "stateguard", "outcome": "resolved", "ms": 60004}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "httptransport", "arm": "direct", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 503 ms; cut: resumed via GET Last-Event-ID after 513 ms; e: ok; f: ok on 23 (2025-11-25); other MUSTs: ok", "ms": 5877}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 501 ms; cut: resumed via GET Last-Event-ID after 501 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 7708}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "long", "arm": "direct", "outcome": "killed after 60 s, no progress token", "ms": 60004}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "long", "arm": "stateguard", "outcome": "killed after 60 s, no progress token", "ms": 60005}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "mrtr", "arm": "direct", "outcome": "error status", "ms": 26}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "mrtr", "arm": "stateguard", "outcome": "error status", "ms": 19}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 14}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 12}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 65}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 169}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "restart", "arm": "direct", "outcome": "stays dead: error status", "ms": 36}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 897}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "session", "arm": "direct", "outcome": "stays dead: error status", "ms": 29}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 112}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 39 ms; next ok; d: ok in 6 ms; next ok; e: HANGS (15000 ms); f: stdin closed +1 ms, SIGTERM +2000 ms, gone +0 ms, +2011 ms; close() 2008 ms; f2: stdin closed +0 ms, SIGTERM +2000 ms, gone +0 ms, +4036 ms; close() 3999 ms; g: fails in 5 ms: error status: {\"status\":\"error\",\"text\":\"An error occurred while running the tool.\"}", "ms": 23319}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 66 ms; next ok; d: ok in 7 ms; next ok; e: fails in 6 ms: error status: {\"status\":\"error\",\"text\":\"An error occurred while running the tool.\"}; f: stdin closed +0 ms, SIGTERM +2002 ms, gone +0 ms, +2016 ms; close() 2012 ms; f2: stdin closed +1 ms, SIGTERM +2002 ms, gone +0 ms, +3520 ms; close() 3509 ms; g: fails in 6 ms: error status: {\"status\":\"error\",\"text\":\"An error occurred while running the tool.\"}", "ms": 10242}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "struct", "arm": "direct", "outcome": "data lost", "ms": 16}
+{"client": "openai-agents-js", "version": "0.23.1", "scenario": "struct", "arm": "stateguard", "outcome": "data lost", "ms": 16}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "auth401", "arm": "direct", "outcome": "a: ok; b: rejected, no auth hint, 1 calls/1 req, PRM no; then recovers; c: rejected, no auth hint, 1 calls/1 req, PRM no", "ms": 5255}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "auth401", "arm": "stateguard", "outcome": "a: ok; b: rejected, status shown, 1 calls/1 req, PRM no; then recovers; c: rejected, status shown, 1 calls/1 req, PRM no", "ms": 6779}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "big", "arm": "direct", "outcome": "40 MB in 13132 ms", "ms": 13132}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "big", "arm": "stateguard", "outcome": "40 MB in 12841 ms", "ms": 12841}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "cancel", "arm": "direct", "outcome": "server stopped", "ms": 1503}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "cancel", "arm": "stateguard", "outcome": "server stopped", "ms": 1505}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "elicit", "arm": "direct", "outcome": "declined: not supported", "ms": 20}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "elicit", "arm": "stateguard", "outcome": "declined: not supported", "ms": 21}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "errors", "arm": "direct", "outcome": "thrown error", "ms": 9}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "errors", "arm": "stateguard", "outcome": "thrown error", "ms": 16}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "exit", "arm": "direct", "outcome": "rejected", "ms": 537}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "exit", "arm": "stateguard", "outcome": "rejected", "ms": 535}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "future", "arm": "direct", "outcome": "extra fields: ok; unknown block: lost (rejected: ModelRetry: Invalid tools/call result: [\n  {\n    \")", "ms": 30}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "future", "arm": "stateguard", "outcome": "extra fields: ok; unknown block: lost (rejected: ModelRetry: Invalid tools/call result: [\n  {\n    \")", "ms": 49}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "hang", "arm": "direct", "outcome": "still pending after 75000 ms", "ms": 75013}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "hang", "arm": "stateguard", "outcome": "still pending after 75000 ms", "ms": 75016}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "httptransport", "arm": "direct", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 503 ms; cut: resumed via GET Last-Event-ID after 503 ms; e: ok; f: ok on 23 (2025-11-25); other MUSTs: ok", "ms": 11170}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "httptransport", "arm": "stateguard", "outcome": "a: DELETE sent (1/1); b: works after 1 GET->405; c: ok (initialized x3, ping response -> 202); d: end: resumed via GET Last-Event-ID after 502 ms; cut: resumed via GET Last-Event-ID after 503 ms; e: ok; f: ok on 26 (2025-11-25); other MUSTs: ok", "ms": 12894}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "long", "arm": "direct", "outcome": "completes", "ms": 70146}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "long", "arm": "stateguard", "outcome": "completes", "ms": 70137}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "mrtr", "arm": "direct", "outcome": "rejected: ModelRetry: Cannot request input 'confirm' (elicitation/create): the request's c", "ms": 24}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "mrtr", "arm": "stateguard", "outcome": "rejected: ModelRetry: Cannot request input 'confirm' (elicitation/create): the request's c", "ms": 12}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "paging", "arm": "direct", "outcome": "finds page-2 tool", "ms": 8}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "paging", "arm": "stateguard", "outcome": "finds page-2 tool", "ms": 15}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "parallel", "arm": "direct", "outcome": "correct", "ms": 295}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "parallel", "arm": "stateguard", "outcome": "correct", "ms": 242}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "restart", "arm": "direct", "outcome": "stays dead: rejected: ModelRetry: Connection closed", "ms": 1}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "restart", "arm": "stateguard", "outcome": "recovers", "ms": 141}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "session", "arm": "direct", "outcome": "stays dead: rejected: ModelRetry: Session not found", "ms": 14}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "session", "arm": "stateguard", "outcome": "new session", "ms": 79}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "stdiotransport", "arm": "direct", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 71 ms; next ok; d: ok in 5 ms; next ok; e: fails in 2 ms: ModelRetry: Connection closed; f: stdin closed +1 ms, SIGTERM +2002 ms, gone +2013 ms; close() 2360 ms; f2: stdin closed +2 ms, SIGTERM +2009 ms, gone +4022 ms; close() 4397 ms; g: fails in 6 ms: ModelRetry: Connection closed", "ms": 21083}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "stdiotransport", "arm": "stateguard", "outcome": "a: one ok, two ok; b: one ok, two ok; c: 2 MiB in 81 ms; next ok; d: ok in 6 ms; next ok; e: fails in 2 ms: ModelRetry: Outcome unknown: the MCP server's connection closed before it answered. The request may ; f: stdin closed +1 ms, SIGTERM +2007 ms, gone +2012 ms; close() 2349 ms; f2: stdin closed +2 ms, SIGTERM +2009 ms, gone +3521 ms; close() 3874 ms; g: fails in 6 ms: ModelRetry: Outcome unknown: the MCP server's connection closed before it answered. The request may ", "ms": 21284}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "struct", "arm": "direct", "outcome": "data reaches the caller", "ms": 225}
+{"client": "pydantic-ai", "version": "2.84.0", "scenario": "struct", "arm": "stateguard", "outcome": "data reaches the caller", "ms": 127}

@@ -61,12 +61,12 @@ def alive(pid: int) -> bool:
 
 
 @posix
-@pytest.mark.parametrize("number", [signal.SIGTERM, signal.SIGINT, signal.SIGHUP])
-def test_a_signal_to_the_relay_ends_the_server(script: Path, number: signal.Signals) -> None:
+@pytest.mark.parametrize("name", ["SIGTERM", "SIGINT", "SIGHUP"])  # no SIGHUP on Windows
+def test_a_signal_to_the_relay_ends_the_server(script: Path, name: str) -> None:
     process, server = relay(script)
     assert process.stdin is not None
     process.stdin.close()
-    process.send_signal(number)
+    process.send_signal(getattr(signal, name))
     assert process.wait(timeout=10) == 128 + signal.SIGTERM
     assert not alive(server)
 
