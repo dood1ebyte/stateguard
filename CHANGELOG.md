@@ -85,12 +85,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   services accept nothing else (Lark's table rows).
 - For a server on that record, `stateguard guard` now holds an unanswered write that it let through
   before, asks again for a read that got no answer, and gives a write with a known key argument a key.
-- `stateguard guard` starts a server again when it crashes between calls, up to three times
-  (`--restart 3`). After a crash during a call that may have run it does not: the relay stops, as before.
+- `stateguard guard` starts a server again when it crashes, up to three times (`--restart 3
+  --restart-policy after-unknown`). A call that it took with it is answered "outcome unknown" and is
+  never sent again by the relay, but there is a server to look with.
 - When a server refuses with HTTP 401, or with 403 for a missing permission, the error names the
   command that fixes it.
 
 ### Fixed
+- **A repeat could slip through while the tools were not listed yet**: right after a session began, or
+  while a crashed server was coming back, StateGuard did not know yet that the tool changes something.
+  Such a call now waits for the list first.
+- A client that never sends `notifications/initialized`, as some homemade ones do, waited ten seconds
+  for every call, and so did the first call of a client of revision 2026-07-28 that asks the server
+  nothing before it: the relay had not asked for the list of tools yet. It now does so at once.
+- **A server that ignores the end of its input was left running for good** when its client closed, or
+  ended the relay: clients end such a server with SIGTERM and then SIGKILL, and with the relay in
+  between those reached the relay only. It now passes them on, in time for clients that wait two seconds
+  before SIGKILL. When the client only closes its side, or dies, calls that are still running get to
+  finish, and the server gets ten seconds to end by itself. Found by
+  [seams-lab](https://github.com/Koobi33/seams-lab), an outside test harness.
+- For a server by URL: one that asks clients to wait before they connect again (`retry:` in its event
+  stream) is given that time; the session is also ended when the client ends the relay with a signal;
+  and the server's own `ping` is answered here, because not every client answers one. Found by the same
+  harness.
 - A call that came in while the relay was stopping could be answered "outcome unknown", or get two
   answers, although it was never sent. It is now answered once, "not sent".
 - `--hold-resends` stopped a write that asks the user something first (`input_required`, since revision

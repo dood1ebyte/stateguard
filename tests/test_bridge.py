@@ -7,6 +7,7 @@ import os
 import queue
 import sys
 import threading
+import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -105,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(message, result, Mcp_Session_Id=shop.live)
         if self.headers.get("Mcp-Session-Id") != shop.live:
             return self.reply(404)
-        if "id" not in message:
+        if "id" not in message or method is None:
             return self.reply(202)
         if method == "tools/list":
             return self.answer(message, {"tools": TOOLS})
@@ -136,6 +137,9 @@ class Handler(BaseHTTPRequestHandler):
         elif fault == "cut stream":
             shop.late["1"] = full
             self.events("id: 1\ndata:")
+        elif fault == "cut, wait":
+            shop.late["1"] = full
+            self.events("retry: 700", "id: 1\ndata:")
         elif fault == "cut for good":
             self.events("id: 9\ndata:")
         elif fault == "stream":
@@ -281,6 +285,34 @@ def test_answers_that_come_as_a_stream(shop: Shop) -> None:
     shop.faults = ["stream", "cut stream"]
     assert text(call(session)) == "done 1"
     assert text(call(session)) == "done 2"  # read on from the last event
+    shop.faults = ["cut, wait"]
+    began = time.monotonic()
+    assert text(call(session)) == "done 3"
+    assert time.monotonic() - began >= 0.7  # not before the server wants it
+
+
+def test_a_ping_from_the_server_is_answered_here(shop: Shop) -> None:
+    """It asks whether the connection is alive. Not every client answers one over stdio."""
+    shop.news = [{"jsonrpc": "2.0", "id": "p1", "method": "ping"}]
+    session = Direct(shop.url)
+    hello(session)
+    for _ in range(50):
+        if "None" in shop.got:
+            break
+        time.sleep(0.1)
+    assert "None" in shop.got and session.lines.empty()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="signals")
+def test_a_client_that_ends_it_with_a_signal_still_ends_the_session(
+    shop: Shop, connect: Any
+) -> None:
+    session = connect(shop.url)
+    hello(session)
+    assert text(call(session)) == "done 1"
+    session.proc.terminate()
+    session.proc.wait(timeout=10)
+    assert shop.got[-1] == "DELETE"
 
 
 def test_redirects_are_followed_only_on_the_same_server(shop: Shop) -> None:

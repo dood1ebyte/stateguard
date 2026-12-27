@@ -234,6 +234,10 @@ def test_held_as_tool_error_answers_with_a_tool_result(tmp_path: Path) -> None:
         assert len(relay.refunds()) == 1
         assert [e["id"] for e in relay.events("resend_held")] == [2, 3]
         # The audit log counts them as not sent, as it does for the protocol error.
+        for _ in range(50):  # an answer's line is written after the answer
+            if len(relay.events("invocation")) == 3:
+                break
+            time.sleep(0.1)
         records = {e["id"]: e["resolution"] for e in relay.events("invocation")}
         assert (records[1], records[2], records[3]) == ("answered", "not_sent", "not_sent")
     finally:

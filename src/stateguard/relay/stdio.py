@@ -33,11 +33,13 @@ from what the client merely tries: an SDK may probe the stateless protocol
 (``server/discover``) and fall back to ``initialize`` when the server does not
 speak it. Under the initialize protocol the session is usable once the
 server has answered the client's ``initialize`` and the client's
-``notifications/initialized`` has reached that server process; under the
-stateless one, once the server has answered a request carrying a protocol
-version. Until then a listing is deferred (``tools_list_deferred``), never
-sent. After a restart the same rule holds for the new process: the replayed
-handshake comes first.
+``notifications/initialized`` has reached that server process (or it calls a
+tool without having sent one: some clients leave it out); under the stateless
+one, once the server has answered a request carrying a protocol version, or
+the client calls a tool with one: it does not do that to try things out, and
+the call needs the listing. Until then a listing is deferred
+(``tools_list_deferred``), never sent. After a restart the same rule holds for
+the new process: the replayed handshake comes first.
 
 Never acting on a stale listing
 -------------------------------
@@ -416,6 +418,7 @@ from stateguard.changes import server_id
 from stateguard.core.models.config import GuardConfig, RepairMode
 from stateguard.known import Known, identify
 from stateguard.relay import keys as relay_keys
+from stateguard.relay.ending import Ending
 
 #: Prefix for the ids of the relay's own requests. Their responses are matched
 #: by the exact ids the relay issued (never by this prefix), so a client may use
@@ -529,6 +532,8 @@ class StdioRelay:
         self._resend_guard = resend_guard
         #: Calls sent on with the key of the call they repeat, not the one the client gave.
         self._rekeyed: OrderedDict[Any, Keyed] = OrderedDict()
+        self._hold_hinted = resend_guard is not None and hold_hinted
+        self._hints_late = False  # the listing did not come in time once
         if resend_guard is not None and hold_hinted:
             resend_guard.hinted = self._hinted_write
             resend_guard.hinted_key = self._known_key
@@ -1015,12 +1020,21 @@ class StdioRelay:
         except OSError as exc:  # the server's stdin is gone: the server exited
             self._log("transport_closed", category="E", direction="client->server", error=str(exc))
         finally:
-            with self._link_cond:
-                self._client_gone = True
-                self._link = LINK_DOWN  # the client is gone: nothing more to restart for
-                self._link_cond.notify_all()
+            self.client_left()
             with self._to_server, contextlib.suppress(OSError):
                 self._server_in.close()
+
+    def client_left(self) -> None:
+        """The client is gone, or ended the relay: there is nothing more to restart for."""
+        with self._link_cond:
+            self._client_gone = True
+            self._link = LINK_DOWN
+            self._link_cond.notify_all()
+
+    def busy(self) -> bool:
+        """True while a request of the client's has no answer yet."""
+        waiting = (ExecutionState.PENDING, ExecutionState.SENT)
+        return any(inv.state in waiting for inv in self.ledger.outstanding())
 
     def _pump_client(self) -> None:
         for line in self._client_in:
@@ -1041,7 +1055,18 @@ class StdioRelay:
                 and self._refuse_malformed_call(line, message, identifier)
             ):
                 continue
+            if (
+                is_request(message, TOOLS_CALL)
+                and self._era == "legacy"
+                and not self._client_initialized
+            ):
+                # It never said that it is initialized, and calls a tool: it will not say so later.
+                self._client_initialized = True
+                if self._link == LINK_UP:  # else after the restarted server's handshake
+                    self._handshake_done = True
+                    self._discover_tools()
             if is_request(message, TOOLS_CALL) and self._resend_guard is not None:
+                self._await_hints(message)
                 rekeyed = self._key_resend(message, identifier)
                 if rekeyed is not None:
                     message, line = rekeyed, self._encode(rekeyed)
@@ -1069,6 +1094,21 @@ class StdioRelay:
             if is_notification(message, "notifications/initialized"):
                 self._handshake_done = True
                 self._discover_tools()
+
+    def _await_hints(self, message: Any) -> None:
+        """
+        ``--hold-hinted``: whether a call repeats a write is asked before the call is decided, but
+        what a tool does is known from the server's listing. Early in a session, and while a
+        server restarts, that is still on its way, and a repeat would slip through.
+        """
+        params = message.get("params") if isinstance(message, dict) else None
+        tool = params.get("name") if isinstance(params, dict) else None
+        if not self._hold_hinted or not isinstance(tool, str) or self._hints_late:
+            return
+        if self._effects.of(tool).source == "operator" or self.registry.find(tool) is not None:
+            return
+        # Once only: the call waits for the listing again before it is decided (_decide).
+        self._hints_late = not self._listing_ready.wait(LISTING_WAIT_SECONDS)
 
     def _hold_resend(self, message: Any, identifier: Any) -> bool:
         """
@@ -2634,6 +2674,10 @@ class StdioRelay:
         }
         if self._era == "modern":
             self._protocol_meta = versioned
+        elif self._era is None and self._client_init is None and is_request(message, TOOLS_CALL):
+            self._era = "modern"
+            self._protocol_meta = versioned
+            self._discover_tools()
         elif self._era is None and message.get("id") is not None:
             self._versioned[_id_key(message["id"])] = versioned
             while len(self._versioned) > _VERSIONED_LIMIT:
@@ -2652,6 +2696,9 @@ class StdioRelay:
                 self._activity.named(message["result"])
             # An initialize session: requests carry no per-request version,
             # so neither do the relay's (a probe's _meta is not this session's).
+            if self._era == "modern":  # a call came first, and failed: nothing is listed yet
+                self._listed = False
+                self._listing_ready.clear()
             self._era = "legacy"
             self._protocol_meta = {}
             self._versioned.clear()
@@ -3115,12 +3162,13 @@ class StdioRelay:
         # the new process lists its tools, calls wait for that listing, and if
         # it never comes they are forwarded unvalidated (logged), never checked
         # against the dead process's schemas.
+        self._listing_stale = True
+        self._listing_ready.clear()  # before the registry: _await_hints looks there first
+        self._hints_late = False
         try:
             self.registry.clear()
         except Exception as exc:  # noqa: BLE001 -- fail open
             self._internal_error("registry reset", exc)
-        self._listing_stale = True
-        self._listing_ready.clear()
         self._listed = False
         self._handshake_done = False  # a new process has had no handshake
         self._log(
@@ -4330,16 +4378,30 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
 
     usage.relay_started("stdio")
     started_at = time.monotonic()
-    to_server = threading.Thread(target=relay.pump_client, daemon=True)
-    to_server.start()
-    threading.Thread(target=relay.run_deadlines, daemon=True).start()
-    relay.pump_server()  # until the server closes its stdout for good
-    if scoped:
-        for scope in scopes:  # bounded each; nothing in any scope outlives the relay
-            scope.end()
-        code = scopes[-1].returncode or 0
-    else:
-        code = processes[-1].wait()
+    ending = None
+    if not scoped:  # a scope ends with the relay, however the relay ends
+        ending = Ending(
+            lambda: processes[-1], left=relay.client_left, busy=relay.busy, log=relay._log
+        )
+
+    def from_client() -> None:
+        relay.pump_client()
+        # A passthrough relay does not know what is still running.
+        if ending is not None and not args.passthrough:
+            ending.client_closed()
+
+    with ending.signals() if ending is not None else contextlib.nullcontext():
+        threading.Thread(target=from_client, daemon=True).start()
+        threading.Thread(target=relay.run_deadlines, daemon=True).start()
+        relay.pump_server()  # until the server closes its stdout for good
+        if scoped:
+            for scope in scopes:  # bounded each; nothing in any scope outlives the relay
+                scope.end()
+            code = scopes[-1].returncode or 0
+        else:
+            code = processes[-1].wait()
+            if code < 0:  # ended by a signal: as a shell reports it
+                code = 128 - code
     if recorder is not None:
         recorder.close()
     usage.relay_stopped("stdio", time.monotonic() - started_at, relay.tally)

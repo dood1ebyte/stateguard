@@ -51,6 +51,7 @@ GUARD_DEFAULTS = (
     "--known",
     "--held-as", "tool-error",
     "--restart", "3",
+    "--restart-policy", "after-unknown",
     "--activity",
 )  # fmt: skip
 
@@ -60,9 +61,10 @@ usage: stateguard guard [--writes LIST] [--reads LIST] [--write-key TOOL=ARGUMEN
 
 Run an MCP server behind StateGuard, with settings that suit most servers: 'stateguard relay
 stdio' with --retry auto --trust-read-only-hints --hold-resends 120 --hold-hinted
---hold-record auto --known --held-as tool-error --restart 3 --activity, and no audit log unless
---audit FILE is given. Every option of 'stateguard relay stdio' is accepted and wins over these.
-'stateguard summary' shows what it did; STATEGUARD_ACTIVITY=off keeps nothing.
+--hold-record auto --known --held-as tool-error --restart 3 --restart-policy after-unknown
+--activity, and no audit log unless --audit FILE is given. Every option of 'stateguard relay
+stdio' is accepted and wins over these. 'stateguard summary' shows what it did;
+STATEGUARD_ACTIVITY=off keeps nothing.
 
 So that a job that is stopped and started again does not do things twice, calls that change
 something are remembered in ~/.stateguard/calls for a day, as hashes. A job that starts each time

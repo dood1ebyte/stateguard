@@ -105,7 +105,8 @@ runs it once. `stateguard logout NAME` deletes the sign-in.
 repeats that were stopped, the calls whose outcome nobody knows, and the crashes. It reads
 `~/.stateguard/activity`: times, server and tool names, and outcomes, never arguments or results.
 Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A guarded server that
-crashes between calls is started again, up to three times.
+crashes is started again, up to three times (after 0.4.0 also when it crashed during a call, which is
+then reported as an unknown outcome and not sent again).
 
 **When a server changes under you.** Most servers are fetched fresh each time they start, so a tool's
 description, which your agent follows, can differ from yesterday's without anyone being told. The
