@@ -45,7 +45,7 @@ From version 0.4.0. Tell your coding agent:
 > Add StateGuard to this project: run `uvx --from sguard stateguard install --json` and follow the
 > `next` steps it prints.
 
-Or add it to the agent, so that it can do this in any project (after 0.4.0). In Claude Code:
+Or add it to the agent, so that it can do this in any project. In Claude Code:
 
 ```
 /plugin install stateguard --marketplace dood1ebyte/stateguard
@@ -63,25 +63,25 @@ uvx --from sguard stateguard status      # what is guarded, and what is not
 uvx --from sguard stateguard uninstall   # put the configs back
 ```
 
-`install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI; after 0.4.0 also
-Codex, Roo Code, Kiro and Amazon Q) and puts `stateguard guard --` in front of each server's own
+`install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI, Codex,
+Roo Code, Kiro and Amazon Q) and puts `stateguard guard --` in front of each server's own
 command, or its URL. It edits those files, comments and all, and starts nothing. `--dry-run` shows
 the change first. `--user` includes your own client settings, such as the servers you added with
 `claude mcp add` or in Claude Desktop.
 
 **What you get straight away.** For a tool that changes something, an identical call is not sent
-while the first has no answer: the agent is told the first may have run. After 0.4.0 the same goes for
-an answer that says the service's own reply was lost ("socket hang up", a 504), and the agent may
+while the first has no answer: the agent is told the first may have run. The same goes for an
+answer that says the service's own reply was lost ("socket hang up", a 504), and the agent may
 call again as soon as it has looked. An agent told to retry failed calls refunded twice in 11 of 60
 trials without StateGuard, in none of 60 with it ([how](benchmarks/retrying-agent/README.md)).
 
 StateGuard goes by what the server says about its tools. Many popular servers say nothing (PayPal's
 marks none of its 47, refunds included), so it also keeps
-[a record of 59 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from their source.
+[a record of 59 of them](docs/KNOWN_SERVERS.md), read from their source.
 `stateguard known` shows it. For many of their tools it also knows where to look, so the agent is
 told, say, to use `get_order` to see whether the refund was made.
 
-**When the agent itself is restarted** (after 0.4.0). A job that is stopped in the middle and started
+**When the agent itself is restarted.** A job that is stopped in the middle and started
 again does not know what it already did. In our trials that is where most double refunds came from:
 57 of 80 without StateGuard, none of 80 with it ([how](benchmarks/restarted-job/README.md)). A guarded
 server remembers for a day which calls changed something, as hashes in `~/.stateguard/calls`. The new
@@ -96,27 +96,27 @@ up without saying so. One whose provider honours an idempotency key is sent on w
 key.
 
 **Servers reached by URL** are guarded when their config has headers (a token) or they run on your
-machine. The rest are listed, because they may want a sign-in. `stateguard login NAME` (after 0.4.0)
+machine. The rest are listed, because they may want a sign-in. `stateguard login NAME`
 guards one of them: it opens your browser if the server wants a sign-in, keeps the result in
 `~/.stateguard/logins` where only you can read it, and renews it. Each person who uses the config
 runs it once. `stateguard logout NAME` deletes the sign-in.
 
-**What it did for you.** `stateguard summary` (after 0.4.0) shows the calls each server got, the
+**What it did for you.** `stateguard summary` shows the calls each server got, the
 repeats that were stopped, the calls whose outcome nobody knows, and the crashes. It reads
 `~/.stateguard/activity`: times, server and tool names, and outcomes, never arguments or results.
 Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A guarded server that
-crashes between calls is started again, up to three times.
+crashes is started again, up to three times. A call it was running is reported as an unknown outcome
+and not sent again.
 
 **When a server changes under you.** Most servers are fetched fresh each time they start, so a tool's
 description, which your agent follows, can differ from yesterday's without anyone being told. The
-summary names a server whose tools changed since the last run, and `stateguard changes` (after 0.4.0)
+summary names a server whose tools changed since the last run, and `stateguard changes`
 shows the old and the new text. It only tells you; it does not block the change.
 
 **What it does not cover.** Servers whose sign-in service does not let programs register themselves
 (unless you bring your own OAuth app, with `--client-id`), and servers your code starts itself. Both
 are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
-so CI can hold the line. After 0.4.0, servers by URL on the old HTTP+SSE transport and on the July
-2026 protocol, which has no sessions, are covered too.
+so CI can hold the line.
 
 **It sends [anonymous usage counts](docs/TELEMETRY.md)**: its version, your operating system, and how
 many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says
@@ -190,7 +190,7 @@ command>` checks your machine and one server before you start.
   the provider runs it once, whether or not the first call ran. In the same harness that made
   exactly one refund in 30 of 30 network-fault trials. By default the relay remembers calls
   in memory only. To cover an agent that crashes and restarts, give the relay a file with
-  `--hold-record FILE` (0.3.0 and later; `stateguard guard` keeps one by itself after 0.4.0), or run
+  `--hold-record FILE` (0.3.0 and later; `stateguard guard` keeps one by itself since 0.4.0), or run
   `relay http` as its own service rather than letting the agent start the relay. The file also covers a restart of the relay itself: with the
   relay [killed at 200 random moments](benchmarks/relay-restart/README.md) around a refund and a
   declared `resend_key`, there was one refund in 200 of 200 trials. Without the key none ran
@@ -235,6 +235,13 @@ command>` checks your machine and one server before you start.
   key per try, even its key-enforcing server booked twice in 10 of 10 runs; with `resend_key`,
   once in 10 of 10. On its server that ignores the key, `resend_key` changed nothing.
   [benchmarks/mcp-retry-lab](benchmarks/mcp-retry-lab/README.md).
+- **A fifth, on what ten MCP clients do when a server fails:**
+  [seams-lab](https://github.com/Koobi33/seams-lab). After a server crashed once, 9 of 10 clients
+  could not use it again; behind `stateguard guard` all 10 could. The same 9 of 10 when a server by
+  URL lost its sessions. It also found faults in StateGuard, fixed in 0.4.0, among them a server left
+  running after its client had closed. What goes wrong inside a client stays as it is: in 13
+  scenarios with a local server, 121 of 130 results were the same with and without StateGuard.
+  [benchmarks/seams-lab](benchmarks/seams-lab/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
   ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard

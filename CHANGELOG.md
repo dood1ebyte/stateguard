@@ -7,70 +7,87 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- **`stateguard login NAME`** guards a server that is reached by URL, and signs you in to it in your
-  browser if it wants that (OAuth as in the MCP specification: PKCE, one token per server). The relay
-  sends the token and renews it when it runs out, also with several relays at once. A call the server
-  turned away for its old token never ran, so it goes again with the new one. `login URL` only signs in.
-  The sign-in is kept in `~/.stateguard/logins`, readable by you alone, never printed and never part of
-  the usage counts. `stateguard logout NAME` deletes it and tells the service.
-  Not covered: services that do not let programs register themselves, unless you pass your own OAuth
-  app with `--client-id`; a machine without a browser.
-- **`stateguard summary`** shows what StateGuard did on this machine: calls per server, repeats
-  stopped, unknown outcomes, recoveries and crashes, with the time and tool of each. A guarded server
-  keeps the lines for it in `~/.stateguard/activity`: times, server and tool names, outcomes; no
-  arguments or results. The files are never sent anywhere and are deleted after the next month.
-  `STATEGUARD_ACTIVITY=off` keeps nothing. For a bare relay it is opt-in: `--activity`.
-- **StateGuard now knows 59 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
-  of their tools change something, which only read, and which take an idempotency key, 1601 tools in all,
-  read from their published source. Most of them do not say so themselves. `stateguard guard` uses it
-  where the server leaves a tool undecided, and what you declare still wins. `stateguard known` shows it;
-  for a bare relay it is opt-in: `--known`.
-- `stateguard install` reads and rewrites more configs: Codex (`config.toml`), Roo Code, Kiro and
-  Amazon Q in a project; with `--user` also the servers you added with `claude mcp add`
-  (`~/.claude.json`), VS Code's, Cline's, Codex's and Kiro's own settings. Files with comments or
-  trailing commas are changed in place and keep them. A rewrite that would not read back as exactly the
-  old file with the new entries is not made. Without `--user` it names the servers it left out.
-- **A server that changes its tools between two runs is named** in `stateguard summary`: which tools
-  are new, gone, need other arguments, have another description or stopped saying that they only read.
-  `stateguard changes` shows the old and the new text. Most servers are fetched fresh each time, and an
-  agent acts on whatever their descriptions say that day. For this a guarded server's list of tools is
-  kept in `~/.stateguard/tools`, on this machine only; `STATEGUARD_ACTIVITY=off` keeps nothing.
-- `stateguard status` shows for each guarded URL whether somebody has signed in on this machine.
-- **Servers by URL that speak the newest or the oldest MCP.** A server of revision 2026-07-28, which has
-  no sessions, is spoken to as it expects: the client and the server agree on the version as they would
-  without StateGuard in between, the headers the revision asks for are sent (also those a tool asks for
-  with `x-mcp-header`), cancelling a call closes its connection, and a subscription is made again when
-  its stream breaks. A server on the old HTTP+SSE transport (`"type": "sse"`) is covered too: a call
-  whose stream broke before the answer is an unknown outcome. `stateguard tools` and `doctor` can read
-  both.
+## [0.4.0] - 2026-12-27
 
+One command guards every MCP server a project uses, a coding agent can run it alone, servers reached
+by URL are covered, and a job that is stopped and started again does not do things twice.
+
+**On upgrade:** the command line now sends anonymous usage counts, after a notice. An existing
+setup sends nothing until `install`, `status` or `telemetry` has shown that notice on the machine.
+`stateguard telemetry off` or `DO_NOT_TRACK=1` stops it. A relay you already run keeps its settings;
+what is different for it is under Changed and Fixed.
+
+### Added
+
+Setting it up:
+- **`stateguard install`** guards every MCP server a project starts from its Claude Code, Cursor,
+  VS Code, Gemini CLI, Codex, Roo Code, Kiro or Amazon Q config. With `--user` also your own settings
+  of Claude Desktop, Cursor, Gemini CLI, Windsurf, VS Code, Cline, Codex and Kiro, and the servers you
+  added with `claude mcp add` (`~/.claude.json`). It only edits config files, can be run again, and is
+  undone by `uninstall`. Files with comments or trailing commas are changed in place and keep them. A
+  rewrite that would not read back as exactly the old file with the new entries is not made. What it
+  cannot guard, such as code that starts a server itself, it lists. With `--json` it ends with the
+  steps left, for a coding agent.
 - **Install it from inside your agent.** In Claude Code: `/plugin install stateguard --marketplace
   dood1ebyte/stateguard`. For Codex, Cursor, Gemini CLI and others: `npx skills add
   dood1ebyte/stateguard`. Both bring two skills: one puts the guard in front of the project's servers
   and checks or removes it, the other tells the agent what to do when a call may or may not have run.
-- **A job that is stopped and started again does not do things twice.** `stateguard guard` now keeps
-  the calls that change something for a day (`--hold-record auto`: one file per server in
-  `~/.stateguard/calls`, hashes only, never sent anywhere). When a new session makes a call that the
-  last one was cut off from, it is held until the agent has looked, for at most an hour; without a tool
-  that shows it, for two minutes. A write on record that was answered in another session less than two
-  minutes ago is held the same way, unless the answer was an error. A tool with a key gets the first
-  session's key. In trials, 57 of 80 restarted jobs refunded twice without it and none of 80 with it
-  ([benchmarks/restarted-job](benchmarks/restarted-job/README.md)).
-  Such a call is on disk before it is sent, which took about 1.5 ms where we measured it.
-  `STATEGUARD_ACTIVITY=off` keeps nothing, and then this protection ends with the session.
-- `--hold-record` also covers the writes that `--hold-hinted` and `--known` find, and a relay that was
-  killed is noticed after three seconds instead of fifteen.
+- **`stateguard status`** shows what is guarded, how many tools are declared, and for each guarded URL
+  whether somebody has signed in on this machine; `--check` exits 1 while anything is open.
+- **`stateguard tools`** starts the guarded servers, sorts their tools into writes, reads and
+  undecided, and declares them in the config with `--writes`, `--reads` and `--key`.
+- **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers. It starts a
+  server again when it crashes, up to three times. A call that it took with it is answered "outcome
+  unknown" and never sent again by the relay, but there is a server to look with.
+- **StateGuard knows 59 popular MCP servers** ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)): which
+  of their tools change something, which only read, and which take an idempotency key, 1601 tools in all,
+  read from their published source. Most of them do not say so themselves. `stateguard guard` uses it
+  where the server leaves a tool undecided, and what you declare still wins. `stateguard known` shows it;
+  for a bare relay it is opt-in: `--known`.
+
+Servers reached by URL:
+- **`stateguard guard -- https://...`** (and `relay stdio -- https://...`) bridges to the server, so it
+  is guarded like a local one. An answer lost on the way is an unknown outcome: a read is asked again, a
+  write is not. A call that never arrived, or was turned away (HTTP 401, 429), holds nothing back.
+  `install` does this for servers with headers in their config or on this machine; `--url-server NAME`
+  adds one that needs no sign-in.
+- **`stateguard login NAME`** guards a server and signs you in to it in your browser if it wants that
+  (OAuth as in the MCP specification: PKCE, one token per server). The relay sends the token and renews
+  it when it runs out, also with several relays at once. A call the server turned away for its old token
+  never ran, so it goes again with the new one. `login URL` only signs in. The sign-in is kept in
+  `~/.stateguard/logins`, readable by you alone, never printed and never part of the usage counts.
+  `stateguard logout NAME` deletes it and tells the service. Not covered: services that do not let
+  programs register themselves, unless you pass your own OAuth app with `--client-id`; a machine
+  without a browser.
+- **The newest and the oldest MCP.** A server of revision 2026-07-28, which has no sessions, is spoken
+  to as it expects: the client and the server agree on the version as they would without StateGuard in
+  between, the headers the revision asks for are sent (also those a tool asks for with
+  `x-mcp-header`), cancelling a call closes its connection, and a subscription is made again when its
+  stream breaks. A server on the old HTTP+SSE transport (`"type": "sse"`) is covered too: a call whose
+  stream broke before the answer is an unknown outcome.
+
+Not doing things twice:
+- **A job that is stopped and started again.** `stateguard guard` keeps the calls that change something
+  for a day (`--hold-record auto`: one file per server in `~/.stateguard/calls`, hashes only, never
+  sent anywhere). When a new session makes a call that the last one was cut off from, it is held until
+  the agent has looked, for at most an hour; without a tool that shows it, for two minutes. A write on
+  record that was answered in another session less than two minutes ago is held the same way, unless the
+  answer was an error. A tool with a key gets the first session's key. In trials, 57 of 80 restarted
+  jobs refunded twice without it and none of 80 with it
+  ([benchmarks/restarted-job](benchmarks/restarted-job/README.md)). Such a call is on disk before it is
+  sent, which took about 1.5 ms where we measured it. `STATEGUARD_ACTIVITY=off` keeps nothing, and then
+  this protection ends with the session.
 - **An answer can hide a lost reply.** When PayPal's server loses its connection to PayPal, it answers
   with `{"ok":false,"code":"PAYPAL_API_NO_RESPONSE","message":"socket hang up"}`. The refund may have
-  been made, but to StateGuard the call looked answered, so a repeat went through. Such texts are now
-  recognised (collected from nine HTTP clients in Node, Python and Go): the answer gets a line that
-  says the call may have run, and an identical call is held until the agent has looked, or for two
-  minutes. In 60 trials with an agent told to retry failed calls, 11 refunded twice without StateGuard
-  and none with it ([benchmarks/retrying-agent](benchmarks/retrying-agent/README.md)).
-- **Look, then repeat.** After an unknown outcome, a repeat of an undeclared write used to be held for the
-  full two minutes. It now goes through as soon as the agent has called the tool that shows whether the
-  first one ran and got an answer.
+  been made, but the call looks answered. Such texts are recognised (collected from nine HTTP clients in
+  Node, Python and Go): the answer gets a line that says the call may have run, and an identical call is
+  held until the agent has looked, or for two minutes. In 60 trials with an agent told to retry failed
+  calls, 11 refunded twice without StateGuard and none with it
+  ([benchmarks/retrying-agent](benchmarks/retrying-agent/README.md)).
+- **`relay stdio --hold-hinted`** (with `--hold-resends`): also guards tools you declared nothing for
+  when the server, or the record, marks them as writes. An identical call is held only while nobody
+  knows what the earlier one did; it goes through as soon as the agent has called the tool that shows
+  whether the first one ran and got an answer.
 - **The agent is told where to look.** When a call to a server on record may have run, the message
   names the tool of that server that shows it: `get_order` for a PayPal refund, `list_adjustments` for
   a Paddle one, 295 writes in all. Only if the running server lists that tool. Also in
@@ -79,60 +96,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   there: a line under the tool's answer names the argument, the value that was sent and the one that
   was not. An agent that makes up a new refund number for its second try would otherwise look that
   number up later and find no refund.
+- **`relay stdio --writes`, `--reads`, `--write-key`**: declare tools without an effects file.
+  **`--no-audit`** keeps no log.
+
+Seeing what happens:
+- **`stateguard summary`** shows what StateGuard did on this machine: calls per server, repeats
+  stopped, unknown outcomes, recoveries and crashes, with the time and tool of each. A guarded server
+  keeps the lines for it in `~/.stateguard/activity`: times, server and tool names, outcomes; no
+  arguments or results. The files are never sent anywhere and are deleted after the next month.
+  `STATEGUARD_ACTIVITY=off` keeps nothing. For a bare relay it is opt-in: `--activity`.
+- **A server that changes its tools between two runs is named** in that summary: which tools are new,
+  gone, need other arguments, have another description or stopped saying that they only read.
+  `stateguard changes` shows the old and the new text. Most servers are fetched fresh each time, and an
+  agent acts on whatever their descriptions say that day. For this a guarded server's list of tools is
+  kept in `~/.stateguard/tools`, on this machine only.
+- **Anonymous usage counts** (`docs/TELEMETRY.md`): versions, the operating system, and how many
+  servers and calls are guarded. Never tool names, arguments, results, server names or paths.
+  `stateguard telemetry show` prints what is waiting to be sent. Never in CI.
 
 ### Changed
 - The key the relay makes up for a first call without one is now a plain UUID, not `sg-...`: some
   services accept nothing else (Lark's table rows).
-- For a server on that record, `stateguard guard` now holds an unanswered write that it let through
-  before, asks again for a read that got no answer, and gives a write with a known key argument a key.
-- `stateguard guard` starts a server again when it crashes between calls, up to three times
-  (`--restart 3`). After a crash during a call that may have run it does not: the relay stops, as before.
-- When a server refuses with HTTP 401, or with 403 for a missing permission, the error names the
-  command that fixes it.
+- With `--hold-record`, a relay that was killed is noticed after three seconds instead of fifteen.
 
 ### Fixed
+- **A server that ignores the end of its input was left running for good** when its client closed, or
+  ended the relay: clients end such a server with SIGTERM and then SIGKILL, and with the relay in
+  between those reached the relay only. It now passes them on, and ends the server before the client's
+  own SIGKILL would hit the relay. When the client only closes its side, or dies, calls that are still
+  running get to finish, and the server gets ten seconds to end by itself. Found by
+  [seams-lab](benchmarks/seams-lab/README.md), an outside test harness.
+- A client that never sends `notifications/initialized`, as some homemade ones do, waited ten seconds
+  for every call, and so did the first call of a client of revision 2026-07-28 that asks the server
+  nothing before it: the relay had not asked for the list of tools yet. It now does so at once.
 - A call that came in while the relay was stopping could be answered "outcome unknown", or get two
   answers, although it was never sent. It is now answered once, "not sent".
 - `--hold-resends` stopped a write that asks the user something first (`input_required`, since revision
   2026-07-28): the client goes on with such a call by sending it again with the user's reply, and that
   was taken for a repeat. It now goes through, once. In both relays.
-
-## [0.4.0] - 2026-12-27
-
-One command guards every MCP server a project uses, a coding agent can run it alone, and servers
-reached by URL are covered.
-
-**On upgrade:** the command line now sends anonymous usage counts, after a notice. An existing
-setup sends nothing until `install`, `status` or `telemetry` has shown that notice on the machine.
-`stateguard telemetry off` or `DO_NOT_TRACK=1` stops it. Nothing else changes unless you use the
-new commands or options.
-
-### Added
-- **`stateguard install`** guards every MCP server a project starts from its Claude Code, Cursor,
-  VS Code or Gemini CLI config (`--user`: also your own Cursor, Claude Desktop, Gemini CLI and
-  Windsurf configs). It only edits config files, can be run again, and is undone by `uninstall`.
-  It lists what it cannot guard: servers the client signs in to, configs in TOML or with comments,
-  and code that starts a server itself. With `--json` it ends with the steps left, for a coding agent.
-- **`stateguard status`** shows what is guarded and how many tools are declared; `--check` exits 1
-  while anything is open.
-- **`stateguard tools`** starts the guarded servers, sorts their tools into writes, reads and
-  undecided, and declares them in the config with `--writes`, `--reads` and `--key`.
-- **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers.
-- **Servers reached by URL**: `stateguard guard -- https://...` (and `relay stdio -- https://...`)
-  bridges to a Streamable HTTP server, so it is guarded like a local one. An answer lost on the
-  way is an unknown outcome: a read is asked again, a write is not. A call that never arrived, or
-  was turned away (HTTP 401, 429), holds nothing back. `install` does this for servers with
-  headers in their config or on this machine; `--url-server NAME` adds one that needs no sign-in.
-  Not supported: OAuth sign-in, the old HTTP+SSE transport, servers that speak only the stateless
-  2026-07-28 protocol.
-- **`relay stdio --hold-hinted`** (with `--hold-resends`): also guards tools you declared nothing
-  for when the server annotates them as writes. An identical call is held only while the earlier
-  one has no answer, so a repeat after an answer still goes through.
-- **`relay stdio --writes`, `--reads`, `--write-key`**: declare tools without an effects file.
-  **`--no-audit`** keeps no log.
-- **Anonymous usage counts** (`docs/TELEMETRY.md`): versions, the operating system, and how many
-  servers and calls are guarded. Never tool names, arguments, results, server names or paths.
-  `stateguard telemetry show` prints what is waiting to be sent. Never in CI.
 
 ## [0.3.0] - 2026-12-25
 

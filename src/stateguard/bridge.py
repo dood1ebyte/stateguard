@@ -34,6 +34,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import ssl
 import sys
@@ -252,6 +253,8 @@ class Event(NamedTuple):
     id: str | None
     data: bytes  # may be empty (a priming event)
     name: str
+    #: How many seconds the server wants a client to wait before it connects again.
+    retry: float | None = None
 
 
 def events(stream: IO[bytes]) -> Iterator[Event]:
@@ -259,12 +262,13 @@ def events(stream: IO[bytes]) -> Iterator[Event]:
     data: list[bytes] = []
     identifier: str | None = None
     kind = "message"
+    retry: float | None = None
     for raw in stream:
         line = raw.rstrip(b"\r\n")
         if not line:
-            if data or identifier is not None:
-                yield Event(identifier, b"\n".join(data), kind)
-            data, identifier, kind = [], None, "message"
+            if data or identifier is not None or retry is not None:
+                yield Event(identifier, b"\n".join(data), kind, retry)
+            data, identifier, kind, retry = [], None, "message", None
             continue
         name, _, value = line.partition(b":")
         value = value.removeprefix(b" ")
@@ -274,6 +278,8 @@ def events(stream: IO[bytes]) -> Iterator[Event]:
             identifier = value.decode("utf-8", "replace")
         elif name == b"event":
             kind = value.decode("utf-8", "replace")
+        elif name == b"retry" and value.isdigit():
+            retry = min(int(value[:9]) / 1000, READ_TIMEOUT)
 
 
 def _body(exc: urllib.error.HTTPError) -> bytes:
@@ -376,6 +382,7 @@ class Bridge:
         self.headers = headers
         self.login = None if has_authorization(headers) else login
         self.session: str | None = None
+        self._over = False  # the server was told that the session has ended
         self.version: str | None = None
         self._out = out
         self._write = threading.Lock()
@@ -489,6 +496,11 @@ class Bridge:
             return any([self._pass_on(json.dumps(one).encode(), identifier) for one in parsed])
         if not isinstance(parsed, dict):
             return False
+        if parsed.get("method") == "ping" and "id" in parsed:
+            # Whether this connection is alive: this is its other end. Not every client answers.
+            pong = {"jsonrpc": "2.0", "id": parsed["id"], "result": {}}
+            self._spawn(self.notify, json.dumps(pong).encode())
+            return False
         answer = "method" not in parsed and parsed.get("id") == identifier
         if answer and self.version is None and isinstance(parsed.get("result"), dict):
             # Before the client sees it: every later request must name the agreed version.
@@ -514,25 +526,30 @@ class Bridge:
                         "not an MCP message"
                     )  # fmt: skip
                 return
-            last = None
+            last, wait = None, None
             try:
                 for event in events(response):
                     last = event.id if event.id is not None else last
+                    wait = event.retry if event.retry is not None else wait
                     if self._pass_on(event.data, identifier):
                         return
             except (OSError, http.client.HTTPException):
                 if last is None:
                     raise
-        self._resume(identifier, last)
+        self._resume(identifier, last, wait)
 
-    def _resume(self, identifier: Any, last: str | None) -> None:
-        """The stream ended without the answer: read on from the last event, if it had one."""
+    def _resume(self, identifier: Any, last: str | None, wait: float | None) -> None:
+        """
+        The stream ended without the answer: read on from the last event, if it had one, after
+        the *wait* that the server asked for.
+        """
         for attempt in range(MAX_RESUMES if last is not None else 0):
-            time.sleep(min(1.0 * attempt, 3.0))
+            time.sleep(min(1.0 * attempt, 3.0) if wait is None else wait)
             try:
                 with self._open("GET", None, timeout=READ_TIMEOUT, last_event=last) as response:
                     for event in events(response):
                         last = event.id if event.id is not None else last
+                        wait = event.retry if event.retry is not None else wait
                         if self._pass_on(event.data, identifier):
                             return
             except urllib.error.HTTPError as exc:
@@ -969,12 +986,13 @@ class Bridge:
         threading.Thread(target=self._listen, args=(self.session,), daemon=True).start()
 
     def _listen(self, session: str | None) -> None:
-        wait = 1.0
+        wait, asked = 1.0, 0.0
         while self.session == session:
             began = time.monotonic()
             try:
                 with self._open("GET", None, timeout=READ_TIMEOUT) as response:
                     for event in events(response):
+                        asked = event.retry if event.retry is not None else asked
                         self._pass_on(event.data, None)
             except urllib.error.HTTPError as exc:
                 exc.close()
@@ -982,7 +1000,7 @@ class Bridge:
             except (OSError, http.client.HTTPException):
                 pass
             wait = 1.0 if time.monotonic() - began > 60 else min(wait * 2, 60.0)
-            time.sleep(wait)
+            time.sleep(max(wait, asked))
 
     # -- the client's side --
 
@@ -1033,16 +1051,22 @@ class Bridge:
         else:
             self._spawn(self.notify, raw)
 
-    def close(self) -> None:
-        deadline = time.monotonic() + CLOSING_TIMEOUT
+    def close(self, patience: float = CLOSING_TIMEOUT, timeout: float = 3.0) -> None:
+        """Give the running calls *patience*, then tell the server that the session is over."""
+        deadline = time.monotonic() + patience
         for thread in list(self._running):
             thread.join(max(0.0, deadline - time.monotonic()))
-        if self.session is not None:
+        if self.session is not None and not self._over:
+            self._over = True
             with (
                 contextlib.suppress(OSError, http.client.HTTPException),
-                self._open("DELETE", None, timeout=3.0),
+                self._open("DELETE", None, timeout=timeout),
             ):
                 pass
+
+
+def _stop(number: int, frame: Any) -> None:
+    raise KeyboardInterrupt
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1056,13 +1080,18 @@ def main(argv: list[str] | None = None) -> int:
     url = expand(args[0], os.environ)
     old = os.environ.get(TRANSPORT_VARIABLE, "").strip().lower() == "sse"
     bridge = Bridge(url, headers, sys.stdout.buffer, signin.Login(url), old=old)
+    signal.signal(signal.SIGTERM, _stop)  # as Ctrl-C: some clients end a server with it at once
     try:
         for raw in sys.stdin.buffer:
             bridge.line(raw)
         bridge.close()
-    except (KeyboardInterrupt, BrokenPipeError):
+    except KeyboardInterrupt:
+        with contextlib.suppress(KeyboardInterrupt):
+            bridge.close(patience=0.0, timeout=0.5)
+    except BrokenPipeError:
         pass
-    sys.stdout.flush()
+    with contextlib.suppress(OSError):
+        sys.stdout.flush()
     os._exit(0)  # a call still waiting must not keep the client waiting
 
 

@@ -13,7 +13,8 @@ What must hold:
 * no relay-originated request reaches a server before its session is ready:
   under the initialize protocol, until the client's
   ``notifications/initialized`` reached it; under the stateless protocol,
-  until the server answered a versioned request;
+  until the server answered a versioned request, or the client itself called a
+  tool with one;
 * the client's own handshake (probe, fallback, initialize) is untouched and
   succeeds, and the relay lists at the first valid moment;
 * a legacy session's relay listings carry no stateless-protocol ``_meta``;
@@ -233,6 +234,47 @@ def test_a_stateless_session_is_listed_once_the_server_has_answered() -> None:
     (listing, *_) = _own_listings(server)
     assert listing["params"]["_meta"] == META  # the stateless session's version
     assert answer is not None and "result" in answer
+
+
+def test_a_stateless_session_that_opens_with_a_call_is_listed_at_once() -> None:
+    server = ScriptedServer([SEARCH])
+    rig = Rig(server, RelayMode.AUTO)
+    try:
+        began = time.monotonic()
+        answer = rig.call("search", {"query": "x"})
+        assert time.monotonic() - began < 5  # it waited 10 s for a listing nobody had asked for
+    finally:
+        rig.close()
+    assert answer is not None and "result" in answer
+    assert _methods(server)[:2] == ["tools/list", "tools/call"]
+    assert _own_listings(server)[0]["params"]["_meta"] == META
+
+
+def test_a_client_that_never_says_it_is_initialized() -> None:
+    server = ScriptedServer([SEARCH])
+    rig = Rig(server, RelayMode.AUTO)
+    try:
+        _initialize(rig, notify=False)
+        began = time.monotonic()
+        assert rig.call("search", {"query": "x"}) is not None
+        assert time.monotonic() - began < 5  # every call of such a client took 10 s
+    finally:
+        rig.close()
+    assert len(_own_listings(server)) == 1
+
+
+def test_a_call_that_the_server_wanted_a_handshake_for() -> None:
+    server = SdkV1Server([SEARCH])
+    rig = Rig(server, RelayMode.AUTO)
+    try:
+        refused = rig.call("search", {"query": "x"})
+        assert refused is not None and refused["error"]["code"] == -32602
+        _initialize(rig)
+        assert rig.wait_synced()
+    finally:
+        rig.close()
+    (_, listing) = _own_listings(server)
+    assert "_meta" not in listing["params"]
 
 
 def test_a_relay_listing_before_the_session_is_ready_is_deferred_not_sent() -> None:

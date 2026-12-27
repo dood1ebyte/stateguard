@@ -21,9 +21,9 @@ from stateguard.changes import server_id
 from stateguard.trial import _Session
 
 #: Stands in for any server. Each call is a line in LEDGER. The first call of FIRST gets the text in
-#: ANSWER, or no answer at all; every other call gets "{}".
+#: ANSWER ("die": the server is gone), or no answer at all; every other call gets "{}".
 SERVER = """#!{python}
-import json, os, sys
+import json, os, sys, time
 ledger, first = os.environ["LEDGER"], os.environ["FIRST"]
 for line in sys.stdin:
     m = json.loads(line)
@@ -33,6 +33,7 @@ for line in sys.stdin:
         r = {{"protocolVersion": "2025-06-18", "capabilities": {{"tools": {{}}}},
              "serverInfo": {{"name": "stand-in", "version": "1"}}}}
     elif m["method"] == "tools/list":
+        time.sleep(float(os.environ.get("SLOW", "0")))
         r = {{"tools": json.loads(os.environ["TOOLS"])}}
     else:
         with open(ledger, "a") as out:
@@ -41,6 +42,8 @@ for line in sys.stdin:
         if [json.loads(c)["name"] for c in open(ledger)].count(first) == 1:
             if m["params"]["name"] == first:
                 text = os.environ.get("ANSWER")
+        if text == "die":
+            os._exit(1)
         if text is None:
             continue
         r = {{"content": [{{"type": "text", "text": text}}]}}
@@ -93,7 +96,8 @@ def start(home: Path) -> Iterator[Start]:
         session = _Session(argv, env)
         sessions.append(session)
         assert session.hello("test", "1", timeout=20) is not None
-        assert session.request("tools/list", {}, timeout=20) is not None
+        if "SLOW" not in os.environ:
+            assert session.request("tools/list", {}, timeout=20) is not None
         return session
 
     yield _start
@@ -254,3 +258,31 @@ def test_the_same_server_is_the_same_file(tmp_path: Path, monkeypatch: pytest.Mo
     assert ids("npx", "-y", "server-files", "./data", anywhere=True) == 2
     assert ids("python", "server.py", anywhere=False) == 2
     assert server_id(["npx", "a@1.0.0"], anywhere=True) == server_id(["npx", "a@2"], anywhere=True)
+
+
+def test_a_repeat_before_the_server_has_listed_its_tools(
+    start: Start, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A program that knows its tool calls it at once; that it changes something is in the list."""
+    cut_off(start(), "create_refund", REFUND)
+    monkeypatch.setenv("SLOW", "0.5")
+    assert "Not sent" in call(start(), "create_refund", REFUND)["content"][0]["text"]
+    assert ledger(tmp_path, "create_refund") == [REFUND]
+
+
+def test_the_server_dies_during_the_refund(
+    start: Start, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    The agent is told where to look, so there has to be a server to look with. Until that one has
+    listed its tools, a repeat waits.
+    """
+    monkeypatch.setenv("SLOW", "0.5")
+    session = start(answer="die")
+    asked = {"name": "create_refund", "arguments": REFUND}
+    answer = session.request("tools/call", asked, timeout=20)
+    assert answer is not None and "get_order" in answer["error"]["message"]
+    assert "Not sent" in call(session, "create_refund", REFUND)["content"][0]["text"]
+    assert "isError" not in call(session, "get_order", {"id": "o1"})
+    assert "isError" not in call(session, "create_refund", REFUND)
+    assert len(ledger(tmp_path, "create_refund")) == 2

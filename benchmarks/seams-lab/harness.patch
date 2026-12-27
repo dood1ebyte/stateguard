@@ -1,0 +1,35 @@
+--- a/bin/seams-lab.ts
++++ b/bin/seams-lab.ts
+@@ -54,6 +54,18 @@
+ const SERVER: { command: string; args: string[] } = process.env.SEAMS_SERVER_CMD
+     ? (([command, ...args]: string[]) => ({ command, args: args.map(a => (a.startsWith('server/') ? path.join(ROOT, a) : a)) }))(JSON.parse(process.env.SEAMS_SERVER_CMD))
+     : { command: 'npx', args: ['tsx', path.join(ROOT, 'server/server.ts')] };
++// SEAMS_PREFIX='["stateguard","guard","--"]' puts a gateway in front of whatever server a scenario uses: a command, or
++// (HTTP scenarios) its URL, which the client then reaches over stdio through the gateway.
++let gatewayUrl: string | undefined;
++if (process.env.SEAMS_PREFIX) {
++    const [cmd, ...pre] = JSON.parse(process.env.SEAMS_PREFIX) as string[];
++    const raw = { ...SERVER };
++    const done = () => raw.command === cmd && pre.every((p, i) => raw.args[i] === p);
++    Object.defineProperties(SERVER, {
++        command: { enumerable: true, get: () => cmd, set: v => (raw.command = v) },
++        args: { enumerable: true, get: () => (gatewayUrl ? [...pre, gatewayUrl] : done() ? raw.args : [...pre, raw.command, ...raw.args]), set: v => (raw.args = v) }
++    });
++}
+ const require = createRequire(import.meta.url);
+ // Some packages don't export package.json, so walk up from the resolved entry point.
+ const versionOf = (pkg: string) => {
+@@ -2188,7 +2200,12 @@
+ }
+ 
+ async function runCell(clientName: string, scenario: string, capMs: number): Promise<Result> {
+-    const make = CLIENTS[clientName];
++    const own = CLIENTS[clientName];
++    const make: typeof own | undefined = !process.env.SEAMS_PREFIX || !own ? own : (env, target) => {
++        gatewayUrl = target?.url;
++        const headers = Object.entries(target?.headers ?? {}).map(([k, v]) => `${k}: ${v}`).join('\n');
++        return target?.url ? own({ ...env, STATEGUARD_HEADERS: headers }) : own(env, target);
++    };
+     if (!make) throw new Error(`unknown client: ${clientName} (${Object.keys(CLIENTS).join(', ')})`);
+     if (scenario === 'session') return runSession(clientName, make, capMs);
+     if (scenario === 'oldserver') return runOldServer(clientName, make, capMs);
