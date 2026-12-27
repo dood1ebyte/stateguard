@@ -1,4 +1,4 @@
-"""``stateguard tools``: start one configured MCP server and sort its tools (stateguard.install)."""
+"""``stateguard tools``: ask one configured MCP server for its tools and sort them."""
 
 from __future__ import annotations
 
@@ -10,23 +10,14 @@ from pathlib import Path
 from typing import Any
 
 import stateguard
+from stateguard import bridge
 from stateguard.adapters.mcp.resend_guard import hinted_write
+from stateguard.bridge import expand
 from stateguard.trial import PROTOCOL, _Session
 
-__all__ = ["classify", "expand", "inspect"]
+__all__ = ["classify", "inspect"]
 
-_VARIABLE = re.compile(r"\$\{(?:env:)?([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
 _KEY_NAME = re.compile(r"idempoten", re.IGNORECASE)
-
-
-def expand(text: str, environ: Mapping[str, str]) -> str:
-    """``${NAME}``, ``${NAME:-default}`` and ``${env:NAME}``, as the MCP clients expand them."""
-
-    def value(match: re.Match[str]) -> str:
-        found = environ.get(match[1])
-        return found if found is not None else match[2] if match[2] is not None else match[0]
-
-    return _VARIABLE.sub(value, text)
 
 
 def classify(tool: Mapping[str, Any], options: list[str]) -> dict[str, Any]:
@@ -59,7 +50,8 @@ def classify(tool: Mapping[str, Any], options: list[str]) -> dict[str, Any]:
         out["description"] = str(tool.get("description") or "")[:300]
     schema = tool.get("inputSchema")
     properties = schema.get("properties") if isinstance(schema, dict) else None
-    if name not in keyed and kind != "read" and isinstance(properties, dict):
+    decided = name in keyed or name in own.writes.split(",")
+    if not decided and kind != "read" and isinstance(properties, dict):
         for argument in properties:
             if _KEY_NAME.search(argument):
                 out["possible_key"] = argument
@@ -80,7 +72,7 @@ def inspect(
     env = dict(os.environ)
     for name, value in (declared if isinstance(declared, dict) else {}).items():
         env[str(name)] = expand(str(value), os.environ)
-    argv = [expand(part, os.environ) for part in command]
+    argv = bridge.command_for([expand(part, os.environ) for part in command])
     unset = sorted(
         {m for part in [*argv, *env.values()] for m in re.findall(r"\$\{input:.*?\}", part)}
     )
@@ -102,6 +94,8 @@ def inspect(
             },
             timeout=timeout,
         )
+        if hello is not None and isinstance(hello.get("error"), dict):
+            return {"error": f"it refused: {hello['error'].get('message')}"}
         if hello is None or "result" not in hello:
             return {"error": "it did not answer; does it need a login or a setting?"}
         session.send({"jsonrpc": "2.0", "method": "notifications/initialized"})

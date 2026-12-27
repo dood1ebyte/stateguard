@@ -11,7 +11,9 @@ stateguard doctor -- node /path/to/server/dist/index.js /path/to/data   # check 
 **The short way (from 0.4.0):** `stateguard install` puts `stateguard guard -- ` in front of every
 server the project's MCP configs start, and `stateguard tools` declares the tools their servers do
 not mark. `guard` is `relay stdio` with `--retry auto --trust-read-only-hints --hold-resends 120
---hold-hinted --held-as tool-error --no-audit`; add any relay option before the `--`. The rest of
+--hold-hinted --held-as tool-error --no-audit`; add any relay option before the `--`. After the
+`--` goes the server's command, or its URL (`stateguard guard -- https://...`), with request headers
+in the environment variable `STATEGUARD_HEADERS`, one `Name: value` per line. The rest of
 this page is the same thing by hand, with every setting.
 
 **How it works.** StateGuard runs as the server's command: the client starts `stateguard relay
