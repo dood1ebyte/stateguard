@@ -63,6 +63,24 @@ def test_each_tool_is_sorted_by_what_it_leaves_open() -> None:
     assert found["takes_a_key"] == ["create_refund"]
 
 
+def test_what_the_app_directories_ask_of_every_tool() -> None:
+    three = {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True}
+    described = {"description": "Adds a comment"}
+    found = findings(
+        [
+            {**tool("both", title="Comment", **three), **described},
+            {**tool("title_beside", **three), **described, "title": "Comment"},
+            {**tool("no_title", **three), **described},
+            {**tool("two_hints", title="T", readOnlyHint=True, destructiveHint=False), **described},
+            {**tool("no_hint", title="T"), **described},
+            {**tool("blank", title=" ", **three), "description": " "},
+            {**tool("n" * 65, title="T", **three), **described},
+        ]
+    )
+    assert found["lacks_for_claude"] == ["no_title", "no_hint", "blank", "n" * 65]
+    assert found["lacks_for_chatgpt"] == ["two_hints", "no_hint", "blank"]
+
+
 @pytest.mark.parametrize(
     ("name", "suspicious"),
     [
@@ -94,7 +112,9 @@ def test_a_server_that_says_everything_passes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert lint(tmp_path, GOOD) == 0
-    assert capsys.readouterr().out == "3 of 3 tools say whether they may be called again.\n"
+    out = capsys.readouterr().out
+    assert out.startswith("3 of 3 tools say whether they may be called again.\n\nThe app dir")
+    assert out.count("Not yet: every tool") == 2  # which does not make it fail
 
 
 def test_a_server_that_leaves_something_open_fails(

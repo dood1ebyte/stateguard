@@ -5,6 +5,9 @@ from ``readOnlyHint``, ``destructiveHint`` and ``idempotentHint``. This starts t
 its URL), lists its tools and names those that leave it open. It calls none of them.
 
 Exit 0 when every tool says it, 1 when one does not, 2 when the server did not list its tools.
+
+It also says which tools lack what the two big app directories ask of every tool. That does not
+count for the exit code: most servers are never submitted to one.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ usage: stateguard lint [--json] -- SERVER...
 For authors of MCP servers: which of its tools do not say whether they change something, or
 whether a repeat is safe. It starts the server and lists its tools; it calls none of them.
 Exit 0: every tool says it. 1: some do not. 2: the server did not list its tools.
+It also names the tools that lack what the directories of Claude and ChatGPT ask for.
 """
 
 
@@ -38,6 +42,8 @@ def findings(tools: list[dict[str, Any]]) -> dict[str, list[str]]:
         "read_only_but_sounds_like_a_write": [],
         "takes_a_key": [],
         "complete": [],
+        "lacks_for_claude": [],
+        "lacks_for_chatgpt": [],
     }
     for tool in tools:
         name = str(tool.get("name"))
@@ -56,7 +62,34 @@ def findings(tools: list[dict[str, Any]]) -> dict[str, list[str]]:
         properties = schema.get("properties") if isinstance(schema, dict) else None
         if isinstance(properties, dict) and any(KEY_NAME.search(str(p)) for p in properties):
             out["takes_a_key"].append(name)
+        said = {hint for hint in _HINTS if isinstance(own.get(hint), bool)}
+        titled = _text(tool.get("title")) or _text(own.get("title"))
+        if not titled or not said & {"readOnlyHint", "destructiveHint"} or len(name) > 64:
+            out["lacks_for_claude"].append(name)
+        if len(said) < len(_HINTS) or not _text(tool.get("description")):
+            out["lacks_for_chatgpt"].append(name)
     return out
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+_HINTS = ("readOnlyHint", "destructiveHint", "openWorldHint")
+
+#: What each directory asks of every tool that a list of tools can show. Read on 27 December 2026:
+#: https://claude.com/docs/connectors/building/review-criteria
+#: https://developers.openai.com/plugins/app-guidelines
+_DIRECTORIES = {
+    "lacks_for_claude": (
+        "Claude",
+        "a title, readOnlyHint or destructiveHint, and a name of at most 64 characters",
+    ),
+    "lacks_for_chatgpt": (
+        "ChatGPT",
+        "a description, and true or false for readOnlyHint, destructiveHint and openWorldHint",
+    ),
+}
 
 
 _TITLES = {
@@ -110,4 +143,10 @@ def main(argv: list[str]) -> int:
             print("".join(f"  {_plain(name)}\n" for name in result[kind]) + advice)
     if result["takes_a_key"]:
         print(f"\nWith an idempotency key: {', '.join(map(_plain, result['takes_a_key']))}")
+    print("\nThe app directories ask more of every tool:")
+    for kind, (directory, asked) in _DIRECTORIES.items():
+        lacking = result[kind]
+        which = "every tool" if len(lacking) == len(tools) else ", ".join(map(_plain, lacking))
+        print(f"  {directory}: {asked}.")
+        print(f"    {f'Not yet: {which}' if lacking else 'All set.'}")
     return 1 if open_ones else 0

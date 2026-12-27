@@ -1,0 +1,30 @@
+name: StateGuard lint for MCP servers
+description: Fails when a tool of your MCP server does not say whether it changes something, or whether a repeat is safe.
+author: StateGuard
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  server:
+    description: >-
+      What starts your server, such as `node dist/index.js`, or its https:// address. Its tools are
+      listed, and none is called.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: stateguard lint
+      shell: bash
+      env:
+        SERVER: ${{ inputs.server }}
+        STATEGUARD_TELEMETRY: "off"
+      run: |
+        # Quotes work as in a shell, but nothing in the input is run by one.
+        words=()
+        while IFS= read -r word; do words+=("$word"); done < <(printf '%s' "$SERVER" | xargs -n 1 printf '%s\n')
+        code=0
+        pipx run --spec "$GITHUB_ACTION_PATH" stateguard lint -- "${words[@]}" | tee "$RUNNER_TEMP/lint" || code=$?
+        { echo '### Tools of this MCP server'; echo '```'; cat "$RUNNER_TEMP/lint"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit "$code"

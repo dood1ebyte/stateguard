@@ -24,7 +24,7 @@ one, and never run a server to find out.
 git clone https://github.com/dood1ebyte/stateguard && cd stateguard
 pip install -e ".[all]"
 ruff check src/ tests/ && ruff format --check src/ tests/ && mypy --strict src/
-pytest
+pytest -n 8  # leave out -n 8 to debug one test
 ```
 
 - The core has no runtime dependencies, and a test keeps it that way.

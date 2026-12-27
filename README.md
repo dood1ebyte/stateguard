@@ -105,7 +105,16 @@ so CI can hold the line.
 
 **If you write an MCP server.** `stateguard lint -- node dist/index.js` (or `-- https://...`) names the tools that do
 not say whether they change something, or whether a repeat is safe. It calls none of them, and exits
-with 1 if there are any, for your CI. [Why it matters](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/is-it-safe-to-ask-again.md).
+with 1 if there are any. It also names the tools that lack what the app directories of Claude and ChatGPT ask
+for. In a GitHub workflow, once your server is built:
+
+```yaml
+- uses: dood1ebyte/stateguard@main
+  with:
+    server: node dist/index.js
+```
+
+[Why it matters](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/is-it-safe-to-ask-again.md).
 
 **It sends [anonymous usage counts](https://github.com/dood1ebyte/stateguard/blob/main/docs/TELEMETRY.md)**: its version, your operating system, and how
 many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says
