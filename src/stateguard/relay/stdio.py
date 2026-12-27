@@ -2569,8 +2569,8 @@ class StdioRelay:
         """
         The tools whose answer settles whether the undeclared call that *held* one back ran. None:
         nothing does, so it is held for the whole window. For a server not on record, that is any
-        tool it marks as reading, and only where a repeat used to go through at once: after an
-        answer that left it open, and for a call of another session.
+        tool that reads, and only where a repeat used to go through at once: after an answer that
+        left it open, for a call of another session, and for a tool guarded by its name alone.
         """
         if self._effects.of(held.tool).source == "operator":
             return None
