@@ -26,6 +26,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from stateguard import changes
 from stateguard.adapters.mcp.incidence import INVOCATION_EVENT, failed, unresolved
 
 __all__ = ["Activity", "main", "one_line", "read", "totals"]
@@ -63,8 +64,9 @@ def _folder() -> Path:
 class Activity:
     """One relay's lines. Never raises."""
 
-    def __init__(self) -> None:
+    def __init__(self, command: list[str] | None = None) -> None:
         self.server = "unnamed server"
+        self._command = command  # what starts the server; None once its tools were looked at
         self._stopped: dict[str, Any] = {}  # request id -> how the first of the two calls stood
         self._off = os.environ.get("STATEGUARD_ACTIVITY", "").strip().lower() in (
             "0",
@@ -106,6 +108,16 @@ class Activity:
         elif event in _STEPS:
             about = {"tool": fields.get("tool"), "first": fields.get("earlier")}
             self._write(what=_STEPS[event], **{k: v for k, v in about.items() if v is not None})
+
+    def listed(self, tools: list[Any]) -> None:
+        """The server's tools. Only the first list counts: some servers add tools as they run."""
+        command, self._command = self._command, None
+        if self._off or command is None:
+            return
+        with contextlib.suppress(Exception):
+            found = changes.since_last_time(command, self.server, tools)
+            if found is not None:
+                self._write(what="tools_changed", **found)
 
     def _write(self, **fields: Any) -> None:
         if self._off:
@@ -168,6 +180,8 @@ def totals(days: float) -> dict[str, Counter[str]]:
 def _told(line: Mapping[str, Any]) -> str | None:
     """What StateGuard did or saw, in a sentence; None for an ordinary answered call."""
     kind = _kind(line)
+    if kind == "tools_changed":
+        return changes.told(line)
     why = _WHY.get(str(line.get("why")), "no answer came")
     first = _FIRST.get(str(line.get("first")), "the first may have run")
     return {
@@ -196,6 +210,7 @@ def one_line(days: int = 7) -> str | None:
             ("outcome_unknown", "with an unknown outcome"),
             ("recovered", "recovered"),
             ("crashed", "server crash(es)"),
+            ("tools_changed", "change(s) to a server's tools ('stateguard changes' shows them)"),
         )
         if total[kind]
     ]
@@ -255,5 +270,5 @@ def main(argv: list[str]) -> int:
     for line, told in shown:
         when = datetime.fromisoformat(line["t"]).strftime("%d %b %H:%M")
         what = f"{_plain(line['server'], 24)} {_plain(line.get('tool') or '', 40)}".strip()
-        print(f"  {when}  {what}: {told}")
+        print(f"  {when}  {what}: {_plain(told, 600)}")
     return 0

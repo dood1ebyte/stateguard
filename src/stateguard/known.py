@@ -118,11 +118,11 @@ def identify(command: list[str]) -> Known | None:
 
 def _names(command: list[str]) -> list[str]:
     """What *command* runs, as names a record may have. Only what runs, not what it is given."""
-    if len(command) > 2 and _base(command[0]) == "cmd" and command[1].lower() == "/c":
+    if len(command) > 2 and program_name(command[0]) == "cmd" and command[1].lower() == "/c":
         command = command[2:]
     if not command:
         return []
-    program, rest = _base(command[0]), command[1:]
+    program, rest = program_name(command[0]), command[1:]
     if "://" in command[0]:
         return [_address(command[0])]
     if program in _NPM:
@@ -169,7 +169,8 @@ def _package(rest: list[str], words: tuple[str, ...], named: tuple[str, ...]) ->
     return first
 
 
-def _base(program: str) -> str:
+def program_name(program: str) -> str:
+    """``npx`` for ``npx``, ``C:\\nodejs\\npx.CMD`` and the like."""
     name = re.split(r"[\\/]", program)[-1]
     return re.sub(r"\.(cmd|exe|bat|ps1)$", "", name, flags=re.IGNORECASE).lower()
 

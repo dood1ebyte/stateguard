@@ -154,6 +154,8 @@ def test_every_kind_of_place_is_found(project: Path, capsys: pytest.CaptureFixtu
     (project / "b/.vscode").mkdir(parents=True)
     commented = '{\n  // ours\n  "servers": {}\n}\n'
     (project / "b/.vscode/mcp.json").write_text(commented)
+    (project / "b/.cursor").mkdir()
+    (project / "b/.cursor/mcp.json").write_text("{ nonsense")
     (project / ".codex").mkdir()
     (project / ".codex/config.toml").write_text("[mcp_servers.x]\n")
     (project / "agent.py").write_text(
@@ -171,18 +173,16 @@ def test_every_kind_of_place_is_found(project: Path, capsys: pytest.CaptureFixtu
         ("far", "remote"),
         ("c", "guarded"),
         ("v", "guarded"),
+        ("x", "remote"),
     }
-    assert [i["file"] for i in report["not_rewritten"]] == [
-        ".codex/config.toml",
-        "b/.vscode/mcp.json",
-    ]
+    assert [i["file"] for i in report["not_rewritten"]] == ["b/.cursor/mcp.json"]
     assert (project / "b/.vscode/mcp.json").read_text() == commented
     assert {(c["file"], c["line"], c["kind"]) for c in report["in_code"]} == {
         ("agent.py", 3, "starts"),
         ("a.ts", 1, "connects"),
     }
     steps = " ".join(report["next"])
-    assert "agent.py:3" in steps and "far" in steps and ".codex/config.toml" in steps
+    assert "agent.py:3" in steps and "far" in steps and "b/.cursor/mcp.json" in steps
     assert "--writes a,b --reads c,d -- <the command it runs now>" in steps
 
 
@@ -376,10 +376,22 @@ def test_guard_usage_errors(args: tuple[str, ...], text: str) -> None:
     assert done.returncode == 2 and text in done.stderr
 
 
+@pytest.mark.parametrize(
+    "program",
+    ["stateguard", "/opt/bin/stateguard", r"C:\Python\Scripts\stateguard.EXE", "StateGuard.exe"],
+)
+def test_its_own_command_is_recognised_wherever_it_is(program: str) -> None:
+    argv = [program, "guard", "--writes", "a", "--", "npx", "shop"]
+    assert install.split_guard(argv) == (argv[:2], ["--writes", "a"], ["npx", "shop"])
+    assert install.split_guard(["other.exe", *argv[1:]]) is None
+
+
 def test_the_defaults_give_way_to_the_options_given() -> None:
     argv = install.guard_options(["--audit", "log", "--hold-resends", "5", "--", "node", "--", "x"])
     assert "--no-audit" not in argv
-    assert argv[-6:] == ["--hold-resends", "5", "--", "node", "--", "x"]
+    assert argv[-6:-3] == ["--hold-resends", "5", "--"]
+    assert Path(argv[-3]).stem == "node"  # Windows: where node.exe is, if it is installed
+    assert argv[-2:] == ["--", "x"]
 
 
 def test_notice_is_not_shown_when_telemetry_is_off(project: Path, home: Path) -> None:

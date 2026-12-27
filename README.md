@@ -53,9 +53,11 @@ uvx --from sguard stateguard status      # what is guarded, and what is not
 uvx --from sguard stateguard uninstall   # put the configs back
 ```
 
-`install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI) and puts
-`stateguard guard --` in front of each server's own command, or its URL. It edits those files and
-starts nothing. `--dry-run` shows the change first.
+`install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI; after 0.4.0 also
+Codex, Roo Code, Kiro and Amazon Q) and puts `stateguard guard --` in front of each server's own
+command, or its URL. It edits those files, comments and all, and starts nothing. `--dry-run` shows
+the change first. `--user` includes your own client settings, such as the servers you added with
+`claude mcp add` or in Claude Desktop.
 
 **What you get straight away.** For a tool that changes something, an identical call is not sent
 while the first has no answer: the agent is told the first may have run. StateGuard goes by what the
@@ -80,6 +82,11 @@ repeats that were stopped, the calls whose outcome nobody knows, and the crashes
 `~/.stateguard/activity`: times, server and tool names, and outcomes, never arguments or results.
 Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A guarded server that
 crashes between calls is started again, up to three times.
+
+**When a server changes under you.** Most servers are fetched fresh each time they start, so a tool's
+description, which your agent follows, can differ from yesterday's without anyone being told. The
+summary names a server whose tools changed since the last run, and `stateguard changes` (after 0.4.0)
+shows the old and the new text. It only tells you; it does not block the change.
 
 **What it does not cover.** Servers on the old HTTP+SSE transport, servers whose sign-in service
 does not let programs register themselves (unless you bring your own OAuth app, with `--client-id`),

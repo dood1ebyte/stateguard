@@ -33,6 +33,7 @@ import ipaddress
 import json
 import os
 import re
+import shutil
 import socket
 import ssl
 import sys
@@ -94,6 +95,16 @@ def command_for(command: list[str]) -> list[str]:
     if len(command) == 1 and is_url(command[0]):
         # -P: this runs in the project's directory, whose files must not shadow the library's.
         return [sys.executable, "-P", "-m", "stateguard.bridge", command[0]]
+    return command
+
+
+def startable(command: list[str], path: str | None = None) -> list[str]:
+    """*command* with a program that a plain process start finds on this system.
+
+    On Windows a client finds ``npx.cmd`` for a bare ``npx``; a process start does not.
+    """
+    if os.name == "nt" and command:
+        return [shutil.which(command[0], path=path) or command[0], *command[1:]]
     return command
 
 

@@ -43,10 +43,12 @@ def tool(name: str, *properties: str, **hints: bool) -> dict[str, Any]:
 @pytest.fixture
 def npx(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """An ``npx`` that starts the stand-in, whatever package it is asked for."""
-    script = tmp_path / "bin" / "npx"
+    script = tmp_path / "bin" / ("server.py" if os.name == "nt" else "npx")
     script.parent.mkdir()
     script.write_text(SERVER.format(python=sys.executable))
     script.chmod(0o755)
+    if os.name == "nt":
+        (script.parent / "npx.cmd").write_text(f'@"{sys.executable}" "{script}" %*\n')
     monkeypatch.setenv("PATH", f"{script.parent}{os.pathsep}{os.environ['PATH']}")
 
 
@@ -206,7 +208,7 @@ def test_tools_says_where_it_knows_it_from(npx: None, monkeypatch: pytest.Monkey
 
     monkeypatch.setenv("TOOLS", json.dumps([tool("send_invoice")]))
     monkeypatch.setenv("SILENT", "")
-    found = inspect_tools.inspect({}, Path.cwd() / "x", [], ["npx", "-y", "@paypal/mcp"])
+    found = inspect_tools.inspect({}, Path.cwd(), [], ["npx", "-y", "@paypal/mcp"])
     assert found["tools"][0]["kind"] == "write"
 
 

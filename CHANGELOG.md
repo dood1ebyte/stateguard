@@ -26,6 +26,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   read from their published source. Most of them do not say so themselves. `stateguard guard` uses it
   where the server leaves a tool undecided, and what you declare still wins. `stateguard known` shows it;
   for a bare relay it is opt-in: `--known`.
+- `stateguard install` reads and rewrites more configs: Codex (`config.toml`), Roo Code, Kiro and
+  Amazon Q in a project; with `--user` also the servers you added with `claude mcp add`
+  (`~/.claude.json`), VS Code's, Cline's, Codex's and Kiro's own settings. Files with comments or
+  trailing commas are changed in place and keep them. A rewrite that would not read back as exactly the
+  old file with the new entries is not made. Without `--user` it names the servers it left out.
+- **A server that changes its tools between two runs is named** in `stateguard summary`: which tools
+  are new, gone, need other arguments, have another description or stopped saying that they only read.
+  `stateguard changes` shows the old and the new text. Most servers are fetched fresh each time, and an
+  agent acts on whatever their descriptions say that day. For this a guarded server's list of tools is
+  kept in `~/.stateguard/tools`, on this machine only; `STATEGUARD_ACTIVITY=off` keeps nothing.
 - `stateguard status` shows for each guarded URL whether somebody has signed in on this machine.
 
 ### Changed
