@@ -34,6 +34,14 @@ time.sleep(60)
 posix = pytest.mark.skipif(os.name != "posix", reason="signals")
 
 
+@pytest.fixture(autouse=True)
+def interrupts_arrive() -> Iterator[None]:
+    """A shell makes what it runs in the background ignore SIGINT, and the relay respects that."""
+    before = signal.signal(signal.SIGINT, signal.default_int_handler)
+    yield
+    signal.signal(signal.SIGINT, before)
+
+
 @pytest.fixture
 def script(tmp_path: Path) -> Path:
     path = tmp_path / "server.py"
@@ -69,6 +77,38 @@ def test_a_signal_to_the_relay_ends_the_server(script: Path, name: str) -> None:
     process.send_signal(getattr(signal, name))
     assert process.wait(timeout=10) == 128 + signal.SIGTERM
     assert not alive(server)
+
+
+#: A relay whose main thread waits for the server's output and does not notice the signal.
+UNNOTICED = """
+import signal, subprocess, sys, threading, time
+from stateguard.relay.ending import Ending
+server = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"],
+                          stdout=subprocess.PIPE)
+def by_another_thread():
+    time.sleep(0.3)
+    signal.pthread_kill(threading.get_ident(), signal.SIGTERM)
+ending = Ending(lambda: server, left=lambda: None, busy=lambda: False, log=lambda *a, **k: None)
+with ending.signals():
+    threading.Thread(target=by_another_thread).start()
+    server.stdout.read()
+print(server.wait())
+"""
+
+
+@posix
+def test_a_signal_the_main_thread_does_not_notice() -> None:
+    """
+    It may come just before the relay waits for the server's next line, and Python would only handle
+    it after that line. A signal that another thread receives is the same case, every time.
+    """
+    began = time.monotonic()
+    ran = subprocess.run([sys.executable, "-c", UNNOTICED], capture_output=True, text=True)
+    assert time.monotonic() - began < 6
+    assert (ran.stdout, ran.returncode) in (
+        (f"{-signal.SIGTERM}\n", 0),
+        ("", 128 + signal.SIGTERM),  # a slow machine: the relay gave up on its main thread
+    )
 
 
 @posix

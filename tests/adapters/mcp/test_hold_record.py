@@ -198,16 +198,17 @@ def test_two_relays_at_once_let_an_identical_call_through_once(start: Start) -> 
 
 
 def test_the_background_refresh_keeps_a_running_call_alive(tmp_path: Path) -> None:
-    first = HoldRecord(tmp_path / "hold.db", 0.8, beat=0.05)
-    second = HoldRecord(tmp_path / "hold.db", 0.8, beat=0.05)
+    # A row counts as interrupted after three beats without a refresh: longer than a disk may take.
+    first = HoldRecord(tmp_path / "hold.db", 2.0, beat=0.6)
+    second = HoldRecord(tmp_path / "hold.db", 2.0, beat=0.6)
     with first.transaction():
         row = first.add("f", "refund", 1)
     first.watch(row)
-    time.sleep(1.2)
+    time.sleep(2.4)
     with second.transaction():
         running = second.earlier("f")
     first.close()
-    time.sleep(1.0)
+    time.sleep(2.2)
     with second.transaction():
         gone = second.earlier("f")
     second.close()
