@@ -963,6 +963,8 @@ class StdioRelay:
         )
         self._check_keys(tools)
         self._listing_ready.set()
+        if self._activity is not None:
+            self._activity.listed(tools)
 
     def _check_keys(self, tools: list[Any]) -> None:
         """--keys auto: say, once per tool, whether the server advertises its keys."""
@@ -3851,6 +3853,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     if not command:
         parser.error("give the server command after --")
     known = identify(command) if args.known else None
+    asked = command  # as the config has it, before the relay wraps or resolves it
     bridged = len(command) == 1 and bridge.is_url(command[0])
     if bridged:
         if args.executor_scope in ("pid-namespace", "pid-namespace-unprivileged"):
@@ -4120,7 +4123,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         held_as=args.held_as,
         hold_hinted=args.hold_hinted,
         bridged=bridged,
-        activity=Activity() if args.activity else None,
+        activity=Activity(asked) if args.activity else None,
         known=known,
     )
     scope_info = (

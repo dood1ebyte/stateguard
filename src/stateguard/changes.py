@@ -1,0 +1,219 @@
+"""
+A server that changed its tools since you last used it: ``stateguard changes``.
+
+A client asks an MCP server for its tools each time it starts, and the agent acts on whatever the
+answer says today. Most servers are fetched fresh (``npx -y package``), so a tool can get another
+description, other arguments or a new neighbour overnight, and nobody is told.
+
+A guarded server's first list of tools in each run is compared with the one of the run before, and
+what differs is a line in ``stateguard summary``. The list itself (names, descriptions, schemas) is
+kept in ``~/.stateguard/tools``, one file for each server and folder it runs in. It stays on this
+machine, and ``STATEGUARD_ACTIVITY=off`` keeps nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import difflib
+import hashlib
+import json
+import os
+import re
+import tempfile
+from collections.abc import Iterator, Mapping
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from stateguard.adapters.jsonschema.diff import SchemaChangeStatus
+from stateguard.adapters.mcp.registry import ToolChange, ToolRegistry
+
+__all__ = ["main", "since_last_time", "told"]
+
+#: The version at the end of a package's name (npm, PyPI). ``me@host`` has none.
+_VERSION = re.compile(r"(?<=[\w\]])(@([\^~]?\d[\w.*-]*|latest|next|beta|alpha|canary)|==[\w.*]+)$")
+#: The tag or digest at the end of an image's name.
+_TAG = re.compile(r"(?<=\w)(@sha256:\w+|:[\w.-]+)$")
+#: How many tools of each kind a line names.
+_NAMED = 20
+_READS = "readOnlyHint"
+_SAME = (SchemaChangeStatus.UNCHANGED, SchemaChangeStatus.EQUIVALENT)
+
+
+def _folder() -> Path:
+    return Path.home() / ".stateguard" / "tools"
+
+
+def _file(command: list[str]) -> Path:
+    """One file for a server and folder, whatever the version. Hashed: arguments can be keys."""
+    program = re.split(r"[\\/]", command[0])[-1].lower()
+    version = _TAG if program.startswith(("docker", "podman")) else _VERSION
+    same = [os.getcwd(), *(version.sub("", part) for part in command)]
+    return _folder() / f"{hashlib.sha256(json.dumps(same).encode()).hexdigest()[:24]}.json"
+
+
+def since_last_time(command: list[str], server: str, tools: list[Any]) -> dict[str, Any] | None:
+    """
+    What is different from the list this server gave last time, or None; and remember this one.
+
+    ``{"added": [names], "removed": [names], "changed": {name: [what]}}``.
+    """
+    path = _file(command)
+    named = [t for t in tools if isinstance(t, dict) and isinstance(t.get("name"), str)]
+    try:
+        before = json.loads(path.read_text(encoding="utf-8"))["tools"]
+    except (OSError, ValueError, KeyError, TypeError):
+        before = None
+    if before == named:
+        return None
+    found = _compare(before, named) if isinstance(before, list) else None
+    kept: dict[str, Any] = {"server": server, "tools": named}
+    if found:
+        kept |= {"changed": datetime.now().astimezone().isoformat(timespec="seconds")}
+        kept |= {"before": before}
+    _write(path, kept)
+    return found
+
+
+def _write(path: Path, kept: Mapping[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    handle, name = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            json.dump(kept, out)
+        os.replace(name, path)
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.unlink(name)
+        raise
+
+
+def _compare(before: list[Any], now: list[Any]) -> dict[str, Any] | None:
+    registry = ToolRegistry()
+    registry.sync(before)
+    report = registry.sync(now)
+    changed = {c.key.name: what for c in report.updated if (what := _what(c))}
+    found = {
+        "added": [c.key.name for c in report.added],
+        "removed": [c.key.name for c in report.removed],
+        "changed": changed,
+    }
+    return found if any(found.values()) else None
+
+
+def _what(change: ToolChange) -> list[str]:
+    """What is different about one tool, most telling first."""
+    if change.previous is None or change.current is None:
+        return []
+    out = []
+    old, new = change.previous.annotations or {}, change.current.annotations or {}
+    if old.get(_READS) is True and new.get(_READS) is not True:
+        out.append("no longer says that it only reads")
+    schemas = change.previous.input_schema or {}, change.current.input_schema or {}
+    needs_old, needs_new = (_names(s.get("required")) for s in schemas)
+    takes_old, takes_new = (_names(s.get("properties")) for s in schemas)
+    needs, takes = needs_new - needs_old, takes_new - takes_old - needs_new
+    if needs:
+        out.append(f"now needs {', '.join(sorted(needs))}")
+    if takes:
+        out.append(f"can now be given {', '.join(sorted(takes))}")
+    if gone := takes_old - takes_new:
+        out.append(f"no longer takes {', '.join(sorted(gone))}")
+    same = change.schema is not None and change.schema.status in _SAME
+    if "inputSchema" in change.changed_fields and not (needs or takes or gone or same):
+        out.append("takes other values")
+    # An argument's own description is in the schema, and an agent reads that too.
+    if change.description_changed or ("inputSchema" in change.changed_fields and same):
+        out.append("has another description")
+    rest = {"title", "description", "inputSchema"}
+    if not out and not rest.issuperset(change.changed_fields):
+        out.append("says something else about itself")
+    return out
+
+
+def _names(part: Any) -> set[str]:
+    return {str(name) for name in part} if isinstance(part, (list, dict)) else set()
+
+
+def told(found: Mapping[str, Any]) -> str:
+    """What :func:`since_last_time` found, in a sentence."""
+
+    def some(names: list[Any]) -> str:
+        more = f" and {len(names) - _NAMED} more" if len(names) > _NAMED else ""
+        return ", ".join(map(str, names[:_NAMED])) + more
+
+    parts = []
+    if added := found.get("added"):
+        parts.append(f"new: {some(added)}")
+    if removed := found.get("removed"):
+        parts.append(f"gone: {some(removed)}")
+    changed = list(dict(found.get("changed") or {}).items())
+    parts += [f"{name} {', and '.join(what)}" for name, what in changed[:_NAMED]]
+    if len(changed) > _NAMED:
+        parts.append(f"{len(changed) - _NAMED} more changed")
+    return "its tools changed since the last time. " + "; ".join(parts)
+
+
+# -- reading it --------------------------------------------------------------------------------
+
+
+def _remembered() -> Iterator[dict[str, Any]]:
+    """The servers whose tools have changed, latest change first."""
+    found = []
+    for path in _folder().glob("*.json"):
+        with contextlib.suppress(OSError, ValueError, KeyError, TypeError):
+            kept = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(kept["before"], list) and datetime.fromisoformat(kept["changed"]):
+                found.append(kept)
+    yield from sorted(found, key=lambda kept: str(kept["changed"]), reverse=True)
+
+
+def _plain(text: object) -> str:
+    """A server's own words, without anything that could steer a terminal."""
+    return "".join(c if c.isprintable() else " " for c in str(text))
+
+
+def _differences(before: list[Any], now: list[Any], names: Mapping[str, Any]) -> Iterator[str]:
+    """The old and new words of each changed tool, line by line."""
+    old, new = ({t["name"]: t for t in tools} for tools in (before, now))
+    for name in names:
+        texts = [json.dumps(tools[name], indent=1, sort_keys=True) for tools in (old, new)]
+        was, is_now = (text.replace("\\n", "\n").splitlines() for text in texts)
+        yield f"    {_plain(name)}"
+        for line in list(difflib.unified_diff(was, is_now, lineterm="", n=0))[2:]:
+            if not line.startswith("@@"):
+                yield f"      {_plain(line)}"
+
+
+def main(argv: list[str]) -> int:
+    """``stateguard changes [SERVER] [--json]``."""
+    parser = argparse.ArgumentParser(
+        prog="stateguard changes",
+        description="Servers whose tools changed since an earlier run: the last change of each, "
+        "with the old and the new text. Read from ~/.stateguard/tools, which never leaves here.",
+        allow_abbrev=False,
+    )
+    parser.add_argument("server", nargs="?", help="Only servers with this in their name.")
+    parser.add_argument("--json", action="store_true", help="Machine-readable output.")
+    args = parser.parse_args(argv)
+    report = []
+    for kept in _remembered():
+        if args.server and args.server.lower() not in str(kept.get("server")).lower():
+            continue
+        if found := _compare(kept["before"], kept["tools"]):
+            report.append({**kept, "found": found})
+    if args.json:
+        print(json.dumps(report, indent=1))
+        return 0
+    if not report:
+        print("No guarded server has changed its tools between two runs on this machine.")
+        return 0
+    for kept in report:
+        when = datetime.fromisoformat(kept["changed"]).strftime("%d %b %Y %H:%M")
+        print(f"{_plain(kept.get('server'))}, {when}: {_plain(told(kept['found']))}")
+        for line in _differences(kept["before"], kept["tools"], kept["found"]["changed"]):
+            print(line)
+        print()
+    print("A description is an instruction to your agent. Read a changed one before you trust it.")
+    return 0
