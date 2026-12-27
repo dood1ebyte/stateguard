@@ -153,12 +153,16 @@ class Server:
         url = self.url
         if url is None:
             return "no command and no plain http(s) URL"
-        old = self.client == "Gemini CLI" and "url" in self.spec and "type" not in self.spec
-        if old or self.spec.get("type") == "sse":
-            return "it uses the old HTTP+SSE transport"
         if not OWN_SIGN_IN.isdisjoint(self.spec):
             return "its config has sign-in settings of the client's own"
         return None
+
+    @property
+    def old_kind(self) -> bool:
+        """Its config says that it speaks the old HTTP+SSE transport."""
+        if self.client == "Gemini CLI" and "url" in self.spec and "type" not in self.spec:
+            return True  # there, a server of the newer kind has its address in 'httpUrl'
+        return self.spec.get("type") == "sse"
 
     @property
     def needs_no_sign_in(self) -> bool:
@@ -268,10 +272,15 @@ def _by_command(server: Server, run: list[str]) -> dict[str, Any]:
     gone = {*URL_KEYS, *HEADER_KEYS, "type"}
     spec = {k: v for k, v in server.spec.items() if k not in gone}
     headers = next((server.spec[key] for key in HEADER_KEYS if key in server.spec), None)
+    extra: dict[str, str] = {}
     if isinstance(headers, dict) and headers:
         lines = "\n".join(f"{name}: {value}" for name, value in headers.items())
+        extra[bridge.HEADERS_VARIABLE] = lines
+    if server.old_kind:
+        extra[bridge.TRANSPORT_VARIABLE] = "sse"
+    if extra:
         own = spec.get("env")
-        spec["env"] = {**(own if isinstance(own, dict) else {}), bridge.HEADERS_VARIABLE: lines}
+        spec["env"] = {**(own if isinstance(own, dict) else {}), **extra}
     return _with_argv(spec, [*run, "guard", "--", str(server.url)])
 
 
@@ -280,10 +289,13 @@ def _by_url(server: Server, url: str) -> dict[str, Any]:
     spec = {k: v for k, v in server.spec.items() if k not in ("command", "args", "env")}
     env = dict(server.spec.get("env") or {})
     lines = env.pop(bridge.HEADERS_VARIABLE, "")
+    old = env.pop(bridge.TRANSPORT_VARIABLE, "") == "sse"
     if server.client == "Gemini CLI":
-        spec["httpUrl"] = url
+        spec["url" if old else "httpUrl"] = url
     elif server.client == "Windsurf":
         spec["serverUrl"] = url
+    elif old:
+        spec.update(type="sse", url=url)
     elif server.client in ("Claude Code", "VS Code"):
         spec.update(type="http", url=url)
     elif server.client == "Roo Code":

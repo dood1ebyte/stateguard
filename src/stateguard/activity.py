@@ -26,7 +26,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from stateguard import changes
+from stateguard import changes, stateless
 from stateguard.adapters.mcp.incidence import INVOCATION_EVENT, failed, unresolved
 
 __all__ = ["Activity", "main", "one_line", "read", "totals"]
@@ -87,9 +87,8 @@ class Activity:
                 path.unlink(missing_ok=True)
 
     def named(self, answer: Mapping[str, Any]) -> None:
-        """Learn the server's name from its answer to ``initialize``."""
-        info = answer.get("serverInfo")
-        name = info.get("name") if isinstance(info, dict) else None
+        """Learn the server's name from its answer to ``initialize``, or, without one, to any."""
+        name = stateless.server_info(answer).get("name")
         if isinstance(name, str) and name.strip():
             self.server = name.strip()[:80]
 

@@ -369,6 +369,7 @@ from stateguard.adapters.mcp.jsonrpc import (
     TOOLS_CALL,
     TOOLS_LIST,
     TOOLS_LIST_CHANGED,
+    asks_client,
     is_conformant_response,
     is_notification,
     is_request,
@@ -2545,6 +2546,8 @@ class StdioRelay:
         candidate = self._versioned.pop(_id_key(identifier), None)
         if candidate is not None and isinstance(message.get("result"), dict):
             self._era = "modern"
+            if self._activity is not None:
+                self._activity.named(message["result"])
             self._protocol_meta = candidate
             self._versioned.clear()
             self._discover_tools()
@@ -3245,7 +3248,9 @@ class StdioRelay:
             # retry verdict; never the answer, which is delivered as sent.
             failure = classify_response(message) if is_error else None
             observed = failure.observed if failure is not None else Observed.TOOL_ERROR
-            disposition = self.ledger.response(identifier, is_error=is_error)
+            disposition = self.ledger.response(
+                identifier, is_error=is_error, asked=asks_client(message)
+            )
             if _hashable(identifier) and identifier in self._client_of:
                 # Never delivered raw: the client knows its own id, not ours.
                 client_id = self._client_of.get(identifier)

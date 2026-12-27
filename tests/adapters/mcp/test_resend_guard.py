@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from stateguard.adapters.mcp.hold_record import HoldRecord
 from stateguard.adapters.mcp.ledger import InvocationLedger
 from stateguard.adapters.mcp.resend_guard import (
     Held,
@@ -275,3 +276,41 @@ def test_a_held_tool_error_fits_the_revision_the_call_declares(
 @pytest.mark.parametrize("params", [None, [], {"name": "refund", "_meta": "x"}])
 def test_a_held_tool_error_survives_odd_params(params: Any) -> None:
     assert _answer(params)["result"]["isError"] is True
+
+
+def test_a_call_that_asked_the_user_is_continued_and_then_counts(clock: Clock) -> None:
+    guard, ledger = _setup(clock)
+    assert guard.claim("refund", REFUND, ledger.received(1, "tools/call", "refund")) is None
+    ledger.sent(1)
+    ledger.response(1, is_error=False, asked=True)
+    assert guard.claim("refund", REFUND, ledger.received(2, "tools/call", "refund")) is None
+    ledger.sent(2)
+    held = guard.claim("refund", REFUND, ledger.received(3, "tools/call", "refund"))
+    assert held is not None and held.earlier_id == 2 and held.earlier == "running"
+    ledger.response(2, is_error=False)
+    held = guard.claim("refund", REFUND, ledger.received(4, "tools/call", "refund"))
+    assert held is not None and held.earlier_id == 2 and held.earlier == "answered"
+
+
+def test_a_keyed_call_that_asked_the_user_goes_on_with_its_key(clock: Clock) -> None:
+    guard = ResendGuard({"refund": ()}, 60.0, clock=clock, keys={"refund": "key"})
+    ledger = InvocationLedger(clock=clock)
+    first, repeat = guard.claim_keyed("refund", REFUND, ledger.received(1, "tools/call", "refund"))
+    ledger.sent(1)
+    ledger.response(1, is_error=False, asked=True)
+    assert repeat is None
+    second = guard.claim_keyed("refund", REFUND, ledger.received(2, "tools/call", "refund"))
+    assert second == (first, None)  # the same call, not a repeat of it
+    third, repeat = guard.claim_keyed("refund", REFUND, ledger.received(3, "tools/call", "refund"))
+    assert third == first and repeat is not None and repeat.earlier_id == 2
+
+
+def test_a_recorded_call_that_asked_the_user_is_not_kept(clock: Clock, tmp_path: Path) -> None:
+    guard = ResendGuard({"refund": ()}, 60.0, record=HoldRecord(tmp_path / "calls.db", 60.0))
+    other = ResendGuard({"refund": ()}, 60.0, record=HoldRecord(tmp_path / "calls.db", 60.0))
+    ledger = InvocationLedger()
+    assert guard.claim("refund", REFUND, ledger.received(1, "tools/call", "refund")) is None
+    ledger.sent(1)
+    ledger.response(1, is_error=False, asked=True)
+    assert other.claim("refund", REFUND, ledger.received(2, "tools/call", "refund")) is None
+    assert guard.claim("refund", REFUND, ledger.received(3, "tools/call", "refund")) is not None

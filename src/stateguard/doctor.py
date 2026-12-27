@@ -17,9 +17,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any
 
 import stateguard
+from stateguard import stateless
 
 #: Node's first release that strips TypeScript types without a flag (the preload needs it).
 NODE_MINIMUM = (22, 18)
@@ -92,7 +92,7 @@ def check_environment() -> list[tuple[str, str, str]]:
 def check_server(server: list[str]) -> list[tuple[str, str, str]]:
     """Start *server* behind a shadow relay, initialize and list it; show --keys auto's plan."""
     from stateguard.relay import keys  # noqa: PLC0415
-    from stateguard.trial import CALL_TIMEOUT, PROTOCOL, _Session  # noqa: PLC0415
+    from stateguard.trial import CALL_TIMEOUT, _Session  # noqa: PLC0415
 
     out = []
     argv = [
@@ -110,22 +110,14 @@ def check_server(server: list[str]) -> list[tuple[str, str, str]]:
     session = _Session(argv, dict(os.environ))
     tools: list[str] = []
     try:
-        init = session.request(
-            "initialize",
-            {
-                "protocolVersion": PROTOCOL,
-                "capabilities": {},
-                "clientInfo": {"name": "stateguard-doctor", "version": "1"},
-            },
-            timeout=CALL_TIMEOUT,
-        )
+        init = session.hello("stateguard-doctor", "1", CALL_TIMEOUT)
         if init is None or "result" not in init:
             tail = " | ".join(session.stderr[-3:]) or "no answer"
             out.append(
                 _line("FAIL", "server", f"did not answer initialize through the relay: {tail}")
             )
             return out
-        info: Any = init["result"].get("serverInfo") or {}
+        info = stateless.server_info(init["result"])
         out.append(_line("ok", "server", f"{info.get('name')} {info.get('version', '')}".strip()))
         listed = session.request("tools/list", {}, timeout=CALL_TIMEOUT)
         if listed is None or "result" not in listed:
