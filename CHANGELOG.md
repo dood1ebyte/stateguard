@@ -37,6 +37,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   agent acts on whatever their descriptions say that day. For this a guarded server's list of tools is
   kept in `~/.stateguard/tools`, on this machine only; `STATEGUARD_ACTIVITY=off` keeps nothing.
 - `stateguard status` shows for each guarded URL whether somebody has signed in on this machine.
+- **Servers by URL that speak the newest or the oldest MCP.** A server of revision 2026-07-28, which has
+  no sessions, is spoken to as it expects: the client and the server agree on the version as they would
+  without StateGuard in between, the headers the revision asks for are sent (also those a tool asks for
+  with `x-mcp-header`), cancelling a call closes its connection, and a subscription is made again when
+  its stream breaks. A server on the old HTTP+SSE transport (`"type": "sse"`) is covered too: a call
+  whose stream broke before the answer is an unknown outcome. `stateguard tools` and `doctor` can read
+  both.
 
 ### Changed
 - For a server on that record, `stateguard guard` now holds an unanswered write that it let through
@@ -45,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`--restart 3`). After a crash during a call that may have run it does not: the relay stops, as before.
 - When a server refuses with HTTP 401, or with 403 for a missing permission, the error names the
   command that fixes it.
+
+### Fixed
+- `--hold-resends` stopped a write that asks the user something first (`input_required`, since revision
+  2026-07-28): the client goes on with such a call by sending it again with the user's reply, and that
+  was taken for a repeat. It now goes through, once. In both relays.
 
 ## [0.4.0] - 2026-12-27
 

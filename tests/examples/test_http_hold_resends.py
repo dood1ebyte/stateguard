@@ -8,9 +8,11 @@ to the first ``add_note`` (the note is written, the client never hears it).
 
 from __future__ import annotations
 
+import itertools
 import json
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -19,6 +21,7 @@ from typing import Any
 import pytest
 
 pytest.importorskip("mcp.server.mcpserver")
+httpx2 = pytest.importorskip("httpx2")
 
 from tests.examples.test_http_proxy import (  # noqa: E402
     ROOT,
@@ -161,3 +164,33 @@ def test_two_relays_on_one_file_write_once(rig: _Rig, tmp_path: Path) -> None:
     rig.relay(*flags)
     assert _state(_session(rig.relay_url, _add_note(), survive=True)) == "not_sent"
     assert rig.notes() == ["a"]
+
+
+def test_a_write_that_asks_the_user_first_can_go_on(rig: _Rig, tmp_path: Path) -> None:
+    from tests.test_stateless import META, NEW, Shop  # noqa: PLC0415
+
+    shop = Shop()
+    threading.Thread(target=shop.serve_forever, args=(0.05,), daemon=True).start()
+    effects = tmp_path / "effects.json"
+    effects.write_text(json.dumps({"tools": [{"name": "refund", "effect": "non_idempotent"}]}))
+    rig.proxy_port = shop.server_address[1]
+    rig.relay("--effects", str(effects), "--hold-resends", "60")
+    ids = itertools.count(1)
+
+    def call(**more: Any) -> dict[str, Any]:
+        params = {"name": "refund", "arguments": {}, "_meta": META, **more}
+        message = {"jsonrpc": "2.0", "id": next(ids), "method": "tools/call", "params": params}
+        headers = {"MCP-Protocol-Version": NEW, "Mcp-Method": "tools/call", "Mcp-Name": "refund"}
+        headers["Accept"] = "application/json, text/event-stream"
+        answer = httpx2.post(rig.relay_url, json=message, headers=headers, timeout=20).text
+        lines = [one[5:] for one in answer.splitlines() if one.startswith("data:")] or [answer]
+        return dict(json.loads(lines[-1]))
+
+    shop.faults = ["ask"]
+    assert call()["result"]["resultType"] == "input_required" and shop.ran == []
+    reply = {"ok": {"action": "accept", "content": {}}}
+    assert call(inputResponses=reply)["result"]["resultType"] == "complete"
+    assert call(inputResponses=reply)["error"]["data"]["io.stateguard/executionState"] == "not_sent"
+    assert shop.ran == ["refund"]
+    shop.shutdown()
+    shop.server_close()

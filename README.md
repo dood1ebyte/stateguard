@@ -88,10 +88,11 @@ description, which your agent follows, can differ from yesterday's without anyon
 summary names a server whose tools changed since the last run, and `stateguard changes` (after 0.4.0)
 shows the old and the new text. It only tells you; it does not block the change.
 
-**What it does not cover.** Servers on the old HTTP+SSE transport, servers whose sign-in service
-does not let programs register themselves (unless you bring your own OAuth app, with `--client-id`),
-and servers your code starts itself. All are listed for you, not skipped in silence.
-`stateguard status --check` fails while anything is open, so CI can hold the line.
+**What it does not cover.** Servers whose sign-in service does not let programs register themselves
+(unless you bring your own OAuth app, with `--client-id`), and servers your code starts itself. Both
+are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
+so CI can hold the line. After 0.4.0, servers by URL on the old HTTP+SSE transport and on the July
+2026 protocol, which has no sessions, are covered too.
 
 **It sends [anonymous usage counts](docs/TELEMETRY.md)**: its version, your operating system, and how
 many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says

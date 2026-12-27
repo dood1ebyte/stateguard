@@ -69,6 +69,7 @@ __all__ = [
     "TOOLS_LIST_CHANGED",
     "ToolCallRequest",
     "ToolListAccumulator",
+    "asks_client",
     "error_response",
     "forward_message",
     "is_notification",
@@ -331,6 +332,16 @@ def protocol_version(request: ToolCallRequest) -> str | None:
         return None
     version = request.meta.get(PROTOCOL_VERSION_META_KEY)
     return version if isinstance(version, str) else None
+
+
+def asks_client(message: Any) -> bool:
+    """
+    Whether an answer to a call is a question (``resultType: "input_required"``, since
+    ``2026-07-28``): the server needs something from the user first. The client then sends the same
+    call again, as a new request that also carries the user's reply (``params.inputResponses``).
+    """
+    result = message.get("result") if isinstance(message, dict) else None
+    return isinstance(result, dict) and result.get("resultType") == "input_required"
 
 
 def tool_error_response(request: ToolCallRequest, text: str) -> dict[str, Any]:

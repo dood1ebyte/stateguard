@@ -45,6 +45,8 @@ import time
 from pathlib import Path
 from typing import IO, Any
 
+from stateguard import stateless
+
 TRIAL_SCHEMA = "stateguard.trial/1"
 MODES = ("shadow", "auto")
 FAULTS = ("kill_before", "lost_answer")
@@ -102,6 +104,32 @@ class _Session:
         threading.Thread(target=self._read, daemon=True).start()
         threading.Thread(target=self._drain_stderr, daemon=True).start()
         self.next_id = 0
+        self._meta: dict[str, Any] = {}
+
+    def hello(self, name: str, version: str, timeout: float) -> dict[str, Any] | None:
+        """
+        Begin: the answer to ``initialize``, or, from a server that has no sessions (revision
+        2026-07-28 on) and so refuses that, the answer to ``server/discover``.
+        """
+        who = {"name": name, "version": version}
+        params = {"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": who}
+        answer = self.request("initialize", params, timeout)
+        if answer is None or "result" in answer:
+            if answer is not None:
+                with contextlib.suppress(BrokenPipeError, OSError, ValueError):
+                    self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            return answer
+        prefix = "io.modelcontextprotocol/"
+        self._meta = {
+            f"{prefix}protocolVersion": stateless.FIRST,
+            f"{prefix}clientInfo": who,
+            f"{prefix}clientCapabilities": {},
+        }
+        found = self.request(stateless.DISCOVER, {}, timeout)
+        if found is not None and "result" in found:
+            return found
+        self._meta = {}
+        return answer
 
     def _read(self) -> None:
         assert self.proc.stdout is not None
@@ -128,6 +156,8 @@ class _Session:
     def request(self, method: str, params: dict[str, Any], timeout: float) -> dict[str, Any] | None:
         self.next_id += 1
         ident = self.next_id
+        if self._meta:
+            params = {**params, "_meta": self._meta}
         try:
             self.send({"jsonrpc": "2.0", "id": ident, "method": method, "params": params})
         except (BrokenPipeError, OSError, ValueError):
@@ -250,21 +280,11 @@ def _run_mode(
     statuses: list[str] = []
     started = time.monotonic()
     try:
-        init = session.request(
-            "initialize",
-            {
-                "protocolVersion": PROTOCOL,
-                "capabilities": {},
-                "clientInfo": {"name": "stateguard-trial", "version": "1"},
-            },
-            timeout=CALL_TIMEOUT,
-        )
+        init = session.hello("stateguard-trial", "1", CALL_TIMEOUT)
         if init is None or "result" not in init:
             raise TrialError(
                 f"{mode}: the server did not answer initialize: " + " | ".join(session.stderr[-5:])
             )
-        with contextlib.suppress(BrokenPipeError, OSError, ValueError):
-            session.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
         session.request("tools/list", {}, timeout=CALL_TIMEOUT)
         for call in calls:
             answer = session.request(

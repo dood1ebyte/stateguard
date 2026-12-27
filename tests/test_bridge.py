@@ -163,9 +163,9 @@ def shop() -> Iterator[Shop]:
 class Direct:
     """The bridge in this process: what the relay writes to it, and what it writes back."""
 
-    def __init__(self, url: str, headers: dict[str, str] | None = None) -> None:
+    def __init__(self, url: str, headers: dict[str, str] | None = None, old: bool = False) -> None:
         self.lines: queue.Queue[dict[str, Any]] = queue.Queue()
-        self.bridge = bridge.Bridge(url, headers or {}, self)  # type: ignore[arg-type]
+        self.bridge = bridge.Bridge(url, headers or {}, self, old=old)  # type: ignore[arg-type]
         self.next_id = 0
 
     def write(self, line: bytes) -> None:
@@ -301,11 +301,14 @@ def test_what_the_client_is_told_when_it_cannot_get_in(shop: Shop, connect: Any)
     assert "not reached" in nobody["error"]["message"]
 
 
-def test_the_stateless_handshake_is_declined(shop: Shop) -> None:
+def test_a_server_with_sessions_is_used_with_them(shop: Shop) -> None:
     session = Direct(shop.url)
-    answer = session.request("server/discover", {}, timeout=20)
-    assert answer is not None and answer["error"]["code"] == -32601
-    assert shop.got == []
+    meta = {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}
+    answer = session.request("server/discover", {"_meta": meta}, timeout=20)
+    assert answer["error"]["code"] == -32601
+    assert shop.seen[0]["mcp-method"] == "server/discover"
+    hello(session)
+    assert text(call(session)) == "done 1"
 
 
 @pytest.mark.parametrize(

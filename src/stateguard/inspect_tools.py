@@ -14,7 +14,7 @@ from stateguard import bridge
 from stateguard.adapters.mcp.resend_guard import hinted_write
 from stateguard.bridge import expand
 from stateguard.known import Known, identify
-from stateguard.trial import PROTOCOL, _Session
+from stateguard.trial import _Session
 
 __all__ = ["classify", "inspect"]
 
@@ -88,20 +88,11 @@ def inspect(
     except OSError as exc:
         return {"error": f"it did not start: {exc}"}
     try:
-        hello = session.request(
-            "initialize",
-            {
-                "protocolVersion": PROTOCOL,
-                "capabilities": {},
-                "clientInfo": {"name": "stateguard-tools", "version": stateguard.__version__},
-            },
-            timeout=timeout,
-        )
+        hello = session.hello("stateguard-tools", stateguard.__version__, timeout)
         if hello is not None and isinstance(hello.get("error"), dict):
             return {"error": f"it refused: {hello['error'].get('message')}"}
         if hello is None or "result" not in hello:
             return {"error": "it did not answer; does it need a login or a setting?"}
-        session.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
         tools: list[dict[str, Any]] = []
         cursor: str | None = None
         for _ in range(100):

@@ -17,6 +17,9 @@ is **not sent** while that earlier call:
   unknown".
 
 An earlier call the relay answered itself (refused, not sent) never ran, and holds nothing back.
+Neither does one the server answered with a question to the user (``resultType:
+"input_required"``): the client goes on with it by sending the same call again, now with the
+user's reply. That call is then the one that counts; a keyed tool gets the same key for both.
 A call the client cancelled (``notifications/cancelled``) counts as ended at the cancellation, its
 outcome unknown: the client has given up on it, so the window starts then. Without that, a call
 whose answer never arrives would hold identical calls for as long as the relay runs
@@ -350,14 +353,18 @@ class ResendGuard:
         with self._lock:
             kept: list[Invocation] = []
             repeat: tuple[Invocation, Held] | None = None
+            asked: str | None = None
             for earlier in self._seen.get(fingerprint, []):
+                if earlier.asked:
+                    asked = self._keys.get(id(earlier), asked)
+                    continue
                 verdict = self._verdict(tool, earlier, now)
                 if verdict is not None:
                     kept.append(earlier)
                     if repeat is None and id(earlier) in self._keys:
                         repeat = (earlier, verdict)
             own = _get(arguments, path)
-            key = own if isinstance(own, str) and own else "sg-" + uuid.uuid4().hex
+            key = own if isinstance(own, str) and own else asked or "sg-" + uuid.uuid4().hex
             if repeat is not None:
                 key = self._keys[id(repeat[0])]
             verdict = repeat[1] if repeat is not None else None
@@ -408,6 +415,8 @@ class ResendGuard:
             kept: list[Invocation] = []
             held: Held | None = None
             for earlier in self._seen.get(key, []):
+                if earlier.asked:
+                    continue  # this call goes on with it, or starts it over
                 verdict = self._verdict(tool, earlier, now)
                 if verdict is not None:
                     kept.append(earlier)
@@ -489,7 +498,7 @@ class ResendGuard:
         if self.record is None or row is None:
             return
         try:
-            if invocation.state is ExecutionState.ANSWERED_LOCALLY:
+            if invocation.state is ExecutionState.ANSWERED_LOCALLY or invocation.asked:
                 self.record.never_ran(row)
             else:
                 unknown = invocation.state is ExecutionState.UNKNOWN
