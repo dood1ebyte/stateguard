@@ -38,6 +38,40 @@ front of its URL over Streamable HTTP. Neither side changes.
 - **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
   record of what happened.
 
+## Add it to your project
+
+From version 0.4.0. Tell your coding agent:
+
+> Add StateGuard to this project: run `uvx --from sguard stateguard install --json` and follow the
+> `next` steps it prints.
+
+Or run it yourself. It needs [uv](https://docs.astral.sh/uv/) and nothing else:
+
+```
+uvx --from sguard stateguard install     # guard every MCP server this project's configs start
+uvx --from sguard stateguard status      # what is guarded, and what is not
+uvx --from sguard stateguard uninstall   # put the configs back
+```
+
+`install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI) and puts
+`stateguard guard --` in front of each server's own command. It edits those files and starts
+nothing. `--dry-run` shows the change first.
+
+**What you get straight away.** For a tool its server marks as changing something, an identical
+call is not sent while the first has no answer: the agent is told the first may have run.
+
+**What needs one more step.** Many servers do not mark their tools. `stateguard tools` starts each
+server, lists the undecided ones, and lets you or your agent declare them. A declared write is also
+held for two minutes after its answer, which catches a client that gave up without saying so. One whose provider honours an idempotency key is sent on
+with the first call's key.
+
+**What it does not cover.** Servers reached by URL, and servers your code starts itself: both are
+listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
+so CI can hold the line.
+
+StateGuard can send [anonymous usage counts](docs/TELEMETRY.md). It says so first, and
+`stateguard telemetry off` stops it.
+
 ## Try it in two minutes
 
 You need [uv](https://docs.astral.sh/uv/). Nothing else is installed: `uvx` fetches

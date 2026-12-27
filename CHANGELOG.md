@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`stateguard install`** guards every MCP server a project starts from its Claude Code, Cursor,
+  VS Code or Gemini CLI config (`--user`: also your own Cursor, Claude Desktop, Gemini CLI and
+  Windsurf configs). It only edits config files, can be run again, and is undone by `uninstall`.
+  It lists what it cannot guard: servers reached by URL, configs in TOML or with comments, and code
+  that starts a server itself. With `--json` it ends with the steps left, for a coding agent.
+- **`stateguard status`** shows what is guarded; `--check` exits 1 while anything is open.
+- **`stateguard tools`** starts the guarded servers, sorts their tools into writes, reads and
+  undecided, and declares them in the config with `--writes`, `--reads` and `--key`.
+- **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers.
+- **`relay stdio --hold-hinted`** (with `--hold-resends`): also guards tools you declared nothing
+  for when the server annotates them as writes. An identical call is held only while the earlier
+  one has no answer, so a repeat after an answer still goes through.
+- **`relay stdio --writes`, `--reads`, `--write-key`**: declare tools without an effects file.
+  **`--no-audit`** keeps no log.
+- **Anonymous usage counts** (`docs/TELEMETRY.md`), after a notice, with `stateguard telemetry
+  off`. This build has no destination set, so it sends nothing.
+
 ## [0.3.0] - 2026-12-25
 
 The guard against a client's own re-sends can survive a restart of the relay, and Node servers on

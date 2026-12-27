@@ -207,6 +207,12 @@ class EffectPolicy:
             raise ValueError(f"{path}: expected an object with a 'tools' list")
         return cls.from_entries(entries)
 
+    def with_entries(self, entries: Iterable[Mapping[str, Any]]) -> EffectPolicy:
+        """This policy and *entries* on top (for the same tool, the entry wins)."""
+        merged = EffectPolicy()
+        merged._declared = {**self._declared, **EffectPolicy.from_entries(entries)._declared}
+        return merged
+
     def of(
         self,
         name: str,

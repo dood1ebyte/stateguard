@@ -304,13 +304,13 @@ import subprocess
 import sys
 import threading
 import time
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import IO, Any, NamedTuple, NoReturn
 
-from stateguard import ContractGuard
+from stateguard import ContractGuard, usage
 from stateguard.adapters.mcp import (
     Effect,
     EffectDeclaration,
@@ -398,6 +398,7 @@ from stateguard.adapters.mcp.resend_guard import (
     HELD_AS,
     ResendGuard,
     held_response,
+    hinted_write,
     resend_ignore_paths,
     resend_keys,
 )
@@ -497,11 +498,16 @@ class StdioRelay:
         serialize_wait: float = 30.0,
         resend_guard: ResendGuard | None = None,
         held_as: str = HELD_AS[0],
+        hold_hinted: bool = False,
     ) -> None:
         self.registry = ToolRegistry(guard)
+        #: How often each audit event was logged, by name only (stateguard.usage reads it).
+        self.tally: Counter[str] = Counter()
         # --hold-resends: a client's identical re-send of a declared non_idempotent call that
         # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         self._resend_guard = resend_guard
+        if resend_guard is not None and hold_hinted:
+            resend_guard.hinted = self._hinted_write
         if resend_guard is not None:
             resend_guard.on_record_error = lambda exc: self._log(
                 "hold_record_failed", category="D", error=repr(exc)
@@ -736,6 +742,8 @@ class StdioRelay:
             invocation = self.ledger.mark_recorded(identifier)
             if invocation is None:
                 return  # an id the relay never relayed (or already recorded)
+            if invocation.method == TOOLS_CALL:
+                self.tally["tool_call"] += 1
             faults: list[str] = []
             if ExecutionState.UNKNOWN in invocation.history:
                 faults.append(invocation.unknown_reason or "unknown")
@@ -790,6 +798,7 @@ class StdioRelay:
             self._audit.flush()
 
     def _log(self, event: str, **fields: Any) -> None:
+        self.tally[event] += 1
         self._audit_only(event, **fields)
         recorder = self._recorder
         if recorder is not None:
@@ -2392,6 +2401,15 @@ class StdioRelay:
         declaration = self._declaration(invocation.tool)
         return declaration.declared and declaration.effect is Effect.READ_ONLY
 
+    def _hinted_write(self, tool: str) -> bool:
+        """``--hold-hinted``: undeclared by the operator, and the server says it is a write."""
+        entry = self.registry.find(tool)
+        return (
+            entry is not None
+            and self._effects.of(tool).source != "operator"
+            and hinted_write(entry.annotations)
+        )
+
     def _declaration(self, tool: str | None) -> EffectDeclaration:
         """The tool's effect declaration (with the server's hints, as the operator chose)."""
         entry = self.registry.find(tool) if tool else None
@@ -3462,6 +3480,34 @@ def _server_environment(args: Any, parser: argparse.ArgumentParser) -> tuple[dic
     return server_env, server_cwd
 
 
+def _names(text: str) -> list[str]:
+    return [name.strip() for name in text.split(",") if name.strip()]
+
+
+def _inline_keys(pairs: list[str], parser: argparse.ArgumentParser) -> dict[str, str]:
+    """``--write-key TOOL=ARGUMENT`` as tool -> argument path."""
+    keys = {}
+    for pair in pairs:
+        tool, _, path = pair.partition("=")
+        if not tool.strip() or not path.strip():
+            parser.error(f"--write-key needs TOOL=ARGUMENT, got {pair!r}")
+        keys[tool.strip()] = path.strip()
+    return keys
+
+
+def _inline_effects(
+    writes: str, reads: str, keyed: dict[str, str], parser: argparse.ArgumentParser
+) -> list[dict[str, str]]:
+    """``--writes``, ``--reads`` and ``--write-key`` as effect entries."""
+    changing, reading = {*_names(writes), *keyed}, set(_names(reads))
+    if both := sorted(changing & reading):
+        parser.error(f"declared both a read and a write: {', '.join(both)}")
+    return [
+        *({"name": n, "effect": Effect.NON_IDEMPOTENT.value} for n in sorted(changing)),
+        *({"name": n, "effect": Effect.READ_ONLY.value} for n in sorted(reading)),
+    ]
+
+
 def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog=prog, description=__doc__.splitlines()[1] if __doc__ else None
@@ -3492,6 +3538,31 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "--effects",
         metavar="FILE",
         help='Operator effect declarations: {"tools": [{"name", "server"?, "effect"}]}.',
+    )
+    parser.add_argument(
+        "--no-audit", action="store_true", help="Keep no audit log (not even on stderr)."
+    )
+    parser.add_argument(
+        "--writes",
+        metavar="LIST",
+        default="",
+        help="Comma-separated tools that change something: declared non_idempotent, without an "
+        "--effects file (on top of it, if both are given).",
+    )
+    parser.add_argument(
+        "--reads",
+        metavar="LIST",
+        default="",
+        help="Comma-separated tools that change nothing: declared read_only, as --writes.",
+    )
+    parser.add_argument(
+        "--write-key",
+        metavar="TOOL=ARGUMENT",
+        action="append",
+        default=[],
+        help="TOOL is a write whose provider deduplicates on ARGUMENT (its idempotency key): with "
+        "--hold-resends a repeat is sent on with the first call's key. Repeatable. Only for a "
+        "provider that honours the key: one that ignores it runs the action again.",
     )
     parser.add_argument(
         "--retry",
@@ -3590,6 +3661,13 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         help="With --hold-resends: how a held call is answered. protocol-error (default): a "
         "JSON-RPC error, which some clients raise as an exception. tool-error: a tool result "
         "with isError true, which the model reads like any other tool error.",
+    )
+    parser.add_argument(
+        "--hold-hinted",
+        action="store_true",
+        help="With --hold-resends: also guard tools you declared nothing for when the server "
+        "annotates them as writes. For these an identical call is held only while the earlier one "
+        "has no answer (running, cancelled, or outcome unknown).",
     )
     parser.add_argument(
         "--hold-record",
@@ -3702,6 +3780,10 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
 
     mode = RepairMode.SHADOW if args.shadow else RepairMode.AUTO
     effects = EffectPolicy.from_file(args.effects) if args.effects else None
+    inline_keys = _inline_keys(args.write_key, parser)
+    inline = _inline_effects(args.writes, args.reads, inline_keys, parser)
+    if inline:
+        effects = (effects or EffectPolicy()).with_entries(inline)
     if args.keys != "auto" and (args.keyed_tools or args.keys_db or args.keys_scope):
         parser.error("--keyed-tools, --keys-db and --keys-scope apply only with --keys auto")
     if args.keys == "auto" and args.no_idempotency_keys:
@@ -3801,7 +3883,10 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
             command, server_env = keys.command, keys.env
         else:
             print(f"stateguard relay: --keys auto: running unkeyed: {keys.reason}", file=sys.stderr)
-    audit = open(args.audit, "a", encoding="utf-8") if args.audit else sys.stderr  # noqa: SIM115
+    if args.no_audit and args.audit:
+        parser.error("--no-audit and --audit: choose one")
+    log_path = os.devnull if args.no_audit else args.audit
+    audit = open(log_path, "a", encoding="utf-8") if log_path else sys.stderr  # noqa: SIM115
     scopes: list[PidNamespaceScope] = []
     processes: list[subprocess.Popen[bytes]] = []
     if scoped:
@@ -3886,13 +3971,16 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         parser.error("--held-as needs --hold-resends")
     if args.hold_resends is None and args.hold_record is not None:
         parser.error("--hold-record needs --hold-resends")
+    if args.hold_resends is None and args.hold_hinted:
+        parser.error("--hold-hinted needs --hold-resends")
     if args.hold_resends is not None:
         guarded = effects.tools_declared(Effect.NON_IDEMPOTENT) if effects is not None else []
         if args.hold_resends <= 0:
             parser.error("--hold-resends needs a positive number of seconds")
-        if not guarded:
+        if not guarded and not args.hold_hinted:
             parser.error("--hold-resends applies to tools declared non_idempotent in --effects")
-        ignore = resend_ignore_paths(args.effects)
+        ignore = resend_ignore_paths(args.effects) if args.effects else {}
+        provider_keys = resend_keys(args.effects) if args.effects else {}
         record = None
         if args.hold_record is not None and mode is not RepairMode.SHADOW:
             # Shadow sends calls as they came: a key it only would have used must not be recorded.
@@ -3903,7 +3991,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         resend_guard = ResendGuard(
             {name: ignore.get(name, ()) for name in guarded},
             args.hold_resends,
-            keys=resend_keys(args.effects),
+            keys={**provider_keys, **inline_keys},
             record=record,
         )
     relay = StdioRelay(
@@ -3935,6 +4023,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         serialize_wait=args.serialize_wait,
         resend_guard=resend_guard,
         held_as=args.held_as,
+        hold_hinted=args.hold_hinted,
     )
     scope_info = (
         {
@@ -3957,6 +4046,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
                     "tools": resend_guard.tools,
                     "window_s": resend_guard.window,
                     "held_as": args.held_as,
+                    **({"hinted": True} if args.hold_hinted else {}),
                     **({"record": True} if resend_guard.record is not None else {}),
                 }
             }
@@ -3975,6 +4065,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         **({"keys": keys.describe()} if keys is not None else {}),
     )
 
+    usage.relay_started("stdio")
+    started_at = time.monotonic()
     to_server = threading.Thread(target=relay.pump_client, daemon=True)
     to_server.start()
     threading.Thread(target=relay.run_deadlines, daemon=True).start()
@@ -3987,6 +4079,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         code = processes[-1].wait()
     if recorder is not None:
         recorder.close()
+    usage.relay_stopped("stdio", time.monotonic() - started_at, relay.tally)
     return code
 
 

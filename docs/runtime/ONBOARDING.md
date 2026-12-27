@@ -8,6 +8,12 @@ pip install 'sguard[mcp]'     # also the HTTP relay
 stateguard doctor -- node /path/to/server/dist/index.js /path/to/data   # check the setup
 ```
 
+**The short way (from 0.4.0):** `stateguard install` puts `stateguard guard -- ` in front of every
+server the project's MCP configs start, and `stateguard tools` declares the tools their servers do
+not mark. `guard` is `relay stdio` with `--retry auto --trust-read-only-hints --hold-resends 120
+--hold-hinted --held-as tool-error --no-audit`; add any relay option before the `--`. The rest of
+this page is the same thing by hand, with every setting.
+
 **How it works.** StateGuard runs as the server's command: the client starts `stateguard relay
 stdio ... -- <the server's own command>`, and the relay starts the server.
 - **`--effects FILE`** declares which tools are reads and which are writes:
