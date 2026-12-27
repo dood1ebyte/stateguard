@@ -403,6 +403,7 @@ from stateguard.adapters.mcp.resend_guard import (
     ResendGuard,
     held_response,
     hinted_write,
+    look_first,
     resend_ignore_paths,
     resend_keys,
     with_note,
@@ -1091,6 +1092,7 @@ class StdioRelay:
             code=UNKNOWN_OUTCOME_CODE,
             state_key=UNKNOWN_OUTCOME_KEY,
             held_as=self._held_as,
+            look_with=self._look_with(params["name"]),
         )
         with self._answering():
             self.ledger.answered_locally(identifier)
@@ -1378,7 +1380,7 @@ class StdioRelay:
             if state is not None and state.finished:
                 return  # never two answers for one request
             self.ledger.unknown(identifier, "not_sent_unconfirmed")
-            response = unknown_outcome_response(identifier, "not_sent_unconfirmed")
+            response = self._unknown_answer(identifier, "not_sent_unconfirmed")
         with contextlib.suppress(OSError, ValueError):  # the client may be gone too
             self._send_json(self._client_out, self._to_client, response)
 
@@ -1543,7 +1545,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(client_id, reason, verdict),
+                    self._unknown_answer(client_id, reason, verdict),
                 )
             except OSError:
                 written = False
@@ -1629,7 +1631,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(client_id, reason),
+                    self._unknown_answer(client_id, reason),
                 )
 
     # -- retry ---------------------------------------------------------------
@@ -2333,7 +2335,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(client_id, f"idempotency_{outcome.value}"),
+                    self._unknown_answer(client_id, f"idempotency_{outcome.value}"),
                 )
 
         if wait:
@@ -2379,7 +2381,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(client_id, "in_doubt"),
+                    self._unknown_answer(client_id, "in_doubt"),
                 )
 
         if wait:
@@ -2463,6 +2465,18 @@ class StdioRelay:
         if self._known is None or entry is None or not self._hinted_write(tool):
             return None
         return self._known.key(tool, entry.input_schema)
+
+    def _look_with(self, tool: str | None) -> str | None:
+        """``--known``: the tool of this server that shows whether *tool* ran, if it lists one."""
+        reader = self._known.shown_by.get(tool) if self._known is not None and tool else None
+        return reader if reader is not None and self.registry.find(reader) is not None else None
+
+    def _unknown_answer(
+        self, client_id: Any, reason: str, verdict: Verdict | None = None
+    ) -> dict[str, Any]:
+        invocation = self.ledger.get(client_id)
+        look_with = self._look_with(invocation.tool) if invocation is not None else None
+        return unknown_outcome_response(client_id, reason, verdict, look_with)
 
     def _declaration(self, tool: str | None) -> EffectDeclaration:
         """The tool's effect declaration (with the server's hints, as the operator chose)."""
@@ -2867,7 +2881,7 @@ class StdioRelay:
                 self._send_json(
                     self._client_out,
                     self._to_client,
-                    unknown_outcome_response(identifier, "relay_stopping"),
+                    self._unknown_answer(identifier, "relay_stopping"),
                 )
 
     def _set_link(self, state: str) -> None:
@@ -3453,7 +3467,7 @@ ATTRIBUTION_KEY = "io.stateguard/attribution"
 
 
 def unknown_outcome_response(
-    identifier: Any, reason: str, verdict: Verdict | None = None
+    identifier: Any, reason: str, verdict: Verdict | None = None, look_with: str | None = None
 ) -> dict[str, Any]:
     """
     The relay's answer for a request whose outcome it cannot know.
@@ -3484,6 +3498,9 @@ def unknown_outcome_response(
         f"Outcome unknown: {why}. The request may or may not have been executed; "
         "do not retry it unless it is safe to run twice."
     )
+    if look_with:
+        message += f" {look_first(look_with)}"
+        data["io.stateguard/lookWith"] = look_with
     if verdict is not None:
         data[CONTRACT_KEY] = RECONCILIATION_CONTRACT
         data[POSTCONDITION_KEY] = verdict.postcondition.value

@@ -23,6 +23,12 @@ stateguard known paypal       # each of its tools
 | **read** | A call that got no answer is asked again. |
 | not on record | Nothing, unless the server marks the tool or you declare it. |
 
+For 295 of the writes the record also names the tool of the same server that shows whether the call
+ran, from what the agent already knows: a refund's own id is lost with the answer, so for PayPal's
+`create_refund` it is `get_order`, whose answer lists the order's refunds. When a call may have run,
+the message to the agent names that tool, if the running server lists it. Where a server has no such
+tool, as Adyen's has none for a refund, nothing is named.
+
 What you declare (`--writes`, `--reads`, `--write-key`) wins over everything. What the server says
 about its own tools wins over the record, except where it is known to be wrong: Notion's server
 marks its two searches as destructive.
@@ -109,6 +115,8 @@ because they do not need it.
   second request with the same value is not carried out again
   ([Alipay](https://opendocs.alipay.com/open/f60979b3_alipay.trade.refund),
   [Douyin Pay](https://pay.douyinpay.com/wiki/639fd48f17c2f3021d237f61/65bf8d013ba7e102fb44d69e)).
+- The tool that shows whether a call ran is chosen by the inputs and descriptions in the source. It
+  must work without the id that got lost. None of them was tried.
 - A tool we are not sure about is left out.
 
 `python scripts/check_known.py` downloads every package again and reports tools that are gone and new

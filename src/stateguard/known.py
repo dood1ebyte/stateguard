@@ -16,6 +16,8 @@ leave a tool undecided, and what the operator declares always wins:
   server's schema has the argument.
 - ``read``: changes nothing, so a lost answer can be asked for again.
 - ``repeatable``: changes something, but a repeat changes nothing more, or the service refuses it.
+- ``shown_by``: for a write, the tool of the same server that shows whether it ran, from what the
+  caller already knows. The answer to a call that may have run names it, if the server lists it.
 - ``corrects``: tools the server marks wrongly (Notion's marks its searches as destructive).
 """
 
@@ -64,6 +66,7 @@ class Known:
     kinds: Mapping[str, str]
     keys: Mapping[str, str] = field(default_factory=dict)
     corrects: frozenset[str] = frozenset()
+    shown_by: Mapping[str, str] = field(default_factory=dict)
     note: str = ""
 
     def hints(self, tool: str, own: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
@@ -107,6 +110,7 @@ def servers() -> tuple[Known, ...]:
             kinds={tool: kind for kind in _HINTS for tool in entry.get(kind, ())},
             keys=entry.get("keys", {}),
             corrects=frozenset(entry.get("corrects", ())),
+            shown_by=entry.get("shown_by", {}),
             note=entry.get("note", ""),
         )
         for entry in raw["servers"]
@@ -209,7 +213,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         rows = [
             {"names": k.names, "version": k.version, "basis": k.basis, "tools": dict(k.kinds),
-             "keys": dict(k.keys), "corrects": sorted(k.corrects), "note": k.note}
+             "keys": dict(k.keys), "shown_by": dict(k.shown_by),
+             "corrects": sorted(k.corrects), "note": k.note}
             for k in wanted
         ]  # fmt: skip
         print(json.dumps(rows, indent=2))
@@ -229,6 +234,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {kind}: {', '.join(tools)}")
             for tool, key in sorted(known.keys.items()):
                 print(f"  {tool} takes a key: {key}")
+            for tool, reader in sorted(known.shown_by.items()):
+                print(f"  {tool}: {reader} shows whether it ran")
             if known.note:
                 print(f"  {known.note}")
     return 0

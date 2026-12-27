@@ -30,6 +30,8 @@ for line in sys.stdin:
     else:
         calls.append(m["params"])
         if m["params"]["name"] == silent and len(calls) == 1:
+            if m["params"]["arguments"].get("crash"):
+                sys.exit(1)
             continue
         r = {{"content": [{{"type": "text", "text": json.dumps(calls)}}]}}
     print(json.dumps({{"jsonrpc": "2.0", "id": m["id"], "result": r}}), flush=True)
@@ -139,6 +141,10 @@ def test_every_entry_says_one_thing_about_a_tool() -> None:
         assert kinds or entry["keys"], entry["names"]
         assert set(entry.get("corrects", [])) <= set(kinds), entry["names"]
         assert entry["version"], entry["names"]
+        writes = {*entry.get("write", []), *entry.get("keys", {})}
+        assert set(entry.get("shown_by", {})) <= writes, entry["names"]
+        if "read" in entry:  # else the server marks its own reads
+            assert set(entry.get("shown_by", {}).values()) <= set(entry["read"]), entry["names"]
 
 
 def test_what_the_server_says_wins_unless_it_is_known_to_be_wrong() -> None:
@@ -161,6 +167,35 @@ def test_a_refund_repeated_without_an_answer_is_held(npx: None) -> None:
     assert answer["isError"] is True
     assert "Not sent" in answer["content"][0]["text"]
     assert [c["name"] for c in calls] == ["create_refund", "count"]
+
+
+def test_the_agent_is_told_which_tool_shows_what_happened(npx: None) -> None:
+    order, refund = tool("get_order", "id"), tool("create_refund", "capture_id")
+    session = start("@paypal/mcp", [refund, order, tool("count")], "create_refund")
+    answer, _ = repeat(session, "create_refund", {"capture_id": "c1"})
+    assert "whether the first call ran, use get_order" in answer["content"][0]["text"]
+    assert answer["_meta"]["io.stateguard/lookWith"] == "get_order"
+
+
+def test_no_tool_is_named_that_the_running_server_does_not_have(npx: None) -> None:
+    session = start("@paypal/mcp", [tool("create_refund"), tool("count")], "create_refund")
+    answer, _ = repeat(session, "create_refund", {})
+    assert "get_order" not in answer["content"][0]["text"]
+    assert "Check what the first call did" in answer["content"][0]["text"]
+
+
+def test_an_unknown_outcome_says_where_to_look(npx: None) -> None:
+    order, refund = tool("get_order", "id"), tool("create_refund", "capture_id")
+    session = start("@paypal/mcp", [refund, order], "create_refund")
+    params = {"name": "create_refund", "arguments": {"capture_id": "c1", "crash": "yes"}}
+    try:
+        answer = session.request("tools/call", params, timeout=20)
+    finally:
+        session.close(timeout=5)
+    assert answer is not None
+    assert answer["error"]["message"].startswith("Outcome unknown")
+    assert "whether it ran, use get_order" in answer["error"]["message"]
+    assert answer["error"]["data"]["io.stateguard/lookWith"] == "get_order"
 
 
 def test_a_server_not_on_record_is_left_alone(npx: None) -> None:
@@ -263,6 +298,7 @@ def test_the_command_shows_the_record(capsys: pytest.CaptureFixture[str]) -> Non
     assert known.main(["paypal", "--json"]) == 0
     [paypal] = json.loads(capsys.readouterr().out)
     assert paypal["tools"]["create_refund"] == "write"
+    assert paypal["shown_by"]["create_refund"] == "get_order"
     assert known.main(["no-such-server"]) == 1
 
 

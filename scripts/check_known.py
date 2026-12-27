@@ -71,6 +71,7 @@ def source(name: str) -> tuple[str, str]:
 def check(entry: dict[str, Any]) -> tuple[bool, str]:
     name = next((n for n in entry["names"] if n.startswith(("npm:", "pypi:"))), entry["names"][0])
     tools = {t for kind in ("read", "write", "repeatable", "keys") for t in entry.get(kind, ())}
+    tools |= set(entry.get("shown_by", {}).values())
     if any(n.startswith("url:") for n in entry["names"]):
         return True, f"{name}: hosted; compare it with the vendor's documentation"
     try:

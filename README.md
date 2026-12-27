@@ -73,7 +73,8 @@ the change first. `--user` includes your own client settings, such as the server
 while the first has no answer: the agent is told the first may have run. StateGuard goes by what the
 server says about its tools. Many popular servers say nothing (PayPal's marks none of its 47, refunds
 included), so it also keeps [a record of 59 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from
-their source. `stateguard known` shows it.
+their source. `stateguard known` shows it. For many of their tools it also knows where to look, so
+the agent is told, say, to use `get_order` to see whether the refund was made.
 
 **What needs one more step.** For your own servers, and others that are not marked and not on record,
 `stateguard tools` starts each server, lists the undecided tools, and lets you or your agent declare

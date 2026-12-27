@@ -12,7 +12,8 @@ the call again is a guess with someone's money, inbox or data.
 1. **Do not repeat it yet.** Not with the same arguments, and above all not with changed ones: a new
    reference number, a reworded message or a slightly different amount makes it a new action that no
    service can recognise as a repeat.
-2. **Look.** Use a tool that only reads, and search by what you already know: the order and its
+2. **Look.** If the message names a tool ("To find out whether it ran, use ..."), use that one.
+   Otherwise use a tool that only reads, and search by what you already know: the order and its
    refunds, your own reference number, the recipient and the time, the title. If an answer says that
    the call went out under another number ("sent with that call's ..."), search for that number.
 3. **Found it?** Then it is done. Go on with what you found, and give the user its id.

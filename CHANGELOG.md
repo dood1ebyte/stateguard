@@ -49,6 +49,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dood1ebyte/stateguard`. For Codex, Cursor, Gemini CLI and others: `npx skills add
   dood1ebyte/stateguard`. Both bring two skills: one puts the guard in front of the project's servers
   and checks or removes it, the other tells the agent what to do when a call may or may not have run.
+- **The agent is told where to look.** When a call to a server on record may have run, the message
+  names the tool of that server that shows it: `get_order` for a PayPal refund, `list_adjustments` for
+  a Paddle one, 295 writes in all. Only if the running server lists that tool. Also in
+  `io.stateguard/lookWith`, for programs.
 - **When a repeat goes out with the first call's key, the agent is told**, if it had put another value
   there: a line under the tool's answer names the argument, the value that was sent and the one that
   was not. An agent that makes up a new refund number for its second try would otherwise look that

@@ -127,7 +127,8 @@ class Held:
     #: Let through by another relay process, or by this one before a restart.
     other_relay: bool = False
 
-    def message(self) -> str:
+    def message(self, look_with: str | None = None) -> str:
+        """What the agent is told; *look_with* names the tool that shows what the first did."""
         if self.earlier == "running":
             what = "is still running"
             if self.other_relay:
@@ -141,12 +142,15 @@ class Held:
         else:
             what = f"was answered {self.ended_ago:.0f} s ago"
         where = ", through another relay process or before a restart" if self.other_relay else ""
+        then = "Check what the first call did before sending it again."
+        if look_with:
+            then = look_first(look_with, "the first call")
         return (
             f"Not sent: an identical call to {self.tool} (request {self.earlier_id!r}{where}) "
             f"{what}, "
             "so it may already have run. This request did not execute. StateGuard holds "
             f"identical calls to this tool for {self.window:g} s so the action does not run "
-            "twice. Check what the first call did before sending it again."
+            f"twice. {then}"
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -211,8 +215,22 @@ def hinted_write(annotations: Mapping[str, Any] | None) -> bool:
     return hints.get("readOnlyHint") is False or hints.get("destructiveHint") is True
 
 
+def look_first(tool: str, call: str = "it") -> str:
+    """How to find out whether *call* ran, when the server's own *tool* shows it."""
+    return (
+        f"To find out whether {call} ran, use {tool}. If it shows nothing yet, look once more a "
+        "little later before you send the call again."
+    )
+
+
 def held_response(
-    message: Mapping[str, Any], held: Held, *, code: int, state_key: str, held_as: str = HELD_AS[0]
+    message: Mapping[str, Any],
+    held: Held,
+    *,
+    code: int,
+    state_key: str,
+    held_as: str = HELD_AS[0],
+    look_with: str | None = None,
 ) -> dict[str, Any]:
     """
     The "not sent" answer to the held call *message*: a JSON-RPC error with *code*, or, for
@@ -220,12 +238,14 @@ def held_response(
     and the earlier request's id, in ``error.data`` or in the result's ``_meta``.
     """
     facts = {state_key: "not_sent", "io.stateguard/heldFor": held.earlier_id}
+    if look_with:
+        facts["io.stateguard/lookWith"] = look_with
     answer: dict[str, Any] = {"jsonrpc": JSONRPC_VERSION, "id": message.get("id")}
     if held_as != "tool-error":
-        answer["error"] = {"code": code, "message": held.message(), "data": facts}
+        answer["error"] = {"code": code, "message": held.message(look_with), "data": facts}
         return answer
     result: dict[str, Any] = {
-        "content": [{"type": "text", "text": held.message()}],
+        "content": [{"type": "text", "text": held.message(look_with)}],
         "isError": True,
         "_meta": facts,
     }
