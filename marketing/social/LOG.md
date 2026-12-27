@@ -47,3 +47,8 @@ Google Business Profile already uses it, so publishing may be blocked once the t
 | 2026-12-27 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe3db153ef714df70504` | Build story part 6 (One command) | posts/build-story-6 | POST.md |
 | 2026-12-30 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe3e1444d0e1aa173800` | Build story part 7 (Ten public servers) | posts/build-story-7 | POST.md |
 | 2027-01-01 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe406a8dfd2bf7923069` | Build story part 8 (Rules first, then the test) | posts/build-story-8 | POST.md |
+
+**2026-12-27:** slides for part 9 (assets `6b30a60d8612112007fe39cc`, `6b30a60d90bc66985357492d`,
+`6b30a60da681f851eb6304b2`) and the timeout notes (`6b30a60e04d8e9986d98bddd`, `6b30a60ea681f851eb6304b4`,
+`6b30a60f9da3e05b69436698`) are in Buffer. Creating the two posts asks the founder for approval in the
+app; it was asked twice and not answered, so no post exists yet. Check `list_posts` before creating them.

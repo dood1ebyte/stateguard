@@ -102,3 +102,13 @@ Exclude Track B (public report counts) and anything about the campaign.
 Sources: `edbf5e9`, `89c8479`, `44b9e54`, `154bec3`, `02e5d30`, `77f7edf`, `4ab971c`, `ff5c44d`,
 `97ae282`; PHASE2_COMPLETION_REPORT.md (Track A only); README "Evidence from controlled tests" and
 "What it does not do".
+
+# From January 2027 (Mon, Wed, Fri, 20:30 IST)
+
+- **Mon 4 Jan** · Build story part 9 (0.2.0 and the first outside test) · `posts/build-story-9/`. Slides
+  uploaded to Buffer on 27 Dec; the post itself waits for the founder's approval in the app.
+- **Wed 6 Jan** · Notes: what a timeout tells you · `posts/2027-01-06-notes-timeout/`. Same.
+- **Fri 8 Jan** · Progress update, written close to the day from what was merged.
+- **Before 1 Jan** · Part 8 needs one line changed in Buffer: "Next in the series: the first public
+  release." becomes "Next in the series: the first release with the relays, and a test somebody else
+  wrote." (0.1.0 was already public in July.) Waits for the same approval.
