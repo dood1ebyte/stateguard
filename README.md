@@ -73,8 +73,9 @@ if it needs none, add it with `install --url-server NAME`.
 transport, and servers your code starts itself: all are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
 so CI can hold the line.
 
-StateGuard can send [anonymous usage counts](docs/TELEMETRY.md). It says so first, and
-`stateguard telemetry off` stops it.
+**It sends [anonymous usage counts](docs/TELEMETRY.md)**: its version, your operating system, and how
+many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says
+so the first time you run it. `stateguard telemetry off` or `DO_NOT_TRACK=1` stops it.
 
 ## Try it in two minutes
 

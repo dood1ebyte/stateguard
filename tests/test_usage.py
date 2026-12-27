@@ -128,6 +128,11 @@ def test_an_unusable_home_breaks_nothing(on: Path) -> None:
     usage.send_soon()
 
 
+def test_the_built_in_key_can_only_write_events() -> None:
+    assert usage.PROJECT_KEY.startswith("phc_")  # phx_ would be a personal key, with access
+    assert usage.HOST == "https://eu.i.posthog.com"
+
+
 def test_a_build_without_a_destination_is_off(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("STATEGUARD_TELEMETRY_KEY")
     monkeypatch.setattr(usage, "PROJECT_KEY", "")

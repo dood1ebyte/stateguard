@@ -7,13 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
+One command guards every MCP server a project uses, a coding agent can run it alone, and servers
+reached by URL are covered.
+
+**On upgrade:** the command line now sends anonymous usage counts, after a notice. An existing
+setup sends nothing until `install`, `status` or `telemetry` has shown that notice on the machine.
+`stateguard telemetry off` or `DO_NOT_TRACK=1` stops it. Nothing else changes unless you use the
+new commands or options.
+
 ### Added
 - **`stateguard install`** guards every MCP server a project starts from its Claude Code, Cursor,
   VS Code or Gemini CLI config (`--user`: also your own Cursor, Claude Desktop, Gemini CLI and
   Windsurf configs). It only edits config files, can be run again, and is undone by `uninstall`.
   It lists what it cannot guard: servers the client signs in to, configs in TOML or with comments,
   and code that starts a server itself. With `--json` it ends with the steps left, for a coding agent.
-- **`stateguard status`** shows what is guarded and how many tools are declared; `--check` exits 1 while anything is open.
+- **`stateguard status`** shows what is guarded and how many tools are declared; `--check` exits 1
+  while anything is open.
 - **`stateguard tools`** starts the guarded servers, sorts their tools into writes, reads and
   undecided, and declares them in the config with `--writes`, `--reads` and `--key`.
 - **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers.
@@ -29,8 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one has no answer, so a repeat after an answer still goes through.
 - **`relay stdio --writes`, `--reads`, `--write-key`**: declare tools without an effects file.
   **`--no-audit`** keeps no log.
-- **Anonymous usage counts** (`docs/TELEMETRY.md`), after a notice, with `stateguard telemetry
-  off`. This build has no destination set, so it sends nothing.
+- **Anonymous usage counts** (`docs/TELEMETRY.md`): versions, the operating system, and how many
+  servers and calls are guarded. Never tool names, arguments, results, server names or paths.
+  `stateguard telemetry show` prints what is waiting to be sent. Never in CI.
 
 ## [0.3.0] - 2026-12-25
 

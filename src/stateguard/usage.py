@@ -37,7 +37,7 @@ import stateguard
 __all__ = ["FIELDS", "main", "notice", "off_because", "record", "send_soon"]
 
 #: Where reports go: a PostHog project (its key only allows writing events). Empty: nowhere.
-PROJECT_KEY = ""
+PROJECT_KEY = "phc_ppjWBRKMP2FuuhC4toTufj2xQSqoeTu9garMGj4HWYQc"
 HOST = "https://eu.i.posthog.com"
 
 #: Every event and every field that may be in it, besides the ones ``record`` adds itself.
