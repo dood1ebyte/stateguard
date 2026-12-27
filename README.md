@@ -71,6 +71,12 @@ guards one of them: it opens your browser if the server wants a sign-in, keeps t
 `~/.stateguard/logins` where only you can read it, and renews it. Each person who uses the config
 runs it once. `stateguard logout NAME` deletes the sign-in.
 
+**What it did for you.** `stateguard summary` (after 0.4.0) shows the calls each server got, the
+repeats that were stopped, the calls whose outcome nobody knows, and the crashes. It reads
+`~/.stateguard/activity`: times, server and tool names, and outcomes, never arguments or results.
+Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A guarded server that
+crashes between calls is started again, up to three times.
+
 **What it does not cover.** Servers on the old HTTP+SSE transport, servers whose sign-in service
 does not let programs register themselves (unless you bring your own OAuth app, with `--client-id`),
 and servers your code starts itself. All are listed for you, not skipped in silence.

@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import stateguard
-from stateguard import bridge, signin, usage
+from stateguard import activity, bridge, signin, usage
 
 __all__ = ["GUARD_DEFAULTS", "guard_options", "main"]
 
@@ -48,6 +48,8 @@ GUARD_DEFAULTS = (
     "--hold-resends", "120",
     "--hold-hinted",
     "--held-as", "tool-error",
+    "--restart", "3",
+    "--activity",
 )  # fmt: skip
 
 GUARD_USAGE = """\
@@ -56,8 +58,9 @@ usage: stateguard guard [--writes LIST] [--reads LIST] [--write-key TOOL=ARGUMEN
 
 Run an MCP server behind StateGuard, with settings that suit most servers: 'stateguard relay
 stdio' with --retry auto --trust-read-only-hints --hold-resends 120 --hold-hinted
---held-as tool-error, and no audit log unless --audit FILE is given. Every option of
-'stateguard relay stdio' is accepted and wins over these.
+--held-as tool-error --restart 3 --activity, and no audit log unless --audit FILE is given. Every
+option of 'stateguard relay stdio' is accepted and wins over these. 'stateguard summary' shows what
+it did; STATEGUARD_ACTIVITY=off keeps nothing.
 
 A URL is reached over MCP Streamable HTTP, with the request headers in the environment variable
 STATEGUARD_HEADERS (one 'Name: value' per line). If it wants a sign-in, run 'stateguard login URL'
@@ -741,7 +744,12 @@ def _uninstall(args: argparse.Namespace) -> int:
 def _status(args: argparse.Namespace) -> int:
     root = Path(args.dir).resolve()
     report = _describe(scan(root, user=args.user), root)
+    seen = activity.one_line()
+    if args.json and seen:
+        report["activity"] = seen
     _finish(report, args, f"MCP servers in {root}")
+    if seen and not args.json:
+        print(f"\n{seen} 'stateguard summary' shows them.")
     open_items = report["not_rewritten"] or any(
         s["state"] in ("unguarded", "remote") for s in report["servers"]
     )

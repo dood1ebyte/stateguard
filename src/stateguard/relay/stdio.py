@@ -311,6 +311,7 @@ from datetime import UTC, datetime
 from typing import IO, Any, NamedTuple, NoReturn
 
 from stateguard import ContractGuard, bridge, usage
+from stateguard.activity import Activity
 from stateguard.adapters.mcp import (
     Effect,
     EffectDeclaration,
@@ -500,12 +501,15 @@ class StdioRelay:
         held_as: str = HELD_AS[0],
         hold_hinted: bool = False,
         bridged: bool = False,
+        activity: Activity | None = None,
     ) -> None:
         #: The server is reached by URL, through stateguard.bridge: its errors say what is known.
         self._bridged = bridged
         self.registry = ToolRegistry(guard)
         #: How often each audit event was logged, by name only (stateguard.usage reads it).
         self.tally: Counter[str] = Counter()
+        #: What the person using this server can look up later (``stateguard summary``).
+        self._activity = activity
         # --hold-resends: a client's identical re-send of a declared non_idempotent call that
         # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         self._resend_guard = resend_guard
@@ -796,6 +800,8 @@ class StdioRelay:
 
     def _audit_only(self, event: str, **fields: Any) -> None:
         """An audit line that is not recorded (timing-dependent, e.g. ``invocation``)."""
+        if self._activity is not None:
+            self._activity.note(event, fields)
         with self._to_audit:
             self._audit.write(json.dumps({"event": event, **fields}, default=str) + "\n")
             self._audit.flush()
@@ -2506,6 +2512,8 @@ class StdioRelay:
         ):
             version = message["result"].get("protocolVersion")
             self._negotiated_version = version if isinstance(version, str) else None
+            if self._activity is not None:
+                self._activity.named(message["result"])
             # An initialize session: requests carry no per-request version,
             # so neither do the relay's (a probe's _meta is not this session's).
             self._era = "legacy"
@@ -2861,6 +2869,8 @@ class StdioRelay:
             in_flight_unknown=len(unknown),
             restarts_used=self._restarts,
         )
+        if self._activity is not None and not self._client_gone:
+            self._activity.note("server_crashed", {})
         if self._restart is None or self._client_gone:
             return False
         if self._shadow:
@@ -3589,6 +3599,12 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "--no-audit", action="store_true", help="Keep no audit log (not even on stderr)."
     )
     parser.add_argument(
+        "--activity",
+        action="store_true",
+        help="Keep what 'stateguard summary' shows, on this machine only: times, server and tool "
+        "names, outcomes. No arguments or results.",
+    )
+    parser.add_argument(
         "--writes",
         metavar="LIST",
         default="",
@@ -4078,6 +4094,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         held_as=args.held_as,
         hold_hinted=args.hold_hinted,
         bridged=bridged,
+        activity=Activity() if args.activity else None,
     )
     scope_info = (
         {

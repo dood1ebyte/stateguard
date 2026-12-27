@@ -16,9 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the usage counts. `stateguard logout NAME` deletes it and tells the service.
   Not covered: services that do not let programs register themselves, unless you pass your own OAuth
   app with `--client-id`; a machine without a browser.
+- **`stateguard summary`** shows what StateGuard did on this machine: calls per server, repeats
+  stopped, unknown outcomes, recoveries and crashes, with the time and tool of each. A guarded server
+  keeps the lines for it in `~/.stateguard/activity`: times, server and tool names, outcomes; no
+  arguments or results. The files are never sent anywhere and are deleted after the next month.
+  `STATEGUARD_ACTIVITY=off` keeps nothing. For a bare relay it is opt-in: `--activity`.
 - `stateguard status` shows for each guarded URL whether somebody has signed in on this machine.
 
 ### Changed
+- `stateguard guard` starts a server again when it crashes between calls, up to three times
+  (`--restart 3`). After a crash during a call that may have run it does not: the relay stops, as before.
 - When a server refuses with HTTP 401, or with 403 for a missing permission, the error names the
   command that fixes it.
 
