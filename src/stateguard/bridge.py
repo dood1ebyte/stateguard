@@ -16,12 +16,13 @@ answer**, in the error's ``data["io.stateguard/executionState"]``:
 
 Request headers (a token, usually) come from the environment variable ``STATEGUARD_HEADERS``, one
 ``Name: value`` per line, so they are not in the command line, which other users can read. They
-are sent to the URL's own host only: a redirect elsewhere is refused.
+are sent to the URL's own host only: a redirect elsewhere is refused. Without an ``Authorization``
+among them, the sign-in that ``stateguard login`` stored for the URL is used, and renewed when it
+runs out.
 
 A server's ``server/discover`` is answered "unknown method" here, so the client uses the session
 handshake (``initialize``), which is the form of the protocol this speaks. Servers that offer only
-the old HTTP+SSE transport, or only the stateless 2026-07-28 form, are not supported, and neither
-is signing in with OAuth.
+the old HTTP+SSE transport, or only the stateless 2026-07-28 form, are not supported.
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Iterator, Mapping
-from typing import IO, Any
+from typing import IO, Any, Protocol
 
 import stateguard
 
@@ -49,6 +50,8 @@ __all__ = [
     "HEADERS_VARIABLE",
     "command_for",
     "expand",
+    "has_authorization",
+    "how_to_run",
     "is_loopback",
     "is_url",
     "main",
@@ -111,6 +114,16 @@ def headers_from(text: str) -> dict[str, str]:
         if colon and name.strip():
             out[name.strip()] = expand(value.strip(), os.environ)
     return out
+
+
+def has_authorization(headers: Mapping[str, Any]) -> bool:
+    return any(name.lower() == "authorization" for name in headers)
+
+
+def how_to_run() -> str:
+    """What starts ``stateguard`` for the person reading a message from it."""
+    # uv names itself to what it starts; there, 'stateguard' is not a command of the person's own.
+    return "uvx --from sguard stateguard" if os.environ.get("UV") else "stateguard"
 
 
 # -- HTTP ----------------------------------------------------------------------------------------
@@ -195,14 +208,28 @@ def events(stream: IO[bytes]) -> Iterator[tuple[str | None, bytes]]:
 # -- the bridge ------------------------------------------------------------------------------------
 
 
+class SignIn(Protocol):
+    """A stored sign-in (``stateguard.signin.Login``)."""
+
+    @property
+    def held(self) -> bool: ...
+    @property
+    def scope(self) -> str: ...
+    def token(self) -> str | None: ...
+    def renew(self, refused: str | None) -> bool: ...
+
+
 class SessionGoneError(Exception):
     """404 for a session the server had given out: it has forgotten it."""
 
 
 class Bridge:
-    def __init__(self, url: str, headers: dict[str, str], out: IO[bytes]) -> None:
-        self.url = url
+    def __init__(
+        self, url: str, headers: dict[str, str], out: IO[bytes], login: SignIn | None = None
+    ) -> None:
+        self.url = self.named = url
         self.headers = headers
+        self.login = None if has_authorization(headers) else login
         self.session: str | None = None
         self.version: str | None = None
         self._out = out
@@ -221,7 +248,9 @@ class Bridge:
         self, method: str, body: bytes | None, *, timeout: float, last_event: str | None = None
     ) -> Any:
         """The open response; HTTPError, NotConnectedError, or (sent) OSError/HTTPException."""
-        for _ in range(3):
+        renewed = False
+        for _ in range(4):
+            token = self.login.token() if self.login is not None else None
             headers = {
                 "User-Agent": f"stateguard/{stateguard.__version__}",
                 **self.headers,
@@ -233,6 +262,8 @@ class Bridge:
                 headers["Content-Type"] = "application/json"
             if self.session is not None:
                 headers["Mcp-Session-Id"] = self.session
+            if token is not None:
+                headers["Authorization"] = f"Bearer {token}"
             if self.version is not None:
                 headers["MCP-Protocol-Version"] = self.version
             if last_event is not None:
@@ -241,6 +272,12 @@ class Bridge:
             try:
                 return self._opener.open(request, timeout=timeout)
             except urllib.error.HTTPError as exc:
+                if exc.code == 401 and self.login is not None and not renewed:
+                    # Turned away before it did anything, so it can go again with a new token.
+                    renewed = True
+                    if self.login.renew(token):
+                        exc.close()
+                        continue
                 place = exc.headers.get("Location")
                 if exc.code not in (307, 308) or not place:
                     raise
@@ -369,6 +406,10 @@ class Bridge:
                 text = exc.read(1_000_000)
             except (OSError, http.client.HTTPException):
                 text = b""
+        needed = self._sign_in_needed(exc)
+        if needed is not None:
+            self._fail(identifier, "not_sent", f"not sent: {needed}")
+            return
         with contextlib.suppress(ValueError):
             parsed = json.loads(text)
             if isinstance(parsed, dict) and isinstance(parsed.get("error"), dict):
@@ -382,16 +423,34 @@ class Bridge:
                     json.dumps({"jsonrpc": "2.0", "id": identifier, "error": error}).encode()
                 )
                 return
-        if exc.code == 401:
-            why = "the server wants a sign-in (HTTP 401); check the token in its headers"
-        else:
-            why = f"the server answered HTTP {exc.code} {exc.reason}"
+        why = f"the server answered HTTP {exc.code} {exc.reason}"
         if exc.code in TURNED_AWAY or 300 <= exc.code < 400:
             self._fail(identifier, "not_sent", f"not sent: {why}")
         elif exc.code >= 500 or exc.code == 408:
             self._fail(identifier, "unknown", why)
         else:
             self._fail(identifier, None, why)
+
+    def _sign_in_needed(self, exc: urllib.error.HTTPError) -> str | None:
+        """What the person has to do before the server lets this in, if that is the trouble."""
+        from stateguard import signin  # noqa: PLC0415 -- it imports this module
+
+        if exc.code == 401 and has_authorization(self.headers):
+            return "the server refused the token in its headers (HTTP 401)"
+        command = f"{how_to_run()} login {self.named}"
+        if exc.code == 401:
+            over = self.login is not None and self.login.held
+            what = "the sign-in has ended" if over else "the server wants a sign-in"
+            return f"{what} (HTTP 401). Ask the user to run: {command}"
+        asked = signin.challenge(exc.headers)
+        if exc.code == 403 and asked.get("error") == "insufficient_scope" and self.login:
+            wanted = [*self.login.scope.split(), *asked.get("scope", "").split()]
+            scope = " ".join(dict.fromkeys(s for s in wanted if s.isprintable() and "'" not in s))
+            return (
+                "the sign-in does not allow this (HTTP 403). Ask the user whether it should, and "
+                f"then to run: {command} --scope '{scope}'"
+            )
+        return None
 
     def _start_over(self, gone: str) -> None:
         """A new session in place of *gone*, once however many calls found it gone."""
@@ -499,8 +558,11 @@ def main(argv: list[str] | None = None) -> int:
     if len(args) != 1 or not is_url(args[0]):
         print("usage: python -m stateguard.bridge URL", file=sys.stderr)
         return 2
+    from stateguard import signin  # noqa: PLC0415 -- it imports this module
+
     headers = headers_from(os.environ.get(HEADERS_VARIABLE, ""))
-    bridge = Bridge(expand(args[0], os.environ), headers, sys.stdout.buffer)
+    url = expand(args[0], os.environ)
+    bridge = Bridge(url, headers, sys.stdout.buffer, signin.Login(url))
     try:
         for raw in sys.stdin.buffer:
             bridge.line(raw)

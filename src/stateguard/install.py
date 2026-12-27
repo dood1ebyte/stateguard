@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import stateguard
-from stateguard import bridge, usage
+from stateguard import bridge, signin, usage
 
 __all__ = ["GUARD_DEFAULTS", "guard_options", "main"]
 
@@ -60,7 +60,8 @@ stdio' with --retry auto --trust-read-only-hints --hold-resends 120 --hold-hinte
 'stateguard relay stdio' is accepted and wins over these.
 
 A URL is reached over MCP Streamable HTTP, with the request headers in the environment variable
-STATEGUARD_HEADERS (one 'Name: value' per line). Signing in with OAuth is not supported.
+STATEGUARD_HEADERS (one 'Name: value' per line). If it wants a sign-in, run 'stateguard login URL'
+once on this machine.
 
 Without --writes and --reads, StateGuard goes by what the server says about its own tools."""
 
@@ -133,13 +134,33 @@ class Server:
         if old or self.spec.get("type") == "sse":
             return "it uses the old HTTP+SSE transport"
         if "oauth" in self.spec or "auth" in self.spec or "headersHelper" in self.spec:
-            return "the client signs in to it"
+            return "its config has sign-in settings of the client's own"
         return None
 
     @property
     def needs_no_sign_in(self) -> bool:
         """Its config shows how it is reached: by its own headers, or on this machine."""
         return bool(self.spec.get("headers")) or bridge.is_loopback(self.url or "")
+
+    @property
+    def guarded_url(self) -> str | None:
+        """The URL behind the guard, for a server that is guarded and reached by URL."""
+        parts = split_guard(self.argv)
+        if parts is None or len(parts[2]) != 1 or not bridge.is_url(parts[2][0]):
+            return None
+        return parts[2][0]
+
+    @property
+    def sign_in(self) -> str | None:
+        """``stored`` or ``none``: the sign-in on this machine; None where none can be needed."""
+        url = self.guarded_url
+        if url is None or bridge.is_loopback(url):
+            return None
+        env = self.spec.get("env")
+        lines = str(env.get(bridge.HEADERS_VARIABLE, "")) if isinstance(env, dict) else ""
+        if bridge.has_authorization(bridge.headers_from(lines)):
+            return None
+        return "stored" if signin.is_stored(bridge.expand(url, os.environ)) else "none"
 
     @property
     def state(self) -> str:
@@ -428,6 +449,7 @@ def _describe(found: Scan, root: Path) -> dict[str, Any]:
                 "state": s.state,
                 **(_url_facts(s) if s.remote else {}),
                 **({"declared": _declared(s)} if s.state == "guarded" else {}),
+                **({"sign_in": s.sign_in} if s.sign_in else {}),
             }
             for s in found.servers
         ],
@@ -480,20 +502,29 @@ def _next_steps(report: dict[str, Any], run: list[str]) -> list[str]:
     remote = [s for s in report["servers"] if s["state"] == "remote"]
     if maybe := [s["name"] for s in remote if s["coverable"]]:
         steps.append(
-            f"These servers are reached by URL and not guarded: {', '.join(maybe)}. If the user "
-            "signs in to one in their client (OAuth), leave it: guarding it would break the "
-            "sign-in. If one needs no sign-in, guard it with "
-            f"'{' '.join(run)} install --url-server NAME'. If you do not know, ask the user."
+            f"These servers are reached by URL and not guarded: {', '.join(maybe)}. Ask the user "
+            f"whether to guard them too. For each, run '{' '.join(run)} login NAME': it puts the "
+            "guard in front of the server and, if the server wants a sign-in, opens the user's "
+            "browser and waits up to 5 minutes for them (give the command that long). Tell the "
+            "user first: StateGuard then "
+            "signs in to it instead of their client, so everybody who uses this config runs that "
+            "command once on their own machine, and it does not work where nobody can sign in, "
+            "such as a scheduled job on a server."
         )
     if never := [f"{s['name']} ({s['why']})" for s in remote if not s["coverable"]]:
         steps.append(f"Tell the user that StateGuard cannot cover: {', '.join(never)}.")
+    if out := [s["name"] for s in report["servers"] if s.get("sign_in") == "none"]:
+        steps.append(
+            f"Nobody has signed in on this machine to: {', '.join(out)}. If one refuses with HTTP "
+            f"401, ask the user to run '{' '.join(run)} login NAME'."
+        )
     connects = [f"{c['file']}:{c['line']}" for c in report["in_code"] if c["kind"] == "connects"]
     if connects:
         steps.append(
-            f"This code connects to MCP servers by URL: {', '.join(connects[:20])}. To guard one "
-            f"that needs no OAuth sign-in, start '{command} -- <its URL>' over stdio there "
-            "instead, with its request headers in the environment variable "
-            f"{bridge.HEADERS_VARIABLE} (one 'Name: value' per line)."
+            f"This code connects to MCP servers by URL: {', '.join(connects[:20])}. To guard one, "
+            f"start '{command} -- <its URL>' over stdio there instead, with its request headers "
+            f"in the environment variable {bridge.HEADERS_VARIABLE} (one 'Name: value' per line). "
+            f"If it wants a sign-in, '{' '.join(run)} login <its URL>' does that once per machine."
         )
     if "guarded" in states and run[0].endswith("uvx"):
         steps.append(
@@ -519,6 +550,8 @@ def _print_report(report: dict[str, Any]) -> None:
         why = f"  ({s['why']})" if s["state"] == "remote" else ""
         if s["state"] == "guarded":
             why = f"  ({s['declared'] or 'no'} tools declared; 'stateguard tools' shows the rest)"
+            if "sign_in" in s:
+                why += "  (signed in)" if s["sign_in"] == "stored" else "  (nobody signed in here)"
         print(f"  {s['name']:24s} {words[s['state']]:30s} {s['file']}{why}")
     for item in report["not_rewritten"]:
         print(f"  {item['file']}: left alone, {item['why']}")
@@ -601,6 +634,83 @@ def _counts(report: dict[str, Any]) -> dict[str, Any]:
         "in_code": len(report["in_code"]),
         "clients": sorted({s["client"] for s in report["servers"]}),
     }
+
+
+def _named(target: str, root: Path, *, user: bool) -> tuple[str, list[Server]]:
+    """(the URL, the config entries) that *target*, a server's name or a URL, stands for."""
+    if bridge.is_url(target):
+        return target, []
+    entries = [s for s in scan(root, user=user, code=False).servers if s.name == target]
+    entries = [s for s in entries if s.guarded_url or s.url]
+    urls = {s.guarded_url or s.url or "" for s in entries}
+    if not urls:
+        more = "" if user else " (--user looks in your own client configs too)"
+        raise ConfigError(f"no server named {target!r} that is reached by URL here{more}")
+    if len(urls) > 1:
+        raise ConfigError(f"{target!r} stands for {len(urls)} addresses; name one: {sorted(urls)}")
+    if problem := next((s.url_problem for s in entries if s.remote and s.url_problem), None):
+        raise ConfigError(f"{target!r} cannot be guarded: {problem}")
+    return bridge.expand(urls.pop(), os.environ), entries
+
+
+def _login(args: argparse.Namespace) -> int:
+    root = Path(args.dir).resolve()
+    url, entries = _named(args.target, root, user=args.user)
+    own = (args.client_id, os.environ.get("STATEGUARD_CLIENT_SECRET")) if args.client_id else None
+    try:
+        signed_in = signin.login(
+            url,
+            say=lambda text: print(text, file=sys.stderr, flush=True),
+            scope=args.scope,
+            client=own,
+            port=args.port,
+            browser=not args.no_browser,
+            patience=args.wait,
+        )
+    except signin.SignInError as exc:
+        raise ConfigError(str(exc)) from exc
+    changes = []
+    for server in entries:
+        if server.remote:
+            absolute = root not in server.file.parents
+            run = runner(args.runner, args.package, absolute=absolute)
+            changes.append((server, _by_command(server, run)))
+    _apply(changes)
+    changed = [f"{_relative(s.file, root)}: {s.name}" for s, _ in changes]
+    run = runner(args.runner, args.package, absolute=False)
+    following = []
+    if entries:
+        following.append(
+            f"Run '{' '.join(run)} tools --server {args.target} --json' and declare its tools as "
+            "writes or reads."
+        )
+    if changed:
+        following.append("Ask the user to restart their MCP client: this server's entry changed.")
+    if changed and signed_in:
+        following.append(
+            "Tell the user that everybody else who uses this config runs "
+            f"'{' '.join(run)} login {args.target}' once on their own machine."
+        )
+    if args.json:
+        report = {"url": url, "signed_in": signed_in, "changed": changed, "next": following}
+        print(json.dumps(report, indent=1))
+        return 0
+    print("Signed in." if signed_in else "The server let us in without a sign-in.")
+    for line in changed:
+        print(f"Guarded {line}")
+    for i, step in enumerate(following, 1):
+        print(("\nWhat is left:\n" if i == 1 else "") + f"  {i}. {step}")
+    return 0
+
+
+def _logout(args: argparse.Namespace) -> int:
+    url, _ = _named(args.target, Path(args.dir).resolve(), user=args.user)
+    there = signin.forget(url)
+    if args.json:
+        print(json.dumps({"url": url, "signed_out": there}, indent=1))
+    else:
+        print("Signed out." if there else "There was no sign-in for it on this machine.")
+    return 0
 
 
 def _uninstall(args: argparse.Namespace) -> int:
@@ -730,7 +840,14 @@ def _tools(args: argparse.Namespace) -> int:
     return 1 if any("error" in one for one in listed) else 0
 
 
-COMMANDS = {"install": _install, "uninstall": _uninstall, "status": _status, "tools": _tools}
+COMMANDS = {
+    "install": _install,
+    "uninstall": _uninstall,
+    "status": _status,
+    "tools": _tools,
+    "login": _login,
+    "logout": _logout,
+}
 
 
 def main(command: str, argv: list[str]) -> int:
@@ -741,6 +858,9 @@ def main(command: str, argv: list[str]) -> int:
         "status": "Show which MCP servers are guarded and which are not.",
         "tools": "Start the guarded servers and show each tool as a write, a read or undecided; "
         "or, with --writes, --reads and --key, declare them (which starts nothing).",
+        "login": "Guard a server that is reached by URL, signing in to it in your browser if it "
+        "wants that. The sign-in is kept in ~/.stateguard/logins, for you alone, and renewed.",
+        "logout": "Delete the sign-in for a server on this machine.",
     }
     parser = argparse.ArgumentParser(
         prog=f"stateguard {command}", description=about[command], allow_abbrev=False
@@ -752,8 +872,32 @@ def main(command: str, argv: list[str]) -> int:
         help="Also this person's own Cursor, Claude Desktop, Gemini CLI and Windsurf configs.",
     )
     parser.add_argument("--json", action="store_true", help="Machine-readable output.")
+    if command in ("login", "logout"):
+        parser.add_argument("target", metavar="SERVER", help="Its name in the config, or its URL.")
+    if command == "login":
+        parser.add_argument("--scope", help="Ask for these permissions, not the server's own list.")
+        parser.add_argument(
+            "--client-id",
+            metavar="ID",
+            help="Your own OAuth app, for a service that does not let programs register "
+            "themselves. Its secret goes in the environment variable STATEGUARD_CLIENT_SECRET.",
+        )
+        parser.add_argument(
+            "--port", type=int, default=0, help="Listen for the answer on this port (default: any)."
+        )
+        parser.add_argument(
+            "--no-browser", action="store_true", help="Only print the page's address."
+        )
+        parser.add_argument(
+            "--wait",
+            type=float,
+            default=signin.PATIENCE,
+            metavar="SECONDS",
+            help="How long to wait for the person (default: 300).",
+        )
     if command == "install":
         parser.add_argument("--dry-run", action="store_true", help="Show it, change nothing.")
+    if command in ("install", "login"):
         parser.add_argument(
             "--runner",
             choices=["auto", "uvx", "installed"],
@@ -766,6 +910,7 @@ def main(command: str, argv: list[str]) -> int:
             metavar="SPEC",
             help="With uvx: the package to run (default: this version from PyPI).",
         )
+    if command == "install":
         parser.add_argument(
             "--url-server",
             action="append",

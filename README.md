@@ -66,12 +66,15 @@ held for two minutes after its answer, which catches a client that gave up witho
 with the first call's key.
 
 **Servers reached by URL** are guarded when their config has headers (a token) or they run on your
-machine. Any other may need a sign-in that only your client can do, so it is left alone and listed;
-if it needs none, add it with `install --url-server NAME`.
+machine. The rest are listed, because they may want a sign-in. `stateguard login NAME` (after 0.4.0)
+guards one of them: it opens your browser if the server wants a sign-in, keeps the result in
+`~/.stateguard/logins` where only you can read it, and renews it. Each person who uses the config
+runs it once. `stateguard logout NAME` deletes the sign-in.
 
-**What it does not cover.** Servers you sign in to with OAuth, servers on the old HTTP+SSE
-transport, and servers your code starts itself: all are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
-so CI can hold the line.
+**What it does not cover.** Servers on the old HTTP+SSE transport, servers whose sign-in service
+does not let programs register themselves (unless you bring your own OAuth app, with `--client-id`),
+and servers your code starts itself. All are listed for you, not skipped in silence.
+`stateguard status --check` fails while anything is open, so CI can hold the line.
 
 **It sends [anonymous usage counts](docs/TELEMETRY.md)**: its version, your operating system, and how
 many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says

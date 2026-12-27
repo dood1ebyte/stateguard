@@ -713,6 +713,8 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("install", help="Guard every MCP server this project uses.")
     sub.add_parser("status", help="Which MCP servers are guarded, and which are not.")
     sub.add_parser("tools", help="Which tools are writes, reads or undecided; declare them.")
+    sub.add_parser("login", help="Guard a server reached by URL, signing in to it if needed.")
+    sub.add_parser("logout", help="Delete the sign-in for a server on this machine.")
     sub.add_parser("uninstall", help="Put the MCP configs back.")
     sub.add_parser("guard", help="Run one MCP server behind StateGuard: guard -- SERVER...")
     sub.add_parser("telemetry", help="Anonymous usage counts: status, show, on or off.")
@@ -1164,7 +1166,7 @@ def main(argv: list[str] | None = None) -> None:
         from stateguard import usage  # noqa: PLC0415 -- only when asked
 
         sys.exit(usage.main(raw[1:]))
-    if raw[:1] and raw[0] in ("install", "uninstall", "status", "tools"):
+    if raw[:1] and raw[0] in ("install", "uninstall", "status", "tools", "login", "logout"):
         from stateguard import install  # noqa: PLC0415 -- only when asked
 
         sys.exit(install.main(raw[0], raw[1:]))
