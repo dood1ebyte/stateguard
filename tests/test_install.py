@@ -268,10 +268,10 @@ def test_tools_starts_the_server_and_sorts_its_tools(
     assert {t["name"]: t["kind"] for t in shop["tools"]} == {
         "pay": "write",
         "next": "write",
-        "book": "undecided",
+        "book": "write",  # by its name
     }
     assert shop["tools"][2]["possible_key"] == "idempotencyKey"
-    assert shop["tools"][2]["description"] == "Book it."
+    assert shop["tools"][2]["why"].startswith("its name says so")
 
 
 def test_a_server_that_does_not_start_is_an_error_not_a_crash(

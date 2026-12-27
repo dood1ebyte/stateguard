@@ -47,6 +47,7 @@ GUARD_DEFAULTS = (
     "--trust-read-only-hints",
     "--hold-resends", "120",
     "--hold-hinted",
+    "--hold-named",
     "--hold-record", "auto",
     "--known",
     "--held-as", "tool-error",
@@ -61,9 +62,9 @@ usage: stateguard guard [--writes LIST] [--reads LIST] [--write-key TOOL=ARGUMEN
 
 Run an MCP server behind StateGuard, with settings that suit most servers: 'stateguard relay
 stdio' with --retry auto --trust-read-only-hints --hold-resends 120 --hold-hinted
---hold-record auto --known --held-as tool-error --restart 3 --restart-policy after-unknown
---activity, and no audit log unless --audit FILE is given. Every option of 'stateguard relay
-stdio' is accepted and wins over these. 'stateguard summary' shows what it did;
+--hold-named --hold-record auto --known --held-as tool-error --restart 3 --restart-policy
+after-unknown --activity, and no audit log unless --audit FILE is given. Every option of
+'stateguard relay stdio' is accepted and wins over these. 'stateguard summary' shows what it did;
 STATEGUARD_ACTIVITY=off keeps nothing.
 
 So that a job that is stopped and started again does not do things twice, calls that change
@@ -75,7 +76,9 @@ STATEGUARD_HEADERS (one 'Name: value' per line). If it wants a sign-in, run 'sta
 once on this machine.
 
 Without --writes and --reads, StateGuard goes by what the server says about its own tools, and
-where it says nothing, by what 'stateguard known' has on record for that server."""
+where it says nothing, by what 'stateguard known' has on record for that server. Where that has
+nothing either, a tool whose name says that it makes something (create_ticket, send_email) has a
+repeat held while nobody knows what the first call did; --no-hold-named switches that off."""
 
 #: Project config files: path from any directory in the project -> (client, the servers' key).
 PROJECT_CONFIGS = {

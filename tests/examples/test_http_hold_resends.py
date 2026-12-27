@@ -117,7 +117,7 @@ def test_an_answer_that_hides_a_lost_reply_says_so(
     assert "leaves open whether add_note ran" in added
     held = _session(rig.relay_url, _add_note("hang up"), survive=True)
     assert _state(held) == "not_sent"
-    assert "the service's own reply was lost" in str(held)
+    assert "with an error that leaves open whether it ran" in str(held)
     assert len(_session(rig.relay_url, _add_note("b")).content) == 1
     assert rig.notes() == ["hang up", "b"]
 

@@ -86,6 +86,20 @@ Not doing things twice:
   held until the agent has looked, or for two minutes. In 60 trials with an agent told to retry failed
   calls, 11 refunded twice without StateGuard and none with it
   ([benchmarks/retrying-agent](benchmarks/retrying-agent/README.md)).
+- **So can an error that gives no reason.** When a tool crashes, the official Python SDK 2 passes on only
+  "Error executing tool issue_refund", the C# SDK "An error occurred invoking 'issue_refund'.", and many
+  servers "Internal server error". The work may have been done before the crash. Such an answer is
+  treated like a lost reply. One that gives a reason ("order not found") is left alone. Agents told to
+  retry, on a server without a tool to check, refunded twice in 54 of 60 trials without StateGuard and
+  in none of 60 with it
+  ([benchmarks/no-reason](benchmarks/no-reason/README.md)).
+- **Servers that mark nothing and are not on record.** `--hold-named` (on in `stateguard guard`,
+  `--no-hold-named` switches it off) goes by the tool's name: `create_ticket`, `send_email` or
+  `issue_refund` has a repeat held while nobody knows what the first call did, and calling a tool named
+  like `get_refunds` counts as looking. Of the 2,373 tools on record, 510 have a name that says they
+  make something; none of them only reads, and 90% do it again when repeated
+  (`scripts/check_names.py`). On 88 other servers, which mark their own tools, 295 of 301 such names
+  are marked as changing something.
 - **`relay stdio --hold-hinted`** (with `--hold-resends`): also guards tools you declared nothing for
   when the server, or the record, marks them as writes. An identical call is held only while nobody
   knows what the earlier one did; it goes through as soon as the agent has called the tool that shows

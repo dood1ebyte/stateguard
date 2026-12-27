@@ -16,7 +16,13 @@ to retry failed calls sends it again.
 2. Its text has to be one that an HTTP client gives when the request was sent and no usable reply
    came: a connection closed or reset, a reply cut short, a timeout while waiting, or a status 500,
    502, 504 or 524. The texts were collected from axios, fetch, node-fetch, got, requests, httpx,
-   urllib, aiohttp and Go's net/http (tests/adapters/mcp/test_lost_reply.py).
+   urllib, aiohttp and Go's net/http (tests/adapters/mcp/test_lost_reply.py). Or the server says
+   itself that it does not know ("may or may not have been processed").
+3. Or it gives no reason at all, and nothing else: "Internal server error", "Something went wrong".
+   Some servers write that, and some frameworks do it for them when a tool raises, whatever it
+   raised: the official Python SDK 2 ("Error executing tool create_refund"), the C# SDK ("An error
+   occurred invoking 'create_refund'.") and FastMCP with its errors masked. A lost reply is then not
+   to be told from a bug, before the request or after it.
 
 A connection that was refused or a host that was not found is not one: nothing was sent. Nor are 503
 and 429, with which a service says that it did not take the request. A text that fits both kinds
@@ -37,6 +43,8 @@ __all__ = ["lost_reply", "reports_failure"]
 MAX_REPORT = 2000
 #: Text beyond this is not scanned (bounded work per message).
 MAX_SCANNED = 4096
+#: A longer text is taken to give a reason.
+MAX_NO_REASON = 300
 
 _REPORTS = re.compile(r"[^\w{\[]{0,4}(?:\w+ )?(?:error|failed|failure)\b", re.IGNORECASE)
 
@@ -56,10 +64,15 @@ _LOST = re.compile(
     | IncompleteRead | payload\ is\ not\ completed | premature\ close
     | read\ tcp\ .{0,80}i/o\ timeout | awaiting\ (?:response\ )?headers | unexpected\ EOF
     | "?:\ EOF\b
+    | connection\ (?:was\ |is\ |has\ been\ )?(?:lost|dropped|interrupted)
+    | lost\ connection\ to | closed\ the\ connection\ unexpectedly
+    | connection\ terminated\ unexpectedly
+    | \bmay\ (?:or\ may\ not\ )?(?:already\ )?have\ (?:already\ )?(?:been\ |gone\ |run\b|succeeded)
+    | outcome\ (?:is\ |of\ .{1,60}\ is\ )?unknown | unknown\ outcome
     | \bstatus(?:[ _-]?code)?["']?\s*[:=]?\s*["']?(?:500|502|504|524)\b
     | \bHTTP(?:/[\d.]+)?(?:\ error)?:?\ (?:500|502|504|524)\b
-    | \b(?:500|502|504)[ ,:]+(?:message=)?["']?
-      (?:Internal\ Server\ Error | Server\ Error | Bad\ Gateway | Gateway\ Time-?out)
+    | \b(?:500|502|504)[ ,:]+(?:message=)?["']?Server\ Error
+    | \b(?:Internal\ Server\ Error | Bad\ Gateway | Gateway\ Time-?out)\b
     """,
     re.IGNORECASE | re.VERBOSE,
 )
@@ -78,17 +91,52 @@ _NOT_SENT = re.compile(
     | cannot\ connect\ to\ host | dial\ tcp | certificate""",
     re.IGNORECASE | re.VERBOSE,
 )
+#: The whole text, and it gives no reason. What comes before a colon may say what failed.
+_NO_REASON = re.compile(
+    r"""\W*+(?:[^:\n]{1,80}:\s*+){0,3}["']?(?:
+      (?:an?\ )?(?:(?:unknown|unexpected|unhandled|internal|server)\ ){0,2}(?:error|exception)
+        (?:\ (?:has\ )?occurred)?
+        (?:\ (?:while\ |when\ |during\ )?
+           (?:calling|executing|running|invoking|processing|handling|communicating\ with)
+           (?:\ (?!(?:because|not|invalid|missing|already|is|was|has|are)\b)[^\s:]{1,80}){1,6})?
+    | something\ went\ wrong
+    | (?:the\ )?(?:tool|request|operation|call)(?:\ (?:execution|call))?\ failed
+    | connection\ closed
+    )["']?[\s.!]*+(?:please\ )?(?:(?:try|retry)(?:\ again)?(?:\ later)?)?[\s.!]*+
+    (?:\(?(?:request|trace|error|correlation|reference)[ _-]id\W{0,3}[\w-]{6,}\)?)?[\s.!]*+""",
+    re.IGNORECASE | re.VERBOSE,
+)
+#: Where a failure report that is a JSON object keeps its words, and its status.
+_WORDS = ("error", "message", "detail", "details", "title", "reason", "description")
+_STATUS = ("status", "statusCode", "status_code", "code")
 
 
 def lost_reply(message: Any) -> bool:
     """Whether the server's answer *message* leaves open if the service did what was asked."""
     for text in _reports(message):
         text = text[:MAX_SCANNED]
-        if _LOST.search(text):
+        if _LOST.search(text) or _gives_no_reason(text):
             return True
         if _EITHER.search(text) and not _NOT_SENT.search(text):
             return True
     return False
+
+
+def _gives_no_reason(text: str) -> bool:
+    said = _object(text)
+    if said is None:
+        return len(text) <= MAX_NO_REASON and _NO_REASON.fullmatch(text) is not None
+    inner = said["error"] if isinstance(said.get("error"), dict) else {}
+    if any(str(part.get(key))[:1] == "4" for part in (said, inner) for key in _STATUS):
+        return False  # refused, whatever the words are
+    words = [
+        part[key] for part in (said, inner) for key in _WORDS if isinstance(part.get(key), str)
+    ]
+    return bool(words) and all(
+        len(one) <= MAX_NO_REASON
+        and _NO_REASON.fullmatch(one if " " in one else one.replace("_", " "))  # internal_error
+        for one in words
+    )
 
 
 def reports_failure(message: Any) -> bool:
@@ -124,15 +172,21 @@ def _failed(text: str) -> bool:
     """A text without ``isError`` that says of itself that the call failed."""
     if _REPORTS.match(text):
         return True
-    if not text.lstrip().startswith("{"):
-        return False
-    try:
-        said = json.loads(text)
-    except ValueError:
-        return False
-    return (
+    said = _object(text)
+    return said is not None and (
         said.get("ok") is False
         or said.get("success") is False
         or bool(said.get("error"))
         or str(said.get("status")).lower() in ("error", "failed", "failure")
     )
+
+
+def _object(text: str) -> dict[str, Any] | None:
+    """*text* as the JSON object it is, or None."""
+    if not text.lstrip().startswith("{"):
+        return None
+    try:
+        said = json.loads(text)
+    except ValueError:
+        return None
+    return said if isinstance(said, dict) else None

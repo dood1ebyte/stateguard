@@ -10,10 +10,10 @@ from pathlib import Path
 from typing import Any
 
 import stateguard
-from stateguard import bridge
+from stateguard import bridge, names
 from stateguard.adapters.mcp.resend_guard import hinted_write
 from stateguard.bridge import expand
-from stateguard.known import Known, identify
+from stateguard.known import Known, decides, identify
 from stateguard.trial import _Session
 
 __all__ = ["KEY_NAME", "classify", "inspect", "listing"]
@@ -30,6 +30,7 @@ def classify(
     parser.add_argument("--writes", default="")
     parser.add_argument("--reads", default="")
     parser.add_argument("--write-key", action="append", default=[])
+    parser.add_argument("--hold-named", action=argparse.BooleanOptionalAction, default=True)
     given, _ = parser.parse_known_args(options)
     name = str(tool.get("name"))
     keyed = {pair.partition("=")[0]: pair.partition("=")[2] for pair in given.write_key}
@@ -53,6 +54,8 @@ def classify(
             why = f"{says} so; a repeat of a call with no answer is sent with the same {key}"
     elif hints.get("idempotentHint") is True:
         kind, why = "repeatable", f"{says} a repeat changes nothing more"
+    elif not decides(hints) and names.says(name) == names.NEW and given.hold_named:
+        kind, why = "write", "its name says so; a repeat is held while the first has no answer"
     else:
         kind, why = "undecided", "the server does not say; a repeat is not held"
     out: dict[str, Any] = {"name": name, "kind": kind, "why": why}

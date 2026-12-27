@@ -22,7 +22,7 @@ stateguard known paypal       # each of its tools
 | **write with a key**: the provider deduplicates on an argument | The repeat is sent with the first call's key, so the provider answers with the first result, or does it now if it never ran. Only if the running server's tool has that argument. If the agent had put another value there, such as a new refund number, the answer tells it which one was sent. |
 | **repeatable**: a repeat changes nothing more, or is refused | Nothing. A repeat goes through. |
 | **read** | A call that got no answer is asked again. |
-| not on record | Nothing, unless the server marks the tool or you declare it. |
+| not on record | What the server marks counts. If it marks nothing, a tool whose name says that it makes something (`create_ticket`, `send_email`) is treated as a write. Otherwise nothing, unless you declare it. |
 
 For 437 of the writes the record also names the tool of the same server that shows whether the call
 ran, from what the agent already knows: a refund's own id is lost with the answer, so for PayPal's
@@ -39,7 +39,8 @@ Nobody can know what a call did when it got no answer, and also when the answer 
 *service's* reply was lost. PayPal's server passes that on as an ordinary result with the text
 `{"ok":false,"code":"PAYPAL_API_NO_RESPONSE","message":"socket hang up"}`. The refund may have been
 made. StateGuard recognises such texts (a closed connection, a timeout, a status 500, 502, 504 or
-524), adds a line that says so, and holds a repeat until the agent has called the tool that shows it,
+524) and errors that give no reason at all ("Internal server error", or "Error executing tool
+create_refund", which is what the official Python SDK makes of a tool that crashed), adds a line that says so, and holds a repeat until the agent has called the tool that shows it,
 or for two minutes. A refused connection or an unknown host is not one of them: nothing was sent. For
 16 servers the look-up goes through a search, which may not have it yet; there only the two minutes
 count.
