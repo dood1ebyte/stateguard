@@ -1,0 +1,45 @@
+name: known servers
+
+# Does the record of popular MCP servers (src/stateguard/known.json) still describe their latest
+# versions? A tool name on record that a server no longer has fails this. The packages are only
+# downloaded and read, never installed or run.
+
+on:
+  schedule:
+    - cron: "37 5 * * 1"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/stateguard/known.json"
+      - "scripts/check_known.py"
+      - ".github/workflows/known-servers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Known servers against their latest versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Compare
+        run: |
+          set -o pipefail
+          python scripts/check_known.py | tee found.txt
+
+      - name: What changed
+        if: always()
+        run: |
+          {
+            echo "Servers with a newer version than the one on record, or that need a look:"
+            echo
+            grep -E "on record|GONE|could not" found.txt | sed 's/^/- /' || echo "none"
+          } >> "$GITHUB_STEP_SUMMARY"

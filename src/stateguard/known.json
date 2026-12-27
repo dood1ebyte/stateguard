@@ -454,7 +454,7 @@
   },
   {
    "names": ["pypi:mcp-atlassian", "docker:ghcr.io/sooperset/mcp-atlassian"],
-   "version": "0.25.0",
+   "version": "0.25.2",
    "write": [
     "confluence_add_comment", "confluence_create_page", "confluence_create_page_from_template",
     "confluence_reply_to_comment", "jira_add_comment", "jira_batch_create_issues",
