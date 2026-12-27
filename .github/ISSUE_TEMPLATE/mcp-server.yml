@@ -1,0 +1,33 @@
+name: MCP server to add or correct
+description: A server StateGuard should know, or one it has wrong.
+title: "Server: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `stateguard known NAME` shows what is on record. A package name and one tool are enough here;
+        we read the server's source for the rest.
+  - type: input
+    id: server
+    attributes:
+      label: Which server?
+      placeholder: "e.g. npm: @scope/server, PyPI: name, or its URL"
+    validations:
+      required: true
+  - type: textarea
+    id: tools
+    attributes:
+      label: Which tool must not run twice?
+      description: "Or: which tool is on record wrongly, and what does it really do?"
+    validations:
+      required: true
+  - type: textarea
+    id: look
+    attributes:
+      label: How can someone see whether a call ran? (optional)
+      description: "Another tool of the server, for example `get_order` after a refund."
+  - type: dropdown
+    id: role
+    attributes:
+      label: You are
+      options: [Someone who uses it, One of its maintainers]

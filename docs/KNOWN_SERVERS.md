@@ -133,6 +133,7 @@ because they do not need it.
 - A tool we are not sure about is left out.
 
 `python scripts/check_known.py` downloads every package again and reports tools that are gone and new
-versions. It runs nothing from them.
+versions. It runs nothing from them. It is run every week.
 
-Found a mistake, or a server that should be here? Open an issue with the package name.
+Found a mistake, or a server that should be here?
+[Tell us which](https://github.com/dood1ebyte/stateguard/issues/new?template=mcp-server.yml).
