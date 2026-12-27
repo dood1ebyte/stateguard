@@ -91,9 +91,7 @@ jobs:
   #
   # Runs on both Linux and macOS to catch platform-specific regressions
   # (path handling, file I/O, encoding, etc.) automatically on every push.
-  # Windows is intentionally not included yet — see M9_AUDIT.md and
-  # M9_1_RELEASE_REPORT.md for the rationale (no known blockers, but not
-  # yet verified, and out of scope for this stabilization pass).
+  # Windows runs the tests of what people install (job 5), not the whole suite.
   # -------------------------------------------------------------------------
   test:
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
@@ -182,3 +180,28 @@ jobs:
       # documented gap failing is the corpus doing its job, not CI breaking.
       - name: Calibration corpus
         run: python benchmarks/calibrate.py --verbose
+
+  # -------------------------------------------------------------------------
+  # Job 5: Windows  (what people install: the guard, the relay behind it, the configs)
+  # -------------------------------------------------------------------------
+  windows:
+    name: Windows (install and guard)
+    runs-on: windows-latest
+    needs: [isolation]
+    env:
+      PYTHONUTF8: "1"  # for the tests' own files; the package names its encodings
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install all deps
+        run: pip install -e ".[pydantic,mcp,dev]"
+
+      - name: Run the tests of what people install
+        run: >-
+          pytest -v --tb=short tests/test_install.py tests/test_configs.py tests/test_known.py
+          tests/test_activity.py tests/test_bridge.py tests/test_signin.py tests/test_usage.py
+          tests/examples/test_relay_hold_resends.py

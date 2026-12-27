@@ -40,9 +40,26 @@ class ConfigError(Exception):
 def load(path: Path) -> dict[str, Any]:
     """The file's data. JSON may have comments and trailing commas."""
     try:
-        return _parse(path, path.read_text(encoding="utf-8-sig"))
+        return _parse(path, _read(path).text)
     except (OSError, UnicodeDecodeError) as exc:
         raise ConfigError(f"cannot be read ({exc})") from exc
+
+
+@dataclass
+class _File:
+    """A file's text with plain line ends, and what has to come back when it is written."""
+
+    text: str
+    newline: str
+    encoding: str
+
+
+def _read(path: Path) -> _File:
+    raw = path.read_bytes()
+    encoding = "utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8"
+    text = raw.decode(encoding)
+    newline = "\r\n" if "\r\n" in text else "\n"
+    return _File(text.replace("\r\n", "\n"), newline, encoding)
 
 
 def _parse(path: Path, text: str) -> dict[str, Any]:
@@ -78,14 +95,14 @@ def save(path: Path, entries: list[tuple[Where, str, dict[str, Any]]]) -> None:
     path = path.resolve()  # a symlinked config stays a symlink
     with _held(path):
         try:
-            before = path.read_text(encoding="utf-8-sig")
+            file = _read(path)
         except (OSError, UnicodeDecodeError) as exc:
             raise ConfigError(f"{path} cannot be read ({exc})") from exc
-        wanted = _parse(path, before)
+        wanted = _parse(path, file.text)
         for where, name, spec in entries:
             servers_at(wanted, where)[name] = spec
-        after = _rewritten(path, before, entries, wanted)
-        _replace(path, after)
+        file.text = _rewritten(path, file.text, entries, wanted)
+        _replace(path, file)
 
 
 def _rewritten(
@@ -113,12 +130,12 @@ def _rewritten(
     return after
 
 
-def _replace(path: Path, text: str) -> None:
+def _replace(path: Path, file: _File) -> None:
     """Replace *path*, whole or not at all, with its own mode."""
     handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".")
     try:
-        with os.fdopen(handle, "w", encoding="utf-8") as out:
-            out.write(text)
+        with os.fdopen(handle, "w", encoding=file.encoding, newline=file.newline) as out:
+            out.write(file.text)
         shutil.copymode(path, temporary)
         os.replace(temporary, path)
     except BaseException:

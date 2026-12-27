@@ -236,3 +236,20 @@ def test_other_agents_configs_are_found(project: Path, home: Path) -> None:
     assert {s.folder for s in found} == {project}
     assert run("install", project) == 0
     assert {s.state for s in install.scan(project).servers} == {"guarded"}
+
+
+@pytest.mark.parametrize("name", ["mcp.json", "with-comments.json", "config.toml"])
+def test_line_ends_and_a_byte_order_mark_stay(tmp_path: Path, name: str) -> None:
+    text = {
+        "mcp.json": '{\n  "servers": {\n    "a": {\n      "command": "é"\n    }\n  }\n}\n',
+        "with-comments.json": '{\n  // é\n  "servers": {"a": {"command": "é"}},\n}\n',
+        "config.toml": '# é\n[servers.a]\ncommand = "é"\n',
+    }[name]
+    mark = b"" if name == "config.toml" else b"\xef\xbb\xbf"
+    raw = mark + text.replace("\n", "\r\n").encode()
+    path = tmp_path / name
+    path.write_bytes(raw)
+    configs.save(path, [(("servers",), "a", {"command": "x"})])
+    assert path.read_bytes() == raw.replace('command": "é'.encode(), b'command": "x').replace(
+        'command = "é'.encode(), b'command = "x'
+    )

@@ -43,10 +43,12 @@ def tool(name: str, *properties: str, **hints: bool) -> dict[str, Any]:
 @pytest.fixture
 def npx(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """An ``npx`` that starts the stand-in, whatever package it is asked for."""
-    script = tmp_path / "bin" / "npx"
+    script = tmp_path / "bin" / ("server.py" if os.name == "nt" else "npx")
     script.parent.mkdir()
     script.write_text(SERVER.format(python=sys.executable))
     script.chmod(0o755)
+    if os.name == "nt":
+        (script.parent / "npx.cmd").write_text(f'@"{sys.executable}" "{script}" %*\n')
     monkeypatch.setenv("PATH", f"{script.parent}{os.pathsep}{os.environ['PATH']}")
 
 
