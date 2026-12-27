@@ -59,24 +59,45 @@ class Ending:
 
     @contextlib.contextmanager
     def signals(self) -> Iterator[None]:
-        """Pass SIGTERM, SIGHUP and SIGINT on while the block runs (POSIX, main thread)."""
+        """
+        Pass SIGTERM, SIGHUP and SIGINT on while the block runs (POSIX, main thread).
+
+        Python runs a signal's handler in the main thread, between two steps of it. That thread
+        reads from the server: a signal that comes just before it starts to wait would be handled
+        when the server next writes something, or never. So the interpreter also writes the signal's
+        number to a pipe, at once and whichever thread got it, and a thread of our own reads that.
+        """
         before: dict[int, Any] = {}
-        if os.name == "posix" and threading.current_thread() is threading.main_thread():
-            stops: tuple[int, ...] = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
-            for number in stops:
-                if signal.getsignal(number) is not signal.SIG_IGN:  # nohup, a background job
-                    before[number] = signal.signal(number, self._signalled)
+        if os.name != "posix" or threading.current_thread() is not threading.main_thread():
+            yield
+            return
+        ours, wakeup = os.pipe()
+        os.set_blocking(wakeup, False)
+        fd_before = signal.set_wakeup_fd(wakeup, warn_on_full_buffer=False)
+        stops: tuple[int, ...] = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
+        for number in stops:
+            if signal.getsignal(number) is not signal.SIG_IGN:  # nohup, a background job
+                before[number] = signal.signal(number, lambda *_: None)
+        threading.Thread(target=self._listen, args=(ours, frozenset(before)), daemon=True).start()
         try:
             yield
         finally:
             self._done.set()
             for number, handler in before.items():
                 signal.signal(number, handler)
+            signal.set_wakeup_fd(fd_before)
+            os.close(wakeup)  # which ends the thread
 
-    def _signalled(self, number: int, frame: Any) -> None:
+    def _listen(self, ours: int, stops: frozenset[int]) -> None:
+        with open(ours, "rb", buffering=0) as numbers:
+            while number := numbers.read(1):
+                if number[0] in stops:
+                    self._signalled(number[0])
+
+    def _signalled(self, number: int) -> None:
         delay = AFTER_INTERRUPT if number == signal.SIGINT else 0.0
         why = f"the relay got {signal.Signals(number).name}"
-        # In a thread: this one may hold any of the relay's locks right now.
+        # In a thread each: SIGTERM must not wait for the time that SIGINT gives.
         threading.Thread(target=self._stop, args=(delay, why, True), daemon=True).start()
 
     def client_closed(self) -> None:

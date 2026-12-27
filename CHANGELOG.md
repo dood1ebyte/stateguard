@@ -147,7 +147,9 @@ Seeing what happens:
   between those reached the relay only. It now passes them on, and ends the server before the client's
   own SIGKILL would hit the relay. When the client only closes its side, or dies, calls that are still
   running get to finish, and the server gets ten seconds to end by itself. Found by
-  [seams-lab](benchmarks/seams-lab/README.md), an outside test harness.
+  [seams-lab](benchmarks/seams-lab/README.md), an outside test harness. A signal is passed on at once
+  even if it comes just before the relay waits for the server's next line; Python alone would only
+  have handled it after that line.
 - A client that never sends `notifications/initialized`, as some homemade ones do, waited ten seconds
   for every call, and so did the first call of a client of revision 2026-07-28 that asks the server
   nothing before it: the relay had not asked for the list of tools yet. It now does so at once.

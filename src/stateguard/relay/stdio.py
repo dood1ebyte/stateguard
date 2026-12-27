@@ -3175,18 +3175,18 @@ class StdioRelay:
 
     def _record_termination(self, generation: int, evidence: TerminationEvidence) -> None:
         """What the restart established about *generation*'s executor; first report wins."""
-        with self._link_cond:
-            self._termination.setdefault(generation, evidence)
-            self._link_cond.notify_all()
         if self._reconcile is not None:  # only reconciliation reads it; other logs unchanged
             why = evidence.applies_to(self._executors.get(generation))
-            self._log(
+            self._log(  # before a call can be decided, and answered, on it
                 "executor_termination",
                 category="E",
                 generation=generation,
                 applies=why is None,
                 **evidence.to_dict(),
             )
+        with self._link_cond:
+            self._termination.setdefault(generation, evidence)
+            self._link_cond.notify_all()
 
     def _connect(
         self, server_in: IO[bytes], server_out: IO[bytes], executor: str | None = None
