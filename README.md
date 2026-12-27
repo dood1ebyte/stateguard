@@ -15,37 +15,6 @@ Your agent called `refund_payment`. The response never came back. Did the refund
 The agent is a script and the server a practice one; the output and the timing are from a real run.
 [Run it yourself](https://github.com/dood1ebyte/stateguard/blob/main/examples/refund-twice/README.md).
 
-Since the 2026-07-28 revision of the Model Context Protocol, a client whose response stream
-breaks must re-issue the request with a new request ID, and `tools/call` carries no
-idempotency key. For a tool that charges, refunds, books or sends, the re-issue is a second
-effect. Frameworks that stop re-sending fix the duplicate, but they still cannot say whether
-the first call ran. Developers keep reporting both, for example in
-[CrewAI #8932](https://github.com/crewAIInc/crewAI/issues/8932),
-[Vercel AI SDK #25765](https://github.com/vercel/ai/issues/25765),
-[OpenAI Agents SDK #6366](https://github.com/openai/openai-agents-python/issues/6366) and
-[Square's MCP server #31](https://github.com/square/square-mcp-server/issues/31).
-[Did the refund happen?](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/did-the-refund-happen.md) walks through the problem, with
-a test you can run.
-[What ten MCP clients do when a server fails](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/when-an-mcp-server-fails.md)
-measures what your client does today, and what you can do about it.
-
-StateGuard sits between the client and the server: as the server's command over stdio, or in
-front of its URL over Streamable HTTP. Neither side changes.
-
-- **Shadow Mode** observes and logs what StateGuard would do. It never changes a call.
-- **Auto Mode** resends a call only when that is safe: a declared read, or a call the server
-  deduplicates by idempotency key. Any other write whose response is lost is never resent.
-  The client gets an explicit "outcome unknown" error instead of a false success or failure.
-- **Keyed servers** return the original result for a re-issued call instead of running it
-  again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x and
-  2.x (2.x since 0.3.0) with no code change.
-- **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, 0.2.1 and later): a call
-  identical to a declared write that may already have run is answered "not sent" instead of
-  running again, or, where the provider deduplicates on a key you declare, sent on with the
-  first call's key so the provider runs it once.
-- **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
-  record of what happened.
-
 ## Add it to your project
 
 From version 0.4.0. Tell your coding agent:
@@ -129,6 +98,41 @@ so CI can hold the line.
 **It sends [anonymous usage counts](https://github.com/dood1ebyte/stateguard/blob/main/docs/TELEMETRY.md)**: its version, your operating system, and how
 many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says
 so the first time you run it. `stateguard telemetry off` or `DO_NOT_TRACK=1` stops it.
+
+## Why it happens
+
+Since the 2026-07-28 revision of the Model Context Protocol, a client whose response stream
+breaks must re-issue the request with a new request ID, and `tools/call` carries no
+idempotency key. For a tool that charges, refunds, books or sends, the re-issue is a second
+effect. Frameworks that stop re-sending fix the duplicate, but they still cannot say whether
+the first call ran. Developers keep reporting both, for example in
+[CrewAI #8932](https://github.com/crewAIInc/crewAI/issues/8932),
+[Vercel AI SDK #25765](https://github.com/vercel/ai/issues/25765),
+[OpenAI Agents SDK #6366](https://github.com/openai/openai-agents-python/issues/6366) and
+[Square's MCP server #31](https://github.com/square/square-mcp-server/issues/31).
+[Did the refund happen?](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/did-the-refund-happen.md) walks through the problem, with
+a test you can run.
+[What ten MCP clients do when a server fails](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/when-an-mcp-server-fails.md)
+measures what your client does today, and what you can do about it.
+
+## How it works
+
+StateGuard sits between the client and the server: as the server's command over stdio, or in
+front of its URL over Streamable HTTP. Neither side changes.
+
+- **Shadow Mode** observes and logs what StateGuard would do. It never changes a call.
+- **Auto Mode** resends a call only when that is safe: a declared read, or a call the server
+  deduplicates by idempotency key. Any other write whose response is lost is never resent.
+  The client gets an explicit "outcome unknown" error instead of a false success or failure.
+- **Keyed servers** return the original result for a re-issued call instead of running it
+  again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x and
+  2.x (2.x since 0.3.0) with no code change.
+- **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, 0.2.1 and later): a call
+  identical to a declared write that may already have run is answered "not sent" instead of
+  running again, or, where the provider deduplicates on a key you declare, sent on with the
+  first call's key so the provider runs it once.
+- **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
+  record of what happened.
 
 ## Try it in two minutes
 
