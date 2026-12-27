@@ -26,6 +26,8 @@ the first call ran. Developers keep reporting both, for example in
 [Square's MCP server #31](https://github.com/square/square-mcp-server/issues/31).
 [Did the refund happen?](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/did-the-refund-happen.md) walks through the problem, with
 a test you can run.
+[What ten MCP clients do when a server fails](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/when-an-mcp-server-fails.md)
+measures what your client does today, and what you can do about it.
 
 StateGuard sits between the client and the server: as the server's command over stdio, or in
 front of its URL over Streamable HTTP. Neither side changes.
