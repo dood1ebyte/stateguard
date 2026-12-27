@@ -310,7 +310,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from typing import IO, Any, NamedTuple, NoReturn
 
-from stateguard import ContractGuard, usage
+from stateguard import ContractGuard, bridge, usage
 from stateguard.adapters.mcp import (
     Effect,
     EffectDeclaration,
@@ -499,7 +499,10 @@ class StdioRelay:
         resend_guard: ResendGuard | None = None,
         held_as: str = HELD_AS[0],
         hold_hinted: bool = False,
+        bridged: bool = False,
     ) -> None:
+        #: The server is reached by URL, through stateguard.bridge: its errors say what is known.
+        self._bridged = bridged
         self.registry = ToolRegistry(guard)
         #: How often each audit event was logged, by name only (stateguard.usage reads it).
         self.tally: Counter[str] = Counter()
@@ -3053,7 +3056,13 @@ class StdioRelay:
                 continue
             message = _parse(line)
             identifier = request_id(message)
-            if self._lane_wire and is_response(message) and _hashable(identifier):
+            carried = self._bridge_state(message) if self._bridged else None
+            if (
+                self._lane_wire
+                and carried != "unknown"
+                and is_response(message)
+                and _hashable(identifier)
+            ):
                 self._lane_settled(identifier)  # the server answered: it is done with it
             if (
                 is_response(message)
@@ -3100,6 +3109,8 @@ class StdioRelay:
                 and self._recover_nonconformant(identifier)
             ):
                 continue  # resent: the client gets the resend's answer
+            if carried is not None and self._on_bridge_failure(message, identifier, carried):
+                continue
             if is_response(message) and identifier is not None and not self._deliverable(message):
                 continue
             try:
@@ -3115,6 +3126,41 @@ class StdioRelay:
                 self._internal_error("server message", exc)
                 self._listing_ready.set()
             self._send(self._client_out, self._to_client, line, message)  # untouched
+
+    @staticmethod
+    def _bridge_state(message: Any) -> str | None:
+        """``unknown`` or ``not_sent``, when the bridge reports a request that got no answer."""
+        error = message.get("error") if is_response(message) else None
+        data = error.get("data") if isinstance(error, dict) else None
+        state = data.get(UNKNOWN_OUTCOME_KEY) if isinstance(data, dict) else None
+        return state if state in ("unknown", "not_sent") else None
+
+    def _on_bridge_failure(self, message: dict[str, Any], identifier: Any, state: str) -> bool:
+        """
+        A request to a server reached by URL that got no answer. ``unknown``: as any lost answer
+        (a read is resent, a write is not). ``not_sent``: it never ran, so it holds nothing back;
+        the client gets the bridge's error, which says why. False: pass it on as it came.
+        """
+        if self._shadow or not _hashable(identifier) or not self.ledger.in_flight(identifier):
+            return False
+        client_id = self._client_of.get(identifier, identifier)
+        if state == "unknown":
+            unknown = self.ledger.unknown(identifier, "connection_lost")
+            if unknown is None:
+                return False
+            if not self._consider_retry(client_id, Observed.UNKNOWN_DEADLINE):
+                self._surface_unknown(unknown)
+            return True
+        if not self.ledger.never_ran(identifier):
+            return False
+        if client_id != identifier:
+            # A resend that never arrived says nothing about the attempt before it.
+            self._surface_unknown(self.ledger.get(client_id))
+            return True
+        self._forget(identifier)
+        self._log("not_sent", category="E", id=identifier, reason=message["error"].get("message"))
+        self._send_json(self._client_out, self._to_client, message)
+        return True
 
     def _recover_nonconformant(self, identifier: Any) -> bool:
         """
@@ -3756,11 +3802,18 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "Default in scope mode: '/' (a neutral directory, not the relay's). "
         "Pass the relay's directory explicitly to keep the pre-4C behaviour.",
     )
-    parser.add_argument("server", nargs=argparse.REMAINDER, help="-- then the server command")
+    parser.add_argument(
+        "server", nargs=argparse.REMAINDER, help="-- then the server command, or its URL"
+    )
     args = parser.parse_args(argv)
     command = args.server[1:] if args.server[:1] == ["--"] else args.server
     if not command:
         parser.error("give the server command after --")
+    bridged = len(command) == 1 and bridge.is_url(command[0])
+    if bridged:
+        if args.executor_scope in ("pid-namespace", "pid-namespace-unprivileged"):
+            parser.error("--executor-scope: a server reached by URL runs elsewhere")
+        command = bridge.command_for(command)
     # Which executor-scope architecture (if any). ``unprivileged`` is architecture B;
     # both A and B are scoped. The selection is explicit and never downgraded.
     scoped = args.executor_scope in ("pid-namespace", "pid-namespace-unprivileged")
@@ -4024,6 +4077,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         resend_guard=resend_guard,
         held_as=args.held_as,
         hold_hinted=args.hold_hinted,
+        bridged=bridged,
     )
     scope_info = (
         {

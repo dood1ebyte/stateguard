@@ -11,12 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`stateguard install`** guards every MCP server a project starts from its Claude Code, Cursor,
   VS Code or Gemini CLI config (`--user`: also your own Cursor, Claude Desktop, Gemini CLI and
   Windsurf configs). It only edits config files, can be run again, and is undone by `uninstall`.
-  It lists what it cannot guard: servers reached by URL, configs in TOML or with comments, and code
-  that starts a server itself. With `--json` it ends with the steps left, for a coding agent.
+  It lists what it cannot guard: servers the client signs in to, configs in TOML or with comments,
+  and code that starts a server itself. With `--json` it ends with the steps left, for a coding agent.
 - **`stateguard status`** shows what is guarded; `--check` exits 1 while anything is open.
 - **`stateguard tools`** starts the guarded servers, sorts their tools into writes, reads and
   undecided, and declares them in the config with `--writes`, `--reads` and `--key`.
 - **`stateguard guard -- SERVER`**: `relay stdio` with settings that suit most servers.
+- **Servers reached by URL**: `stateguard guard -- https://...` (and `relay stdio -- https://...`)
+  bridges to a Streamable HTTP server, so it is guarded like a local one. An answer lost on the
+  way is an unknown outcome: a read is asked again, a write is not. A call that never arrived, or
+  was turned away (HTTP 401, 429), holds nothing back. `install` does this for servers with
+  headers in their config or on this machine; `--url-server NAME` adds one that needs no sign-in.
+  Not supported: OAuth sign-in, the old HTTP+SSE transport, servers that speak only the stateless
+  2026-07-28 protocol.
 - **`relay stdio --hold-hinted`** (with `--hold-resends`): also guards tools you declared nothing
   for when the server annotates them as writes. An identical call is held only while the earlier
   one has no answer, so a repeat after an answer still goes through.

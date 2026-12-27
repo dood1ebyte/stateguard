@@ -271,6 +271,15 @@ class InvocationLedger:
             request_id, ExecutionState.ANSWERED_LOCALLY, expect=(ExecutionState.PENDING,)
         )
 
+    def never_ran(self, request_id: Any) -> bool:
+        """
+        A SENT request that whatever carried it on (``stateguard.bridge``) reports as certainly
+        not executed: the server was never reached, or turned it away.
+        """
+        return self._finish(
+            request_id, ExecutionState.ANSWERED_LOCALLY, expect=(ExecutionState.SENT,)
+        )
+
     def sent(self, request_id: Any) -> None:
         """
         The request is about to be written to the server.

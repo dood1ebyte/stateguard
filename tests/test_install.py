@@ -11,7 +11,8 @@ from typing import Any
 import pytest
 
 from stateguard import install, usage
-from stateguard.inspect_tools import classify, expand
+from stateguard.bridge import expand
+from stateguard.inspect_tools import classify
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -384,3 +385,44 @@ def test_notice_is_not_shown_when_telemetry_is_off(project: Path, home: Path) ->
     _run("install", project)
     assert not (home / ".stateguard").exists()
     assert usage.off_because() == "STATEGUARD_TELEMETRY is off"
+
+
+def test_servers_reached_by_url(project: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    headers = {"Authorization": "Bearer ${TOKEN}", "X-A": "b: c"}
+    claude = {
+        "token": {"type": "http", "url": "https://api.example.com/mcp", "headers": headers},
+        "here": {"type": "http", "url": "http://localhost:8000/mcp", "env": {"A": "1"}},
+        "open": {"type": "http", "url": "https://docs.example.com/mcp"},
+        "old": {"type": "sse", "url": "http://localhost:8000/sse"},
+        "login": {"type": "http", "url": "https://x.example.com/mcp", "oauth": {"clientId": "i"}},
+    }
+    cursor = {"c": {"url": "https://c.example.com/mcp", "headers": {"K": "${env:K}"}, "x": True}}
+    gemini = {
+        "g": {"httpUrl": "http://127.0.0.1:1/mcp", "timeout": 5},
+        "gs": {"url": "http://127.0.0.1:1/sse"},
+    }
+    files = {".mcp.json": claude, ".cursor/mcp.json": cursor, ".gemini/settings.json": gemini}
+    before = {name: {"mcpServers": servers} for name, servers in files.items()}
+    for name, data in before.items():
+        _write(project / name, data)
+    assert _run("install", project, "--json") == 0
+    report = _json(capsys)
+    guarded = {s["name"] for s in report["servers"] if s["state"] == "guarded"}
+    assert guarded == {"token", "here", "c", "g"}
+    token = _read(project / ".mcp.json")["mcpServers"]["token"]
+    assert token["args"][-2:] == ["--", "https://api.example.com/mcp"] and "url" not in token
+    assert "TOKEN" not in " ".join(token["args"])  # never in the command line
+    assert token["env"] == {"STATEGUARD_HEADERS": "Authorization: Bearer ${TOKEN}\nX-A: b: c"}
+    steps = " ".join(report["next"])
+    assert "not guarded: open." in steps and "old (it uses the old" in steps
+    assert "login (the client signs in to it)" in steps
+
+    assert _run("install", project, "--url-server", "open", "--url-server", "login") == 0
+    after = _read(project / ".mcp.json")["mcpServers"]
+    assert "command" in after["open"] and "command" not in after["login"]
+    assert _run("install", project, "--url-server", "typo") == 2
+
+    assert _run("uninstall", project, "--server", "open") == 0
+    assert "command" in _read(project / ".mcp.json")["mcpServers"]["token"]
+    assert _run("uninstall", project) == 0
+    assert {name: _read(project / name) for name in files} == before

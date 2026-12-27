@@ -54,8 +54,8 @@ uvx --from sguard stateguard uninstall   # put the configs back
 ```
 
 `install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI) and puts
-`stateguard guard --` in front of each server's own command. It edits those files and starts
-nothing. `--dry-run` shows the change first.
+`stateguard guard --` in front of each server's own command, or its URL. It edits those files and
+starts nothing. `--dry-run` shows the change first.
 
 **What you get straight away.** For a tool its server marks as changing something, an identical
 call is not sent while the first has no answer: the agent is told the first may have run.
@@ -65,8 +65,12 @@ server, lists the undecided ones, and lets you or your agent declare them. A dec
 held for two minutes after its answer, which catches a client that gave up without saying so. One whose provider honours an idempotency key is sent on
 with the first call's key.
 
-**What it does not cover.** Servers reached by URL, and servers your code starts itself: both are
-listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
+**Servers reached by URL** are guarded when their config has headers (a token) or they run on your
+machine. Any other may need a sign-in that only your client can do, so it is left alone and listed;
+if it needs none, add it with `install --url-server NAME`.
+
+**What it does not cover.** Servers you sign in to with OAuth, servers on the old HTTP+SSE
+transport, and servers your code starts itself: all are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
 so CI can hold the line.
 
 StateGuard can send [anonymous usage counts](docs/TELEMETRY.md). It says so first, and
