@@ -386,12 +386,12 @@ class InvocationLedger:
             ):
                 if invocation.state is ExecutionState.PENDING:
                     invocation.anomalies.append("answered before it was recorded as sent")
-                invocation.state = ExecutionState.COMPLETED
                 invocation.is_error = is_error
                 invocation.asked = asked
                 invocation.doubtful = doubtful
                 invocation.failed = failed or is_error
                 invocation.finished_at = self._clock()
+                invocation.state = ExecutionState.COMPLETED  # last: others read without the lock
                 invocation.history.append(ExecutionState.COMPLETED)
                 self._live.pop(key)
                 self._remember(key, invocation)
@@ -479,8 +479,8 @@ class InvocationLedger:
             if invocation.state not in expect:
                 invocation.anomalies.append(f"{state.value} while {invocation.state.value}")
                 return False
-            invocation.state = state
             invocation.finished_at = self._clock()
+            invocation.state = state
             invocation.history.append(state)
             self._live.pop(key)
             self._remember(key, invocation)
@@ -498,10 +498,10 @@ class InvocationLedger:
                 ExecutionState.PENDING,
             ):
                 return None
-            invocation.state = ExecutionState.UNKNOWN
             invocation.unknown_reason = reason
             invocation.result_validity = ResultValidity.NO_RESULT
             invocation.finished_at = self._clock()
+            invocation.state = ExecutionState.UNKNOWN
             invocation.history.append(ExecutionState.UNKNOWN)
             self._live.pop(key)
             self._remember(key, invocation)

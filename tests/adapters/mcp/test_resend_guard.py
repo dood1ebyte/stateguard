@@ -327,3 +327,58 @@ def test_a_recorded_call_that_asked_the_user_is_not_kept(clock: Clock, tmp_path:
     ledger.response(1, is_error=False, asked=True)
     assert other.claim("refund", REFUND, ledger.received(2, "tools/call", "refund")) is None
     assert guard.claim("refund", REFUND, ledger.received(3, "tools/call", "refund")) is not None
+
+
+def _many(guard: ResendGuard, ledger: InvocationLedger, first: int, count: int) -> None:
+    for number in range(first, first + count):
+        guard.claim("refund", {"n": number}, ledger.received(number, "tools/call", "refund"))
+        ledger.sent(number)
+        ledger.response(number, is_error=False)
+
+
+def test_calls_that_are_never_repeated_are_forgotten_once_they_no_longer_count(
+    clock: Clock,
+) -> None:
+    guard, ledger = _setup(clock, window=30.0)
+    _many(guard, ledger, 1, 1000)
+    assert len(guard._seen) == 1000  # all of them still hold a repeat
+    clock.now += 31
+    _many(guard, ledger, 1001, 1500)
+    assert len(guard._seen) <= 1500
+
+
+def test_what_may_have_run_outlives_the_sweep(clock: Clock) -> None:
+    guard, ledger = _setup(clock, window=30.0)
+    running = {"payment": "running"}
+    guard.claim("refund", running, ledger.received("r", "tools/call", "refund"))
+    ledger.sent("r")
+    clock.now += 31
+    guard.claim("refund", REFUND, ledger.received("u", "tools/call", "refund"))
+    ledger.sent("u")
+    ledger.unknown("u", "deadline")
+    _many(guard, ledger, 1, 1000)
+    for arguments, how in ((running, "running"), (REFUND, "unknown")):
+        again = ledger.received(f"again {how}", "tools/call", "refund")
+        held = guard.claim("refund", arguments, again)
+        assert held is not None and held.earlier == how
+
+
+def test_a_forgotten_call_takes_its_key_along_and_one_that_asks_the_user_keeps_it(
+    clock: Clock,
+) -> None:
+    guard = ResendGuard({"refund": ()}, 30.0, clock=clock, keys={"refund": "key"})
+    ledger = InvocationLedger(clock=clock)
+    asking = ledger.received("asking", "tools/call", "refund")
+    sent, _ = guard.claim_keyed("refund", REFUND, asking)
+    ledger.sent("asking")
+    ledger.response("asking", is_error=False, asked=True)
+    for number in range(1000):
+        clock.now += 1
+        call = ledger.received(number, "tools/call", "refund")
+        guard.claim_keyed("refund", {"n": number}, call)
+        ledger.sent(number)
+        ledger.response(number, is_error=False)
+    assert len(guard._keys) == sum(len(calls) for _, calls in guard._seen.values()) < 300
+    # The user has answered, and the client goes on with the first call: the same key.
+    going_on, _ = guard.claim_keyed("refund", REFUND, ledger.received(-1, "tools/call", "refund"))
+    assert going_on["key"] == sent["key"]

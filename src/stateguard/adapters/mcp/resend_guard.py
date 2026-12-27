@@ -89,6 +89,7 @@ is bounded by its window.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import threading
@@ -125,6 +126,9 @@ HELD_AS = ("protocol-error", "tool-error")
 #: How long a call that another relay never saw answered holds back an undeclared repeat, when the
 #: client can end that by looking (or the repeat is keyed). Seconds.
 LOOK_WINDOW = 3600.0
+
+#: How many different calls are remembered before those that no longer count are looked for.
+SWEEP_FROM = 256
 
 _RUNNING = (ExecutionState.PENDING, ExecutionState.SENT)
 _ENDED = (ExecutionState.COMPLETED, ExecutionState.UNKNOWN)
@@ -412,7 +416,9 @@ class ResendGuard:
         self.repeats: Callable[[str], bool] = lambda _: False
         self.window = window
         self._clock = clock if clock is not None else time.monotonic
-        self._seen: dict[str, list[Invocation]] = {}
+        #: The digest of a call -> its tool, and those of its invocations that may still count.
+        self._seen: dict[bytes, tuple[str, list[Invocation]]] = {}
+        self._sweep_at = SWEEP_FROM
         #: id(invocation) -> the provider key it was sent with (keyed tools).
         self._keys: dict[int, str] = {}
         #: id(invocation) -> when the client cancelled it (a running call it gave up on).
@@ -459,7 +465,7 @@ class ResendGuard:
             kept: list[Invocation] = []
             repeat: tuple[Invocation, Held] | None = None
             asked: str | None = None
-            for earlier in self._seen.get(fingerprint, []):
+            for earlier in self._recall(fingerprint):
                 if earlier.asked:
                     asked = self._keys.get(id(earlier), asked)
                     continue
@@ -481,13 +487,7 @@ class ResendGuard:
             if invocation is not None:
                 kept.append(invocation)
                 self._keys[id(invocation)] = key
-            for gone in self._seen.get(fingerprint, []):
-                if gone not in kept:
-                    self._keys.pop(id(gone), None)
-            if kept:
-                self._seen[fingerprint] = kept
-            else:
-                self._seen.pop(fingerprint, None)
+            self._remember(fingerprint, tool, kept, now)
         sent = arguments if _get(arguments, path) == key else _with(arguments, path, key)
         if verdict is None:
             return sent, None
@@ -519,7 +519,7 @@ class ResendGuard:
         with self._lock:
             kept: list[Invocation] = []
             held: Held | None = None
-            for earlier in self._seen.get(key, []):
+            for earlier in self._recall(key):
                 if earlier.asked:
                     continue  # this call goes on with it, or starts it over
                 verdict = self._verdict(tool, earlier, now)
@@ -531,11 +531,40 @@ class ResendGuard:
                 held = recorded[0] if recorded is not None else None
             if held is None and invocation is not None:
                 kept.append(invocation)
-            if kept:
-                self._seen[key] = kept
-            else:
-                self._seen.pop(key, None)
+            self._remember(key, tool, kept, now)
             return held
+
+    @staticmethod
+    def _digest(fingerprint: str) -> bytes:
+        return hashlib.sha256(fingerprint.encode("utf-8", "surrogatepass")).digest()
+
+    def _recall(self, fingerprint: str) -> list[Invocation]:
+        return self._seen.get(self._digest(fingerprint), ("", []))[1]
+
+    def _remember(self, fingerprint: str, tool: str, kept: list[Invocation], now: float) -> None:
+        """*kept* are the invocations of this call that count from here on. Under the lock."""
+        digest = self._digest(fingerprint)
+        self._replace(digest, tool, kept)
+        if len(self._seen) >= self._sweep_at:
+            # A call that is never repeated would otherwise be remembered for as long as we run.
+            for other, (its_tool, calls) in list(self._seen.items()):
+                if other != digest:
+                    self._replace(
+                        other, its_tool, [c for c in calls if self._counts(its_tool, c, now)]
+                    )
+            self._sweep_at = max(SWEEP_FROM, 2 * len(self._seen))
+
+    def _replace(self, digest: bytes, tool: str, kept: list[Invocation]) -> None:
+        for gone in self._seen.pop(digest, (tool, []))[1]:
+            if not any(gone is call for call in kept):
+                self._keys.pop(id(gone), None)
+        if kept:
+            self._seen[digest] = (tool, kept)
+
+    def _counts(self, tool: str, earlier: Invocation, now: float) -> bool:
+        if earlier.asked:  # the user is being asked: the call that goes on needs its key
+            return earlier.finished_at is None or now - earlier.finished_at < LOOK_WINDOW
+        return self._verdict(tool, earlier, now) is not None
 
     def client_cancelled(self, invocation: Invocation | None) -> bool:
         """
@@ -545,7 +574,7 @@ class ResendGuard:
         if invocation is None or invocation.state not in _RUNNING:
             return False
         with self._lock:
-            if not any(invocation is seen for calls in self._seen.values() for seen in calls):
+            if not any(invocation is seen for _, calls in self._seen.values() for seen in calls):
                 return False
             if id(invocation) not in self._cancelled:
                 self._cancelled[id(invocation)] = self._clock()

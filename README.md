@@ -293,8 +293,9 @@ far only we have run them. If you do,
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard
   runs, against 292 for a raw client at the same injected fault rates
   ([Phase 2 report](https://github.com/dood1ebyte/stateguard/blob/main/docs/runtime/PHASE2_COMPLETION_REPORT.md)).
-- **Overhead:** under 1 ms per call for the stdio relay, and about 4 to 5 ms for a keyed
-  write.
+- **Overhead:** about 1 ms for a call that reads and 2 ms for one that changes something, and
+  28 MB of memory for each server. For a server at a URL, 1 ms more and the time to open a
+  connection. [benchmarks/overhead](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/overhead/README.md).
 
 ## Tell us what happened
 

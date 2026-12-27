@@ -160,6 +160,10 @@ Seeing what happens:
 - `--hold-resends` stopped a write that asks the user something first (`input_required`, since revision
   2026-07-28): the client goes on with such a call by sending it again with the user's reply, and that
   was taken for a repeat. It now goes through, once. In both relays.
+- **Memory in long sessions with `--hold-resends`.** Every different guarded call stayed in memory with
+  all its arguments, until the same call came again. It is now forgotten when it no longer counts, and
+  only a hash of the arguments is kept until then. Answers to guarded calls no longer search the whole
+  `--hold-record` file ([benchmarks/overhead](benchmarks/overhead/README.md)).
 
 ## [0.3.0] - 2026-12-25
 
