@@ -42,9 +42,9 @@ Google Business Profile already uses it, so publishing may be blocked once the t
 | 2026-12-14 20:30 (scheduled; moved from 16 Dec on 14 Dec) | Instagram (Buffer) | post `6b1f3dd3409ff95798a1b8ca`; assets `6b1f3d1e199b1d116ca2531f`, `6b1f3d1f2fc1563b904b120b`, `6b1f3d1f2fc1563b904b120c` | Build story part 1 (5–11 Oct) | posts/2026-12-16-v2-no-guesswork | POST.md table |
 | 2026-12-16 20:30 (scheduled; moved from 18 Dec on 14 Dec) | Instagram (Buffer) | post `6b1f3debcc218f1d97da1ddc`; assets `6b1f3d20485fe0072f212543`, `6b1f3d2175ca88f1d01cf8ef`, `6b1f3d2227e599f27e684f28` | Build story part 2 (12–18 Oct) | posts/2026-12-18-v2-never-resent | POST.md table |
 | 2026-12-18 20:30 (scheduled) | Instagram (Buffer) | post `6b1fed190a021c62ff80e4c5`; assets `6b1fe81b3c13640550bd82a4`, `6b1fe81c837639eb1ffec74c`, `6b1fe81d91c80d7725b9da15` | Build story part 3 (retry contract) | posts/2026-12-18-v2-retry-contract | POST.md table |
-| 2026-12-25 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe383b7750b7ea5a0509` | Build story part 4 (Keys with no code change, and the HTTP relay) | posts/build-story-4 | POST.md |
-| 2026-12-26 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe3b1444d0e1aa1737fc` | Build story part 5 (Slow is not failed) | posts/build-story-5 | POST.md |
-| 2026-12-27 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe3db153ef714df70504` | Build story part 6 (One command) | posts/build-story-6 | POST.md |
+| 2026-12-25 20:30 (published) | Instagram (Buffer) | post `6b2dbe383b7750b7ea5a0509` | Build story part 4 (Keys with no code change, and the HTTP relay) | posts/build-story-4 | POST.md |
+| 2026-12-26 20:30 (published) | Instagram (Buffer) | post `6b2dbe3b1444d0e1aa1737fc` | Build story part 5 (Slow is not failed) | posts/build-story-5 | POST.md |
+| 2026-12-27 20:44 (published) | Instagram (Buffer) | post `6b2dbe3db153ef714df70504`; https://www.instagram.com/p/DhdOHi5IJsg/ | Build story part 6 (One command) | posts/build-story-6 | POST.md |
 | 2026-12-30 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe3e1444d0e1aa173800` | Build story part 7 (Ten public servers) | posts/build-story-7 | POST.md |
 | 2027-01-01 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe406a8dfd2bf7923069` | Build story part 8 (Rules first, then the test) | posts/build-story-8 | POST.md |
 
