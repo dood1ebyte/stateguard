@@ -57,19 +57,29 @@ uvx --from sguard stateguard uninstall   # put the configs back
 `stateguard guard --` in front of each server's own command, or its URL. It edits those files and
 starts nothing. `--dry-run` shows the change first.
 
-**What you get straight away.** For a tool its server marks as changing something, an identical
-call is not sent while the first has no answer: the agent is told the first may have run.
+**What you get straight away.** For a tool that changes something, an identical call is not sent
+while the first has no answer: the agent is told the first may have run. StateGuard goes by what the
+server says about its tools. Many popular servers say nothing (PayPal's marks none of its 47, refunds
+included), so it also keeps [a record of 33 of them](docs/KNOWN_SERVERS.md) (after 0.4.0), read from
+their source. `stateguard known` shows it.
 
-**What needs one more step.** Many servers do not mark their tools. `stateguard tools` starts each
-server, lists the undecided ones, and lets you or your agent declare them. A declared write is also
-held for two minutes after its answer, which catches a client that gave up without saying so. One whose provider honours an idempotency key is sent on
-with the first call's key.
+**What needs one more step.** For your own servers, and others that are not marked and not on record,
+`stateguard tools` starts each server, lists the undecided tools, and lets you or your agent declare
+them. A declared write is also held for two minutes after its answer, which catches a client that gave
+up without saying so. One whose provider honours an idempotency key is sent on with the first call's
+key.
 
 **Servers reached by URL** are guarded when their config has headers (a token) or they run on your
 machine. The rest are listed, because they may want a sign-in. `stateguard login NAME` (after 0.4.0)
 guards one of them: it opens your browser if the server wants a sign-in, keeps the result in
 `~/.stateguard/logins` where only you can read it, and renews it. Each person who uses the config
 runs it once. `stateguard logout NAME` deletes the sign-in.
+
+**What it did for you.** `stateguard summary` (after 0.4.0) shows the calls each server got, the
+repeats that were stopped, the calls whose outcome nobody knows, and the crashes. It reads
+`~/.stateguard/activity`: times, server and tool names, and outcomes, never arguments or results.
+Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A guarded server that
+crashes between calls is started again, up to three times.
 
 **What it does not cover.** Servers on the old HTTP+SSE transport, servers whose sign-in service
 does not let programs register themselves (unless you bring your own OAuth app, with `--client-id`),

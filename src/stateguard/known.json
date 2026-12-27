@@ -1,0 +1,599 @@
+{
+ "about": "Read by stateguard/known.py. How to add or check an entry: scripts/check_known.py.",
+ "checked": "2026-12-27",
+ "servers": [
+  {
+   "names": ["npm:@aashari/mcp-server-atlassian-confluence"],
+   "version": "3.3.1",
+   "read": ["conf_get"],
+   "write": ["conf_patch", "conf_post"],
+   "repeatable": ["conf_delete", "conf_put"],
+   "note": "One tool per HTTP method of the Confluence API; marks none."
+  },
+  {
+   "names": ["npm:@aashari/mcp-server-atlassian-jira"],
+   "version": "3.3.1",
+   "read": ["jira_get"],
+   "write": ["jira_patch", "jira_post"],
+   "repeatable": ["jira_delete", "jira_put"],
+   "note": "One tool per HTTP method of the Jira API; marks none."
+  },
+  {
+   "names": ["npm:@adyen/mcp"],
+   "version": "0.6.0",
+   "read": [
+    "get_account_holder", "get_android_app", "get_company_user_details", "get_legal_entity",
+    "get_merchant_account", "get_merchant_user_details", "get_payment_link",
+    "get_payment_methods", "get_payment_session", "get_terminal_settings",
+    "list_all_company_allowed_origins", "list_all_company_api_credentials",
+    "list_all_merchant_allowed_origins", "list_all_merchant_api_credentials",
+    "list_android_apps", "list_android_certificates", "list_company_users",
+    "list_merchant_accounts", "list_merchant_users", "list_terminal_actions", "list_terminals"
+   ],
+   "write": [
+    "cancel_payment", "create_hosted_onboarding_link", "create_payment_links",
+    "create_payment_session", "create_terminal_action", "refund_payment"
+   ],
+   "repeatable": ["reassign_terminal", "update_payment_link", "update_terminal_settings"],
+   "note": "Marks none of its tools, refund_payment included."
+  },
+  {
+   "names": ["npm:@delorenj/mcp-server-trello"],
+   "version": "1.8.1",
+   "read": [
+    "find_checklist_items_by_description", "get_acceptance_criteria", "get_active_board_info",
+    "get_board_custom_fields", "get_board_labels", "get_board_members", "get_card",
+    "get_card_comments", "get_card_history", "get_cards_by_list_id", "get_checklist_by_name",
+    "get_checklist_items", "get_lists", "get_my_cards", "get_recent_activity", "list_boards",
+    "list_boards_in_workspace", "list_workspaces"
+   ],
+   "write": [
+    "add_card_to_list", "add_cards_to_list", "add_checklist_item", "add_comment",
+    "add_list_to_board", "attach_data_to_card", "attach_file_to_card",
+    "attach_image_data_to_card", "attach_image_to_card", "copy_card", "copy_checklist",
+    "create_board", "create_checklist", "create_label"
+   ],
+   "repeatable": [
+    "archive_card", "archive_list", "assign_member_to_card", "delete_checklist_item",
+    "delete_comment", "delete_label", "move_card", "remove_member_from_card",
+    "set_active_board", "set_active_workspace", "update_card_custom_field",
+    "update_card_details", "update_checklist_item", "update_comment", "update_label",
+    "update_list", "update_list_position", "watch_card", "watch_list"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@gongrzhe/server-gmail-autoauth-mcp"],
+   "version": "1.1.11",
+   "read": [
+    "download_attachment", "get_filter", "list_email_labels", "list_filters", "read_email",
+    "search_emails"
+   ],
+   "write": ["create_filter", "create_filter_from_template", "draft_email", "send_email"],
+   "repeatable": [
+    "batch_delete_emails", "batch_modify_emails", "create_label", "delete_email",
+    "delete_filter", "delete_label", "get_or_create_label", "modify_email", "update_label"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@launchdarkly/mcp-server"],
+   "version": "0.7.2",
+   "read": [
+    "get-ai-config", "get-ai-config-targeting", "get-ai-config-variation",
+    "get-audit-log-entries", "get-code-references", "get-environments", "get-experiment",
+    "get-feature-flag", "get-flag-status-across-environments", "get-metric", "list-ai-configs",
+    "list-experiments", "list-experiments-any-environment", "list-feature-flags", "list-metrics"
+   ],
+   "write": [
+    "create-ai-config-variation", "create-experiment", "create-experiment-iteration",
+    "update-ai-config", "update-ai-config-targeting", "update-ai-config-variation",
+    "update-experiment", "update-feature-flag", "update-metric"
+   ],
+   "repeatable": [
+    "create-ai-config", "create-feature-flag", "create-metric", "delete-ai-config",
+    "delete-ai-config-variation", "delete-feature-flag"
+   ],
+   "note": "Marks none of its tools. LaunchDarkly refuses a second flag, config or metric with the same key."
+  },
+  {
+   "names": ["npm:@line/line-bot-mcp-server"],
+   "version": "0.5.0",
+   "read": ["get_follower_ids", "get_message_quota", "get_profile", "get_rich_menu_list"],
+   "write": [
+    "broadcast_flex_message", "broadcast_text_message", "create_rich_menu", "push_flex_message",
+    "push_text_message"
+   ],
+   "repeatable": ["cancel_rich_menu_default", "delete_rich_menu", "set_rich_menu_default"],
+   "note": "Marks its reads; a message sent twice is sent twice."
+  },
+  {
+   "names": ["pypi:mcp-atlassian", "docker:ghcr.io/sooperset/mcp-atlassian"],
+   "version": "0.25.0",
+   "write": [
+    "confluence_add_comment", "confluence_create_page", "confluence_create_page_from_template",
+    "confluence_reply_to_comment", "jira_add_comment", "jira_batch_create_issues",
+    "jira_batch_create_versions", "jira_create_issue", "jira_create_issue_link",
+    "jira_create_remote_issue_link", "jira_create_sprint", "jira_create_version"
+   ],
+   "repeatable": ["confluence_add_label", "jira_add_watcher"],
+   "note": "Marks its reads, and marks its create tools only as not destructive, which says nothing about a repeat."
+  },
+  {
+   "names": ["npm:mcp-server-axiom"],
+   "version": "1.1.0",
+   "read": ["getDatasetInfoAndSchema", "listDatasets", "queryApl"],
+   "note": "Marks none of its tools; all of them query."
+  },
+  {
+   "names": ["pypi:mcp-server-qdrant"],
+   "version": "0.9.0",
+   "read": ["qdrant-find"],
+   "write": ["qdrant-store"],
+   "note": "Marks none of its tools; every store adds a new point."
+  },
+  {
+   "names": ["pypi:mcp-server-sqlite"],
+   "version": "2025.4.25",
+   "read": ["describe_table", "list_tables", "read_query"],
+   "write": ["append_insight", "create_table", "write_query"],
+   "note": "read_query refuses anything but a SELECT."
+  },
+  {
+   "names": ["npm:@modelcontextprotocol/server-brave-search"],
+   "version": "0.6.2",
+   "read": ["brave_local_search", "brave_web_search"],
+   "note": "Marks none of its tools; both search."
+  },
+  {
+   "names": ["npm:@modelcontextprotocol/server-gdrive"],
+   "version": "2025.1.14",
+   "read": ["search"],
+   "note": "Its one tool searches."
+  },
+  {
+   "names": ["npm:@modelcontextprotocol/server-github"],
+   "version": "2025.4.8",
+   "read": [
+    "get_file_contents", "get_issue", "get_pull_request", "get_pull_request_comments",
+    "get_pull_request_files", "get_pull_request_reviews", "get_pull_request_status",
+    "list_commits", "list_issues", "list_pull_requests", "search_code", "search_issues",
+    "search_repositories", "search_users"
+   ],
+   "write": [
+    "add_issue_comment", "create_issue", "create_or_update_file", "create_pull_request_review",
+    "push_files", "update_pull_request_branch"
+   ],
+   "repeatable": [
+    "create_branch", "create_pull_request", "create_repository", "fork_repository",
+    "merge_pull_request", "update_issue"
+   ],
+   "note": "Marks none of its tools. GitHub refuses a second branch, repository, merge or pull request of the same name or head."
+  },
+  {
+   "names": ["npm:@modelcontextprotocol/server-gitlab"],
+   "version": "2025.4.25",
+   "read": ["get_file_contents", "search_repositories"],
+   "write": ["create_issue", "create_or_update_file", "fork_repository", "push_files"],
+   "repeatable": ["create_branch", "create_merge_request", "create_repository"],
+   "note": "Marks none of its tools. GitLab refuses a second branch, project or open merge request of the same name or source."
+  },
+  {
+   "names": ["npm:@modelcontextprotocol/server-google-maps"],
+   "version": "0.6.2",
+   "read": [
+    "maps_directions", "maps_distance_matrix", "maps_elevation", "maps_geocode",
+    "maps_place_details", "maps_reverse_geocode", "maps_search_places"
+   ],
+   "note": "Marks none of its tools; all of them look something up."
+  },
+  {
+   "names": ["npm:@modelcontextprotocol/server-postgres"],
+   "version": "0.6.2",
+   "read": ["query"],
+   "note": "Runs every query in a read-only transaction."
+  },
+  {
+   "names": ["npm:@modelcontextprotocol/server-redis"],
+   "version": "2025.4.25",
+   "read": ["get", "list"],
+   "repeatable": ["delete", "set"],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@modelcontextprotocol/server-slack"],
+   "version": "2025.4.25",
+   "read": [
+    "slack_get_channel_history", "slack_get_thread_replies", "slack_get_user_profile",
+    "slack_get_users", "slack_list_channels"
+   ],
+   "write": ["slack_post_message", "slack_reply_to_thread"],
+   "repeatable": ["slack_add_reaction"],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@notionhq/notion-mcp-server"],
+   "version": "2.7.0",
+   "read": ["API-post-search", "API-query-data-source"],
+   "corrects": ["API-post-search", "API-query-data-source"],
+   "note": "Marks every tool that is not a GET as destructive, its searches included."
+  },
+  {
+   "names": ["npm:@paddle/paddle-mcp"],
+   "version": "0.1.6",
+   "read": [
+    "get_active_subscribers_metrics", "get_address", "get_adjustment_credit_note",
+    "get_business", "get_chargebacks_metrics", "get_checkout_conversion_metrics",
+    "get_client_side_token", "get_customer", "get_discount", "get_discount_group",
+    "get_monthly_recurring_revenue_change_metrics", "get_monthly_recurring_revenue_metrics",
+    "get_notification", "get_notification_setting", "get_price", "get_product",
+    "get_refunds_metrics", "get_report", "get_report_csv", "get_revenue_metrics",
+    "get_saved_payment_method", "get_simulation", "get_simulation_run",
+    "get_simulation_run_event", "get_subscription", "get_transaction",
+    "get_transaction_invoice", "list_addresses", "list_adjustments", "list_businesses",
+    "list_client_side_tokens", "list_credit_balances", "list_customers", "list_discount_groups",
+    "list_discounts", "list_events", "list_notification_logs", "list_notification_settings",
+    "list_notifications", "list_prices", "list_products", "list_reports",
+    "list_saved_payment_methods", "list_simulation_run_events", "list_simulation_runs",
+    "list_simulations", "list_subscriptions", "list_transactions", "preview_prices",
+    "preview_subscription_charge", "preview_subscription_update", "preview_transaction_create"
+   ],
+   "write": [
+    "activate_subscription", "cancel_subscription", "create_address", "create_adjustment",
+    "create_business", "create_client_side_token", "create_customer",
+    "create_customer_portal_session", "create_discount", "create_discount_group",
+    "create_notification_setting", "create_price", "create_product", "create_report",
+    "create_simulation", "create_simulation_run", "create_subscription_charge",
+    "create_transaction", "pause_subscription", "replay_notification",
+    "replay_simulation_run_event", "resume_subscription", "revise_transaction",
+    "update_subscription"
+   ],
+   "repeatable": [
+    "archive_discount_group", "delete_notification_setting", "delete_saved_payment_method",
+    "revoke_client_side_token", "update_address", "update_business", "update_customer",
+    "update_discount", "update_discount_group", "update_notification_setting", "update_price",
+    "update_product", "update_simulation", "update_transaction"
+   ],
+   "note": "Marks none of its tools. create_adjustment is how Paddle refunds."
+  },
+  {
+   "names": ["npm:@paypal/mcp", "npm:@paypal/agent-toolkit"],
+   "version": "1.11.0",
+   "read": [
+    "generate_invoice_number", "generate_invoice_qr_code", "get_dispute", "get_invoice",
+    "get_merchant_insights", "get_order", "get_recurring_series", "get_refund",
+    "get_shipment_tracking", "list_disputes", "list_invoices", "list_products",
+    "list_subscription_plans", "list_transactions", "search_invoicing", "show_product_details",
+    "show_subscription_details", "show_subscription_plan_details"
+   ],
+   "write": [
+    "accept_dispute_claim", "activate_recurring_series", "create_conditional_rules_for_invoice",
+    "create_invoice", "create_order", "create_product", "create_recurring_series",
+    "create_refund", "create_shipment_tracking", "create_subscription",
+    "create_subscription_plan", "pay_order", "record_payment_for_invoice",
+    "record_refund_for_invoice", "send_invoice", "send_invoice_reminder",
+    "setup_invoice_auto_reminders", "update_plan"
+   ],
+   "repeatable": [
+    "cancel_invoice_auto_reminder", "cancel_recurring_series", "cancel_sent_invoice",
+    "cancel_subscription", "delete_invoice", "delete_recurring_series",
+    "update_invoice_auto_reminder", "update_invoicing", "update_product",
+    "update_shipment_tracking", "update_subscription"
+   ],
+   "note": "Marks none of its tools, create_refund included, and sends no key PayPal could recognise a repeat by."
+  },
+  {
+   "names": ["pypi:redis-mcp-server"],
+   "version": "0.5.1",
+   "read": [
+    "client_list", "dbsize", "get", "get_index_info", "get_indexed_keys_number", "get_indexes",
+    "get_vector_from_hash", "hexists", "hget", "hgetall", "hybrid_search", "info", "json_get",
+    "llen", "lrange", "scan_all_keys", "scan_keys", "search_redis_documents", "smembers",
+    "type", "vector_search_hash", "xrange", "zrange"
+   ],
+   "write": ["lpop", "lpush", "publish", "rpop", "rpush", "xadd", "xreadgroup"],
+   "repeatable": [
+    "create_vector_index_hash", "delete", "expire", "hdel", "hset", "json_del", "json_set",
+    "sadd", "set", "set_vector_in_hash", "srem", "xack", "xdel", "zadd", "zrem"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:resend-mcp"],
+   "version": "2.41.0",
+   "keys": {
+    "send-event": "idempotencyKey", "send-email": "idempotencyKey", "send-batch-emails":
+    "idempotencyKey", "reply-to-inbox-thread-email": "idempotencyKey",
+    "forward-inbox-thread-email": "idempotencyKey", "create-inbox-draft": "idempotencyKey",
+    "send-inbox-draft": "idempotencyKey", "send-new-inbox-email": "idempotencyKey"
+   },
+   "note": "Marks its tools itself. Resend deduplicates on the key for these."
+  },
+  {
+   "names": ["npm:@roychri/mcp-server-asana"],
+   "version": "1.8.0",
+   "read": [
+    "asana_get_multiple_tasks_by_gid", "asana_get_my_tasks", "asana_get_project",
+    "asana_get_project_sections", "asana_get_project_status", "asana_get_project_statuses",
+    "asana_get_project_task_counts", "asana_get_subtasks", "asana_get_tag",
+    "asana_get_tags_for_task", "asana_get_tags_for_workspace", "asana_get_task",
+    "asana_get_task_stories", "asana_get_tasks_for_project", "asana_get_tasks_for_tag",
+    "asana_list_workspaces", "asana_search_projects", "asana_search_tasks"
+   ],
+   "write": [
+    "asana_create_project", "asana_create_project_status", "asana_create_section",
+    "asana_create_subtask", "asana_create_tag_for_workspace", "asana_create_task",
+    "asana_create_task_story"
+   ],
+   "repeatable": [
+    "asana_add_project_to_task", "asana_add_tag_to_task", "asana_add_task_dependencies",
+    "asana_add_task_dependents", "asana_add_task_to_section", "asana_delete_project_status",
+    "asana_delete_section", "asana_delete_tag", "asana_delete_task",
+    "asana_remove_project_from_task", "asana_remove_tag_from_task", "asana_set_parent_for_task",
+    "asana_update_project", "asana_update_section", "asana_update_tag", "asana_update_task"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:shopify-mcp"],
+   "version": "1.0.8",
+   "read": [
+    "get-customer-orders", "get-customers", "get-order-by-id", "get-orders",
+    "get-product-by-id", "get-products"
+   ],
+   "write": ["create-product", "manage-product-options", "manage-product-variants"],
+   "repeatable": [
+    "delete-product", "delete-product-variants", "update-customer", "update-order",
+    "update-product"
+   ],
+   "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:slack-mcp-server"],
+   "version": "1.3.0",
+   "basis": "docs",
+   "read": [
+    "channels_list", "conversations_history", "conversations_replies",
+    "conversations_search_messages", "conversations_unreads", "saved_list", "usergroups_list",
+    "users_search"
+   ],
+   "write": ["conversations_add_message", "usergroups_create"],
+   "repeatable": [
+    "conversations_mark", "reactions_add", "reactions_remove", "saved_clear_completed",
+    "saved_update", "usergroups_me", "usergroups_update", "usergroups_users_update"
+   ],
+   "note": "From the package's own documentation; its program is a compiled binary."
+  },
+  {
+   "names": ["npm:square-mcp-server"],
+   "version": "0.1.2",
+   "read": ["get_service_info", "get_type_info"],
+   "write": ["make_api_request"],
+   "note": "make_api_request reaches every Square method, reads and payments alike."
+  },
+  {
+   "names": ["npm:@stripe/mcp", "url:mcp.stripe.com"],
+   "version": "2026-12-27",
+   "basis": "docs",
+   "read": [
+    "get_balance_summary", "get_stripe_account_info", "search_stripe_documentation",
+    "stripe_api_details", "stripe_api_read", "stripe_api_search", "stripe_directory_search"
+   ],
+   "write": [
+    "convert_currency", "send_money", "send_stripe_feedback", "setup_recipient",
+    "stripe_api_write", "transfer_money"
+   ],
+   "note": "From Stripe's own tool table; the package forwards to mcp.stripe.com."
+  },
+  {
+   "names": ["npm:@tacticlaunch/mcp-linear"],
+   "version": "1.4.6",
+   "read": [
+    "linear_getActiveCycle", "linear_getAttachments", "linear_getAuthenticationSessions",
+    "linear_getComments", "linear_getCustomFields", "linear_getCustomerById",
+    "linear_getCustomerNeedById", "linear_getCustomerNeeds", "linear_getCustomerStatuses",
+    "linear_getCustomerTiers", "linear_getCustomers", "linear_getCycleById",
+    "linear_getCycleIssues", "linear_getCycleStats", "linear_getCycles",
+    "linear_getDocumentById", "linear_getDocumentContentHistory", "linear_getDocuments",
+    "linear_getFavoriteViews", "linear_getInitiativeById", "linear_getInitiativeDocuments",
+    "linear_getInitiativeProjects", "linear_getInitiativeUpdateById",
+    "linear_getInitiativeUpdates", "linear_getInitiatives", "linear_getIntegrations",
+    "linear_getIssueById", "linear_getIssueCustomFields", "linear_getIssueHistory",
+    "linear_getIssueTemplateById", "linear_getIssueTemplates", "linear_getIssues",
+    "linear_getLabels", "linear_getManagedOAuthApplicationById",
+    "linear_getManagedOAuthApplications", "linear_getMilestoneById", "linear_getMilestones",
+    "linear_getNotifications", "linear_getOrganization", "linear_getOrganizationAuditEvents",
+    "linear_getProjectById", "linear_getProjectDocuments", "linear_getProjectIssues",
+    "linear_getProjectMembers", "linear_getProjectUpdateById", "linear_getProjectUpdates",
+    "linear_getProjects", "linear_getRateLimitStatus", "linear_getReleaseById",
+    "linear_getReleaseNoteById", "linear_getReleaseNotes", "linear_getReleasePipelineById",
+    "linear_getReleasePipelines", "linear_getReleaseStages", "linear_getReleases",
+    "linear_getRoadmapById", "linear_getRoadmaps", "linear_getSavedViews",
+    "linear_getServerStatus", "linear_getSubscriptions", "linear_getTeamDocuments",
+    "linear_getTeamLabels", "linear_getTeamMemberships", "linear_getTeamResources",
+    "linear_getTeamTemplates", "linear_getTeams", "linear_getUnreadNotificationCount",
+    "linear_getUserAuditEvents", "linear_getUsers", "linear_getViewer", "linear_getWebhookById",
+    "linear_getWebhooks", "linear_getWorkflowStates", "linear_searchDocuments",
+    "linear_searchIssues", "linear_searchReleases"
+   ],
+   "write": [
+    "linear_addAttachment", "linear_addIssueLabel", "linear_addIssueToCycle",
+    "linear_addIssueToProject", "linear_addIssueToRelease", "linear_addProjectMember",
+    "linear_addProjectToInitiative", "linear_addToFavorites", "linear_addUserToTeam",
+    "linear_completeCycle", "linear_completeRelease", "linear_convertIssueToSubtask",
+    "linear_createComment", "linear_createCustomer", "linear_createCustomerNeed",
+    "linear_createCustomerNeedFromAttachment", "linear_createCycle", "linear_createDocument",
+    "linear_createInitiative", "linear_createInitiativeUpdate", "linear_createIssue",
+    "linear_createIssueFromTemplate", "linear_createIssueRelation",
+    "linear_createIssueTemplate", "linear_createManagedOAuthApplication",
+    "linear_createMilestone", "linear_createOAuthClientCredentialsToken",
+    "linear_createProject", "linear_createProjectUpdate", "linear_createRelease",
+    "linear_createReleaseNote", "linear_createReleasePipeline", "linear_createReleaseStage",
+    "linear_createRoadmap", "linear_createSavedView", "linear_createTeam",
+    "linear_createTeamLabel", "linear_createWebhook", "linear_createWorkflowState",
+    "linear_duplicateIssue", "linear_rotateManagedOAuthApplicationSecret",
+    "linear_rotateManagedOAuthApplicationWebhookSecret", "linear_rotateWebhookSecret",
+    "linear_transferIssue"
+   ],
+   "repeatable": [
+    "linear_archiveCustomerNeed", "linear_archiveDocument", "linear_archiveInitiative",
+    "linear_archiveInitiativeUpdate", "linear_archiveIssue",
+    "linear_archiveManagedOAuthApplication", "linear_archiveMilestone", "linear_archiveProject",
+    "linear_archiveProjectUpdate", "linear_archiveRelease", "linear_archiveReleasePipeline",
+    "linear_archiveReleaseStage", "linear_archiveRoadmap", "linear_archiveTeam",
+    "linear_archiveTemplate", "linear_assignIssue", "linear_deleteComment",
+    "linear_deleteCustomer", "linear_deleteCustomerNeed", "linear_deleteInitiative",
+    "linear_deleteIssueRelation", "linear_deleteProjectUpdate", "linear_deleteReleaseNote",
+    "linear_deleteReleasePipeline", "linear_deleteSavedView", "linear_deleteWebhook",
+    "linear_logoutAllSessions", "linear_logoutOtherSessions", "linear_logoutSession",
+    "linear_markAllNotificationsAsRead", "linear_markNotificationAsRead",
+    "linear_removeFromFavorites", "linear_removeIssueFromCycle",
+    "linear_removeIssueFromProject", "linear_removeIssueFromRelease", "linear_removeIssueLabel",
+    "linear_removeProjectFromInitiative", "linear_removeProjectMember",
+    "linear_removeUserFromTeam", "linear_setIssuePriority", "linear_subscribeToIssue",
+    "linear_unarchiveCustomerNeed", "linear_unarchiveDocument", "linear_unarchiveInitiative",
+    "linear_unarchiveInitiativeUpdate", "linear_unarchiveProjectUpdate",
+    "linear_unarchiveRelease", "linear_unarchiveReleasePipeline",
+    "linear_unarchiveReleaseStage", "linear_updateComment", "linear_updateCustomer",
+    "linear_updateCustomerNeed", "linear_updateCycle", "linear_updateDocument",
+    "linear_updateInitiative", "linear_updateInitiativeUpdate", "linear_updateIssue",
+    "linear_updateIssueCustomField", "linear_updateIssueTemplate",
+    "linear_updateManagedOAuthApplication", "linear_updateMilestone", "linear_updateProject",
+    "linear_updateProjectUpdate", "linear_updateRelease", "linear_updateReleaseNote",
+    "linear_updateReleasePipeline", "linear_updateReleaseStage", "linear_updateRoadmap",
+    "linear_updateSavedView", "linear_updateTeam", "linear_updateTeamMembership",
+    "linear_updateWebhook", "linear_updateWorkflowState"
+   ],
+   "note": "Marks 4 of its tools."
+  },
+  {
+   "names": ["npm:tavily-mcp"],
+   "version": "0.2.22",
+   "read": ["tavily_crawl", "tavily_extract", "tavily_map", "tavily_search"],
+   "note": "Marks none of its tools; all of them search or read pages."
+  },
+  {
+   "names": ["npm:@xeroapi/xero-mcp-server"],
+   "version": "0.0.18",
+   "read": [
+    "get-timesheet", "list-accounts", "list-aged-payables-by-contact",
+    "list-aged-receivables-by-contact", "list-bank-transactions", "list-contact-groups",
+    "list-contacts", "list-credit-notes", "list-invoices", "list-items", "list-manual-journals",
+    "list-organisation-details", "list-payments", "list-payroll-employee-leave",
+    "list-payroll-employee-leave-balances", "list-payroll-employee-leave-types",
+    "list-payroll-employees", "list-payroll-leave-periods", "list-payroll-leave-types",
+    "list-profit-and-loss", "list-quotes", "list-report-balance-sheet", "list-tax-rates",
+    "list-timesheets", "list-tracking-categories", "list-trial-balance"
+   ],
+   "write": [
+    "add-timesheet-line", "approve-timesheet", "create-bank-transaction", "create-contact",
+    "create-credit-note", "create-invoice", "create-item", "create-manual-journal",
+    "create-payment", "create-quote", "create-timesheet", "create-tracking-category",
+    "create-tracking-options", "revert-timesheet"
+   ],
+   "repeatable": [
+    "delete-timesheet", "update-bank-transaction", "update-contact", "update-credit-note",
+    "update-invoice", "update-item", "update-manual-journal", "update-quote",
+    "update-timesheet-line", "update-tracking-category", "update-tracking-options"
+   ],
+   "note": "Marks none of its tools and passes Xero no key, though Xero's API accepts one."
+  },
+  {
+   "names": ["npm:@zereight/mcp-gitlab"],
+   "version": "3.5.3",
+   "read": [
+    "discover_tools", "get_branch", "get_branch_diffs", "get_ci_catalog_resource", "get_commit",
+    "get_commit_diff", "get_dependency_proxy_settings", "get_deployment", "get_draft_note",
+    "get_environment", "get_file_blame", "get_file_contents", "get_group_iteration",
+    "get_group_milestone", "get_group_milestone_burndown_events", "get_group_milestone_issue",
+    "get_group_milestone_merge_requests", "get_group_variable", "get_group_wiki_page",
+    "get_issue", "get_issue_link", "get_job_artifact_file", "get_label", "get_merge_request",
+    "get_merge_request_approval_state", "get_merge_request_conflicts",
+    "get_merge_request_diffs", "get_merge_request_discussion", "get_merge_request_file_diff",
+    "get_merge_request_note", "get_merge_request_notes", "get_merge_request_version",
+    "get_milestone", "get_milestone_burndown_events", "get_milestone_issue",
+    "get_milestone_merge_requests", "get_namespace", "get_pipeline", "get_pipeline_job",
+    "get_pipeline_job_output", "get_pipeline_schedule", "get_pipeline_schedule_variable",
+    "get_pipeline_test_report", "get_pipeline_test_report_summary", "get_pipeline_trigger",
+    "get_pipeline_variables", "get_project", "get_project_events", "get_project_variable",
+    "get_protected_branch", "get_protected_tag", "get_release", "get_repository_tree",
+    "get_runner", "get_snippet", "get_tag", "get_tag_signature", "get_timeline_events",
+    "get_user", "get_users", "get_vulnerability", "get_webhook_event", "get_wiki_page",
+    "get_work_item", "health_check", "help", "list_branches", "list_ci_catalog_resources",
+    "list_commit_statuses", "list_commits", "list_custom_field_definitions",
+    "list_dependency_proxy_blobs", "list_deployment_merge_requests", "list_deployments",
+    "list_draft_notes", "list_environments", "list_events", "list_group_iteration_cadences",
+    "list_group_iterations", "list_group_members", "list_group_merge_requests",
+    "list_group_milestones", "list_group_projects", "list_group_variables",
+    "list_group_wiki_pages", "list_issue_discussions", "list_issue_emoji_reactions",
+    "list_issue_label_events", "list_issue_links", "list_issue_note_emoji_reactions",
+    "list_issue_state_events", "list_issues", "list_job_artifacts", "list_labels",
+    "list_merge_request_changed_files", "list_merge_request_diffs",
+    "list_merge_request_emoji_reactions", "list_merge_request_note_emoji_reactions",
+    "list_merge_request_pipelines", "list_merge_request_versions", "list_merge_requests",
+    "list_milestones", "list_namespaces", "list_pipeline_jobs",
+    "list_pipeline_schedule_pipelines", "list_pipeline_schedules", "list_pipeline_trigger_jobs",
+    "list_pipeline_triggers", "list_pipelines", "list_project_iterations",
+    "list_project_members", "list_project_runners", "list_project_variables",
+    "list_project_vulnerabilities", "list_projects", "list_protected_branches",
+    "list_protected_tags", "list_releases", "list_snippets", "list_tags", "list_todos",
+    "list_webhook_events", "list_webhooks", "list_wiki_pages", "list_work_item_emoji_reactions",
+    "list_work_item_note_emoji_reactions", "list_work_item_notes", "list_work_item_statuses",
+    "list_work_items", "mr_discussions", "my_issues", "orbit_get_schema", "orbit_get_status",
+    "orbit_list_tools", "orbit_query", "search_code", "search_group_code",
+    "search_project_code", "search_repositories", "validate_ci_lint",
+    "validate_project_ci_lint", "verify_namespace", "wait_for_job", "wait_for_pipeline",
+    "whoami"
+   ],
+   "write": [
+    "add_spent_time", "approve_deployment", "approve_merge_request", "bulk_publish_draft_notes",
+    "cancel_pipeline", "cancel_pipeline_job", "confirm_vulnerability", "convert_work_item_type",
+    "create_branch", "create_commit_status", "create_deployment", "create_draft_note",
+    "create_group", "create_group_iteration", "create_group_iteration_cadence",
+    "create_group_milestone", "create_group_variable", "create_group_wiki_page", "create_issue",
+    "create_issue_emoji_reaction", "create_issue_link", "create_issue_note",
+    "create_issue_note_emoji_reaction", "create_label", "create_merge_request",
+    "create_merge_request_discussion_note", "create_merge_request_emoji_reaction",
+    "create_merge_request_note", "create_merge_request_note_emoji_reaction",
+    "create_merge_request_thread", "create_milestone", "create_note", "create_or_update_file",
+    "create_pipeline", "create_pipeline_schedule", "create_pipeline_schedule_variable",
+    "create_pipeline_trigger", "create_project_variable", "create_release",
+    "create_release_evidence", "create_repository", "create_snippet", "create_tag",
+    "create_timeline_event", "create_webhook", "create_wiki_page", "create_work_item",
+    "create_work_item_emoji_reaction", "create_work_item_note",
+    "create_work_item_note_emoji_reaction", "dismiss_vulnerability", "erase_pipeline_job",
+    "fork_repository", "mark_all_todos_done", "mark_todo_done", "merge_merge_request",
+    "move_work_item", "play_pipeline_job", "play_pipeline_jobs", "play_pipeline_schedule",
+    "promote_milestone", "publish_draft_note", "purge_dependency_proxy_cache", "push_files",
+    "rebase_merge_request", "reorder_issue", "resolve_merge_request_thread", "retry_pipeline",
+    "retry_pipeline_job", "set_time_estimate", "stop_environment", "stop_stale_environments",
+    "take_ownership_pipeline_schedule", "trigger_pipeline", "unapprove_merge_request",
+    "update_file_patch", "update_issue_description_patch", "upload_markdown"
+   ],
+   "repeatable": [
+    "delete_branch", "delete_deployment", "delete_draft_note", "delete_environment",
+    "delete_group_iteration", "delete_group_iteration_cadence", "delete_group_milestone",
+    "delete_group_variable", "delete_group_wiki_page", "delete_issue",
+    "delete_issue_emoji_reaction", "delete_issue_link", "delete_issue_note_emoji_reaction",
+    "delete_label", "delete_merge_request_block", "delete_merge_request_discussion_note",
+    "delete_merge_request_emoji_reaction", "delete_merge_request_note",
+    "delete_merge_request_note_emoji_reaction", "delete_milestone", "delete_pipeline",
+    "delete_pipeline_schedule", "delete_pipeline_schedule_variable", "delete_pipeline_trigger",
+    "delete_project_variable", "delete_release", "delete_review_app_environments",
+    "delete_snippet", "delete_tag", "delete_webhook", "delete_wiki_page",
+    "delete_work_item_emoji_reaction", "delete_work_item_note_emoji_reaction",
+    "edit_group_milestone", "edit_milestone", "protect_branch", "protect_tag",
+    "unprotect_branch", "unprotect_tag", "update_default_branch",
+    "update_dependency_proxy_settings", "update_deployment", "update_draft_note",
+    "update_environment", "update_group_iteration", "update_group_iteration_cadence",
+    "update_group_variable", "update_group_wiki_page", "update_issue", "update_issue_note",
+    "update_label", "update_merge_request", "update_merge_request_discussion_note",
+    "update_merge_request_note", "update_pipeline_metadata", "update_pipeline_schedule",
+    "update_pipeline_schedule_variable", "update_pipeline_trigger", "update_project",
+    "update_project_variable", "update_protected_branch", "update_release", "update_snippet",
+    "update_webhook", "update_wiki_page", "update_work_item"
+   ],
+   "note": "Marks its reads and its deletions, not the tools that create something."
+  }
+ ]
+}

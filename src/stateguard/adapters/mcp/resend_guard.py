@@ -61,6 +61,8 @@ the rule is narrower: an identical call is held only while the earlier one has *
 running, cancelled by the client, or resolved "outcome unknown"). Once the server has answered, a
 repeat goes through, so an agent that clicks "Next" twice is not stopped. A client that gave up
 silently and re-sends after the late answer arrived is not caught; declaring the tool catches it.
+With ``--known`` such a tool may also be known to take a key (``stateguard.known``): a repeat is
+then keyed instead of held, in the same narrower case.
 
 The cost of holding is stated plainly: a call that really is meant to run twice with the same
 arguments within the window is held too (keyed, the provider answers it with the first result).
@@ -298,6 +300,8 @@ class ResendGuard:
         }
         #: Whether an undeclared tool is one its server annotates as a write (``--hold-hinted``).
         self.hinted: Callable[[str], bool] = hinted if hinted is not None else lambda _: False
+        #: The argument an undeclared tool's provider deduplicates on, if known (``--known``).
+        self.hinted_key: Callable[[str], str | None] = lambda _: None
         self.window = window
         self._clock = clock if clock is not None else time.monotonic
         self._seen: dict[str, list[Invocation]] = {}
@@ -322,8 +326,14 @@ class ResendGuard:
         return isinstance(tool, str) and (tool in self._ignore or self.hinted(tool))
 
     def keyed(self, tool: Any) -> bool:
-        """The tool's provider deduplicates on a declared argument: its repeats are keyed."""
-        return isinstance(tool, str) and tool in self._key_paths
+        """The tool's provider deduplicates on an argument: its repeats are keyed."""
+        return isinstance(tool, str) and self._key_path(tool) is not None
+
+    def _key_path(self, tool: str) -> tuple[str, ...] | None:
+        if tool in self._ignore:
+            return self._key_paths.get(tool)
+        name = self.hinted_key(tool)
+        return None if name is None else (name,)
 
     def claim_keyed(
         self, tool: str, arguments: Any, invocation: Invocation | None
@@ -333,7 +343,8 @@ class ResendGuard:
         gets the earlier call's key; a first call keeps the client's key or gets a minted one.
         Either way the call is recorded, so a later repeat gets the same key.
         """
-        path = self._key_paths[tool]
+        path = self._key_path(tool)
+        assert path is not None, tool
         fingerprint = self.fingerprint(tool, arguments)
         now = self._clock()
         with self._lock:
@@ -350,8 +361,10 @@ class ResendGuard:
             if repeat is not None:
                 key = self._keys[id(repeat[0])]
             verdict = repeat[1] if repeat is not None else None
-            recorded = self._claim_recorded(
-                fingerprint, tool, invocation, key=key, look=repeat is None
+            recorded = (
+                self._claim_recorded(fingerprint, tool, invocation, key=key, look=repeat is None)
+                if tool in self._ignore
+                else None
             )
             if recorded is not None and recorded.provider_key is not None:
                 key = recorded.provider_key
@@ -374,7 +387,11 @@ class ResendGuard:
         )
 
     def fingerprint(self, tool: str, arguments: Any) -> str:
-        for path in self._ignore.get(tool, ()):
+        ignored = self._ignore.get(tool)
+        if ignored is None:
+            hinted = self._key_path(tool)
+            ignored = () if hinted is None else (hinted,)
+        for path in ignored:
             arguments = _without(arguments, path)
         return json.dumps([tool, arguments], sort_keys=True, separators=(",", ":"), default=repr)
 

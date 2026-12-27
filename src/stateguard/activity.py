@@ -1,0 +1,259 @@
+"""
+What StateGuard did on this machine, for the person using it: ``stateguard summary``.
+
+A guarded server (``stateguard guard``) writes one short line for each tool call to
+``~/.stateguard/activity/<month>.jsonl``: when, the server's name, the tool's name, how the call
+ended and how long it took; and a line when StateGuard stepped in or the server crashed. Never an
+argument, a result or an error's text.
+
+* **It stays here.** Nothing in this folder is ever sent anywhere (``stateguard.usage`` sends counts
+  of its own, and never reads these files).
+* **Off** with ``STATEGUARD_ACTIVITY=off``. Months before the last one are deleted, and a month's
+  file stops growing at ``LIMIT``.
+* **It cannot affect a tool call.** Every failure is ignored.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import os
+import time
+from collections import Counter, defaultdict
+from collections.abc import Iterator, Mapping
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from stateguard.adapters.mcp.incidence import INVOCATION_EVENT, failed, unresolved
+
+__all__ = ["Activity", "main", "one_line", "read", "totals"]
+
+#: A month's file takes no more ordinary calls after this many bytes; what matters still goes in.
+LIMIT = 10_000_000
+
+#: Relay audit events that are a line of their own -> the word for it here.
+_STEPS = {
+    "resend_keyed": "repeat_keyed",
+    "server_crashed": "crashed",
+    "server_restarted": "restarted",
+}
+
+#: Why an answer never came (the relay's own words) -> for a person.
+_WHY = {
+    "transport_closed": "the server stopped before it answered",
+    "connection_lost": "the connection broke before the answer",
+    "deadline": "no answer in time",
+    "answer_timeout": "no answer in time",
+    "nonconformant": "the answer could not be read",
+    "relay_stopping": "the client closed before the answer",
+}
+#: How the first of two identical calls stood when the second came -> for a person.
+_FIRST = {
+    "running": "the first is still running",
+    "answered": "the first had already run",
+}
+
+
+def _folder() -> Path:
+    return Path.home() / ".stateguard" / "activity"
+
+
+class Activity:
+    """One relay's lines. Never raises."""
+
+    def __init__(self) -> None:
+        self.server = "unnamed server"
+        self._stopped: dict[str, Any] = {}  # request id -> how the first of the two calls stood
+        self._off = os.environ.get("STATEGUARD_ACTIVITY", "").strip().lower() in (
+            "0",
+            "off",
+            "false",
+            "no",
+        )
+        if not self._off:
+            with contextlib.suppress(Exception):
+                self._forget_old_months()
+
+    @staticmethod
+    def _forget_old_months() -> None:
+        first = datetime.now().replace(day=1)
+        keep = {first.strftime("%Y-%m"), (first - timedelta(days=1)).strftime("%Y-%m")}
+        for path in _folder().glob("????-??.jsonl"):
+            if path.stem not in keep:
+                path.unlink(missing_ok=True)
+
+    def named(self, answer: Mapping[str, Any]) -> None:
+        """Learn the server's name from its answer to ``initialize``."""
+        info = answer.get("serverInfo")
+        name = info.get("name") if isinstance(info, dict) else None
+        if isinstance(name, str) and name.strip():
+            self.server = name.strip()[:80]
+
+    def note(self, event: str, fields: Mapping[str, Any]) -> None:
+        """An audit event of the relay, if it is one a person would want to know about."""
+        if event == "resend_held":  # its invocation record follows, and says only "not sent"
+            self._stopped[repr(fields.get("id"))] = fields.get("earlier")
+        elif event == INVOCATION_EVENT and fields.get("tool") is not None:
+            how, first = str(fields.get("resolution")), self._stopped.pop(repr(fields["id"]), None)
+            if first is not None:
+                self._write(tool=fields["tool"], how="repeat_stopped", first=first)
+                return
+            faults = fields.get("faults") or []
+            why = {"why": str(faults[0])} if faults else {}
+            self._write(tool=fields["tool"], how=how, ms=fields.get("ms"), **why)
+        elif event in _STEPS:
+            about = {"tool": fields.get("tool"), "first": fields.get("earlier")}
+            self._write(what=_STEPS[event], **{k: v for k, v in about.items() if v is not None})
+
+    def _write(self, **fields: Any) -> None:
+        if self._off:
+            return
+        with contextlib.suppress(Exception):
+            now = datetime.now().astimezone()
+            path = _folder() / f"{now:%Y-%m}.jsonl"
+            path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            full = path.exists() and path.stat().st_size > LIMIT
+            if full and fields.get("how") in ("answered", "answered_error"):
+                return
+            line = {"t": now.isoformat(timespec="seconds"), "server": self.server, **fields}
+            # One write, so that relays writing at once do not mix their lines.
+            with open(path, "ab", buffering=0) as out:
+                out.write(json.dumps(line).encode() + b"\n")
+
+
+# -- reading it --------------------------------------------------------------------------------
+
+
+def read(days: float) -> Iterator[dict[str, Any]]:
+    """The lines of the last *days*, oldest first."""
+    since = time.time() - days * 86400
+    for path in sorted(_folder().glob("????-??.jsonl")):
+        with contextlib.suppress(OSError), open(path, encoding="utf-8") as lines:
+            for raw in lines:
+                with contextlib.suppress(ValueError, KeyError, TypeError):
+                    line = json.loads(raw)
+                    when = datetime.fromisoformat(line["t"])
+                    if when.timestamp() >= since:
+                        yield {**line, "server": str(line["server"])}
+
+
+def _kind(line: Mapping[str, Any]) -> str:
+    """Which column of the summary a line counts in."""
+    if "what" in line:
+        return str(line["what"])
+    how = str(line.get("how"))
+    if how in ("answered", "answered_error"):
+        return "answered"
+    if how.startswith("recovered"):
+        return "recovered"
+    if how == "repeat_stopped":
+        return how
+    if unresolved(how):
+        return "outcome_unknown"
+    return "not_run" if failed(how) else "answered"
+
+
+def totals(days: float) -> dict[str, Counter[str]]:
+    """Counts per server: ``calls`` and each kind of line."""
+    out: dict[str, Counter[str]] = defaultdict(Counter)
+    for line in read(days):
+        out[line["server"]][_kind(line)] += 1
+        if "how" in line:
+            out[line["server"]]["calls"] += 1
+    return dict(out)
+
+
+def _told(line: Mapping[str, Any]) -> str | None:
+    """What StateGuard did or saw, in a sentence; None for an ordinary answered call."""
+    kind = _kind(line)
+    why = _WHY.get(str(line.get("why")), "no answer came")
+    first = _FIRST.get(str(line.get("first")), "the first may have run")
+    return {
+        "repeat_stopped": f"stopped an identical repeat, because {first}",
+        "repeat_keyed": "sent a repeat on with the first call's key, so the provider runs it once",
+        "outcome_unknown": f"{why}; told the agent that it may have run",
+        "not_run": "it never reached the server; told the agent that it did not run",
+        "recovered": f"{why}; asked again safely and got the answer",
+        "crashed": "the server crashed",
+        "restarted": "started the server again",
+    }.get(kind)
+
+
+def one_line(days: int = 7) -> str | None:
+    """The last days in a line, or None when nothing ran."""
+    total: Counter[str] = Counter()
+    for counts in totals(days).values():
+        total += counts
+    if not total:
+        return None
+    seen = [
+        f"{total[kind]} {words}"
+        for kind, words in (
+            ("repeat_stopped", "repeat(s) stopped"),
+            ("repeat_keyed", "repeat(s) made safe with a key"),
+            ("outcome_unknown", "with an unknown outcome"),
+            ("recovered", "recovered"),
+            ("crashed", "server crash(es)"),
+        )
+        if total[kind]
+    ]
+    return f"Last {days} days here: " + ", ".join([f"{total['calls']} tool calls", *seen]) + "."
+
+
+_COLUMNS = (
+    ("calls", "calls"),
+    ("answered", "answered"),
+    ("recovered", "recovered"),
+    ("outcome_unknown", "unknown"),
+    ("not_run", "not run"),
+    ("repeat_stopped", "repeats stopped"),
+    ("repeat_keyed", "repeats keyed"),
+    ("crashed", "crashes"),
+)
+
+
+def _plain(text: object, width: int) -> str:
+    return "".join(c for c in str(text) if c.isprintable())[:width]
+
+
+def main(argv: list[str]) -> int:
+    """``stateguard summary [--days N] [--json]``."""
+    parser = argparse.ArgumentParser(
+        prog="stateguard summary",
+        description="What StateGuard did for the servers it guards on this machine. Read from "
+        "~/.stateguard/activity, which holds names, times and outcomes, and never leaves here.",
+        allow_abbrev=False,
+    )
+    parser.add_argument("--days", type=int, default=7, help="How far back (default: 7).")
+    parser.add_argument("--last", type=int, default=20, help="How many events (default: 20).")
+    parser.add_argument("--json", action="store_true", help="Machine-readable output.")
+    args = parser.parse_args(argv)
+    counts = totals(args.days)
+    events = [(line, told) for line in read(args.days) if (told := _told(line)) is not None]
+    shown = events[-args.last :] if args.last > 0 else []
+    if args.json:
+        happened = [{**line, "told": told} for line, told in shown]
+        report = {"days": args.days, "servers": counts, "events": happened}
+        print(json.dumps(report, indent=1))
+        return 0
+    if not counts:
+        print(f"No tool calls through StateGuard on this machine in the last {args.days} days.")
+        print("'stateguard install' guards this project's servers; 'stateguard status' lists them.")
+        return 0
+    print(f"The last {args.days} days on this machine\n")
+    print(f"  {'server':24s}" + "".join(f"{title:>{len(title) + 2}s}" for _, title in _COLUMNS))
+    for server, count in sorted(counts.items(), key=lambda one: -one[1]["calls"]):
+        cells = "".join(f"{count[kind]:>{len(title) + 2}d}" for kind, title in _COLUMNS)
+        print(f"  {_plain(server, 24):24s}{cells}")
+    if not events:
+        print("\nEvery call was answered, so StateGuard only watched.")
+        return 0
+    more = f", the last {len(shown)} of {len(events)}" if len(shown) < len(events) else ""
+    print(f"\nWhere it mattered{more}:\n")
+    for line, told in shown:
+        when = datetime.fromisoformat(line["t"]).strftime("%d %b %H:%M")
+        what = f"{_plain(line['server'], 24)} {_plain(line.get('tool') or '', 40)}".strip()
+        print(f"  {when}  {what}: {told}")
+    return 0
