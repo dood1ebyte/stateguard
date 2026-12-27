@@ -50,6 +50,13 @@ That is not always an oversight. The [Google Drive server](https://github.com/pi
 reads and nothing else, and a comment in its code says why: the rest "takes a per-tool judgement across 92 tools",
 and until somebody has made it, the careful default stands. That is the right order to do it in.
 
+**The big app directories do not ask for it either.** A server has to mark its tools to get in. For
+[Claude's](https://claude.com/docs/connectors/building/review-criteria), every tool needs a title and `readOnlyHint` or
+`destructiveHint`. For [ChatGPT's](https://developers.openai.com/plugins/app-guidelines), it needs `readOnlyHint`,
+`destructiveHint` and `openWorldHint`. Neither names `idempotentHint`. OpenAI's rules do ask that tools "be safe to retry
+where possible, or explicitly indicate when retries may cause repeated effects", but not with which mark. (Read on
+27 December 2026.)
+
 **5 of the 56 have tools that take an idempotency key.** This is the best answer of all: the service recognises the
 second request and does not carry it out again. The agent only has to send the same key twice, which it often
 [does not](did-the-refund-happen.md).
@@ -77,6 +84,15 @@ with 1 if there are any, so it can run in CI (needs StateGuard 0.4.0):
 
 ```
 uvx --from sguard stateguard lint -- node dist/index.js
+```
+
+It also names the tools that lack what the two directories above ask for. In a GitHub workflow, after the step that
+builds your server:
+
+```yaml
+- uses: dood1ebyte/stateguard@main
+  with:
+    server: node dist/index.js
 ```
 
 - `idempotentHint: true` fits tools that set a value, delete one thing by its id, or are refused the second time.

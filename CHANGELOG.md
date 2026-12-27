@@ -132,6 +132,8 @@ Seeing what happens:
 - **`stateguard lint -- SERVER`**, for people who write MCP servers: which tools do not say whether they
   change something, which do not say whether a repeat is safe, and which are marked read-only but do not
   sound like it. It lists the tools and calls none. Exit 1 if something is open, for CI; `--json`.
+  It also names the tools that lack what the app directories of Claude and ChatGPT ask of every tool.
+  As a GitHub Action: `uses: dood1ebyte/stateguard@main` with `server: node dist/index.js`.
 - **Anonymous usage counts** (`docs/TELEMETRY.md`): versions, the operating system, and how many
   servers and calls are guarded. Never tool names, arguments, results, server names or paths.
   `stateguard telemetry show` prints what is waiting to be sent. Never in CI.
