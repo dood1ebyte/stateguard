@@ -109,6 +109,14 @@ def repeat(
         ("docker run -i --rm -e X ghcr.io/sooperset/mcp-atlassian:latest", "pypi:mcp-atlassian"),
         ("node /srv/node_modules/@line/line-bot-mcp-server/dist/index.js",
          "npm:@line/line-bot-mcp-server"),
+        ("https://api.githubcopilot.com/mcp/", "program:github-mcp-server"),
+        ("https://api.githubcopilot.com/mcp/x/issues/readonly", "program:github-mcp-server"),
+        ("docker run -i --rm ghcr.io/github/github-mcp-server:2.4.2", "program:github-mcp-server"),
+        ("/usr/local/bin/github-mcp-server stdio", "program:github-mcp-server"),
+        ("npx mcp-remote https://mcp.razorpay.com/mcp", "docker:razorpay/mcp"),
+        ("https://mcp.sentry.dev/mcp/acme/web?agent=1", "npm:@sentry/mcp-server"),
+        ("https://mcp.paypal.com/http", "npm:@paypal/mcp"),
+        ("https://mcp.monday.com/mcp", "npm:@mondaydotcomorg/monday-api-mcp"),
     ],
 )  # fmt: skip
 def test_a_server_is_found_by_what_its_command_runs(command: str, name: str) -> None:
@@ -127,6 +135,8 @@ def test_a_server_is_found_by_what_its_command_runs(command: str, name: str) -> 
         "node server.js @paypal/mcp",
         "https://mcp.stripe.com.example.org",
         "https://example.org/mcp.stripe.com",
+        "https://api.githubcopilot.com/other",
+        "npx -y github-mcp-server",  # somebody else's package of that name
         "python server.py",
         "npx",
         "",
@@ -164,6 +174,33 @@ def test_what_the_server_says_wins_unless_it_is_known_to_be_wrong() -> None:
     assert hints["destructiveHint"] is False
     assert paypal.hints("create_refund", {"readOnlyHint": True}) == {"readOnlyHint": True}
     assert paypal.hints("new_tool", None) is None
+
+
+def test_a_server_that_marks_every_write_alike_is_corrected() -> None:
+    github = known.look_up("url:api.githubcopilot.com/mcp")
+    assert github is not None
+    marked = {"readOnlyHint": False, "idempotentHint": False}
+    title = github.hints("update_issue_title", marked)
+    assert title is not None
+    assert title["idempotentHint"] is True  # the same title again changes nothing
+    assert github.hints("add_issue_comment", marked) == marked  # a second comment does
+
+
+def test_a_razorpay_refund_goes_out_with_one_key() -> None:
+    razorpay = known.look_up("docker:razorpay/mcp")
+    assert razorpay is not None
+    schema = tool("create_refund", "payment_id", "amount", "idempotency_key")["inputSchema"]
+    assert razorpay.key("create_refund", schema) == "idempotency_key"
+    assert razorpay.repeats("create_refund")
+
+
+def test_a_server_that_marks_its_tools_gets_the_place_to_look(npx: None) -> None:
+    marks = {"readOnlyHint": False, "destructiveHint": False}
+    tools = [tool("add_issue_note", "note", **marks), tool("get_issue_activity", readOnlyHint=True)]
+    session = start("@sentry/mcp-server", tools, "add_issue_note")
+    answer, calls = repeat(session, "add_issue_note", {"note": "Fixed in 2.1"})
+    assert [call["name"] for call in calls] == ["add_issue_note", "count"]
+    assert "get_issue_activity" in answer["content"][0]["text"]
 
 
 def test_a_refund_repeated_without_an_answer_is_held(npx: None) -> None:

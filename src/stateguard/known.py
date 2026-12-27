@@ -125,7 +125,7 @@ def servers() -> tuple[Known, ...]:
 
 
 def look_up(name: str) -> Known | None:
-    """The server on record under *name* (``npm:@paypal/mcp``, ``pypi:...``, ``url:...``)."""
+    """The server on record under *name*, such as ``npm:@paypal/mcp`` or ``url:mcp.stripe.com``."""
     return next((known for known in servers() if name in known.names), None)
 
 
@@ -142,13 +142,13 @@ def _names(command: list[str]) -> list[str]:
         return []
     program, rest = program_name(command[0]), command[1:]
     if "://" in command[0]:
-        return [_address(command[0])]
+        return _addresses(command[0])
     if program in _NPM:
         name = _package(rest, _NPM[program], ("-p", "--package"))
         if name is None:
             return []
         if _unversioned(name) == "mcp-remote":  # a bridge: what counts is where it leads
-            return [_address(part) for part in rest if "://" in part][:1]
+            return next((_addresses(part) for part in rest if "://" in part), [])
         return ["npm:" + _unversioned(name)]
     if program in _PYPI:
         name = _package(rest, _PYPI[program], ("--from", "--spec"))
@@ -163,7 +163,7 @@ def _names(command: list[str]) -> list[str]:
             re.findall(r"node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)", part) for part in rest[:3]
         ]
         return ["npm:" + names[-1].replace("\\", "/") for names in found if names]
-    return ["pypi:" + _normal(program), "npm:" + program]
+    return ["program:" + program, "pypi:" + _normal(program), "npm:" + program]
 
 
 def _package(rest: list[str], words: tuple[str, ...], named: tuple[str, ...]) -> str | None:
@@ -203,9 +203,11 @@ def _normal(name: str) -> str:
     return re.sub(r"[-_.]+", "-", re.split(r"[\[@=<>~! ;]", name.strip())[0]).lower()
 
 
-def _address(url: str) -> str:
+def _addresses(url: str) -> list[str]:
+    """The address and those above it: vendors put options in the path (``/mcp/x/issues``)."""
     parts = urlsplit(url)
-    return f"url:{parts.hostname}{parts.path.rstrip('/')}"
+    path = [part for part in parts.path.split("/") if part]
+    return ["url:" + "/".join([parts.hostname or "", *path[:n]]) for n in range(len(path), -1, -1)]
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -9,11 +9,11 @@ build-backend = "hatchling.build"
 [project]
 name = "sguard"
 version = "0.4.0"
-description = "Safe retries for MCP tool calls: a relay that never re-sends an uncertain write. Also repairs AI tool outputs against their contracts."
+description = "Stops AI agents from doing the same thing twice: guards MCP tool calls, so a lost reply does not become a second refund, booking or email."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-keywords = ["ai", "agents", "contract", "validation", "repair", "schema", "pydantic"]
+keywords = ["mcp", "model-context-protocol", "ai-agents", "retry", "idempotency", "reliability", "tool-calling", "mcp-proxy", "contract", "validation", "schema", "pydantic"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -31,6 +31,13 @@ classifiers = [
 # Core has ZERO runtime dependencies.  The pydantic extra is the only
 # supported adapter in V1 and is strictly optional.
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/dood1ebyte/stateguard"
+Documentation = "https://github.com/dood1ebyte/stateguard#readme"
+Changelog = "https://github.com/dood1ebyte/stateguard/blob/main/CHANGELOG.md"
+"Known servers" = "https://github.com/dood1ebyte/stateguard/blob/main/docs/KNOWN_SERVERS.md"
+Issues = "https://github.com/dood1ebyte/stateguard/issues"
 
 [project.scripts]
 stateguard = "stateguard.cli:main"

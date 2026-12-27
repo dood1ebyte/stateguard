@@ -1,42 +1,19 @@
 # StateGuard
 
-> Safe retries for MCP tool calls. StateGuard never re-sends an uncertain write, and it
-> tells the agent "outcome unknown" instead of guessing.
+> StateGuard stops AI agents from doing the same thing twice, like refunding a customer again
+> because the first reply got lost. It guards MCP tool calls: it never re-sends an uncertain write,
+> and it tells the agent "outcome unknown" instead of guessing.
 
 [![CI](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml/badge.svg)](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/dood1ebyte/stateguard/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://github.com/dood1ebyte/stateguard/blob/main/pyproject.toml)
 
 Your agent called `refund_payment`. The response never came back. Did the refund happen?
 
-Since the 2026-07-28 revision of the Model Context Protocol, a client whose response stream
-breaks must re-issue the request with a new request ID, and `tools/call` carries no
-idempotency key. For a tool that charges, refunds, books or sends, the re-issue is a second
-effect. Frameworks that stop re-sending fix the duplicate, but they still cannot say whether
-the first call ran. Developers keep reporting both, for example in
-[CrewAI #8932](https://github.com/crewAIInc/crewAI/issues/8932),
-[Vercel AI SDK #25765](https://github.com/vercel/ai/issues/25765),
-[OpenAI Agents SDK #6366](https://github.com/openai/openai-agents-python/issues/6366) and
-[Square's MCP server #31](https://github.com/square/square-mcp-server/issues/31).
-[Did the refund happen?](docs/articles/did-the-refund-happen.md) walks through the problem, with
-a test you can run.
+![Two terminals. An agent asks for a refund, gets no answer for two seconds and asks again. Without StateGuard the customer is refunded twice, Rs 9998 instead of Rs 4999. With StateGuard the customer is refunded once.](https://raw.githubusercontent.com/dood1ebyte/stateguard/main/examples/refund-twice/demo.gif)
 
-StateGuard sits between the client and the server: as the server's command over stdio, or in
-front of its URL over Streamable HTTP. Neither side changes.
-
-- **Shadow Mode** observes and logs what StateGuard would do. It never changes a call.
-- **Auto Mode** resends a call only when that is safe: a declared read, or a call the server
-  deduplicates by idempotency key. Any other write whose response is lost is never resent.
-  The client gets an explicit "outcome unknown" error instead of a false success or failure.
-- **Keyed servers** return the original result for a re-issued call instead of running it
-  again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x and
-  2.x (2.x since 0.3.0) with no code change.
-- **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, 0.2.1 and later): a call
-  identical to a declared write that may already have run is answered "not sent" instead of
-  running again, or, where the provider deduplicates on a key you declare, sent on with the
-  first call's key so the provider runs it once.
-- **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
-  record of what happened.
+The agent is a script and the server a practice one; the output and the timing are from a real run.
+[Run it yourself](https://github.com/dood1ebyte/stateguard/blob/main/examples/refund-twice/README.md).
 
 ## Add it to your project
 
@@ -73,17 +50,18 @@ the change first. `--user` includes your own client settings, such as the server
 while the first has no answer: the agent is told the first may have run. The same goes for an
 answer that says the service's own reply was lost ("socket hang up", a 504), and the agent may
 call again as soon as it has looked. An agent told to retry failed calls refunded twice in 11 of 60
-trials without StateGuard, in none of 60 with it ([how](benchmarks/retrying-agent/README.md)).
+trials without StateGuard, in none of 60 with it ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/retrying-agent/README.md)).
 
 StateGuard goes by what the server says about its tools. Many popular servers say nothing (PayPal's
 marks none of its 47, refunds included), so it also keeps
-[a record of 59 of them](docs/KNOWN_SERVERS.md), read from their source.
+[a record of 68 servers](https://github.com/dood1ebyte/stateguard/blob/main/docs/KNOWN_SERVERS.md), read from their source or the
+vendor's documentation. GitHub's, Notion's, Atlassian's and Razorpay's own are among them.
 `stateguard known` shows it. For many of their tools it also knows where to look, so the agent is
 told, say, to use `get_order` to see whether the refund was made.
 
 **When the agent itself is restarted.** A job that is stopped in the middle and started
 again does not know what it already did. In our trials that is where most double refunds came from:
-57 of 80 without StateGuard, none of 80 with it ([how](benchmarks/restarted-job/README.md)). A guarded
+57 of 80 without StateGuard, none of 80 with it ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/restarted-job/README.md)). A guarded
 server remembers for a day which calls changed something, as hashes in `~/.stateguard/calls`. The new
 session is told that the refund was already made, or may have been, and where to look. That folder has
 to survive the restart: for a job that starts on a new disk each time, put it on a volume, or pass
@@ -118,9 +96,44 @@ shows the old and the new text. It only tells you; it does not block the change.
 are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
 so CI can hold the line.
 
-**It sends [anonymous usage counts](docs/TELEMETRY.md)**: its version, your operating system, and how
+**It sends [anonymous usage counts](https://github.com/dood1ebyte/stateguard/blob/main/docs/TELEMETRY.md)**: its version, your operating system, and how
 many servers and calls it guards. Never tool names, arguments, results, server names or paths. It says
 so the first time you run it. `stateguard telemetry off` or `DO_NOT_TRACK=1` stops it.
+
+## Why it happens
+
+Since the 2026-07-28 revision of the Model Context Protocol, a client whose response stream
+breaks must re-issue the request with a new request ID, and `tools/call` carries no
+idempotency key. For a tool that charges, refunds, books or sends, the re-issue is a second
+effect. Frameworks that stop re-sending fix the duplicate, but they still cannot say whether
+the first call ran. Developers keep reporting both, for example in
+[CrewAI #8932](https://github.com/crewAIInc/crewAI/issues/8932),
+[Vercel AI SDK #25765](https://github.com/vercel/ai/issues/25765),
+[OpenAI Agents SDK #6366](https://github.com/openai/openai-agents-python/issues/6366) and
+[Square's MCP server #31](https://github.com/square/square-mcp-server/issues/31).
+[Did the refund happen?](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/did-the-refund-happen.md) walks through the problem, with
+a test you can run.
+[What ten MCP clients do when a server fails](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/when-an-mcp-server-fails.md)
+measures what your client does today, and what you can do about it.
+
+## How it works
+
+StateGuard sits between the client and the server: as the server's command over stdio, or in
+front of its URL over Streamable HTTP. Neither side changes.
+
+- **Shadow Mode** observes and logs what StateGuard would do. It never changes a call.
+- **Auto Mode** resends a call only when that is safe: a declared read, or a call the server
+  deduplicates by idempotency key. Any other write whose response is lost is never resent.
+  The client gets an explicit "outcome unknown" error instead of a false success or failure.
+- **Keyed servers** return the original result for a re-issued call instead of running it
+  again. `--keys auto` keys Python servers and Node servers on the TypeScript SDK 1.x and
+  2.x (2.x since 0.3.0) with no code change.
+- **Your client's own re-sends** (opt-in, `--hold-resends SECONDS`, 0.2.1 and later): a call
+  identical to a declared write that may already have run is answered "not sent" instead of
+  running again, or, where the provider deduplicates on a key you declare, sent on with the
+  first call's key so the provider runs it once.
+- **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
+  record of what happened.
 
 ## Try it in two minutes
 
@@ -165,7 +178,7 @@ stateguard relay stdio --retry auto --effects effects.json \
 ```
 
 Tools you do not declare are never resent. Per-client setup, HTTP servers and `--keys auto`
-are in [the onboarding guide](docs/runtime/ONBOARDING.md). `stateguard doctor -- <server
+are in [the onboarding guide](https://github.com/dood1ebyte/stateguard/blob/main/docs/runtime/ONBOARDING.md). `stateguard doctor -- <server
 command>` checks your machine and one server before you start.
 
 > The PyPI package named `stateguard` is an unrelated project. This one is `sguard`.
@@ -182,7 +195,7 @@ command>` checks your machine and one server before you start.
   that as an exception and stops, add `--held-as tool-error` (0.2.2 and later):
   the same answer comes as a tool error the model can read. The guard's cost is real: a relay cannot
   tell a call that ran and lost its answer from one that never arrived, and the guard holds
-  both. In [agent-crashtest](benchmarks/agent-crashtest/README.md) it stopped the duplicate
+  both. In [agent-crashtest](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/agent-crashtest/README.md) it stopped the duplicate
   refund, and in the two scenarios where the first call never ran, it held the retry: no
   refund in 20 of 20 trials. Use it only where a lost action is cheaper than a duplicate.
   Where the provider deduplicates on an argument, declare it (`"resend_key":
@@ -192,7 +205,7 @@ command>` checks your machine and one server before you start.
   in memory only. To cover an agent that crashes and restarts, give the relay a file with
   `--hold-record FILE` (0.3.0 and later; `stateguard guard` keeps one by itself since 0.4.0), or run
   `relay http` as its own service rather than letting the agent start the relay. The file also covers a restart of the relay itself: with the
-  relay [killed at 200 random moments](benchmarks/relay-restart/README.md) around a refund and a
+  relay [killed at 200 random moments](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/relay-restart/README.md) around a refund and a
   declared `resend_key`, there was one refund in 200 of 200 trials. Without the key none ran
   twice, but 38 never ran. Without a `resend_key`, turn
   those retries off for write tools, and set StateGuard's `--answer-timeout` below your
@@ -213,7 +226,7 @@ command>` checks your machine and one server before you start.
   cells, StateGuard 0.2.0 prevented none of the 6 duplicate payments, because each came from
   the client's own second call. With `--hold-resends`, none of the 22 cells moved money
   twice. Both runs, with their limits:
-  [benchmarks/double-take](benchmarks/double-take/README.md).
+  [benchmarks/double-take](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/double-take/README.md).
 - **A second independent harness, and the guard's cost:**
   [agent-crashtest](https://github.com/munendra07-tech/agent-crashtest) counts refunds in a
   database under four faults. `--hold-resends` stopped the duplicate after a lost response, but
@@ -223,34 +236,37 @@ command>` checks your machine and one server before you start.
   no key, 15 of 15 for the harness's safe agent. When the naive agent was killed after the refund
   and started again, it still refunded twice if the relay had died with it; with the relay
   running on its own (`relay http`), it made one refund in 5 of 5 trials.
-  [benchmarks/agent-crashtest](benchmarks/agent-crashtest/README.md).
+  [benchmarks/agent-crashtest](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/agent-crashtest/README.md).
 - **A third, and what a wrong declaration costs:**
   [oncecall](https://github.com/JASHD12/oncecall) repeats write calls on practice servers. With
   a `resend_key` the server honours, StateGuard repeated nothing in 40 of 40 rounds; without the
   guard, 20 of 40 repeated. With the same `resend_key` on servers that accept the argument but
   ignore it, 80 of 80 rounds repeated. Declare it only where the provider is known to
-  deduplicate. [benchmarks/oncecall](benchmarks/oncecall/README.md).
+  deduplicate. [benchmarks/oncecall](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/oncecall/README.md).
 - **A fourth, on clients that make a new key per try:**
   [mcp-retry-lab](https://github.com/mekala27-45/mcp-retry-lab) books one slot twice. With a new
   key per try, even its key-enforcing server booked twice in 10 of 10 runs; with `resend_key`,
   once in 10 of 10. On its server that ignores the key, `resend_key` changed nothing.
-  [benchmarks/mcp-retry-lab](benchmarks/mcp-retry-lab/README.md).
+  [benchmarks/mcp-retry-lab](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/mcp-retry-lab/README.md).
 - **A fifth, on what ten MCP clients do when a server fails:**
   [seams-lab](https://github.com/Koobi33/seams-lab). After a server crashed once, 9 of 10 clients
   could not use it again; behind `stateguard guard` all 10 could. The same 9 of 10 when a server by
   URL lost its sessions. It also found faults in StateGuard, fixed in 0.4.0, among them a server left
   running after its client had closed. What goes wrong inside a client stays as it is: in 13
   scenarios with a local server, 121 of 130 results were the same with and without StateGuard.
-  [benchmarks/seams-lab](benchmarks/seams-lab/README.md).
+  [benchmarks/seams-lab](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/seams-lab/README.md).
 - **Compatibility:** 0 unsafe outcomes in 315 rows on 10 public MCP servers
-  ([compatibility matrix](docs/runtime/COMPATIBILITY_MATRIX.md)).
+  ([compatibility matrix](https://github.com/dood1ebyte/stateguard/blob/main/docs/runtime/COMPATIBILITY_MATRIX.md)).
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard
   runs, against 292 for a raw client at the same injected fault rates
-  ([Phase 2 report](docs/runtime/PHASE2_COMPLETION_REPORT.md)).
+  ([Phase 2 report](https://github.com/dood1ebyte/stateguard/blob/main/docs/runtime/PHASE2_COMPLETION_REPORT.md)).
 - **Overhead:** under 1 ms per call for the stdio relay, and about 4 to 5 ms for a keyed
   write.
 
 ## Tell us what happened
+
+Is a server you use missing from [the record](https://github.com/dood1ebyte/stateguard/blob/main/docs/KNOWN_SERVERS.md)?
+[Tell us which](https://github.com/dood1ebyte/stateguard/issues/new?template=mcp-server.yml).
 
 Tried it? [Open a field report](https://github.com/dood1ebyte/stateguard/issues/new?template=field-report.yml):
 what you wrapped, what StateGuard saw, and what confused you. A `stateguard report` bundle is
@@ -455,17 +471,17 @@ and preserve the request `id` and `_meta`. `stateguard relay stdio -- <server>`
 puts all of it together as an SDK-free stdio relay (`stateguard relay http
 --upstream URL` for Streamable HTTP, with the `mcp` extra); `--keys auto`
 starts a Python or Node server with idempotency keys. See
-[`examples/mcp/`](examples/mcp/README.md#on-the-wire-the-stdio-relay).
+[`examples/mcp/`](https://github.com/dood1ebyte/stateguard/blob/main/examples/mcp/README.md#on-the-wire-the-stdio-relay).
 
-**The full guide is [`docs/mcp-adapter.md`](docs/mcp-adapter.md)** —
+**The full guide is [`docs/mcp-adapter.md`](https://github.com/dood1ebyte/stateguard/blob/main/docs/mcp-adapter.md)** —
 outcome truth table, registry, schema changes, the JSON-RPC boundary, the
 bounds on hostile input, and what StateGuard deliberately does not do. How
-the layers fit is in [`docs/mcp-architecture.md`](docs/mcp-architecture.md).
+the layers fit is in [`docs/mcp-architecture.md`](https://github.com/dood1ebyte/stateguard/blob/main/docs/mcp-architecture.md).
 
 A runnable before/after demo, over real MCP stdio, is in
-[`examples/mcp/`](examples/mcp/README.md). The supported JSON Schema subset,
+[`examples/mcp/`](https://github.com/dood1ebyte/stateguard/blob/main/examples/mcp/README.md). The supported JSON Schema subset,
 what refuses versus warns, and the limitations are documented in
-[`docs/jsonschema-adapter.md`](docs/jsonschema-adapter.md) — verified against
+[`docs/jsonschema-adapter.md`](https://github.com/dood1ebyte/stateguard/blob/main/docs/jsonschema-adapter.md) — verified against
 21 tool schemas captured from four public MCP servers.
 
 ## Installation
@@ -578,8 +594,8 @@ work is: an MCP tool's `inputSchema` *is* JSON Schema.
   cannot represent (`allOf`, `not`, `if`/`then`/`else`, `patternProperties`,
   …) rather than ignoring it — so a `SUCCESS` is not a claim of JSON Schema
   compliance, and the gap is bounded and visible. See
-  [ADR-0001](docs/adr/0001-json-schema-source-of-truth.md) for the decision
-  and [the adapter guide](docs/jsonschema-adapter.md) for the subset itself.
+  [ADR-0001](https://github.com/dood1ebyte/stateguard/blob/main/docs/adr/0001-json-schema-source-of-truth.md) for the decision
+  and [the adapter guide](https://github.com/dood1ebyte/stateguard/blob/main/docs/jsonschema-adapter.md) for the subset itself.
   The CLI's `--schema` format remains a StateGuard-proprietary equivalent;
   pass a real JSON Schema through `ContractGuard.with_json_schema()`.
 - **Tool-call repair covers arguments, not results.** Repairing what a
@@ -591,12 +607,12 @@ work is: an MCP tool's `inputSchema` *is* JSON Schema.
   into a declared field. 29% of the parameters in the real-schema corpus are
   optional.
 
-See [`M9_AUDIT.md`](M9_AUDIT.md) for the full production-readiness audit,
+See [`M9_AUDIT.md`](https://github.com/dood1ebyte/stateguard/blob/main/M9_AUDIT.md) for the full production-readiness audit,
 performance characteristics, and recommended next steps.
 
 ## Benchmarks
 
-A correctness benchmark suite in [`benchmarks/`](benchmarks/README.md) covers
+A correctness benchmark suite in [`benchmarks/`](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/README.md) covers
 alias repair, fuzzy renames, type coercion, default-fill, nested structures,
 and known-unrecoverable cases:
 
@@ -623,8 +639,8 @@ mypy src/
 ruff check src/ tests/
 ```
 
-See [`CHANGELOG.md`](CHANGELOG.md) for release history.
+See [`CHANGELOG.md`](https://github.com/dood1ebyte/stateguard/blob/main/CHANGELOG.md) for release history.
 
 ## License
 
-Apache License 2.0 — see [`LICENSE`](LICENSE).
+Apache License 2.0 — see [`LICENSE`](https://github.com/dood1ebyte/stateguard/blob/main/LICENSE).
