@@ -72,8 +72,9 @@ class ContractGuard:
         ``RepairResult.proposed_output`` without committing).
     telemetry:
         Optional telemetry hook.  Defaults to ``NoopTelemetry`` (disabled) --
-        StateGuard collects no telemetry unless a hook is explicitly
-        supplied.
+        ``ContractGuard`` collects no telemetry unless a hook is explicitly
+        supplied.  (The command line's usage counts are separate: see
+        ``stateguard.usage``.)
     policy:
         Optional ``TrustPolicy`` governing how measured evidence becomes a
         score and an apply/abstain/reject decision.  Defaults to one built

@@ -1,7 +1,7 @@
 """
 No-op telemetry implementation — the default used by ContractGuard.
 
-StateGuard ships with telemetry disabled.  Passing ``NoopTelemetry()``
+The repair engine ships with telemetry disabled.  Passing ``NoopTelemetry()``
 (or omitting the ``telemetry`` argument entirely) causes all engine events
 to be silently discarded.  No data leaves the process.
 
