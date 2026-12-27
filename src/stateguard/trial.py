@@ -88,9 +88,14 @@ def read_calls(path: str | os.PathLike[str]) -> list[dict[str, Any]]:
 class _Session:
     """A raw JSON-RPC client over a process's stdio: one request at a time."""
 
-    def __init__(self, argv: list[str], env: dict[str, str]) -> None:
+    def __init__(self, argv: list[str], env: dict[str, str], cwd: Path | None = None) -> None:
         self.proc = subprocess.Popen(
-            argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env
+            argv,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env={**env, "STATEGUARD_TELEMETRY": "off"},  # our own session, not someone's use
+            cwd=cwd,
         )
         self.lines: queue.Queue[dict[str, Any] | None] = queue.Queue()
         self.stderr: list[str] = []

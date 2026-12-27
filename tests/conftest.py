@@ -11,6 +11,8 @@ M6+    engine-level fixtures added as milestones land
 
 from __future__ import annotations
 
+import os
+
 from contextlib import contextmanager
 from typing import Any, Generator
 
@@ -37,6 +39,7 @@ from stateguard.telemetry.hooks import ITelemetryHook, TelemetryEvent
 
 
 def pytest_configure(config: pytest.Config) -> None:
+    os.environ["STATEGUARD_TELEMETRY"] = "off"  # a test run is nobody's use of StateGuard
     config.addinivalue_line("markers", "unit: Unit tests for individual components")
     config.addinivalue_line("markers", "integration: Integration tests across components")
     config.addinivalue_line("markers", "isolation: Import isolation tests (use subprocess)")

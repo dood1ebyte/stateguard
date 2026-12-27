@@ -6,6 +6,11 @@ Sub-command: ``stateguard check``
 
 Usage examples
 --------------
+Guard every MCP server a project uses, and see what is guarded::
+
+    stateguard install
+    stateguard status
+
 Check a payload against a Pydantic model::
 
     stateguard check --model mypackage.models:Weather --payload payload.json
@@ -703,6 +708,15 @@ def _build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
     sub.required = True
 
+    # -- install, status, tools, uninstall, guard, telemetry ------------------
+    # Listed for --help; main() hands them to stateguard.install and stateguard.usage.
+    sub.add_parser("install", help="Guard every MCP server this project uses.")
+    sub.add_parser("status", help="Which MCP servers are guarded, and which are not.")
+    sub.add_parser("tools", help="Which tools are writes, reads or undecided; declare them.")
+    sub.add_parser("uninstall", help="Put the MCP configs back.")
+    sub.add_parser("guard", help="Run one MCP server behind StateGuard: guard -- SERVER...")
+    sub.add_parser("telemetry", help="Anonymous usage counts: status, show, on or off.")
+
     # -- check ---------------------------------------------------------------
     check = sub.add_parser(
         "check",
@@ -1070,6 +1084,22 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return _EXIT_OK
 
 
+def _cmd_guard(argv: list[str]) -> int:
+    """``stateguard guard -- SERVER``: the stdio relay with settings that suit most servers."""
+    from stateguard.install import GUARD_USAGE, guard_options  # noqa: PLC0415 -- only when asked
+
+    if argv[:1] in (["-h"], ["--help"]):
+        print(GUARD_USAGE)
+        return _EXIT_OK
+    if "--" not in argv or argv[-1] == "--":
+        print(GUARD_USAGE, file=sys.stderr)
+        print("\nstateguard guard: give the server's own command after --", file=sys.stderr)
+        return _EXIT_FAILED
+    from stateguard.relay import stdio  # noqa: PLC0415 -- only when asked
+
+    stdio.run(guard_options(argv), prog="stateguard guard")
+
+
 def _cmd_relay(argv: list[str]) -> int:
     """``stateguard relay stdio|http ...``: run the relay with the rest of ``argv``."""
     transport, rest = (argv[0], argv[1:]) if argv else (None, [])
@@ -1128,6 +1158,16 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(_cmd_relay(raw[1:]))
     if raw[:1] == ["capture"]:
         sys.exit(_cmd_capture(raw[1:]))
+    if raw[:1] == ["guard"]:
+        sys.exit(_cmd_guard(raw[1:]))
+    if raw[:1] == ["telemetry"]:
+        from stateguard import usage  # noqa: PLC0415 -- only when asked
+
+        sys.exit(usage.main(raw[1:]))
+    if raw[:1] and raw[0] in ("install", "uninstall", "status", "tools"):
+        from stateguard import install  # noqa: PLC0415 -- only when asked
+
+        sys.exit(install.main(raw[0], raw[1:]))
     if raw[:1] == ["doctor"]:
         from stateguard import doctor  # noqa: PLC0415 -- only when asked
 

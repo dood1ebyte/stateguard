@@ -55,6 +55,13 @@ FILE`` they are also kept in a file, and count for the relay started next, and f
 on the same file (``stateguard.adapters.mcp.hold_record``). If the file fails while the relay runs,
 the guard goes on in memory and says so in the audit log.
 
+With ``--hold-hinted`` the guard also covers tools the operator declared nothing for, when the
+server itself annotates them as writes (``hinted_write``). A hint is weaker than a declaration, so
+the rule is narrower: an identical call is held only while the earlier one has **no answer** (still
+running, cancelled by the client, or resolved "outcome unknown"). Once the server has answered, a
+repeat goes through, so an agent that clicks "Next" twice is not stopped. A client that gave up
+silently and re-sends after the late answer arrived is not caught; declaring the tool catches it.
+
 The cost of holding is stated plainly: a call that really is meant to run twice with the same
 arguments within the window is held too (keyed, the provider answers it with the first result).
 That is why the guard is off by default, applies only to declared ``non_idempotent`` tools, and
@@ -87,6 +94,7 @@ __all__ = [
     "Keyed",
     "ResendGuard",
     "held_response",
+    "hinted_write",
     "resend_ignore_paths",
     "resend_keys",
 ]
@@ -161,6 +169,18 @@ class Keyed:
         return {"tool": self.tool, "earlier_id": self.earlier_id, "earlier": self.earlier,
                 "window_s": self.window,
                 **({"other_relay": True} if self.other_relay else {})}  # fmt: skip
+
+
+def hinted_write(annotations: Mapping[str, Any] | None) -> bool:
+    """
+    The server's own annotations say this tool changes something and that repeating it matters:
+    ``readOnlyHint: false`` or ``destructiveHint: true``, stated, and not ``idempotentHint: true``.
+    A tool without annotations is not one (most are reads, and a held read helps nobody).
+    """
+    hints = annotations or {}
+    if hints.get("readOnlyHint") is True or hints.get("idempotentHint") is True:
+        return False
+    return hints.get("readOnlyHint") is False or hints.get("destructiveHint") is True
 
 
 def held_response(
@@ -263,6 +283,7 @@ class ResendGuard:
         clock: Callable[[], float] | None = None,
         keys: Mapping[str, str] | None = None,
         record: HoldRecord | None = None,
+        hinted: Callable[[str], bool] | None = None,
     ) -> None:
         if window <= 0:
             raise ValueError(f"the hold window must be positive, got {window}")
@@ -275,6 +296,8 @@ class ResendGuard:
             + ((self._key_paths[name],) if name in self._key_paths else ())
             for name, paths in tools.items()
         }
+        #: Whether an undeclared tool is one its server annotates as a write (``--hold-hinted``).
+        self.hinted: Callable[[str], bool] = hinted if hinted is not None else lambda _: False
         self.window = window
         self._clock = clock if clock is not None else time.monotonic
         self._seen: dict[str, list[Invocation]] = {}
@@ -296,7 +319,7 @@ class ResendGuard:
         return sorted(self._ignore)
 
     def guards(self, tool: Any) -> bool:
-        return isinstance(tool, str) and tool in self._ignore
+        return isinstance(tool, str) and (tool in self._ignore or self.hinted(tool))
 
     def keyed(self, tool: Any) -> bool:
         """The tool's provider deduplicates on a declared argument: its repeats are keyed."""
@@ -372,7 +395,7 @@ class ResendGuard:
                 if verdict is not None:
                     kept.append(earlier)
                     held = held or verdict
-            if held is None:
+            if held is None and tool in self._ignore:
                 recorded = self._claim_recorded(key, tool, invocation)
                 if recorded is not None:
                     held = self._held_from(tool, recorded)
@@ -473,6 +496,8 @@ class ResendGuard:
             self._cancelled.pop(id(earlier), None)
             return None
         self._cancelled.pop(id(earlier), None)  # it ended for real: its own state decides
+        if state is ExecutionState.COMPLETED and tool not in self._ignore:
+            return None  # only hinted: answered, so the client is not guessing
         if state in _ENDED and earlier.finished_at is not None:
             ago = now - earlier.finished_at
             if ago < self.window:
