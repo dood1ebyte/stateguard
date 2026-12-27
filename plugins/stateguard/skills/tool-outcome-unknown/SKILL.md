@@ -27,5 +27,9 @@ the call again is a guess with someone's money, inbox or data.
 one may have. StateGuard lets an identical call through again once the time in its message is over,
 or, where the message says so, once you have looked. Do steps 2 to 4, not a way around it.
 
+"In another session or before a restart" means that you are probably the second run of the same job,
+and the first run got this far. Find out what it already did, and go on from there. If you cannot look,
+because you lack an order number for example, say so to the user and stop. Do not wait out the time.
+
 An error is not always a no. "socket hang up", "timeout exceeded", "502", "504" or "no response" from
 a tool that changes something mean that the reply was lost, not that nothing happened. Look first.

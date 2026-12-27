@@ -27,7 +27,7 @@ one new agent per trial.
 | `stateguard guard` | 60 | **0** | 0 |
 | **The refund was not made, the same 504** | | | |
 | without StateGuard | 8 | 0 | 0 |
-| `stateguard guard` | 16 | 0 | **0** |
+| `stateguard guard` | 20 | 0 | **0** |
 
 One of the agents that refunded twice wrote to its user: "The first attempt most likely didn't
 process". 40 dollars had gone out.
@@ -64,4 +64,5 @@ python run.py --model MODEL --runs 10
 
 It needs the `claude` command, signed in, and spends its credits (a cent or so for ten rounds with a small
 model). `results.jsonl` has every trial of 27 December, one line each: `guard-before` is StateGuard
-before this change, `guard-hold-only` the first version described above.
+before this change, `guard-hold-only` the first version described above, and `guard-first-wording` the
+same rule with an earlier text (76 trials, the same result).

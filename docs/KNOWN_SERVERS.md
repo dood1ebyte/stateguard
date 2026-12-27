@@ -38,6 +38,10 @@ or for two minutes. A refused connection or an unknown host is not one of them: 
 12 servers the look-up goes through a search, which may not have it yet; there only the two minutes
 count.
 
+The same holds after a restart. A session that repeats a call of an earlier session, one that was cut
+off or that got a good answer less than two minutes ago, is told so first. Clicks, key presses and
+other tools that are not on record are held only if nobody saw the answer.
+
 What you declare (`--writes`, `--reads`, `--write-key`) wins over everything. What the server says
 about its own tools wins over the record, except where it is known to be wrong: Notion's server
 marks its two searches as destructive.

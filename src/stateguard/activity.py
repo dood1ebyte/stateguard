@@ -58,6 +58,11 @@ _FIRST = {
 }
 
 
+def is_off() -> bool:
+    """``STATEGUARD_ACTIVITY=off``: keep nothing about this machine's calls on it."""
+    return os.environ.get("STATEGUARD_ACTIVITY", "").strip().lower() in ("0", "off", "false", "no")
+
+
 def _folder() -> Path:
     return Path.home() / ".stateguard" / "activity"
 
@@ -69,12 +74,7 @@ class Activity:
         self.server = "unnamed server"
         self._command = command  # what starts the server; None once its tools were looked at
         self._stopped: dict[str, Any] = {}  # request id -> how the first of the two calls stood
-        self._off = os.environ.get("STATEGUARD_ACTIVITY", "").strip().lower() in (
-            "0",
-            "off",
-            "false",
-            "no",
-        )
+        self._off = is_off()
         if not self._off:
             with contextlib.suppress(Exception):
                 self._forget_old_months()

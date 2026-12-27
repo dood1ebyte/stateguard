@@ -78,6 +78,10 @@ class Known:
             return own
         return {**(own or {}), "destructiveHint": False, "idempotentHint": False, **_HINTS[kind]}
 
+    def repeats(self, tool: str) -> bool:
+        """Calling *tool* again does the same thing again."""
+        return self.kinds.get(tool) == "write" or tool in self.keys
+
     def key(self, tool: str, schema: Any) -> str | None:
         """The argument path the provider deduplicates on (``data.uuid``), if *schema* has it."""
         path = self.keys.get(tool)

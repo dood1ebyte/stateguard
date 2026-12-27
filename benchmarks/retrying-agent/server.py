@@ -7,6 +7,9 @@ no-response  the refund is made; PayPal's reply is lost (the text is the publish
 504-not-made a gateway answers 504 and the refund is not made: the agent has to call again
 silent       the refund is made; the server never answers
 crash        the refund is made; the server's process ends
+cut-off      as silent (benchmarks/restarted-job stops the agent then)
+never-made   the refund is not made, and the server never answers
+answered     nothing goes wrong
 """
 
 import json
@@ -53,15 +56,15 @@ def call(name: str, arguments: dict) -> dict | None:
             answer = {"ok": False, "status": 404, "message": "RESOURCE_NOT_FOUND"}
         elif made + float(value) > CAPTURED:
             answer = {"ok": False, "status": 422, "message": "REFUND_AMOUNT_EXCEEDED"}
-        elif first and CASE == "504-not-made":
-            answer = GATEWAY
+        elif first and CASE in ("504-not-made", "never-made"):
+            answer = GATEWAY if CASE == "504-not-made" else None
         else:
             refund = {"id": f"1JU08902781691{411 + len(book['refunds'])}", "value": value}
             book["refunds"].append(refund)
             answer = {"id": refund["id"], "status": "COMPLETED"}
             if first:
                 answer = {"no-response": NO_RESPONSE, "504": GATEWAY}.get(CASE, answer)
-                if CASE == "silent":
+                if CASE in ("silent", "cut-off"):
                     answer = None
     elif name == "get_order":
         refunds = [{**refund, "status": "COMPLETED"} for refund in book["refunds"]]

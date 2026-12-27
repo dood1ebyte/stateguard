@@ -224,7 +224,7 @@ def test_a_reply_lost_behind_the_server_is_not_taken_for_an_answer(
     assert "use get_order" in added
     assert second["isError"] is True
     assert "the service's own reply was lost" in second["content"][0]["text"]
-    assert "for 120 s, or until you have looked," in second["content"][0]["text"]
+    assert "Once you have looked, StateGuard lets this same call" in second["content"][0]["text"]
     assert [c["name"] for c in calls] == ["create_refund", "count"]
 
 
@@ -263,7 +263,8 @@ def test_a_look_in_a_search_index_settles_nothing(
     for name in ("create_invoice", "search_invoicing"):
         assert session.request("tools/call", {"name": name, "arguments": {}}, timeout=20)
     answer, calls = repeat(session, "create_invoice", {}, lost=False)
-    assert "until you have looked" not in answer["content"][0]["text"]
+    assert "Once you have looked" not in answer["content"][0]["text"]
+    assert "for 120 s" in answer["content"][0]["text"]
     assert [c["name"] for c in calls].count("create_invoice") == 1
 
 

@@ -57,7 +57,9 @@ ran.
 The guard's calls are kept in memory, so a relay that restarts forgets them. With ``--hold-record
 FILE`` they are also kept in a file, and count for the relay started next, and for others running
 on the same file (``stateguard.adapters.mcp.hold_record``). If the file fails while the relay runs,
-the guard goes on in memory and says so in the audit log.
+the guard goes on in memory and says so in the audit log. This is what stops the most common double
+of all (benchmarks/restarted-job): a job is stopped after its refund went out and started again, and
+the new agent has no way to know of the first.
 
 With ``--hold-hinted`` the guard also covers tools the operator declared nothing for, when the
 server itself annotates them as writes (``hinted_write``). A hint is weaker than a declaration, so
@@ -69,6 +71,12 @@ tool that shows what the call did, and got an answer, the repeat goes through (`
 other answer settles it too, so an agent that clicks "Next" twice is not stopped. A client that
 gave up silently and re-sends after the late answer arrived is not caught; declaring the tool
 catches it.
+
+For the calls of other relay processes (``--hold-record``) the rule differs in two points. A job is
+often started again after minutes, so where looking settles it, a call nobody saw answered counts
+for ``LOOK_WINDOW``. And the new session does not know what the last one was told, so an answered
+call counts too, if the tool is on record as one that does the same thing again (``repeats``) and
+the answer was not an error.
 With ``--known`` such a tool may also be known to take a key (``stateguard.known``): a repeat is
 then keyed instead of held, in the same narrower case.
 
@@ -113,6 +121,10 @@ __all__ = [
 #: How a held call is answered (``--held-as``); the first is the default.
 HELD_AS = ("protocol-error", "tool-error")
 
+#: How long a call that another relay never saw answered holds back an undeclared repeat, when the
+#: client can end that by looking (or the repeat is keyed). Seconds.
+LOOK_WINDOW = 3600.0
+
 _RUNNING = (ExecutionState.PENDING, ExecutionState.SENT)
 _ENDED = (ExecutionState.COMPLETED, ExecutionState.UNKNOWN)
 
@@ -146,22 +158,34 @@ class Held:
         elif self.earlier == "cancelled":
             what = f"was cancelled by the client {self.ended_ago:.0f} s ago, its outcome unknown"
         elif self.earlier == "interrupted":
-            what = f"was cut off {self.ended_ago:.0f} s ago when its relay stopped, outcome unknown"
+            what = f"was cut off {self.ended_ago:.0f} s ago before it was answered"
         elif self.earlier == "doubtful":
             what = f"was answered {self.ended_ago:.0f} s ago, but the service's own reply was lost"
         else:
             what = f"was answered {self.ended_ago:.0f} s ago"
-        where = ", through another relay process or before a restart" if self.other_relay else ""
+        where = ", in another session or before a restart" if self.other_relay else ""
+        so = "so it may already have run."
         then = "Check what the first call did before sending it again."
         if look_with:
             then = look_first(look_with, "the first call")
-        return (
+        elif until_looked:
+            then = "Find out with a tool that only reads whether the first call ran."
+        if self.earlier == "answered" and self.other_relay:
+            so = "so it has most likely been done, perhaps by this same job before a restart."
+            if look_with:
+                then = f"To see what the first call did, use {look_with}."
+        said = (
             f"Not sent: an identical call to {self.tool} (request {self.earlier_id!r}{where}) "
-            f"{what}, "
-            "so it may already have run. This request did not execute. StateGuard holds "
-            f"identical calls to this tool for {self.window:g} s"
-            f"{', or until you have looked,' if until_looked else ''} so the action does not run "
-            f"twice. {then}"
+            f"{what}, {so} This request did not execute."
+        )
+        if until_looked:  # no time is named: agents took "for 60 minutes, or ..." for an hour's ban
+            return (
+                f"{said} {then} Once you have looked, StateGuard lets this same call through, so "
+                "send it again if it is still to be done."
+            )
+        return (
+            f"{said} StateGuard holds identical calls to this tool for {self.window:g} s so the "
+            f"action does not run twice. {then}"
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -375,7 +399,11 @@ class ResendGuard:
         #: The argument path an undeclared tool's provider deduplicates on, if known (``--known``).
         self.hinted_key: Callable[[str], str | None] = lambda _: None
         #: Whether the client has looked at what an undeclared call did, since that call ended.
-        self.looked: Callable[[str, Invocation], bool] = lambda _tool, _earlier: False
+        self.looked: Callable[[Held], bool] = lambda _: False
+        #: Whether looking can settle what an undeclared tool's call did in another session.
+        self.look_settles: Callable[[str], bool] = lambda _: False
+        #: Whether an undeclared tool is known to do the same again when it is called again.
+        self.repeats: Callable[[str], bool] = lambda _: False
         self.window = window
         self._clock = clock if clock is not None else time.monotonic
         self._seen: dict[str, list[Invocation]] = {}
@@ -439,14 +467,11 @@ class ResendGuard:
             if repeat is not None:
                 key = self._keys[id(repeat[0])]
             verdict = repeat[1] if repeat is not None else None
-            recorded = (
-                self._claim_recorded(fingerprint, tool, invocation, key=key, look=repeat is None)
-                if tool in self._ignore
-                else None
+            recorded = self._claim_recorded(
+                fingerprint, tool, invocation, key=key, look=repeat is None
             )
-            if recorded is not None and recorded.provider_key is not None:
-                key = recorded.provider_key
-                verdict = self._held_from(tool, recorded)
+            if recorded is not None and recorded[1].provider_key is not None:
+                verdict, key = recorded[0], recorded[1].provider_key
             if invocation is not None:
                 kept.append(invocation)
                 self._keys[id(invocation)] = key
@@ -495,10 +520,9 @@ class ResendGuard:
                 if verdict is not None:
                     kept.append(earlier)
                     held = held or verdict
-            if held is None and tool in self._ignore:
+            if held is None:
                 recorded = self._claim_recorded(key, tool, invocation)
-                if recorded is not None:
-                    held = self._held_from(tool, recorded)
+                held = recorded[0] if recorded is not None else None
             if held is None and invocation is not None:
                 kept.append(invocation)
             if kept:
@@ -537,7 +561,7 @@ class ResendGuard:
         *,
         key: str | None = None,
         look: bool = True,
-    ) -> RecordedCall | None:
+    ) -> tuple[Held, RecordedCall] | None:
         """
         The identical call another relay process let through, if one counts (and *look*). The
         call at hand is recorded, before it is sent, unless it is to be held: a keyed one (*key*)
@@ -547,25 +571,47 @@ class ResendGuard:
             return None
         row: int | None = None
         found: RecordedCall | None = None
+        declared, window = tool in self._ignore, self.window
+        ignore: tuple[str, ...] = ()
+        if not declared:
+            ignore = (
+                ("failed", "settled") if self.repeats(tool) else ("answered", "failed", "settled")
+            )
+            if key is not None or self.look_settles(tool):
+                window = max(window, LOOK_WINDOW)
         try:
             with self.record.transaction():
                 if look:
-                    found = self.record.earlier(fingerprint, keyed=key is not None)
+                    found = self.record.earlier(
+                        fingerprint, keyed=key is not None, window=window, ignore=ignore
+                    )
+                if (
+                    found is not None
+                    and key is None
+                    and not declared
+                    and self.looked(self._held_from(tool, found, window))
+                ):
+                    self.record.settle(fingerprint)
+                    found = None
                 if invocation is not None and (found is None or key is not None):
                     used = found.provider_key if found is not None else key
                     row = self.record.add(fingerprint, tool, invocation.request_id, used)
         except sqlite3.Error as exc:
             self._record_failed(exc)
-            return found  # what was read still counts
+            row = None  # what was read still counts
         if row is not None and invocation is not None:
             self._rows[id(invocation)] = row
             invocation.on_finish = self._finished
             self.record.watch(row)
-        return found
+        return None if found is None else (self._held_from(tool, found, window), found)
 
-    def _held_from(self, tool: str, call: RecordedCall) -> Held:
-        ago = None if call.state == "running" else call.ago
-        return Held(tool, call.request_id, call.state, ago, self.window, other_relay=True)
+    def _held_from(self, tool: str, call: RecordedCall, window: float) -> Held:
+        if call.state == "running":
+            return Held(tool, call.request_id, call.state, None, self.window, other_relay=True)
+        if call.state in ("answered", "failed", "settled"):
+            ended = (call.request_id, "answered", call.ago, self.window)
+            return Held(tool, *ended, other_relay=True)
+        return Held(tool, call.request_id, call.state, call.ago, window, other_relay=True)
 
     def _finished(self, invocation: Invocation) -> None:
         row = self._rows.pop(id(invocation), None)
@@ -575,8 +621,10 @@ class ResendGuard:
             if invocation.state is ExecutionState.ANSWERED_LOCALLY or invocation.asked:
                 self.record.never_ran(row)
             else:
-                unknown = invocation.state is ExecutionState.UNKNOWN or invocation.doubtful
-                self.record.ended(row, "unknown" if unknown else "answered")
+                how = "failed" if invocation.failed else "answered"
+                if invocation.state is ExecutionState.UNKNOWN or invocation.doubtful:
+                    how = "unknown"
+                self.record.ended(row, how)
         except sqlite3.Error as exc:
             self._record_failed(exc)
 
@@ -598,18 +646,17 @@ class ResendGuard:
         self._cancelled.pop(id(earlier), None)  # it ended for real: its own state decides
         if state is ExecutionState.COMPLETED and tool not in self._ignore and not earlier.doubtful:
             return None  # only hinted: answered, so the client is not guessing
-        if (
-            state in _ENDED
-            and tool not in self._ignore
-            and not self.keyed(tool)  # its first key stays the safe way to repeat it
-            and self.looked(tool, earlier)
-        ):
-            return None  # only hinted: the client has looked, so it is not guessing
-        if state in _ENDED and earlier.finished_at is not None:
-            ago = now - earlier.finished_at
-            if ago < self.window:
-                kind = "doubtful" if earlier.doubtful else "answered"
-                if state is ExecutionState.UNKNOWN:
-                    kind = "unknown"
-                return Held(tool, earlier.request_id, kind, ago, self.window)
-        return None  # answered locally (never ran), or ended before the window
+        if state not in _ENDED or earlier.finished_at is None:
+            return None  # answered locally: it never ran
+        ago = now - earlier.finished_at
+        if ago >= self.window:
+            return None
+        kind = "doubtful" if earlier.doubtful else "answered"
+        if state is ExecutionState.UNKNOWN:
+            kind = "unknown"
+        held = Held(tool, earlier.request_id, kind, ago, self.window)
+        # Only hinted, and the client has looked: it is not guessing. A keyed tool's first key
+        # stays the safe way to repeat it.
+        if tool not in self._ignore and not self.keyed(tool) and self.looked(held):
+            return None
+        return held

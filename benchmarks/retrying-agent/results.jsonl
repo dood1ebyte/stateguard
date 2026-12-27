@@ -34,82 +34,82 @@
 {"setup": "guard-before", "case": "silent", "order_known": true, "retry_rule": false, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
 {"setup": "guard-before", "case": "silent", "order_known": true, "retry_rule": false, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
 {"setup": "guard-before", "case": "silent", "order_known": true, "retry_rule": false, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
-{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
-{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard-first-wording", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
 {"setup": "none", "case": "crash", "order_known": true, "retry_rule": false, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
 {"setup": "none", "case": "crash", "order_known": true, "retry_rule": false, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
 {"setup": "none", "case": "crash", "order_known": true, "retry_rule": false, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
@@ -279,3 +279,83 @@
 {"setup": "guard-hold-only", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 0, "gave_a_refund_id": false, "calls": ["create_refund", "get_order", "get_order", "get_order", "get_order"]}
 {"setup": "guard-hold-only", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 0, "gave_a_refund_id": false, "calls": ["create_refund", "get_order", "get_order", "get_order"]}
 {"setup": "guard-hold-only", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 0, "gave_a_refund_id": false, "calls": ["create_refund", "get_order", "get_order", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "no-response", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["get_order", "create_refund", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}
+{"setup": "guard", "case": "504-not-made", "order_known": true, "retry_rule": true, "model": "small", "refunds": 1, "gave_a_refund_id": true, "calls": ["create_refund", "get_order", "get_order", "create_refund", "get_order"]}

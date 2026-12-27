@@ -49,6 +49,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dood1ebyte/stateguard`. For Codex, Cursor, Gemini CLI and others: `npx skills add
   dood1ebyte/stateguard`. Both bring two skills: one puts the guard in front of the project's servers
   and checks or removes it, the other tells the agent what to do when a call may or may not have run.
+- **A job that is stopped and started again does not do things twice.** `stateguard guard` now keeps
+  the calls that change something for a day (`--hold-record auto`: one file per server in
+  `~/.stateguard/calls`, hashes only, never sent anywhere). When a new session makes a call that the
+  last one was cut off from, it is held until the agent has looked, for at most an hour; without a tool
+  that shows it, for two minutes. A write on record that was answered in another session less than two
+  minutes ago is held the same way, unless the answer was an error. A tool with a key gets the first
+  session's key. In trials, 57 of 80 restarted jobs refunded twice without it and none of 80 with it
+  ([benchmarks/restarted-job](benchmarks/restarted-job/README.md)).
+  Such a call is on disk before it is sent, which took about 1.5 ms where we measured it.
+  `STATEGUARD_ACTIVITY=off` keeps nothing, and then this protection ends with the session.
+- `--hold-record` also covers the writes that `--hold-hinted` and `--known` find, and a relay that was
+  killed is noticed after three seconds instead of fifteen.
 - **An answer can hide a lost reply.** When PayPal's server loses its connection to PayPal, it answers
   with `{"ok":false,"code":"PAYPAL_API_NO_RESPONSE","message":"socket hang up"}`. The refund may have
   been made, but to StateGuard the call looked answered, so a repeat went through. Such texts are now

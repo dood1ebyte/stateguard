@@ -271,3 +271,66 @@ def test_a_file_that_is_something_else_is_refused_and_left_alone(tmp_path: Path)
     db.close()
     with pytest.raises(HoldRecordError, match="version 99"):
         HoldRecord(tmp_path / "hold.db", WINDOW)
+
+
+# -- tools the operator declared nothing for ------------------------------------------------------
+
+
+def _undeclared(process: Process, *, look_settles: bool, looked: bool = False) -> None:
+    process.guard.hinted = lambda tool: tool == "pay"
+    process.guard.look_settles = lambda _: look_settles
+    process.guard.looked = lambda _: looked
+
+
+@pytest.mark.parametrize(
+    ("look_settles", "after", "held"),
+    [(True, 3000.0, True), (True, 3700.0, False), (False, 50.0, True), (False, 70.0, False)],
+)
+def test_an_unknown_outcome_counts_longer_where_looking_settles_it(
+    start: Start, clock: Clock, look_settles: bool, after: float, held: bool
+) -> None:
+    first, second = start(), start()
+    for process in (first, second):
+        _undeclared(process, look_settles=look_settles)
+    assert first.call(1, tool="pay") is None
+    first.ledger.transport_closed()
+    clock.now += after
+    assert (second.call(1, tool="pay") is not None) is held
+
+
+def test_what_was_looked_at_holds_nothing_back_for_the_session_after_that(
+    start: Start, clock: Clock
+) -> None:
+    first, second, third = start(), start(), start()
+    assert first.call(1, tool="pay") is None  # nobody guards it yet
+    for process in (first, second, third):
+        _undeclared(process, look_settles=True)
+    assert first.call(2, tool="pay") is None
+    first.ledger.transport_closed()
+    clock.now += 5
+    assert second.call(1, tool="pay") is not None
+    second.guard.looked = lambda _: True
+    assert second.call(2, tool="pay") is None
+    second.ledger.response(2, is_error=False)
+    assert third.call(1, tool="pay") is None
+
+
+def test_an_answer_under_a_key_settles_every_call_with_that_key(start: Start, clock: Clock) -> None:
+    first, second, third = (start(keys={"charge": "key"}) for _ in range(3))
+    for process in (first, second, third):
+        process.guard.hinted = lambda tool: tool == "pay"
+        process.guard.hinted_key = lambda _: "key"
+
+    def pay(process: Process, ident: int) -> str:
+        invocation = process.ledger.received(ident, "tools/call", "pay")
+        sent, _ = process.guard.claim_keyed("pay", {"amount": 1}, invocation)
+        process.ledger.sent(ident)
+        return str(sent["key"])
+
+    one = pay(first, 1)
+    first.ledger.transport_closed()
+    clock.now += 600
+    assert pay(second, 1) == one
+    second.ledger.response(1, is_error=False)
+    clock.now += 600
+    assert pay(third, 1) != one  # another payment, on purpose

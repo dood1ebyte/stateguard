@@ -308,10 +308,11 @@ from collections import Counter, OrderedDict
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import IO, Any, NamedTuple, NoReturn
 
 from stateguard import ContractGuard, bridge, usage
-from stateguard.activity import Activity
+from stateguard.activity import Activity, is_off
 from stateguard.adapters.mcp import (
     Effect,
     EffectDeclaration,
@@ -379,7 +380,6 @@ from stateguard.adapters.mcp.jsonrpc import (
 )
 from stateguard.adapters.mcp.jsonrpc import intervenes as _intervenes
 from stateguard.adapters.mcp.jsonrpc import proposal as _proposal
-from stateguard.adapters.mcp.ledger import Invocation
 from stateguard.adapters.mcp.lost_reply import lost_reply, reports_failure
 from stateguard.adapters.mcp.payload import same_json
 from stateguard.adapters.mcp.reconcile import (
@@ -401,6 +401,7 @@ from stateguard.adapters.mcp.recording import RedactionMode as RecordRedaction
 from stateguard.adapters.mcp.registry import RegisteredTool
 from stateguard.adapters.mcp.resend_guard import (
     HELD_AS,
+    Held,
     Keyed,
     ResendGuard,
     held_response,
@@ -411,6 +412,7 @@ from stateguard.adapters.mcp.resend_guard import (
     with_doubt,
     with_note,
 )
+from stateguard.changes import server_id
 from stateguard.core.models.config import GuardConfig, RepairMode
 from stateguard.known import Known, identify
 from stateguard.relay import keys as relay_keys
@@ -531,6 +533,9 @@ class StdioRelay:
             resend_guard.hinted = self._hinted_write
             resend_guard.hinted_key = self._known_key
             resend_guard.looked = self._looked
+            resend_guard.look_settles = self._look_settles
+            if known is not None:
+                resend_guard.repeats = known.repeats
         #: Per read-only tool, when its last call that got a real answer was made.
         self._looks: dict[str, float] = {}
         if resend_guard is not None:
@@ -1099,7 +1104,7 @@ class StdioRelay:
             state_key=UNKNOWN_OUTCOME_KEY,
             held_as=self._held_as,
             look_with=self._look_with(params["name"]),
-            until_looked=self._shows(params["name"], held.earlier) is not None,
+            until_looked=self._shows(held) is not None,
         )
         with self._answering():
             self.ledger.answered_locally(identifier)
@@ -2478,27 +2483,40 @@ class StdioRelay:
         reader = self._known.shown_by.get(tool) if self._known is not None and tool else None
         return reader if reader is not None and self.registry.find(reader) is not None else None
 
-    def _shows(self, tool: str, earlier: str) -> frozenset[str] | None:
+    def _shows(self, held: Held) -> frozenset[str] | None:
         """
-        The tools whose answer settles whether an undeclared *tool* ran, once its call has ended
-        (*earlier*: how). None: nothing does, so the call is held for the whole window. For a
-        server not on record, that is any tool it marks as reading, and only after an answer that
-        left it open: such a repeat used to go through at once.
+        The tools whose answer settles whether the undeclared call that *held* one back ran. None:
+        nothing does, so it is held for the whole window. For a server not on record, that is any
+        tool it marks as reading, and only where a repeat used to go through at once: after an
+        answer that left it open, and for a call of another session.
         """
-        if self._effects.of(tool).source == "operator" or earlier not in ("unknown", "doubtful"):
+        if self._effects.of(held.tool).source == "operator":
+            return None
+        if held.earlier not in ("unknown", "doubtful") and not held.other_relay:
+            return None
+        if held.earlier == "running":
             return None
         if self._known is None:
-            return frozenset(self._looks) if earlier == "doubtful" else None
-        reader = self._look_with(tool)
+            newly_held = held.earlier == "doubtful" or held.other_relay
+            return frozenset(self._looks) if newly_held else None
+        reader = self._look_with(held.tool)
         return None if reader is None or reader in self._known.lags else frozenset((reader,))
 
-    def _looked(self, tool: str, earlier: Invocation) -> bool:
-        """The client has asked, since *earlier* ended, for what shows whether it ran."""
-        how = "doubtful" if earlier.state is ExecutionState.COMPLETED else "unknown"
-        shows, ended = self._shows(tool, how), earlier.finished_at
-        if shows is None or ended is None:
+    def _looked(self, held: Held) -> bool:
+        """The client has asked, since that call ended, for what shows whether it ran."""
+        shows = self._shows(held)
+        if shows is None or held.ended_ago is None:
             return False
+        ended = time.monotonic() - held.ended_ago
         return any(self._looks.get(reader, ended) > ended for reader in shows)
+
+    def _look_settles(self, tool: str) -> bool:
+        """Whether the client can find out what a call of another session did."""
+        if self._known is None and not any(
+            (entry.annotations or {}).get("readOnlyHint") is True for entry in self.registry.tools()
+        ):
+            return False
+        return self._shows(Held(tool, None, "unknown", 0.0, 0.0, other_relay=True)) is not None
 
     def _note_look(self, identifier: Any, message: dict[str, Any]) -> None:
         """Remember when a read-only tool was last asked something it answered."""
@@ -2571,13 +2589,14 @@ class StdioRelay:
         message = self._noted(client_id, message)
         self._send_json(self._client_out, self._to_client, {**message, "id": client_id})
 
-    def _doubtful(self, identifier: Any, message: dict[str, Any]) -> bool:
-        """The answer to a guarded write that leaves open whether the service did it."""
+    def _read_answer(self, identifier: Any, message: dict[str, Any]) -> tuple[bool, bool]:
+        """Of the answer to a guarded write: it leaves open whether the service did it; it says
+        that the call failed."""
         guard = self._resend_guard
         invocation = self.ledger.get(identifier) if guard is not None else None
         if guard is None or invocation is None or not guard.guards(invocation.tool):
-            return False
-        return lost_reply(message)
+            return False, False
+        return lost_reply(message), reports_failure(message)
 
     def _noted(self, client_id: Any, message: dict[str, Any]) -> dict[str, Any]:
         """*message*, an answer for the client, with what the relay knows and the client may not."""
@@ -3355,9 +3374,13 @@ class StdioRelay:
             # retry verdict; never the answer, which is delivered as sent.
             failure = classify_response(message) if is_error else None
             observed = failure.observed if failure is not None else Observed.TOOL_ERROR
-            doubtful = self._doubtful(identifier, message)
+            doubtful, failed = self._read_answer(identifier, message)
             disposition = self.ledger.response(
-                identifier, is_error=is_error, asked=asks_client(message), doubtful=doubtful
+                identifier,
+                is_error=is_error,
+                asked=asks_client(message),
+                doubtful=doubtful,
+                failed=failed,
             )
             if self._resend_guard is not None and disposition is ResponseDisposition.DELIVER:
                 self._note_look(identifier, message)
@@ -3674,6 +3697,18 @@ def _server_environment(args: Any, parser: argparse.ArgumentParser) -> tuple[dic
     return server_env, server_cwd
 
 
+def _own_hold_record(command: list[str], *, anywhere: bool) -> str | None:
+    """``--hold-record auto``: this server's file, or None if nothing is to be kept here."""
+    if is_off():
+        return None
+    try:
+        folder = Path.home() / ".stateguard" / "calls"
+        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    except (OSError, RuntimeError) as exc:
+        raise HoldRecordError(f"~/.stateguard/calls: {exc}") from exc
+    return str(folder / f"{server_id(command, anywhere=anywhere)}.db")
+
+
 def _names(text: str) -> list[str]:
     return [name.strip() for name in text.split(",") if name.strip()]
 
@@ -3882,7 +3917,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         help="With --hold-resends: also keep the guarded calls in FILE (SQLite, created if "
         "missing), so a relay that restarts still holds, or keys, a re-send of a call made before "
         "it stopped. Holds a hash of the arguments, never the arguments. One file per MCP server, "
-        "on a local disk. Not used with --shadow. Default: memory only.",
+        "on a local disk; 'auto' keeps one for this server in ~/.stateguard/calls, unless "
+        "STATEGUARD_ACTIVITY=off. Not used with --shadow. Default: memory only.",
     )
     parser.add_argument(
         "--restart",
@@ -4182,7 +4218,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
             },
         )
     serialize_tools = tuple(t.strip() for t in args.serialize_tools.split(",") if t.strip())
-    resend_guard = None
+    resend_guard, no_record = None, None
     if args.hold_resends is None and args.held_as != HELD_AS[0]:
         parser.error("--held-as needs --hold-resends")
     if args.hold_resends is None and args.hold_record is not None:
@@ -4201,9 +4237,14 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         if args.hold_record is not None and mode is not RepairMode.SHADOW:
             # Shadow sends calls as they came: a key it only would have used must not be recorded.
             try:
-                record = HoldRecord(args.hold_record, args.hold_resends)
+                path = args.hold_record
+                if path == "auto":
+                    path = _own_hold_record(asked, anywhere=bridged or known is not None)
+                record = None if path is None else HoldRecord(path, args.hold_resends)
             except HoldRecordError as exc:
-                parser.error(f"--hold-record {exc}")
+                if args.hold_record != "auto":
+                    parser.error(f"--hold-record {exc}")
+                no_record = exc  # nobody asked for this file, so nobody has to fix it first
         resend_guard = ResendGuard(
             {name: ignore.get(name, ()) for name in guarded},
             args.hold_resends,
@@ -4255,6 +4296,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         if scoped
         else {}
     )
+    if no_record is not None:
+        relay._log("hold_record_failed", category="D", error=repr(no_record))
     relay._log(
         "relay_started",
         mode="passthrough" if args.passthrough else mode.value,
