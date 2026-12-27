@@ -1,0 +1,27 @@
+---
+name: tool-outcome-unknown
+description: 'What to do when a tool call may or may not have run. Use when an MCP tool answers "Outcome unknown" or "Not sent: an identical call", or when a call that pays, refunds, books, sends, creates or deletes something timed out, was cancelled or lost its connection. Use it before you make such a call again.'
+license: Apache-2.0
+---
+
+# The answer got lost. Did the call run?
+
+A lost answer is not a failed call. The refund may have been made and only the reply dropped. Making
+the call again is a guess with someone's money, inbox or data.
+
+1. **Do not repeat it yet.** Not with the same arguments, and above all not with changed ones: a new
+   reference number, a reworded message or a slightly different amount makes it a new action that no
+   service can recognise as a repeat.
+2. **Look.** Use a tool that only reads, and search by what you already know: the order and its
+   refunds, your own reference number, the recipient and the time, the title. If an answer says that
+   the call went out under another number ("sent with that call's ..."), search for that number.
+3. **Found it?** Then it is done. Go on with what you found, and give the user its id.
+4. **Not there?** That is not proof yet, because some services take a while to show it. Look again
+   after half a minute. If it is still missing, and the place you looked in would show it, make the
+   call once more with exactly the same arguments, the same key or reference number included.
+5. **Cannot tell?** Stop, and ask the user. Say what you called, with which arguments and when, that
+   it may or may not have happened, and where they can check. Do not report it as done or as failed.
+
+"Not sent: an identical call ..." comes from StateGuard. That second request did not run; the first
+one may have. StateGuard lets an identical call through again once the time in its message is over.
+Use that time for steps 2 to 4, not for finding a way around it.
