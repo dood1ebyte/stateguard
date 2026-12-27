@@ -376,10 +376,22 @@ def test_guard_usage_errors(args: tuple[str, ...], text: str) -> None:
     assert done.returncode == 2 and text in done.stderr
 
 
+@pytest.mark.parametrize(
+    "program",
+    ["stateguard", "/opt/bin/stateguard", r"C:\Python\Scripts\stateguard.EXE", "StateGuard.exe"],
+)
+def test_its_own_command_is_recognised_wherever_it_is(program: str) -> None:
+    argv = [program, "guard", "--writes", "a", "--", "npx", "shop"]
+    assert install.split_guard(argv) == (argv[:2], ["--writes", "a"], ["npx", "shop"])
+    assert install.split_guard(["other.exe", *argv[1:]]) is None
+
+
 def test_the_defaults_give_way_to_the_options_given() -> None:
     argv = install.guard_options(["--audit", "log", "--hold-resends", "5", "--", "node", "--", "x"])
     assert "--no-audit" not in argv
-    assert argv[-6:] == ["--hold-resends", "5", "--", "node", "--", "x"]
+    assert argv[-6:-3] == ["--hold-resends", "5", "--"]
+    assert Path(argv[-3]).stem == "node"  # Windows: where node.exe is, if it is installed
+    assert argv[-2:] == ["--", "x"]
 
 
 def test_notice_is_not_shown_when_telemetry_is_off(project: Path, home: Path) -> None:

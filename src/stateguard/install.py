@@ -37,7 +37,7 @@ from typing import Any
 import stateguard
 from stateguard import activity, bridge, configs, signin, usage
 from stateguard.configs import ConfigError, Where
-from stateguard.known import identify
+from stateguard.known import identify, program_name
 
 __all__ = ["GUARD_DEFAULTS", "guard_options", "main"]
 
@@ -213,8 +213,8 @@ def _runs(argv: list[str], subcommand: str) -> int | None:
     """Where *subcommand* is in a command line that runs ``stateguard <subcommand>``, or None."""
     head = argv[: argv.index("--")] if "--" in argv else argv
     for i in range(1, len(head)):
-        program = re.split(r"[/\\]", head[i - 1])[-1].removesuffix(".exe")
-        if head[i] == subcommand and program == "stateguard":
+        # Windows finds it as stateguard.EXE.
+        if head[i] == subcommand and program_name(head[i - 1]) == "stateguard":
             return i
     return None
 
@@ -232,11 +232,14 @@ def guard_options(argv: list[str]) -> list[str]:
     """The relay's arguments for ``stateguard guard`` called with *argv*."""
     end = argv.index("--") if "--" in argv else len(argv)
     own, server = argv[:end], argv[end + 1 :]
-    if os.name == "nt" and server:
-        # Clients find npx.cmd and the like for a bare name; a plain process start does not.
-        server = [shutil.which(server[0]) or server[0], *server[1:]]
     logged = any(o == "--audit" or o.startswith("--audit=") for o in own)
-    return [*GUARD_DEFAULTS, *([] if logged else ["--no-audit"]), *own, "--", *server]
+    return [
+        *GUARD_DEFAULTS,
+        *([] if logged else ["--no-audit"]),
+        *own,
+        "--",
+        *bridge.startable(server),
+    ]
 
 
 def runner(choice: str, package: str | None, *, absolute: bool) -> list[str]:

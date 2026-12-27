@@ -84,7 +84,7 @@ def inspect(
     cwd = spec.get("cwd")
     folder = Path(cwd) if isinstance(cwd, str) else home
     try:
-        session = _Session(argv, env, cwd=folder)
+        session = _Session(bridge.startable(argv, env.get("PATH")), env, cwd=folder)
     except OSError as exc:
         return {"error": f"it did not start: {exc}"}
     try:
