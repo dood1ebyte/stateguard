@@ -35,11 +35,19 @@ posix = pytest.mark.skipif(os.name != "posix", reason="signals")
 
 
 @pytest.fixture(autouse=True)
-def interrupts_arrive() -> Iterator[None]:
-    """A shell makes what it runs in the background ignore SIGINT, and the relay respects that."""
-    before = signal.signal(signal.SIGINT, signal.default_int_handler)
+def signals_arrive() -> Iterator[None]:
+    """A shell's `&` and nohup make a program ignore some signals. The relay respects that."""
+    names = ("SIGINT", "SIGTERM", "SIGHUP")  # no SIGHUP on Windows
+    ignored = [n for n in names if hasattr(signal, n) and _handler(n) is signal.SIG_IGN]
+    for name in ignored:
+        signal.signal(getattr(signal, name), signal.SIG_DFL)
     yield
-    signal.signal(signal.SIGINT, before)
+    for name in ignored:
+        signal.signal(getattr(signal, name), signal.SIG_IGN)
+
+
+def _handler(name: str) -> Any:
+    return signal.getsignal(getattr(signal, name))
 
 
 @pytest.fixture

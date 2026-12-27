@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+# A new push to a pull request makes the run for the push before it pointless. Runs on main all finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   # -------------------------------------------------------------------------
   # Job 1: Import Isolation
@@ -129,10 +134,12 @@ jobs:
           /tmp/mcp1/bin/pip install "mcp==1.9.4" "mcp-server-sqlite==2025.4.25" "pydantic==2.11.7"
           echo "STATEGUARD_MCP1_PYTHON=/tmp/mcp1/bin/python" >> "$GITHUB_ENV"
 
+      # Eight at a time: most tests wait for a process they started, not for the CPU.
       - name: Run unit + integration tests with coverage
         run: |
           pytest tests/ \
             --ignore=tests/isolation/ \
+            -n 8 --dist worksteal \
             -v \
             --tb=short \
             --cov=stateguard \
