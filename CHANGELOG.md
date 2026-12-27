@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`stateguard login NAME`** guards a server that is reached by URL, and signs you in to it in your
+  browser if it wants that (OAuth as in the MCP specification: PKCE, one token per server). The relay
+  sends the token and renews it when it runs out, also with several relays at once. A call the server
+  turned away for its old token never ran, so it goes again with the new one. `login URL` only signs in.
+  The sign-in is kept in `~/.stateguard/logins`, readable by you alone, never printed and never part of
+  the usage counts. `stateguard logout NAME` deletes it and tells the service.
+  Not covered: services that do not let programs register themselves, unless you pass your own OAuth
+  app with `--client-id`; a machine without a browser.
+- `stateguard status` shows for each guarded URL whether somebody has signed in on this machine.
+
+### Changed
+- When a server refuses with HTTP 401, or with 403 for a missing permission, the error names the
+  command that fixes it.
+
 ## [0.4.0] - 2026-12-27
 
 One command guards every MCP server a project uses, a coding agent can run it alone, and servers

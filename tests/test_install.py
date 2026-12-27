@@ -416,7 +416,7 @@ def test_servers_reached_by_url(project: Path, capsys: pytest.CaptureFixture[str
     assert token["env"] == {"STATEGUARD_HEADERS": "Authorization: Bearer ${TOKEN}\nX-A: b: c"}
     steps = " ".join(report["next"])
     assert "not guarded: open." in steps and "old (it uses the old" in steps
-    assert "login (the client signs in to it)" in steps
+    assert "login (its config has sign-in settings of the client's own)" in steps
 
     assert _run("install", project, "--url-server", "open", "--url-server", "login") == 0
     after = _read(project / ".mcp.json")["mcpServers"]
