@@ -9,6 +9,11 @@
 
 Your agent called `refund_payment`. The response never came back. Did the refund happen?
 
+![Two terminals. An agent asks for a refund, gets no answer for two seconds and asks again. Without StateGuard the customer is refunded twice, Rs 9998 instead of Rs 4999. With StateGuard the customer is refunded once.](https://raw.githubusercontent.com/dood1ebyte/stateguard/main/examples/refund-twice/demo.gif)
+
+The agent is a script and the server a practice one; the output and the timing are from a real run.
+[Run it yourself](examples/refund-twice/README.md).
+
 Since the 2026-07-28 revision of the Model Context Protocol, a client whose response stream
 breaks must re-issue the request with a new request ID, and `tools/call` carries no
 idempotency key. For a tool that charges, refunds, books or sends, the re-issue is a second
