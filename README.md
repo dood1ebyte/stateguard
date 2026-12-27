@@ -247,8 +247,7 @@ Run part of it yourself. This takes a minute or two, needs [uv](https://docs.ast
 compares your counts with ours:
 
 ```
-git clone https://github.com/dood1ebyte/stateguard && cd stateguard
-uv run benchmarks/reproduce.py
+uv run https://raw.githubusercontent.com/dood1ebyte/stateguard/main/benchmarks/reproduce.py
 ```
 
 [All tests, and what each needs](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/README.md). So

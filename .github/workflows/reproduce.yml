@@ -40,7 +40,10 @@ jobs:
 
       - name: Run and compare
         shell: bash
+        env:
+          # A pull request tries its own copy. Every Monday it is the very line in our README.
+          SCRIPT: ${{ github.event_name == 'pull_request' && 'benchmarks/reproduce.py' || 'https://raw.githubusercontent.com/dood1ebyte/stateguard/main/benchmarks/reproduce.py' }}
         run: |
           # Exit code 2: a test cannot run on this system, for example without SIGKILL on Windows.
-          uv run benchmarks/reproduce.py | tee table.txt || [ "${PIPESTATUS[0]}" = 2 ]
+          uv run "$SCRIPT" | tee table.txt || [ "${PIPESTATUS[0]}" = 2 ]
           grep '^|' table.txt >> "$GITHUB_STEP_SUMMARY"
