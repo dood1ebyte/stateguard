@@ -1230,34 +1230,34 @@
    "version": "3.1.0",
    "write": [
     "addComment", "addDataValidation", "addDimensionGroup", "addDocumentTab",
-    "addGoogleSheetConditionalFormat", "addNamedRange", "addPermission", "addSheet",
-    "addSpreadsheetSheet", "appendSpreadsheetRows", "bulkConvertFolderPdfs",
-    "convertPdfToGoogleDoc", "copyFile", "createCalendarEvent", "createDocFromHTML",
-    "createFolder", "createFootnote", "createGoogleDoc", "createGoogleSheet",
-    "createGoogleSlides", "createGoogleSlidesShape", "createGoogleSlidesTextBox",
-    "createShortcut", "createTextFile", "deleteDimensionGroup", "deleteRange", "duplicateSlide",
-    "findAndReplaceInDoc", "insertImageFromUrl", "insertLocalImage", "insertSheetDimension",
-    "insertSlidesImageFromUrl", "insertSlidesLocalImage", "insertSmartChip", "insertTable",
-    "insertText", "protectRange", "replaceAllTextInSlides", "replyToComment", "restoreRevision",
-    "setElementZOrder", "shareFile", "uploadFile", "uploadPdfWithSplit"
+    "addGoogleSheetConditionalFormat", "addNamedRange", "addSheet", "addSpreadsheetSheet",
+    "appendSpreadsheetRows", "bulkConvertFolderPdfs", "convertPdfToGoogleDoc", "copyFile",
+    "createCalendarEvent", "createDocFromHTML", "createFolder", "createFootnote",
+    "createGoogleDoc", "createGoogleSheet", "createGoogleSlides", "createGoogleSlidesShape",
+    "createGoogleSlidesTextBox", "createShortcut", "createTextFile", "deleteDimensionGroup",
+    "deleteRange", "duplicateSlide", "findAndReplaceInDoc", "insertImageFromUrl",
+    "insertLocalImage", "insertSheetDimension", "insertSlidesImageFromUrl",
+    "insertSlidesLocalImage", "insertSmartChip", "insertTable", "insertText", "protectRange",
+    "replaceAllTextInSlides", "replyToComment", "restoreRevision", "setElementZOrder",
+    "uploadFile", "uploadPdfWithSplit"
    ],
    "repeatable": [
-    "applyParagraphStyle", "applyTextStyle", "autoResizeColumns", "autoResizeRows",
-    "batchUpdateGoogleSheetValues", "createParagraphBullets", "deleteCalendarEvent",
-    "deleteComment", "deleteGoogleSlide", "deleteItem", "deleteSheet", "deleteSlideElement",
-    "formatGoogleDocParagraph", "formatGoogleDocText", "formatGoogleSheetCells",
-    "formatGoogleSheetNumbers", "formatGoogleSheetText", "formatGoogleSlidesParagraph",
-    "formatGoogleSlidesText", "hideSheetDimension", "lockFile", "mergeGoogleSheetCells",
-    "moveItem", "removePermission", "renameDocumentTab", "renameItem", "renameSheet",
-    "setColumnWidth", "setElementText", "setGoogleSheetBorders", "setGoogleSlidesBackground",
-    "setRowHeight", "setSlideVisibility", "showSheetDimension", "styleDocTable",
-    "styleGoogleSlidesShape", "unlockFile", "updateCalendarEvent", "updateDimensionGroup",
-    "updateGoogleDoc", "updateGoogleSheet", "updateGoogleSheetIfUnchanged",
-    "updateGoogleSlides", "updateGoogleSlidesSpeakerNotes", "updatePermission", "updateTextFile"
+    "addPermission", "applyParagraphStyle", "applyTextStyle", "autoResizeColumns",
+    "autoResizeRows", "batchUpdateGoogleSheetValues", "createParagraphBullets",
+    "deleteCalendarEvent", "deleteComment", "deleteGoogleSlide", "deleteItem", "deleteSheet",
+    "deleteSlideElement", "formatGoogleDocParagraph", "formatGoogleDocText",
+    "formatGoogleSheetCells", "formatGoogleSheetNumbers", "formatGoogleSheetText",
+    "formatGoogleSlidesParagraph", "formatGoogleSlidesText", "hideSheetDimension", "lockFile",
+    "mergeGoogleSheetCells", "moveItem", "removePermission", "renameDocumentTab", "renameItem",
+    "renameSheet", "setColumnWidth", "setElementText", "setGoogleSheetBorders",
+    "setGoogleSlidesBackground", "setRowHeight", "setSlideVisibility", "shareFile",
+    "showSheetDimension", "styleDocTable", "styleGoogleSlidesShape", "unlockFile",
+    "updateCalendarEvent", "updateDimensionGroup", "updateGoogleDoc", "updateGoogleSheet",
+    "updateGoogleSheetIfUnchanged", "updateGoogleSlides", "updateGoogleSlidesSpeakerNotes",
+    "updatePermission", "updateTextFile"
    ],
    "shown_by": {
-    "addComment": "listComments", "replyToComment": "getComment", "addPermission":
-    "listPermissions", "shareFile": "listPermissions", "createCalendarEvent":
+    "addComment": "listComments", "replyToComment": "getComment", "createCalendarEvent":
     "getCalendarEvents", "createFolder": "listFolder", "createGoogleDoc": "listFolder",
     "createDocFromHTML": "listFolder", "createGoogleSheet": "listFolder", "createGoogleSlides":
     "listFolder", "createTextFile": "listFolder", "copyFile": "listFolder", "createShortcut":
@@ -1268,7 +1268,7 @@
     "duplicateSlide": "getGoogleSlidesContent", "createGoogleSlidesTextBox":
     "getGoogleSlidesContent"
    },
-   "note": "Marks its reads and leaves its writes unmarked."
+   "note": "Marks its reads, and leaves the rest unmarked on purpose. Sharing a file twice changes nothing: it looks for the permission first."
   },
   {
    "names": ["npm:@processon/mcp-server-processon-node"],

@@ -24,7 +24,7 @@ stateguard known paypal       # each of its tools
 | **read** | A call that got no answer is asked again. |
 | not on record | Nothing, unless the server marks the tool or you declare it. |
 
-For 439 of the writes the record also names the tool of the same server that shows whether the call
+For 437 of the writes the record also names the tool of the same server that shows whether the call
 ran, from what the agent already knows: a refund's own id is lost with the answer, so for PayPal's
 `create_refund` it is `get_order`, whose answer lists the order's refunds. When a call may have run,
 the message to the agent names that tool, if the running server lists it. Where a server has no such
@@ -114,7 +114,7 @@ Downloads are per month, December 2026.
 | `@google-cloud/cloud-run-mcp` | 66K | 4 | - | 4 | - | Marks none of its tools. Every deploy makes a new revision. |
 | `mcp-email` | 64K | 1 | 2 | 4 | - | Marks none of its tools, send_email included. |
 | `douyinpay_mcp` | 59K | 2 | 1 | 2 | 1 | Marks none of its tools. Douyin Pay refunds one refundNo only once. |
-| `@piotr-agier/google-drive-mcp` | 56K | 44 | 46 | - | - | Marks its reads and leaves its writes unmarked. |
+| `@piotr-agier/google-drive-mcp` | 56K | 42 | 48 | - | - | Marks its reads, and leaves the rest unmarked on purpose. Sharing a file twice changes nothing: it looks for the permission first. |
 | `argocd-mcp` | 52K | 2 | 3 | 11 | - | Marks none of its tools. |
 | `@atlassian-dc-mcp/jira` | 47K | 6 | 9 | 8 | - | Marks none of its tools. |
 | `@fanyangmeng/ghost-mcp` | 43K | 8 | 17 | 17 | - | Marks none of its tools. |
