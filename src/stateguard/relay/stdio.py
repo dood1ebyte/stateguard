@@ -411,6 +411,7 @@ from stateguard.adapters.mcp.resend_guard import (
     Held,
     Keyed,
     ResendGuard,
+    first_answer,
     held_response,
     hinted_write,
     look_first,
@@ -1152,7 +1153,7 @@ class StdioRelay:
             self._log("resend_would_hold", category="D", id=identifier, **held.to_dict())
             return False
         self._log("resend_held", category="D", id=identifier, **held.to_dict())
-        response = held_response(
+        response = first_answer(message, held) or held_response(
             message,
             held,
             code=UNKNOWN_OUTCOME_CODE,
@@ -2589,7 +2590,7 @@ class StdioRelay:
         """
         if self._effects.of(held.tool).source == "operator":
             return None
-        if held.earlier not in ("unknown", "doubtful") and not held.other_relay:
+        if held.earlier not in ("unknown", "doubtful", "late") and not held.other_relay:
             return None
         if held.earlier == "running":
             return None
@@ -3510,6 +3511,8 @@ class StdioRelay:
             failure = classify_response(message) if is_error else None
             observed = failure.observed if failure is not None else Observed.TOOL_ERROR
             doubtful, failed = self._read_answer(identifier, message)
+            if self._resend_guard is not None:  # first: a repeat may come any moment
+                self._resend_guard.answered_late(self.ledger.get(identifier), message)
             disposition = self.ledger.response(
                 identifier,
                 is_error=is_error,

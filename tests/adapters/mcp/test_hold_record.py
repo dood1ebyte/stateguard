@@ -110,6 +110,28 @@ def test_an_ended_call_is_held_for_the_rest_of_the_window(
     assert start().call(1) is None
 
 
+def test_a_call_answered_after_the_client_gave_up_is_held_after_a_restart(
+    start: Start, clock: Clock
+) -> None:
+    options = {"hinted": lambda tool: True}
+    before = start(**options)
+    for ident, given in ((1, False), (2, True)):
+        arguments = {"order": ident}
+        assert before.call(ident, arguments, "ship") is None
+        invocation = before.ledger.get(ident)
+        assert before.guard.client_cancelled(invocation)
+        before.guard.answered_late(invocation, {"id": ident, "result": {"content": []}})
+        before.ledger.response(ident, is_error=False)
+        if given:  # this one got its answer with a repeat
+            assert before.call("again", arguments, "ship") is not None
+    clock.now += 1
+    after = start(**options)
+    held = after.call(3, {"order": 1}, "ship")
+    assert held is not None and held.earlier == "cancelled" and held.other_relay
+    assert after.call(4, {"order": 2}, "ship") is None
+    assert before.errors == after.errors == []
+
+
 def test_a_call_the_relay_never_sent_holds_nothing(start: Start, tmp_path: Path) -> None:
     first = start()
     first.guard.claim("refund", REFUND, first.ledger.received(1, "tools/call", "refund"))

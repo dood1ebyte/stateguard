@@ -160,6 +160,11 @@ Seeing what happens:
 - `--hold-resends` stopped a write that asks the user something first (`input_required`, since revision
   2026-07-28): the client goes on with such a call by sending it again with the user's reply, and that
   was taken for a repeat. It now goes through, once. In both relays.
+- **A client that stops waiting too soon does not run a call twice.** When a call was cancelled by the
+  client and its answer came after that, StateGuard took the call for answered and let the repeat
+  through, unless the tool was declared. The client never saw that answer, so now the repeat gets it:
+  the same result, with a line that says so. If there is none to give, the repeat is held. This also
+  covers a cancellation that crosses the answer on its way.
 - **A look at another order no longer releases a held call.** On a server that is not on record, any
   answer of a tool that reads let the held call through, also when it was about something else:
   `get_order` for order 43, after a refund of order 42 with an open outcome. Agents that work beside each

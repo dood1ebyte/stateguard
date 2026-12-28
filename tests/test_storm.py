@@ -2,6 +2,7 @@
 
 Twelve workers share one relay, as sub-agents do, and each sends a failed call again up to twice.
 Whatever happens in between, no order may be refunded twice and every request gets one answer.
+In the second storm the client also stops waiting too soon, as one with a short timeout does.
 """
 
 from __future__ import annotations
@@ -92,11 +93,17 @@ class _Client:
             self._process.stdin.write(json.dumps({"jsonrpc": "2.0", **message}) + "\n")
             self._process.stdin.flush()
 
-    def ask(self, name: str, method: str, params: dict[str, Any]) -> dict[str, Any]:
+    def ask(
+        self, name: str, method: str, params: dict[str, Any], patience: float = 30
+    ) -> dict[str, Any]:
         self.send({"id": name, "method": method, "params": params})
         with self._news:
-            assert self._news.wait_for(lambda: name in self.answers, 30), f"no answer to {name}"
-            return self.answers[name][0]
+            answered = self._news.wait_for(lambda: name in self.answers, patience)
+            if answered:
+                return self.answers[name][0]
+        assert patience < 30, f"no answer to {name}"
+        self.send({"method": "notifications/cancelled", "params": {"requestId": name}})
+        return {}
 
     def close(self) -> None:
         assert self._process.stdin is not None
@@ -105,8 +112,10 @@ class _Client:
         self._reader.join(5)
 
 
-@pytest.mark.parametrize("seed", ["1", "2"])
-def test_nothing_runs_twice_and_every_request_gets_one_answer(tmp_path: Path, seed: str) -> None:
+@pytest.mark.parametrize(("seed", "patience"), [("1", 30.0), ("2", 30.0), ("3", 0.012)])
+def test_nothing_runs_twice_and_every_request_gets_one_answer(
+    tmp_path: Path, seed: str, patience: float
+) -> None:
     client = _Client(tmp_path, seed)
     about = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {}}
     client.ask("hello", "initialize", about)
@@ -122,7 +131,8 @@ def test_nothing_runs_twice_and_every_request_gets_one_answer(tmp_path: Path, se
             for attempt in range(3):
                 name, call = f"{order}/{attempt}", {"name": tool, "arguments": {"order_id": order}}
                 try:
-                    answer = client.ask(name, "tools/call", call)
+                    wait = patience if attempt < 2 else 30
+                    answer = client.ask(name, "tools/call", call, wait)
                 except (AssertionError, OSError):
                     silent.append(name)
                     return

@@ -45,6 +45,10 @@ or for two minutes. A refused connection or an unknown host is not one of them: 
 16 servers the look-up goes through a search, which may not have it yet; there only the two minutes
 count.
 
+A client that stops waiting, as those with a short timeout do, may be answered too late. If it said
+that it gave up (`notifications/cancelled`), an identical call then gets the first call's answer
+instead of running again.
+
 The same holds after a restart. A session that repeats a call of an earlier session, one that was cut
 off or that got a good answer less than two minutes ago, is told so first. Clicks, key presses and
 other tools that are not on record are held only if nobody saw the answer.

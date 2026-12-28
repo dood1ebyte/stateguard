@@ -132,6 +132,11 @@ LOOK_WINDOW = 3600.0
 #: How many different calls are remembered before those that no longer count are looked for.
 SWEEP_FROM = 256
 
+#: The largest answer kept for a client that had given up on it.
+LATE_ANSWER_BYTES = 256 * 1024
+#: How long an answered call is kept in mind: a cancellation may have crossed its answer.
+CROSSING_SECONDS = 10.0
+
 _RUNNING = (ExecutionState.PENDING, ExecutionState.SENT)
 _ENDED = (ExecutionState.COMPLETED, ExecutionState.UNKNOWN)
 
@@ -142,8 +147,9 @@ class Held:
 
     tool: str
     earlier_id: Any
-    #: "running", "answered", "unknown", "cancelled" (by the client, outcome unknown) or
-    #: "interrupted" (its relay stopped before an answer, outcome unknown; ``--hold-record``).
+    #: "running", "answered", "unknown", "cancelled" (by the client, outcome unknown), "late"
+    #: (answered after the client had cancelled it) or "interrupted" (its relay stopped before an
+    #: answer, outcome unknown; ``--hold-record``).
     earlier: str
     #: Seconds since the earlier call ended; None while it is still running.
     ended_ago: float | None
@@ -152,6 +158,8 @@ class Held:
     other_relay: bool = False
     #: What both calls name (``stateguard.names.things``): a look at another thing settles nothing.
     names: Mapping[str, frozenset[str]] = field(default_factory=dict, repr=False)
+    #: "late": the answer that the client no longer waited for (``first_answer``).
+    answer: dict[str, Any] | None = field(default=None, repr=False)
 
     def message(self, look_with: str | None = None, *, until_looked: bool = False) -> str:
         """
@@ -171,6 +179,8 @@ class Held:
         elif self.earlier == "doubtful":
             ago = f"{self.ended_ago:.0f} s ago"
             what = f"was answered {ago} with an error that leaves open whether it ran"
+        elif self.earlier == "late":
+            what = f"was answered {self.ended_ago:.0f} s ago, after the client had given up on it"
         else:
             what = f"was answered {self.ended_ago:.0f} s ago"
         where = ", in another session or before a restart" if self.other_relay else ""
@@ -209,6 +219,19 @@ class Held:
         }
 
 
+@dataclass
+class _GivenUp:
+    """A guarded call that the client no longer waits for (``notifications/cancelled``)."""
+
+    at: float
+    #: Its row in the record on disk, once it was answered.
+    row: int | None = None
+    answer: dict[str, Any] | None = None
+    #: The repeat that was given its answer, and when: unless cancelled too, the client knows now.
+    given_to: Invocation | None = None
+    given_at: float = 0.0
+
+
 @dataclass(frozen=True)
 class Keyed:
     """A call sent on with the provider's key of the earlier, identical call it repeats."""
@@ -244,6 +267,21 @@ def with_note(answer: dict[str, Any], keyed: Keyed) -> dict[str, Any]:
         f"service can then do it only once. Use {json.dumps(sent)} from here on."
     )
     return _with_text(answer, text)
+
+
+def first_answer(message: Mapping[str, Any], held: Held) -> dict[str, Any] | None:
+    """
+    The answer to *message* where the call it repeats was answered too late for the client: that
+    same answer, with a line that says so. None: there is none to give, so the call is held.
+    """
+    if held.answer is None:
+        return None
+    text = (
+        f"StateGuard: this is the answer to your earlier, identical call to {held.tool} (request "
+        f"{held.earlier_id!r}). It came {held.ended_ago:.0f} s ago, when you were no longer "
+        f"waiting for it. The call was not sent a second time."
+    )
+    return _with_text({**held.answer, "id": message.get("id")}, text)
 
 
 def with_doubt(answer: dict[str, Any], tool: str, look_with: str | None = None) -> dict[str, Any]:
@@ -425,8 +463,8 @@ class ResendGuard:
         self._sweep_at = SWEEP_FROM
         #: id(invocation) -> the provider key it was sent with (keyed tools).
         self._keys: dict[int, str] = {}
-        #: id(invocation) -> when the client cancelled it (a running call it gave up on).
-        self._cancelled: dict[int, float] = {}
+        #: id(invocation) -> what is known of a call that the client cancelled.
+        self._given_up: dict[int, _GivenUp] = {}
         self._lock = threading.Lock()
         #: The calls kept across relay processes (``--hold-record``), and this one's rows in it.
         self.record = record
@@ -482,6 +520,8 @@ class ResendGuard:
             key = own if isinstance(own, str) and own else asked or str(uuid.uuid4())
             if repeat is not None:
                 key = self._keys[id(repeat[0])]
+                if repeat[1].earlier == "late":
+                    self._made_up_for(repeat[0], invocation, now)  # by this repeat's own answer
             verdict = repeat[1] if repeat is not None else None
             recorded = self._claim_recorded(
                 fingerprint, tool, invocation, key=key, look=repeat is None
@@ -529,7 +569,10 @@ class ResendGuard:
                 verdict = self._verdict(tool, earlier, now)
                 if verdict is not None:
                     kept.append(earlier)
-                    held = held or verdict
+                    if held is None:
+                        held = verdict
+                        if verdict.answer is not None:
+                            self._made_up_for(earlier, invocation, now)
             if held is None:
                 recorded = self._claim_recorded(key, tool, invocation)
                 held = recorded[0] if recorded is not None else None
@@ -562,33 +605,69 @@ class ResendGuard:
         for gone in self._seen.pop(digest, (tool, []))[1]:
             if not any(gone is call for call in kept):
                 self._keys.pop(id(gone), None)
+                self._given_up.pop(id(gone), None)
         if kept:
             self._seen[digest] = (tool, kept)
 
     def _counts(self, tool: str, earlier: Invocation, now: float) -> bool:
         if earlier.asked:  # the user is being asked: the call that goes on needs its key
             return earlier.finished_at is None or now - earlier.finished_at < LOOK_WINDOW
+        gone, since = self._given_up.get(id(earlier)), earlier.finished_at
+        if gone is not None and gone.given_to is not None:
+            since = gone.given_at
+        if since is not None and self._succeeded(earlier) and now - since < CROSSING_SECONDS:
+            return True
         return self._verdict(tool, earlier, now) is not None
 
     def client_cancelled(self, invocation: Invocation | None) -> bool:
         """
         The client sent ``notifications/cancelled`` for *invocation*: if it is a guarded call
-        still running, it now counts as ended here, outcome unknown. True when it was one.
+        still running, it now counts as ended here, outcome unknown. If it was just answered, the
+        two crossed: the client had stopped waiting and never saw that. True when it was either.
         """
-        if invocation is None or invocation.state not in _RUNNING:
+        if invocation is None:
             return False
         with self._lock:
+            for gone in self._given_up.values():
+                if gone.given_to is invocation:  # nor did it see the answer it was given
+                    gone.given_to = None
+                    self._note_row(gone.row, "cancelled")
+                    return True
+            if invocation.state not in _RUNNING and not self._succeeded(invocation):
+                return False
             if not any(invocation is seen for _, calls in self._seen.values() for seen in calls):
                 return False
-            if id(invocation) not in self._cancelled:
-                self._cancelled[id(invocation)] = self._clock()
-                row = self._rows.get(id(invocation))
-                if self.record is not None and row is not None:
-                    try:
-                        self.record.ended(row, "cancelled")
-                    except sqlite3.Error as exc:
-                        self._record_failed(exc)
+            if id(invocation) not in self._given_up:
+                self._given_up[id(invocation)] = _GivenUp(self._clock())
+                self._note_row(self._rows.get(id(invocation)), "cancelled")
             return True
+
+    def _note_row(self, row: int | None, state: str) -> None:
+        if self.record is not None and row is not None:
+            try:
+                self.record.ended(row, state)
+            except sqlite3.Error as exc:
+                self._record_failed(exc)
+
+    @staticmethod
+    def _succeeded(call: Invocation) -> bool:
+        return call.state is ExecutionState.COMPLETED and not call.doubtful and not call.failed
+
+    def answered_late(self, invocation: Invocation | None, answer: dict[str, Any]) -> None:
+        """
+        The server is about to be recorded as having answered *invocation*. If the client has given
+        up on it, it will not read that; a repeat then gets the *answer*, if it is not too large.
+        """
+        gone = self._given_up.get(id(invocation))
+        if gone is not None and len(json.dumps(answer)) <= LATE_ANSWER_BYTES:
+            gone.answer = answer
+
+    def _made_up_for(self, earlier: Invocation, repeat: Invocation | None, now: float) -> None:
+        """The client gets the answer to *earlier*, which it had given up on, with *repeat*."""
+        gone = self._given_up.get(id(earlier))
+        if gone is not None:
+            gone.given_to, gone.given_at = repeat, now
+            self._note_row(gone.row, "answered")
 
     # -- the calls of other relay processes (--hold-record) --------------------------------------
 
@@ -668,6 +747,9 @@ class ResendGuard:
                 how = "failed" if invocation.failed else "answered"
                 if invocation.state is ExecutionState.UNKNOWN or invocation.doubtful:
                     how = "unknown"
+                gone = self._given_up.get(id(invocation))
+                if gone is not None and how == "answered":
+                    how, gone.row = "cancelled", row  # the client does not know the answer
                 self.record.ended(row, how)
         except sqlite3.Error as exc:
             self._record_failed(exc)
@@ -677,18 +759,18 @@ class ResendGuard:
 
     def _verdict(self, tool: str, earlier: Invocation, now: float) -> Held | None:
         """A ``Held`` while *earlier* may have run and is recent; None once it no longer counts."""
-        state = earlier.state
+        state, gone = earlier.state, self._given_up.get(id(earlier))
         if state in _RUNNING:
-            cancelled_at = self._cancelled.get(id(earlier))
-            if cancelled_at is None:
+            if gone is None:
                 return Held(tool, earlier.request_id, "running", None, self.window)
-            ago = now - cancelled_at
+            ago = now - gone.at
             if ago < self.window:
                 return Held(tool, earlier.request_id, "cancelled", ago, self.window)
-            self._cancelled.pop(id(earlier), None)
             return None
-        self._cancelled.pop(id(earlier), None)  # it ended for real: its own state decides
-        if state is ExecutionState.COMPLETED and tool not in self._ignore and not earlier.doubtful:
+        answered = state is ExecutionState.COMPLETED and not earlier.doubtful
+        # Answered, but the client did not see it.
+        late = gone is not None and gone.given_to is None and self._succeeded(earlier)
+        if answered and tool not in self._ignore and not late:
             return None  # only hinted: answered, so the client is not guessing
         if state not in _ENDED or earlier.finished_at is None:
             return None  # answered locally: it never ran
@@ -698,7 +780,12 @@ class ResendGuard:
         kind = "doubtful" if earlier.doubtful else "answered"
         if state is ExecutionState.UNKNOWN:
             kind = "unknown"
-        held = Held(tool, earlier.request_id, kind, ago, self.window, names=earlier.names)
+        answer = None
+        if late:
+            kind, answer = "late", gone.answer if gone is not None else None
+        held = Held(
+            tool, earlier.request_id, kind, ago, self.window, names=earlier.names, answer=answer
+        )
         # Only hinted, and the client has looked: it is not guessing. A keyed tool's first key
         # stays the safe way to repeat it.
         if tool not in self._ignore and not self.keyed(tool) and self.looked(held):
