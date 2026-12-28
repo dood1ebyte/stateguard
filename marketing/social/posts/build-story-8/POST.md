@@ -16,7 +16,7 @@ Safe does not mean every call succeeds. At the higher fault rates many calls sti
 
 Both rounds, including the failed one, are published in the repository. That is still how we report results today.
 
-Next in the series: the first public release.
+Next in the series: the first release with the relays, and a test somebody else wrote.
 
 Code and test records: link in bio.
 

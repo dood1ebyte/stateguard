@@ -21,15 +21,16 @@ Style v2) · planned (outline only) · published.
 
 | # | Slot (20:30 IST) | Period (ISO week, commits) | Headline | Status |
 |---|---|---|---|---|
-| 1 | Mon 14 Dec | 5–11 Oct (W41, 54) | Build story part 1: no guesswork, fix it or flag it | scheduled `6b1f3dd3409ff95798a1b8ca` (`posts/2026-12-16-v2-no-guesswork/`) |
-| 2 | Wed 16 Dec | 12–18 Oct (W42, 16) | Build story part 2: an unknown outcome is never re-sent | scheduled `6b1f3debcc218f1d97da1ddc` (`posts/2026-12-18-v2-never-resent/`) |
-| 3 | Fri 18 Dec | 19 Oct – 1 Nov (W43–44, 0) | Build story part 3: the contract for safe retries | scheduled `6b1fed190a021c62ff80e4c5` (`posts/2026-12-18-v2-retry-contract/`) |
-| 4 | 2026-12-25 | 2–8 Nov (W45, 41) | Build story part 4: Keys with no code change, and the HTTP relay | scheduled `6b2dbe383b7750b7ea5a0509` (`posts/build-story-4/`) |
+| 1 | Mon 14 Dec | 5–11 Oct (W41, 54) | Build story part 1: no guesswork, fix it or flag it | published `6b1f3dd3409ff95798a1b8ca` (`posts/2026-12-16-v2-no-guesswork/`) |
+| 2 | Wed 16 Dec | 12–18 Oct (W42, 16) | Build story part 2: an unknown outcome is never re-sent | published `6b1f3debcc218f1d97da1ddc` (`posts/2026-12-18-v2-never-resent/`) |
+| 3 | Fri 18 Dec | 19 Oct – 1 Nov (W43–44, 0) | Build story part 3: the contract for safe retries | published `6b1fed190a021c62ff80e4c5` (`posts/2026-12-18-v2-retry-contract/`) |
+| 4 | 2026-12-25 | 2–8 Nov (W45, 41) | Build story part 4: Keys with no code change, and the HTTP relay | published `6b2dbe383b7750b7ea5a0509` (`posts/build-story-4/`) |
 | 5 | 2026-12-26 | 9–15 Nov (W46, 99) | Build story part 5: Slow is not failed | published `6b2dbe3b1444d0e1aa1737fc` (`posts/build-story-5/`) |
 | 6 | 2026-12-27 | 16–22 Nov (W47, 39) | Build story part 6: One command | published `6b2dbe3db153ef714df70504` (`posts/build-story-6/`) |
 | 7 | 2026-12-30 | 23–29 Nov (W48, 87) | Build story part 7: Ten public servers | scheduled `6b2dbe3e1444d0e1aa173800` (`posts/build-story-7/`) |
 | 8 | 2027-01-01 | 30 Nov – 6 Dec (W49, 141) | Build story part 8: Rules first, then the test | scheduled `6b2dbe406a8dfd2bf7923069` (`posts/build-story-8/`) |
-| 9 | Mon 4 Jan | 14–20 Dec | Build story part 9: the first public release; closes the series | to write |
+| 9 | 2027-01-04 | 14–20 Dec | Build story part 9: Install it, then break it; closes the series | scheduled `6b32bbfabea3262700fe9ca3` (`posts/build-story-9/`) |
+| 10 | 2027-01-06 | – | Notes: what a timeout does not tell an agent | scheduled `6b32c69a308dc3a0c643be6d` (`posts/2027-01-06-notes-timeout/`) |
 
 ---
 

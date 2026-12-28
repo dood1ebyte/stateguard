@@ -47,8 +47,8 @@ Google Business Profile already uses it, so publishing may be blocked once the t
 | 2026-12-27 20:44 (published) | Instagram (Buffer) | post `6b2dbe3db153ef714df70504`; https://www.instagram.com/p/DhdOHi5IJsg/ | Build story part 6 (One command) | posts/build-story-6 | POST.md |
 | 2026-12-30 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe3e1444d0e1aa173800` | Build story part 7 (Ten public servers) | posts/build-story-7 | POST.md |
 | 2027-01-01 20:30 (scheduled) | Instagram (Buffer) | post `6b2dbe406a8dfd2bf7923069` | Build story part 8 (Rules first, then the test) | posts/build-story-8 | POST.md |
+| 2027-01-04 20:30 (scheduled) | Instagram (Buffer) | post `6b32bbfabea3262700fe9ca3`; assets `6b30a60d8612112007fe39cc`, `6b30a60d90bc66985357492d`, `6b30a60da681f851eb6304b2` | Build story part 9 (Install it, then break it) | posts/build-story-9 | POST.md |
+| 2027-01-06 20:30 (scheduled) | Instagram (Buffer) | post `6b32c69a308dc3a0c643be6d`; assets `6b30a60e04d8e9986d98bddd`, `6b30a60ea681f851eb6304b4`, `6b30a60f9da3e05b69436698` | Notes: what a timeout does not tell an agent | posts/2027-01-06-notes-timeout | POST.md |
 
-**2026-12-27:** slides for part 9 (assets `6b30a60d8612112007fe39cc`, `6b30a60d90bc66985357492d`,
-`6b30a60da681f851eb6304b2`) and the timeout notes (`6b30a60e04d8e9986d98bddd`, `6b30a60ea681f851eb6304b4`,
-`6b30a60f9da3e05b69436698`) are in Buffer. Creating the two posts asks the founder for approval in the
-app; it was asked twice and not answered, so no post exists yet. Check `list_posts` before creating them.
+**2026-12-29:** the founder approved both posts and one change to part 8: its "Next in the series" line
+now names the first release with the relays (0.2.0), since 0.1.0 was already public in July.
