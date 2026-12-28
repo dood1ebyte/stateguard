@@ -557,10 +557,10 @@ class Relay:
             guarded_key = state.get("guarded_key")
             if guarded_key is not None and self._guarded.get(guarded_key) is held_record:
                 del self._guarded[guarded_key]
-            held_record.state = _guard_state(final, kind)
             held_record.asked = asks_client(final)
             held_record.doubtful = lost_reply(final)
             held_record.finished_at = time.monotonic()
+            held_record.state = _guard_state(final, kind)  # last: other threads go by it
             held_record.notify_finished()
         if kind is None:
             if isinstance(final, Response):

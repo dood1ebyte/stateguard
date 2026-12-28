@@ -22,6 +22,7 @@ from hypothesis import strategies as st
 
 from stateguard.adapters.mcp import (
     ExecutionState,
+    Invocation,
     InvocationLedger,
     ResponseDisposition,
 )
@@ -212,3 +213,30 @@ def test_property_one_answer_per_invocation_and_unknown_is_never_rounded(
             assert S.SENT not in history[history.index(S.ANSWERED_LOCALLY) :], history
         assert history[0] is S.PENDING
         assert len(set(history)) == len(history), history  # never revisits a state
+
+
+def test_a_call_counts_as_ended_only_once_all_is_known_about_its_end(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``ResendGuard`` reads the state without this lock, and must not miss a lost reply."""
+    written: list[str] = []
+    ledger = InvocationLedger()
+    for request_id in (1, 2, 3):
+        ledger.received(request_id, "tools/call", "refund")
+    ledger.sent(1)
+    ledger.sent(2)
+
+    def record(self: Invocation, name: str, value: object) -> None:
+        written.append(name)
+        object.__setattr__(self, name, value)
+
+    monkeypatch.setattr(Invocation, "__setattr__", record)
+    for end in (
+        lambda: ledger.response(1, is_error=False, doubtful=True),
+        lambda: ledger.unknown(2, "deadline"),
+        lambda: ledger.answered_locally(3),
+    ):
+        written.clear()
+        end()
+        assert "finished_at" in written
+        assert [name for name in written if name != "on_finish"][-1] == "state"

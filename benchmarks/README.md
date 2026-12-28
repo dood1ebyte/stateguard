@@ -46,6 +46,11 @@ None of them was made with StateGuard in mind. The pages say where StateGuard ma
 | [razorpay-test-mode](razorpay-test-mode/README.md) | A real payment provider, with a free test key. | **Not run yet.** | a free account, Docker |
 | [runtime](runtime/README.md) | How do calls end, for each kind of failure? | The tables are on its page. | `python benchmarks/runtime/measure.py` |
 
+## What it costs
+
+[overhead](overhead/README.md): about 1 ms for a call that reads, 2 ms for one that changes something, and 28 MB of
+memory for each server. `python benchmarks/overhead/run.py` measures it on your machine in 20 seconds.
+
 ## What servers say about themselves
 
 [server-survey](server-survey/README.md): we read the code of 56 popular MCP servers. 25 of them never say whether a

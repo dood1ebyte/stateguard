@@ -14,6 +14,7 @@ from stateguard.adapters.mcp.ledger import InvocationLedger
 from stateguard.adapters.mcp.resend_guard import (
     Held,
     ResendGuard,
+    first_answer,
     held_response,
     resend_ignore_paths,
     resend_keys,
@@ -169,17 +170,99 @@ def test_a_call_the_client_cancelled_holds_for_the_window_from_the_cancel(clock:
     assert guard.claim("refund", REFUND, ledger.received(4, "tools/call")) is None
 
 
-def test_a_cancel_of_an_unguarded_or_finished_call_changes_nothing(clock: Clock) -> None:
+def test_a_cancel_of_an_unguarded_or_failed_call_changes_nothing(clock: Clock) -> None:
     guard, ledger = _setup(clock)
     assert not guard.client_cancelled(None)
     assert not guard.client_cancelled(ledger.received(9, "tools/call", "lookup"))  # never claimed
     first = ledger.received(1, "tools/call", "refund")
     guard.claim("refund", REFUND, first)
     ledger.sent(1)
-    ledger.response(1, is_error=False)
-    assert not guard.client_cancelled(first)  # already answered: its answer decides
+    ledger.response(1, is_error=True)
+    assert not guard.client_cancelled(first)  # it says that it failed: nothing is unknown
     held = guard.claim("refund", REFUND, ledger.received(2, "tools/call"))
     assert held is not None and held.earlier == "answered"
+
+
+# -- a client that gives up on a call which then succeeds ----------------------------------------
+
+DONE = {"id": 1, "result": {"content": [{"type": "text", "text": "refund rf_1"}], "isError": False}}
+
+
+def _hinted(clock: Clock) -> tuple[ResendGuard, InvocationLedger]:
+    guard = ResendGuard({}, 60.0, clock=clock, hinted=lambda tool: True)
+    return guard, InvocationLedger(clock=clock)
+
+
+def _given_up_then_answered(
+    guard: ResendGuard, ledger: InvocationLedger, answer: dict[str, Any] = DONE
+) -> None:
+    first = ledger.received(1, "tools/call", "refund")
+    assert guard.claim("refund", REFUND, first) is None
+    ledger.sent(1)
+    assert guard.client_cancelled(first)
+    guard.answered_late(first, answer)
+    ledger.response(1, is_error=False)
+
+
+def test_a_repeat_gets_the_answer_that_came_too_late(clock: Clock) -> None:
+    guard, ledger = _hinted(clock)
+    _given_up_then_answered(guard, ledger)
+    clock.now += 3
+    held = guard.claim("refund", REFUND, ledger.received(2, "tools/call"))
+    assert held is not None and held.earlier == "late"
+    given = first_answer({"id": 2}, held)
+    assert given is not None and given["id"] == 2 and given["result"]["isError"] is False
+    said = [part["text"] for part in given["result"]["content"]]
+    assert said[0] == "refund rf_1"
+    assert "earlier, identical call to refund (request 1). It came 3 s ago" in said[1]
+    # The client knows now: the same refund again is one it means.
+    assert guard.claim("refund", REFUND, ledger.received(3, "tools/call")) is None
+
+
+def test_an_answer_that_missed_the_client_twice_is_given_again(clock: Clock) -> None:
+    guard, ledger = _hinted(clock)
+    _given_up_then_answered(guard, ledger)
+    second = ledger.received(2, "tools/call")
+    assert guard.claim("refund", REFUND, second) is not None
+    ledger.answered_locally(2)
+    assert guard.client_cancelled(second)
+    held = guard.claim("refund", REFUND, ledger.received(3, "tools/call"))
+    assert held is not None and held.earlier == "late" and held.answer == DONE
+
+
+def test_an_answer_too_large_to_keep_leaves_the_repeat_held(clock: Clock) -> None:
+    guard, ledger = _hinted(clock)
+    large = {"id": 1, "result": {"content": [{"type": "text", "text": "x" * 300_000}]}}
+    _given_up_then_answered(guard, ledger, large)
+    held = guard.claim("refund", REFUND, ledger.received(2, "tools/call"))
+    assert held is not None and held.earlier == "late" and first_answer({"id": 2}, held) is None
+    assert "after the client had given up on it" in held.message()
+
+
+def test_a_cancel_that_crossed_the_answer_holds_the_repeat(clock: Clock) -> None:
+    guard, ledger = _hinted(clock)
+    first = ledger.received(1, "tools/call", "refund")
+    guard.claim("refund", REFUND, first)
+    ledger.sent(1)
+    ledger.response(1, is_error=False)
+    for other in range(300):  # enough other calls that old ones are cleared away
+        guard.claim("refund", {"payment": f"q{other}"}, ledger.received(f"q{other}", "tools/call"))
+    assert guard.client_cancelled(first)
+    held = guard.claim("refund", REFUND, ledger.received(2, "tools/call"))
+    assert held is not None and held.earlier == "late"
+
+
+def test_a_keyed_repeat_of_a_call_answered_too_late_carries_its_key(clock: Clock) -> None:
+    guard, ledger = _keyed(clock)
+    first = ledger.received(1, "tools/call", "refund")
+    sent, _ = guard.claim_keyed("refund", REFUND, first)
+    ledger.sent(1)
+    assert guard.client_cancelled(first)
+    guard.answered_late(first, DONE)
+    ledger.response(1, is_error=False)
+    again, repeat = guard.claim_keyed("refund", REFUND, ledger.received(2, "tools/call"))
+    assert repeat is not None and repeat.earlier == "late"
+    assert again["idempotency_key"] == sent["idempotency_key"]
 
 
 # -- keyed tools: a repeat is sent with the earlier call's provider key, never held -------------
@@ -327,3 +410,58 @@ def test_a_recorded_call_that_asked_the_user_is_not_kept(clock: Clock, tmp_path:
     ledger.response(1, is_error=False, asked=True)
     assert other.claim("refund", REFUND, ledger.received(2, "tools/call", "refund")) is None
     assert guard.claim("refund", REFUND, ledger.received(3, "tools/call", "refund")) is not None
+
+
+def _many(guard: ResendGuard, ledger: InvocationLedger, first: int, count: int) -> None:
+    for number in range(first, first + count):
+        guard.claim("refund", {"n": number}, ledger.received(number, "tools/call", "refund"))
+        ledger.sent(number)
+        ledger.response(number, is_error=False)
+
+
+def test_calls_that_are_never_repeated_are_forgotten_once_they_no_longer_count(
+    clock: Clock,
+) -> None:
+    guard, ledger = _setup(clock, window=30.0)
+    _many(guard, ledger, 1, 1000)
+    assert len(guard._seen) == 1000  # all of them still hold a repeat
+    clock.now += 31
+    _many(guard, ledger, 1001, 1500)
+    assert len(guard._seen) <= 1500
+
+
+def test_what_may_have_run_outlives_the_sweep(clock: Clock) -> None:
+    guard, ledger = _setup(clock, window=30.0)
+    running = {"payment": "running"}
+    guard.claim("refund", running, ledger.received("r", "tools/call", "refund"))
+    ledger.sent("r")
+    clock.now += 31
+    guard.claim("refund", REFUND, ledger.received("u", "tools/call", "refund"))
+    ledger.sent("u")
+    ledger.unknown("u", "deadline")
+    _many(guard, ledger, 1, 1000)
+    for arguments, how in ((running, "running"), (REFUND, "unknown")):
+        again = ledger.received(f"again {how}", "tools/call", "refund")
+        held = guard.claim("refund", arguments, again)
+        assert held is not None and held.earlier == how
+
+
+def test_a_forgotten_call_takes_its_key_along_and_one_that_asks_the_user_keeps_it(
+    clock: Clock,
+) -> None:
+    guard = ResendGuard({"refund": ()}, 30.0, clock=clock, keys={"refund": "key"})
+    ledger = InvocationLedger(clock=clock)
+    asking = ledger.received("asking", "tools/call", "refund")
+    sent, _ = guard.claim_keyed("refund", REFUND, asking)
+    ledger.sent("asking")
+    ledger.response("asking", is_error=False, asked=True)
+    for number in range(1000):
+        clock.now += 1
+        call = ledger.received(number, "tools/call", "refund")
+        guard.claim_keyed("refund", {"n": number}, call)
+        ledger.sent(number)
+        ledger.response(number, is_error=False)
+    assert len(guard._keys) == sum(len(calls) for _, calls in guard._seen.values()) < 300
+    # The user has answered, and the client goes on with the first call: the same key.
+    going_on, _ = guard.claim_keyed("refund", REFUND, ledger.received(-1, "tools/call", "refund"))
+    assert going_on["key"] == sent["key"]

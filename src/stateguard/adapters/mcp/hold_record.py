@@ -74,6 +74,10 @@ _SCHEMA = (
     "CREATE INDEX calls_fingerprint ON calls (fingerprint, at)",
     "CREATE INDEX calls_at ON calls (at)",
 )
+#: Added to files made before it, too: a StateGuard that does not know it is not disturbed by it.
+_KEY_INDEX = (
+    "CREATE INDEX IF NOT EXISTS calls_key ON calls (provider_key) WHERE provider_key IS NOT NULL"
+)
 
 
 class HoldRecordError(Exception):
@@ -148,6 +152,7 @@ class HoldRecord:
                 raise HoldRecordError(
                     f"{self.path}: hold record version {version}; this StateGuard reads {VERSION}"
                 )
+            self._db.execute(_KEY_INDEX)
         # One flush per write instead of several. Another relay that is opening the file can make
         # this fail; any journal mode is correct, so the file's current one is then kept.
         with contextlib.suppress(sqlite3.OperationalError):

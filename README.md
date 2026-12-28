@@ -90,7 +90,7 @@ runs it once. `stateguard logout NAME` deletes the sign-in.
 repeats that were stopped, the calls whose outcome nobody knows, and the crashes. It reads
 `~/.stateguard/activity`: times, server and tool names, and outcomes, never arguments or results.
 Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A guarded server that
-crashes is started again, up to three times. A call it was running is reported as an unknown outcome
+crashes is started again, up to three times in a row. A call it was running is reported as an unknown outcome
 and not sent again.
 
 **When a server changes under you.** Most servers are fetched fresh each time they start, so a tool's
@@ -293,8 +293,9 @@ far only we have run them. If you do,
 - **Validation under a fixed statistical protocol:** 0 safety violations in 27 StateGuard
   runs, against 292 for a raw client at the same injected fault rates
   ([Phase 2 report](https://github.com/dood1ebyte/stateguard/blob/main/docs/runtime/PHASE2_COMPLETION_REPORT.md)).
-- **Overhead:** under 1 ms per call for the stdio relay, and about 4 to 5 ms for a keyed
-  write.
+- **Overhead:** about 1 ms for a call that reads and 2 ms for one that changes something, and
+  28 MB of memory for each server. For a server at a URL, 1 ms more and the time to open a
+  connection. [benchmarks/overhead](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/overhead/README.md).
 
 ## Tell us what happened
 
