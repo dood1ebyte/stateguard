@@ -34,6 +34,7 @@ None of them was made with StateGuard in mind. The pages say where StateGuard ma
 |---|---|---|---|
 | [restarted-job](restarted-job/README.md) | A job is stopped in the middle of a refund and started again. | Refunded twice in 57 of 80, with StateGuard in 0 of 80. | `claude`, signed in; uses its credits |
 | [no-reason](no-reason/README.md) | A refund tool crashes after its work, and its error gives no reason. The agent was told to retry. | Refunded twice in 54 of 60, with StateGuard in 0 of 60. A better error text does the same. | the same |
+| [other-jobs](other-jobs/README.md) | The same crash, with an email, a ticket and an appointment in place of a refund. | Done twice in 90 of 90, with StateGuard in 0 of 90. | the same |
 | [retrying-agent](retrying-agent/README.md) | The reply to a refund is lost, and the agent was told to retry. | Refunded twice in 11 of 60, with StateGuard in 0 of 60. An agent without the rule did not refund twice: 0 of 33. | the same |
 
 ## Our own scenarios
@@ -43,6 +44,8 @@ None of them was made with StateGuard in mind. The pages say where StateGuard ma
 | [refund-twice](../examples/refund-twice/README.md) | The smallest example: one slow answer, one retry. | 9,998 rupees refunded instead of 4,999, with StateGuard 4,999. | `reproduce.py`; 10 seconds |
 | [lost-response](lost-response/README.md) | The lost answer of [MCP issue 3394](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/3394). | Charged twice in 20 of 20, with StateGuard in 0 of 20. | `reproduce.py`; 1 minute |
 | [relay-restart](relay-restart/README.md) | StateGuard itself is killed around a refund. | With its record on disk and a key: one refund in 200 of 200. | `reproduce.py`; 1 minute |
+| [wrong-arguments](wrong-arguments/README.md) | One argument of a call is slightly wrong, for 170 real tools. | With one right fix: 0 of 756 did what was meant, with StateGuard 756. Where a fix would be a guess, it sent none of 788. | `uv run`; 15 seconds |
+| [dropped-answers](dropped-answers/README.md) | The connection breaks before the answer to a search. | Answered in 0 of 40, with StateGuard in 40 of 40. An order is not sent again. | `uv run`; 1 minute |
 | [razorpay-test-mode](razorpay-test-mode/README.md) | A real payment provider, with a free test key. | **Not run yet.** | a free account, Docker |
 | [runtime](runtime/README.md) | How do calls end, for each kind of failure? | The tables are on its page. | `python benchmarks/runtime/measure.py` |
 
