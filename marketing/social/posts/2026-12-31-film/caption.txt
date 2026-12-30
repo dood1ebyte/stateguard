@@ -1,0 +1,19 @@
+StateGuard in 41 seconds
+
+An AI agent is asked to make one refund. The refund goes through, the reply gets lost, and the agent pays again. Then it reports: "Only one refund was issued." Those are a real agent's words from our tests, after it had paid twice.
+
+This film shows what StateGuard does about that. It sits between an agent and its tools.
+
+It holds an identical repeat while the first call may already have gone through. It repairs a slightly wrong call, and if a repair would be a guess, the call is not sent. It starts a crashed server again, so the agent can carry on.
+
+In 290 test runs with real AI agents, 212 did the job twice without StateGuard, and none did with it. These are our own controlled tests on practice servers. We caused the faults, and the agents were told to retry failed calls or had their job restarted. In the same tests, agents with neither did not repeat a refund.
+
+Holding has a cost. If the first call never ran, someone has to look before the job gets done. We have also not yet tested against a real payment provider.
+
+The shop owner is an actor, and the agent's voice is computer made.
+
+Next: the last two parts of the build story, then notes on what a timeout does not tell an agent.
+
+Code and test records: link in bio.
+
+#buildinpublic #opensource #aiagents #devtools #mcp

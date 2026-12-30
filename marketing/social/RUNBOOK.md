@@ -57,7 +57,8 @@ post (same period/headline) is already there, do not publish it again.
    "Every scheduled run" step 5).
 
 **Never:**
-- set `isAiGenerated` or `firstComment` (`firstComment` is a paid feature);
+- set `firstComment` (a paid feature), or `isAiGenerated` on slides made of text. A film with a computer-made voice
+  does get `isAiGenerated: true`: Instagram asks for the label on realistic computer-made audio;
 - use the `"notification"` schedulingType;
 - use any paid feature, upgrade, or trial.
 
