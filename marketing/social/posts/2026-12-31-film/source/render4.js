@@ -1,5 +1,5 @@
 // node render.js from to out.mp4  (frames at 30 a second, blur by averaging in linear light)
-const {createCanvas}=require('@napi-rs/canvas');const {draw,L}=require('./film2');const {spawn}=require('child_process');const [,,A,B,out]=process.argv;const FPS=30,W=1080,H=1920,SH=.62,P=W*H*4;
+const {createCanvas}=require('@napi-rs/canvas');const {draw,L}=require('./film4');const {spawn}=require('child_process');const [,,A,B,out]=process.argv;const FPS=30,W=1080,H=1920,SH=.62,P=W*H*4;
 const sq=new Uint32Array(256);for(let i=0;i<256;i++)sq[i]=i*i;const NT=1<<20,noise=new Float32Array(NT);{let s=12345;for(let i=0;i<NT;i++){s=(s*1664525+1013904223)>>>0;const a=s/4294967296;s=(s*1664525+1013904223)>>>0;noise[i]=(a+s/4294967296-1)*1.5}}
 (async()=>{const c=createCanvas(W,H),x=c.getContext('2d',{willReadFrequently:true});const ff=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',`${W}x${H}`,'-r',''+FPS,'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','veryfast','-crf','9','-pix_fmt','yuv420p','-threads','1',out],{stdio:['pipe','inherit','inherit']});
 const shot=async t=>{draw(x,t);if(L.missing.size){await L.load();draw(x,t)}return x.getImageData(0,0,W,H).data};
