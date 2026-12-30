@@ -1,31 +1,16 @@
 This shop's AI just paid a customer twice.
 
-The first refund worked, but the reply got lost, so the AI tried again. Then it said: "Only one refund was issued." Those are a real AI agent's words from our tests, after it had paid twice.
+The refund worked. The reply got lost. So the AI paid again, then said: "Only one refund was issued."
 
-StateGuard sits between an AI agent and its tools to stop this. And it is not just for refunds.
+StateGuard stops that. And not just for refunds: emails, bookings, tickets, databases, files, code and your own tools.
 
-WHERE IT HELPS
-• Payments and refunds
-• Emails, bookings and support tickets
-• Databases, files, code and your own tools
+It also fixes small mistakes, restarts crashed tools and spots changed ones.
 
-WHAT IT DOES
-• Stops a repeat when the first call may have gone through, and tells the AI to check first
-• Fixes small mistakes in what the AI sends
-• Restarts a tool that crashed
-• Shows you when a tool's description has changed
+290 tests. 212 jobs done twice. With StateGuard, zero.*
 
-In 290 test runs, AI agents did the job twice 212 times. With StateGuard, zero.
+Free and open source. Link in bio, or:
+github.com/dood1ebyte/stateguard
 
-TRY IT
-Free and open source. Works with any MCP server.
-GitHub: github.com/dood1ebyte/stateguard
-Install: uvx --from sguard stateguard install
+*Our own tests, on practice tools. We caused the faults, and the AI was told to retry or had its job restarted. The shop owner is an actor; the voices are computer made.
 
-Star it, try it, and tell us what breaks.
-
-About the tests: they are our own, with refunds, emails, bookings and tickets. We caused the faults, and the agents were told to retry failed calls or had their job restarted. Agents with neither did not repeat a refund. We have not tested against a real payment provider yet.
-
-The shop owner is an actor and the voices are computer made.
-
-#buildinpublic #opensource #aiagents #devtools #mcp
+#aiagents #ai #mcp #opensource #devtools

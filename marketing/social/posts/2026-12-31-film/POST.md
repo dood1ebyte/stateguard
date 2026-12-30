@@ -31,5 +31,5 @@ words, the screen shows a few words at a time, and the middle says what else Sta
 | 290 tests, 212 did the job twice, none with StateGuard | 54 + 11 + 57 + 90 of 60 + 60 + 80 + 90: `no-reason`, `retrying-agent`, `restarted-job`, `other-jobs` |
 | Agents with neither the retry rule nor a restart did not repeat a refund | 0 of 90 (`no-reason`), 0 of 33 (`retrying-agent`) |
 
-Limits said in the caption: own controlled tests on practice servers, faults caused on purpose; not yet run
-against a real payment provider.
+Limits said in the caption: own controlled tests on practice servers, faults caused on purpose. The founder asked
+for a short caption with the repository in it; five hashtags is Instagram's maximum, and this set has one broad tag.
