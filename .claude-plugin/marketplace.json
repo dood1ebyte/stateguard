@@ -1,6 +1,6 @@
 {
   "name": "stateguard",
-  "description": "StateGuard: safe retries for MCP tool calls",
+  "description": "StateGuard: the reliability layer between AI agents and their MCP tools",
   "owner": {
     "name": "StateGuard",
     "url": "https://github.com/dood1ebyte/stateguard"
@@ -9,7 +9,7 @@
     {
       "name": "stateguard",
       "source": "./plugins/stateguard",
-      "description": "Puts a guard in front of your MCP servers, so a payment, message or booking whose answer got lost is not made twice"
+      "description": "Puts a guard in front of your MCP servers: it stops repeated actions, repairs wrong calls, brings crashed servers back, and tells you when a tool changes"
     }
   ]
 }

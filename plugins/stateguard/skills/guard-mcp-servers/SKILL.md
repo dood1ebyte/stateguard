@@ -1,14 +1,15 @@
 ---
 name: guard-mcp-servers
-description: Put StateGuard in front of this project's MCP servers, so a refund, payment, message or booking whose answer got lost is not made twice. Use when the user asks to add, set up, check or remove StateGuard, or wants MCP tool calls to be safe to retry.
+description: Put StateGuard in front of this project's MCP servers. It stops repeated refunds, messages and bookings, repairs wrong tool calls, starts crashed servers again and tells the user when a tool changes. Use when the user asks to add, set up, check or remove StateGuard, or wants MCP tool calls to be reliable or safe to retry.
 license: Apache-2.0
 ---
 
 # Guard this project's MCP servers
 
 StateGuard is a relay between an MCP client and its servers. When a call that changes something gets
-no answer, it does not let an identical one through, and says that the first may have run. It is a
-local program: no account, no key. It needs [uv](https://docs.astral.sh/uv/), which keeps the version
+no answer, it does not let an identical one through, and says that the first may have run. It repairs
+arguments that have one right fix, starts a crashed server again, and notes when a server's tools
+change. It is a local program: no account, no key. It needs [uv](https://docs.astral.sh/uv/), which keeps the version
 it ran first. If a command below is unknown to it, run it once with `uvx --refresh --from sguard`.
 
 ## Add it

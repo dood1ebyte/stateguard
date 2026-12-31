@@ -1,5 +1,5 @@
 """
-StateGuard — safe retries for MCP tool calls, and contract repair for AI tool outputs.
+StateGuard — the reliability layer between AI agents and their MCP tools.
 
 Quickstart::
 
