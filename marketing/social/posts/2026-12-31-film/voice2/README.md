@@ -1,6 +1,6 @@
 # A more natural voice for the film (candidate, 31 Dec 2026)
 
-Status: waits for the founder's approval. The scheduled post still has the first voice (`../source/`).
+Status: not used for this post. On 31 Dec 2026 the founder decided to leave the scheduled post as it is, with the first voice (`../source/`). Do not swap the film in Buffer.
 
 - **Voice:** made from a written description with Qwen3-TTS 1.7B VoiceDesign, then held steady with Qwen3-TTS 1.7B Base, both
   Apache 2.0 and run on our own machine at no cost. Nobody real was copied. `narrator-sample.flac` is the voice; use it again for
