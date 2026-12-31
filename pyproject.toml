@@ -9,7 +9,7 @@ build-backend = "hatchling.build"
 [project]
 name = "sguard"
 version = "0.4.0"
-description = "Stops AI agents from doing the same thing twice: guards MCP tool calls, so a lost reply does not become a second refund, booking or email."
+description = "The reliability layer between AI agents and their MCP tools: stops repeated actions, repairs wrong calls, brings crashed servers back, and tells you when a tool changes."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }

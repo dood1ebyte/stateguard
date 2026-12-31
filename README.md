@@ -1,14 +1,29 @@
 # StateGuard
 
-> StateGuard stops AI agents from doing the same thing twice, like refunding a customer again
-> because the first reply got lost. It guards MCP tool calls: it never re-sends an uncertain write,
-> and it tells the agent "outcome unknown" instead of guessing.
+> The reliability layer between AI agents and their tools. StateGuard sits in front of the MCP servers
+> your agent uses. It stops repeated actions, repairs wrong calls, brings crashed servers back, and
+> tells you when a tool changes. One command adds it to Claude Code, Cursor, Codex and others.
 
 [![CI](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml/badge.svg)](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/dood1ebyte/stateguard/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://github.com/dood1ebyte/stateguard/blob/main/pyproject.toml)
 
-Your agent called `refund_payment`. The response never came back. Did the refund happen?
+An AI agent is only as dependable as its tool calls, and they go wrong in more than one way:
+
+| What goes wrong | What StateGuard does | In our tests, without and with it |
+|---|---|---|
+| The reply gets lost, and the agent pays, emails or books again | Holds the repeat, and tells the agent to check first | [Done twice](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/other-jobs/README.md): 90 of 90, then 0 of 90 |
+| A job is stopped halfway and started again | Tells the new run what the last one already did | [Refunded twice](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/restarted-job/README.md): 57 of 80, then 0 of 80 |
+| The agent gets a call slightly wrong | Fixes names, types and spellings against the tool's schema, and never guesses | [Ran as meant](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/wrong-arguments/README.md): 0 of 756, then 756 of 756 |
+| The connection breaks before a search answers | Asks again, because reading twice changes nothing | [Got the answer](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/dropped-answers/README.md): 0 of 40, then 40 of 40 |
+| A server crashes | Starts it again, and says which call was cut off | [Clients that could go on](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/seams-lab/README.md): 1 of 10, then 10 of 10 |
+| A tool's instructions change overnight | Shows you the old text and the new | It tells you; it does not block |
+| Nobody knows what the agent did | Keeps a log on your machine: `stateguard summary` | |
+
+These are controlled tests, with the faults put in on purpose. They do not say how often it happens to you.
+[Where this is going](https://github.com/dood1ebyte/stateguard#where-this-is-going) says what comes next.
+
+**One example.** Your agent called `refund_payment`. The response never came back. Did the refund happen?
 
 ![Two terminals. An agent asks for a refund, gets no answer for two seconds and asks again. Without StateGuard the customer is refunded twice, Rs 9998 instead of Rs 4999. With StateGuard the customer is refunded once.](https://raw.githubusercontent.com/dood1ebyte/stateguard/main/examples/refund-twice/demo.gif)
 
@@ -138,6 +153,21 @@ measures what your client does today, and what you can do about it.
 [Is it safe to ask again?](https://github.com/dood1ebyte/stateguard/blob/main/docs/articles/is-it-safe-to-ask-again.md)
 looks at 56 popular MCP servers: 17 mark nothing, and 25 never say whether a repeat is safe.
 
+## Where this is going
+
+Agents are starting to do real work: they pay, book, send and deploy. Each of those is a tool call. We want
+every one of them to go through a layer that you can trust, whatever the agent, the model or the server.
+
+- **Today:** repeats are held, wrong calls repaired and crashed servers started again. A log of it stays on
+  your machine.
+- **Next:** notice near-repeats (the same refund in other words), check and repair the answers too, and
+  hold back a tool whose text has changed until you have read it.
+- **Later:** show which agents, models and servers can be trusted with which jobs, from what they really
+  did. We are also exploring limits that you set, such as "no refund above 100".
+
+Next and later are plans, not features, and have no dates.
+[Tell us](https://github.com/dood1ebyte/stateguard/discussions) which one you need first.
+
 ## How it works
 
 StateGuard sits between the client and the server: as the server's command over stdio, or in
@@ -154,6 +184,10 @@ front of its URL over Streamable HTTP. Neither side changes.
   identical to a declared write that may already have run is answered "not sent" instead of
   running again, or, where the provider deduplicates on a key you declare, sent on with the
   first call's key so the provider runs it once.
+- **Wrong calls:** `stateguard guard` checks the arguments of each call against the tool's own schema and
+  repairs what has one right fix. A call that it could only guess at is not sent, and the agent is told
+  which argument is wrong. A misspelt optional argument passes as it is
+  ([what it repairs](https://github.com/dood1ebyte/stateguard#tool-call-repair)).
 - **Evidence you can share:** `stateguard capture` and `stateguard report` produce a masked
   record of what happened.
 

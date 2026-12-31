@@ -696,7 +696,9 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="stateguard",
         description=(
-            "StateGuard — safe retries for MCP tool calls, and contract repair for AI tool outputs."
+            "StateGuard — the reliability layer between AI agents and their MCP tools: stops "
+            "repeated actions, repairs wrong calls, brings crashed servers back, and tells you "
+            "when a tool changes."
         ),
     )
     parser.add_argument(
