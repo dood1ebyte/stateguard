@@ -31,9 +31,9 @@ Style v2) · planned (outline only) · published.
 | – | 2026-12-31, 16:00 | – | Film: what StateGuard does, in 41 seconds (Reel) | published `6b358051066df54c82bcce00` (`posts/2026-12-31-film/`) |
 | 8 | 2027-01-01 | 30 Nov – 6 Dec (W49, 141) | Build story part 8: Rules first, then the test | scheduled `6b2dbe406a8dfd2bf7923069` (`posts/build-story-8/`) |
 | 9 | 2027-01-04 | 14–20 Dec | Build story part 9: Install it, then break it; closes the series | scheduled `6b32bbfabea3262700fe9ca3` (`posts/build-story-9/`) |
-| 10 | 2027-01-06 | – | Notes: what a timeout does not tell an agent | scheduled `6b32c69a308dc3a0c643be6d` (`posts/2027-01-06-notes-timeout/`) |
-| 11 | 2027-01-06 | – | Notes: what StateGuard does today, and where it is going | ready, waits for the founder's word; would take the 6 January slot, and post 10 would move to Mon 11 January (`posts/2027-01-06-notes-one-layer/`) |
+| 11 | 2027-01-06 | – | Notes: what StateGuard does today, and where it is going | scheduled `6b3640ab897ea29066093f51` (`posts/2027-01-06-notes-one-layer/`) |
 | 12 | 2027-01-08 | – | Progress update | planned |
+| 10 | 2027-01-11 | – | Notes: what a timeout does not tell an agent | scheduled `6b32c69a308dc3a0c643be6d` (`posts/2027-01-06-notes-timeout/`) |
 | 13 | 2027-01-13 | – | Notes: how a slightly wrong call is repaired, and when it is not | planned |
 | 14 | 2027-01-18 | – | Notes: what an agent can do after a server crash | planned |
 | 15 | 2027-01-20 | – | Notes: when a tool rewrites its instructions | planned |

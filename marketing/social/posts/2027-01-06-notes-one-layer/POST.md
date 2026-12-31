@@ -1,6 +1,6 @@
 # Notes: what StateGuard does today, and where it is going
 
-Planned for 2027-01-06, 20:30 IST, once the founder says so. Slides: slide-1..3.jpg, built by `../../build_9_on.py`.
+Scheduled for 2027-01-06, 20:30 IST (Buffer `6b3640ab897ea29066093f51`). Slides: slide-1..3.jpg, built by `../../build_9_on.py`.
 The founder asked for it (31 December): show the whole product and the vision, not only the double refund.
 
 ## Instagram caption

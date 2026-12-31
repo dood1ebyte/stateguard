@@ -16,7 +16,7 @@ What it cannot do is say which of the two happened when the provider has no key 
 
 You can see this on your own machine. The repository has a demo with a scripted agent and a practice refund server. One refund of Rs 4999 is paid twice without StateGuard, and once with it.
 
-Next: how a tool can say whether it is safe to call twice.
+Next: how a slightly wrong call is repaired, and when it is not.
 
 Code and test records: link in bio.
 
