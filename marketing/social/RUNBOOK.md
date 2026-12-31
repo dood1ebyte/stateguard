@@ -107,6 +107,15 @@ backfill. Do not repeat or reference them.
   motion-echo or ghost text; a light beam or ring; a giant gradient number; a glowing shield or "C" ring.
   Used so far: post 1 disk + doorway; post 2 ghost text + ring.
 
+## The message (founder, 2026-12-31; applies to every new post, Reel and caption)
+- StateGuard is **the reliability layer between AI agents and their tools**. It is not "the thing that stops double
+  refunds". The founder has said this twice: never present repeats as the whole product.
+- It does four things today: stops repeated actions, repairs wrong calls, brings crashed servers back, shows when a
+  tool changes. Rotate the subject over the four. At most one post in four is about repeats.
+- Say where it is going, often: every action of an agent goes through a layer you can trust, and the record shows
+  which agents can be trusted with which jobs. Always as a plan, never as a feature, never with a date.
+- Limits that a team sets on its agents are only something "we are exploring".
+
 ## Caption voice (founder, 2026-12-14; replaces all older caption guidance)
 - Captions are progress reports, like a short build-log blog entry, in the first person plural ("we").
   Calm, plain and specific.

@@ -1,5 +1,9 @@
 # Publishing log
 
+**Message (2026-12-31):** the founder asked for the whole product and the vision, not only the double refund. The rule is
+in RUNBOOK "The message", the new subjects in CALENDAR 11-16. The film went out as planned at 16:02 IST with its first
+voice (Buffer `6b358051066df54c82bcce00`). Post 11 is made and waits for the founder's word; nothing in Buffer was changed.
+
 **Schedule (2026-12-25):** parts 4-8 were made and scheduled from the engineering chat. The founder asked for
 the next three posts daily (25, 26, 27 Dec), then Mon/Wed/Fri again, from Wed 30 Dec. The weekly task
 `trig_01HVF8i7V2QvyA35KfvVs6Ht` is off; `trig_01HJ6TqPtbx85pCUeZCvLJJH` replaces it (Sun, Mon, Wed and Fri,

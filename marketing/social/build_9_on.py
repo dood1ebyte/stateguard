@@ -54,6 +54,31 @@ P["2027-01-06-notes-timeout"] = [((GLOW + KICK + """.q{position:absolute;left:0;
 <div class="sub" style="top:1100px;font-size:32px">A demo you can run, with a practice server.<br>{REPO}</div>
 {foot("Synthetic demo · not real payments")}<div class="vignette"></div>"""), "Link in bio")]
 
+# Notes: the whole product, and the vision
+P["2027-01-06-notes-one-layer"] = [((GLOW + KICK + """.s{position:absolute;left:190px;top:290px;width:700px;height:470px}.h{position:absolute;left:0;right:0;top:800px;text-align:center;font-size:140px}""",
+ f"""<div class="bg"></div>{label("Notes")}
+<svg class="s" viewBox="0 0 700 470">{GL}
+<g stroke="rgba(255,240,228,.42)" stroke-width="7" stroke-linecap="round" fill="none"><path d="M20 90 H300"/><path d="M20 190 H300"/><path d="M20 290 H300"/><path d="M20 390 H300"/></g>
+<rect x="318" y="20" width="64" height="440" rx="32" fill="#fff0e4" filter="url(#gl)"/>
+<g stroke="#ff6a2b" stroke-width="9" stroke-linecap="round" fill="none"><path d="M400 90 H670"/><path d="M400 190 H670"/><path d="M400 290 H670"/><path d="M400 390 H670"/></g></svg>
+<div class="h anton">One layer for<br><span class="orange">every action.</span></div>
+<div class="sub" style="top:1120px">What StateGuard does today,<br>and where it is going.</div><div class="vignette"></div>"""), "Swipe"),
+ ((mid("90%", "0%") + """.card{position:absolute;left:72px;right:72px;height:158px;border-radius:28px;padding:30px 40px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
+.card p{font-size:44px;font-weight:600;line-height:1.15}.card span{display:block;margin-top:12px;font-size:31px;line-height:1.3;color:rgba(244,241,238,.78)}""", f"""<div class="bg"></div>
+<div class="head anton" style="font-size:112px">Four things<br><span class="orange">it does today.</span></div>
+<div class="card" style="top:486px"><p>Stops repeats</p><span>One payment, one email, one booking.</span></div>
+<div class="card" style="top:664px"><p>Repairs wrong calls</p><span>A misspelt field, a number sent as text.</span></div>
+<div class="card" style="top:842px"><p>Restarts crashed servers</p><span>The agent can go on using them.</span></div>
+<div class="card" style="top:1020px"><p>Shows what changed</p><span>When a tool rewrites its instructions.</span></div>
+{GIT}"""), "Swipe"),
+ ((DARK + """.door{position:absolute;left:400px;top:250px;width:280px;height:470px;background:linear-gradient(180deg,#fff6ee 0%,#ffc188 55%,#ff7a3a 100%);border-radius:10px 10px 0 0;box-shadow:0 0 34px rgba(255,140,70,.7)}
+.g{position:absolute;left:40px;top:60px;width:1000px;height:860px;background:radial-gradient(ellipse 46% 48% at 50% 50%,rgba(255,140,70,.5) 0%,rgba(255,95,35,.18) 48%,rgba(0,0,0,0) 100%)}
+.fl{position:absolute;left:0;right:0;top:720px;height:200px;background:linear-gradient(180deg,rgba(255,150,80,.34) 0%,rgba(255,110,50,.05) 60%,rgba(0,0,0,0) 100%);clip-path:polygon(37% 0,63% 0,86% 100%,14% 100%)}""",
+ f"""<div class="bg"></div><div class="g"></div><div class="door"></div><div class="fl"></div>
+<div class="h anton" style="top:790px;font-size:136px">Agents you<br><span class="orange">can trust.</span></div>
+<div class="sub" style="top:1085px;font-size:36px">Where we want to go: a record that shows<br>which agent can be trusted with which job.</div>
+<div class="foot">A plan, not a feature yet · github.com/dood1ebyte/stateguard</div><div class="vignette"></div>"""), "Link in bio")]
+
 for name, slides in P.items():
     for i, (body, tag) in enumerate(slides, 1):
         with open(os.path.join(ROOT, "posts", name, f"slide-{i}.html"), "w") as out:

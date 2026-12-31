@@ -28,10 +28,16 @@ Style v2) · planned (outline only) · published.
 | 5 | 2026-12-26 | 9–15 Nov (W46, 99) | Build story part 5: Slow is not failed | published `6b2dbe3b1444d0e1aa1737fc` (`posts/build-story-5/`) |
 | 6 | 2026-12-27 | 16–22 Nov (W47, 39) | Build story part 6: One command | published `6b2dbe3db153ef714df70504` (`posts/build-story-6/`) |
 | 7 | 2026-12-30 | 23–29 Nov (W48, 87) | Build story part 7: Ten public servers | published `6b2dbe3e1444d0e1aa173800` (`posts/build-story-7/`) |
-| – | 2026-12-31, 16:00 | – | Film: what StateGuard does, in 41 seconds (Reel) | scheduled `6b358051066df54c82bcce00` (`posts/2026-12-31-film/`) |
+| – | 2026-12-31, 16:00 | – | Film: what StateGuard does, in 41 seconds (Reel) | published `6b358051066df54c82bcce00` (`posts/2026-12-31-film/`) |
 | 8 | 2027-01-01 | 30 Nov – 6 Dec (W49, 141) | Build story part 8: Rules first, then the test | scheduled `6b2dbe406a8dfd2bf7923069` (`posts/build-story-8/`) |
 | 9 | 2027-01-04 | 14–20 Dec | Build story part 9: Install it, then break it; closes the series | scheduled `6b32bbfabea3262700fe9ca3` (`posts/build-story-9/`) |
 | 10 | 2027-01-06 | – | Notes: what a timeout does not tell an agent | scheduled `6b32c69a308dc3a0c643be6d` (`posts/2027-01-06-notes-timeout/`) |
+| 11 | 2027-01-06 | – | Notes: what StateGuard does today, and where it is going | ready, waits for the founder's word; would take the 6 January slot, and post 10 would move to Mon 11 January (`posts/2027-01-06-notes-one-layer/`) |
+| 12 | 2027-01-08 | – | Progress update | planned |
+| 13 | 2027-01-13 | – | Notes: how a slightly wrong call is repaired, and when it is not | planned |
+| 14 | 2027-01-18 | – | Notes: what an agent can do after a server crash | planned |
+| 15 | 2027-01-20 | – | Notes: when a tool rewrites its instructions | planned |
+| 16 | 2027-01-25 | – | Notes: how a tool can say whether it is safe to call twice | planned |
 
 ---
 
