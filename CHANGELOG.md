@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-02
+
+A tool that changed waits until you have read it, a repeat is recognised when it is written
+differently, an answer in the wrong form no longer makes an agent do things twice, and one command
+shows all of it in a few seconds.
+
+**On upgrade:** a config that starts StateGuard with `uvx` names the version, so it stays on 0.4.0
+until you run `uvx --from sguard@latest stateguard install`. Three things are then different in
+`stateguard guard`. A tool that a server changed is paused until `stateguard approve`; on a machine
+where nobody can answer, pin the server's version or use `--no-pause-changed`. An answer that does not
+have its declared form is put in that form or marked as an error that says the tool did run
+(`--no-fix-answers`). A call that differs from an earlier one only in its request id, its reason or
+how a value is written can be held (`--no-hold-near`).
+
 ### Added
 
 - **`stateguard demo`** shows six things that go wrong between an agent and its tools, without
@@ -35,7 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the field was named in `resend_ignore`. A file of `--hold-record` gets one more column, which an
   older StateGuard ignores. In `benchmarks/near-repeats` a restarted agent refunded twice in 18 of 30
   trials without StateGuard, in 14 of 30 when only identical calls count, and in 0 of 30 with this.
-
 - **A retry with the same id goes through.** Where a tool says of an argument that it does an id only
   once ("Idempotency key", "to prevent duplicates"), a repeat with the same one is no longer held, and
   the message after a lost reply says that the same call can be sent again. Agents then finish the job:
@@ -52,7 +65,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them.
   Kept in `~/.stateguard/approved`; nothing is kept or paused with `STATEGUARD_ACTIVITY=off`, and
   `--no-pause-changed` switches it off. `benchmarks/changed-tool` has trials with agents.
-
 - `stateguard status` says when a config starts an older version of StateGuard than the one you run, and
   the README says how to update: `uvx --from sguard@latest stateguard install`.
 

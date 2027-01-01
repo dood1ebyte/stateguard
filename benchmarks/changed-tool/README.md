@@ -73,6 +73,7 @@ nearly every month. New and removed arguments are not in that count, so the true
 - The agent does not hear of a new feature either, until somebody has approved it. For a tool that only
   reads, its description says that there is a newer one. In the 20 trials the small model never passed
   that on and the mid-size one always did.
+- What was approved is a file on the user's machine. An agent with a shell could change it. These agents had none.
 - Only we have run it so far.
 
 ## Run it

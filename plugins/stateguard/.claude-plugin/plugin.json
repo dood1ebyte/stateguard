@@ -1,7 +1,7 @@
 {
   "name": "stateguard",
   "displayName": "StateGuard",
-  "description": "Puts a guard in front of your MCP servers: it stops repeated actions, repairs wrong calls, brings crashed servers back, and tells you when a tool changes",
+  "description": "Puts a guard in front of your MCP servers: it stops repeated actions, repairs wrong calls, brings crashed servers back, and pauses a tool that changed until you have read it",
   "author": {
     "name": "StateGuard",
     "url": "https://github.com/dood1ebyte/stateguard"

@@ -8,8 +8,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sguard"
-version = "0.4.0"
-description = "The reliability layer between AI agents and their MCP tools: stops repeated actions, repairs wrong calls, brings crashed servers back, and tells you when a tool changes."
+version = "0.5.0"
+description = "The reliability layer between AI agents and their MCP tools: stops repeated actions, repairs wrong calls, brings crashed servers back, and pauses a tool that changed until you have read it."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
