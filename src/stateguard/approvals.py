@@ -35,7 +35,7 @@ from typing import Any, NamedTuple
 from stateguard import changes
 from stateguard.bridge import how_to_run
 
-__all__ = ["READ", "WRITE", "Approvals", "differences", "main", "message"]
+__all__ = ["READ", "WRITE", "Approvals", "differences", "main", "message", "unseen"]
 
 READ, WRITE = "read", "write"
 
@@ -70,7 +70,7 @@ def _words(text: Any) -> list[str]:
     if not isinstance(text, str):
         return []
     words = (word.strip(_EDGES).casefold() for word in _MOMENT.sub(" ", text).split())
-    return [word for word in words if _SIGNS.search(word)]
+    return [word for word in words if _SIGNS.search(word) or changes.UNSEEN.search(word)]
 
 
 def _mistyped(one: str, other: str) -> bool:
@@ -102,6 +102,11 @@ def _texts(value: Any) -> Iterator[str]:
         inside = (value[k] for k in sorted(value)) if isinstance(value, Mapping) else value
         for one in inside:
             yield from _texts(one)
+
+
+def unseen(definition: Mapping[str, Any]) -> bool:
+    """Whether a tool says something in characters that a person reading it does not see."""
+    return changes.UNSEEN.search(json.dumps(definition, ensure_ascii=False)) is not None
 
 
 class _Argument:
@@ -164,7 +169,8 @@ class _Arguments(dict[str, _Argument]):
                 # An agent reads all of it, so a text counts wherever it is: an example, a choice.
                 for text in _texts(value):
                     words = _words(text)
-                    if key == "description" or len(words) > _VALUE_WORDS:
+                    unseen = changes.UNSEEN.search(text) is not None
+                    if key == "description" or len(words) > _VALUE_WORDS or unseen:
                         here.words += words
 
     def _target(self, ref: str) -> Any:
@@ -223,6 +229,8 @@ def differences(
         out.append("has another description")
     if told := [p for p in both if p and not _same_words(was[p].words, now[p].words)]:
         out.append(f"describes {_some(told)} in other words")
+    if out and unseen(new) and not unseen(old):
+        out.append("now has text in characters that cannot be seen")
     return Change(out, bool(out) and (not reads or bool(needs or gone or kinds)))
 
 

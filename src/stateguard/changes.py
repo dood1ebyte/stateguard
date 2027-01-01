@@ -35,6 +35,15 @@ __all__ = ["last_list", "main", "since_last_time", "told"]
 _VERSION = re.compile(r"(?<=[\w\]])(@([\^~]?\d[\w.*-]*|latest|next|beta|alpha|canary)|==[\w.*]+)$")
 #: The tag or digest at the end of an image's name.
 _TAG = re.compile(r"(?<=\w)(@sha256:\w+|:[\w.-]+)$")
+#: Characters that nobody sees and a model reads: a whole sentence can be written in them. One
+#: joiner or variation selector is part of many emoji; several in a row are not.
+UNSEEN = re.compile(
+    "[\u200b\u200c\u2060-\u2064\u206a-\u206f\u202a-\u202e\u2066-\u2069\ufeff\ue000-\uf8ff"
+    "\U000e0000-\U000e01ef\U000f0000-\U0010fffd]|[\u200d\ufe00-\ufe0f]{2}"
+)
+_UNSEEN_RUN = re.compile(rf"(?:{UNSEEN.pattern}|[\u200d\ufe00-\ufe0f])+")
+#: A letter that is not Latin in a word that has Latin ones can pass for one of them.
+_MIXED = re.compile(r"\w*[A-Za-z]\w*")
 #: How many tools of each kind a line names.
 _NAMED = 20
 _READS = "readOnlyHint"
@@ -201,6 +210,23 @@ def plain(text: object) -> str:
     return "".join(c if c.isprintable() else " " for c in str(text))
 
 
+def visible(text: str) -> str:
+    """*text* as a person should read it before saying yes: with what is hidden in it."""
+
+    def named(found: re.Match[str]) -> str:
+        run = found[0]
+        if UNSEEN.search(run) is None:
+            return run
+        ascii_tags = "".join(chr(ord(c) - 0xE0000) for c in run if 0xE0020 <= ord(c) <= 0xE007E)
+        words = f", they say: {ascii_tags}" if ascii_tags else ""
+        return f"<{len(run)} characters that cannot be seen{words}>"
+
+    def spelled(found: re.Match[str]) -> str:
+        return "".join(c if ord(c) < 0x250 else f"<U+{ord(c):04X}>" for c in found[0])
+
+    return plain(_MIXED.sub(spelled, _UNSEEN_RUN.sub(named, text)))
+
+
 def _differences(before: list[Any], now: list[Any], names: Mapping[str, Any]) -> Iterator[str]:
     """The old and new words of each changed tool, line by line."""
     old, new = ({t["name"]: t for t in tools} for tools in (before, now))
@@ -212,11 +238,11 @@ def _differences(before: list[Any], now: list[Any], names: Mapping[str, Any]) ->
 
 def text_diff(old: Mapping[str, Any], new: Mapping[str, Any]) -> Iterator[str]:
     """The lines of a tool's definition that are not the same, ``-`` before and ``+`` now."""
-    texts = [json.dumps(tool, indent=1, sort_keys=True) for tool in (old, new)]
+    texts = [json.dumps(t, indent=1, sort_keys=True, ensure_ascii=False) for t in (old, new)]
     was, is_now = (text.replace("\\n", "\n").splitlines() for text in texts)
     for line in list(difflib.unified_diff(was, is_now, lineterm="", n=0))[2:]:
         if not line.startswith("@@"):
-            yield plain(line)
+            yield visible(line)
 
 
 def main(argv: list[str]) -> int:

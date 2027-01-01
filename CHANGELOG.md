@@ -35,6 +35,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   repeat of those now goes through at once. Creating a Runpod pod or endpoint is repeated with the first
   call's key. For 143 more writes the message to the agent names the tool that shows whether the call ran.
 
+### Fixed
+
+- **Hidden text in a changed tool.** A model reads characters that no screen shows (Unicode tags,
+  variation selectors, zero-width and private-use characters), and whole sentences can be written in
+  them. Put after a space, such text did not count as a change in 0.5.0, so the tool was not paused. It
+  counts now, in descriptions, arguments and values, and `stateguard approve` shows what it says.
+- `stateguard approve` and `stateguard changes` showed text in other alphabets as codes (`\u652f`), so
+  nobody could read what they were asked to approve. It is shown as written, and a letter that only looks
+  like a Latin one is spelled out.
+
 ## [0.5.0] - 2027-01-02
 
 A tool that changed waits until you have read it, a repeat is recognised when it is written
