@@ -292,3 +292,28 @@ def test_a_file_from_before_gets_the_column_and_its_rows_still_count(
     with sqlite3.connect(path) as db:  # and an older StateGuard can go on writing to it
         db.execute(row, ("x", "refund", "1", "old", "unknown", clock.now))
     db.close()
+
+
+@pytest.mark.parametrize("nonce", [None, "k2"])
+def test_a_look_right_after_the_end_counts_on_a_slow_machine(nonce: str | None) -> None:
+    """The time of the end is compared as it was, not worked out from how long ago it is."""
+
+    class Slow(Clock):
+        def __call__(self) -> float:
+            self.now += 0.02  # every reading comes that much later than the last
+            return self.now
+
+    clock = Slow()
+    relay = Process(clock)
+    assert relay.call(1, "book", nonce="k1") is None
+    relay.ledger.response(1, is_error=True, doubtful=True)
+    asked = clock.now + 0.001
+    ends: list[float | None] = []
+
+    def looked(held: Held) -> bool:
+        ends.append(held.ended_at)
+        return held.ended_at is not None and asked > held.ended_at
+
+    relay.guard.looked = looked
+    assert relay.call(2, "book", nonce=nonce or "k1") is None
+    assert ends == [asked - 0.001]

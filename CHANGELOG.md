@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   older StateGuard ignores. In `benchmarks/near-repeats` a restarted agent refunded twice in 18 of 30
   trials without StateGuard, in 14 of 30 when only identical calls count, and in 0 of 30 with this.
 
+### Fixed
+
+- A look at what a call did was sometimes not counted when it came within milliseconds of that call's
+  end, on a busy machine: the repeat was held, and the agent had to look once more.
+
 ### Documentation
 
 - **oncecall, run again** (`benchmarks/oncecall`): oncecall 0.1.2 fixed what we had reported, and its

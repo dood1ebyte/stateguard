@@ -2621,11 +2621,10 @@ class StdioRelay:
     def _looked(self, held: Held) -> bool:
         """The client has asked, since that call ended, for what shows whether it ran."""
         shows = self._shows(held)
-        if shows is None or held.ended_ago is None:
+        if shows is None or held.ended_at is None:
             return False
-        ended = time.monotonic() - held.ended_ago
         with self._looks_lock:
-            looks = [look for look, asked in self._looks.items() if asked > ended]
+            looks = [look for look, asked in self._looks.items() if asked > held.ended_at]
         return any(
             reader in shows and not names.elsewhere(dict(named), held.names)
             for reader, named in looks

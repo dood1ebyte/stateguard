@@ -168,6 +168,8 @@ class Held:
     answer: dict[str, Any] | None = field(default=None, repr=False)
     #: Not identical, but it does the same (``--hold-near``): the arguments that differ.
     differs: tuple[str, ...] | None = None
+    #: When it ended, on the guard's clock: "how long ago" is older by the time it is read.
+    ended_at: float | None = field(default=None, compare=False, repr=False)
 
     def message(self, look_with: str | None = None, *, until_looked: bool = False) -> str:
         """
@@ -862,7 +864,17 @@ class ResendGuard:
             return Held(tool, call.request_id, how, None, self.window, True, names, differs=differs)
         if how in ("answered", "failed", "settled"):
             how, window = "answered", self.window
-        return Held(tool, call.request_id, how, ago, window, True, names, differs=differs)
+        return Held(
+            tool,
+            call.request_id,
+            how,
+            ago,
+            window,
+            True,
+            names,
+            differs=differs,
+            ended_at=self._clock() - ago,
+        )
 
     def _finished(self, invocation: Invocation) -> None:
         row = self._rows.pop(id(invocation), None)
@@ -900,7 +912,13 @@ class ResendGuard:
             ago = now - gone.at
             if ago < self.window:
                 return Held(
-                    tool, earlier.request_id, "cancelled", ago, self.window, differs=differs
+                    tool,
+                    earlier.request_id,
+                    "cancelled",
+                    ago,
+                    self.window,
+                    differs=differs,
+                    ended_at=gone.at,
                 )
             return None
         answered = state is ExecutionState.COMPLETED and not earlier.doubtful
@@ -928,6 +946,7 @@ class ResendGuard:
             names=earlier.names,
             answer=answer if differs is None else None,  # it is the answer to another call
             differs=differs,
+            ended_at=earlier.finished_at,
         )
         # Only hinted, and the client has looked: it is not guessing. A keyed tool's first key
         # stays the safe way to repeat it, unless this call is not quite that one.
