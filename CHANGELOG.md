@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it cannot guard it refuses. `docs/IN_CODE.md` has an example for eight kits, each tried with a lost answer,
   and for TypeScript. `install` now names it for the places in the code that it finds.
 
+- **One memory for several computers.** With the address of a Redis in `STATEGUARD_MEMORY`, or kept by
+  `stateguard memory set`, a job that is stopped on one computer and started again on another is told what
+  was already done, and two computers that send the same call at the same moment send it once. Nothing to
+  install: StateGuard speaks the Redis protocol itself, with TLS. `stateguard memory` shows whether it
+  works and which servers use it from where; relays take it as `--hold-record shared`. What it stores are
+  hashes, states and times, for a day ([docs/SHARED_MEMORY.md](docs/SHARED_MEMORY.md)).
+
 ## [0.5.0] - 2027-01-02
 
 A tool that changed waits until you have read it, a repeat is recognised when it is written

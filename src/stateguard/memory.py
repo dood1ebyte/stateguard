@@ -158,8 +158,8 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="stateguard memory",
         description="The memory that computers share, so that a job that starts again on another "
-        "one does not do things twice. It is a Redis (5 or later) that each of them reaches. Without a "
-        "word: whether it works, and which servers use it from where.",
+        "one does not do things twice. It is a Redis (5 or later) that each of them reaches. "
+        "Without a word: whether it works, and which servers use it from where.",
         epilog=f"For containers and jobs, set {VARIABLE} to the address instead.",
         allow_abbrev=False,
     )
