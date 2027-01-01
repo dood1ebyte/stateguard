@@ -134,8 +134,9 @@ class _Redis:
         self._socket.sendall(out)
         answers = [self._answer() for _ in commands]
         for answer in answers:
-            if isinstance(answer, _RefusedError):
-                raise answer
+            for one in [answer, *(answer if isinstance(answer, list) else [])]:  # EXEC's are inside
+                if isinstance(one, _RefusedError):
+                    raise one
         return answers
 
     def _line(self) -> bytes:
@@ -461,6 +462,23 @@ def look_around(url: str) -> tuple[str, list[dict[str, Any]]]:
     """Where the Redis is, and the servers that used it in the last day, from which computers."""
     redis = _Redis(url, 2.0)
     try:
+        # Everything a record does, once: a user may be allowed to look and not to write.
+        rows, call = (f"{PREFIX}:check:{kind}:{secrets.token_hex(8)}" for kind in ("rows", "call"))
+        redis(
+            ("SET", call, 1, "NX", "PX", 1000),
+            ("WATCH", call),
+            ("MULTI",),
+            ("DEL", call),
+            ("HSET", call, "at", 1),
+            ("ZADD", rows, 1, call),
+            ("EXPIRE", rows, 1),
+            ("EXPIRE", call, 1),
+            ("ZREVRANGEBYSCORE", rows, "+inf", "(0"),
+            ("ZREMRANGEBYSCORE", rows, "-inf", 0),
+            ("ZREM", rows, call),
+            ("DEL", call),
+            ("EXEC",),
+        )
         cursor, keys = "0", []
         while True:
             ((cursor, some),) = redis(("SCAN", cursor, "MATCH", f"{PREFIX}:*:about", "COUNT", 1000))

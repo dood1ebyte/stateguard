@@ -27,6 +27,7 @@ class SmallRedis(socketserver.ThreadingTCPServer):
     def __init__(self, port: int = 0, password: str = "") -> None:
         super().__init__(("127.0.0.1", port), _Connection)
         self.password = password
+        self.forbidden: set[str] = set()
         self.data: dict[str, Any] = {}
         self.ends: dict[str, float] = {}
         self.versions: dict[str, int] = {}
@@ -134,6 +135,8 @@ class _Connection(socketserver.StreamRequestHandler):
                         answer = ValueError("WRONGPASS invalid username-password pair")
                 elif not signed_in:
                     answer = ValueError("NOAUTH Authentication required.")
+                elif name in self.server.forbidden:
+                    answer = ValueError(f"NOPERM no permissions to run the '{name}' command")
                 elif name == "WATCH":
                     self.server.run(["GET", command[1]])
                     watched[command[1]] = self.server.versions.get(command[1], 0)

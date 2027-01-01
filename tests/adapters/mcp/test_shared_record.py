@@ -307,6 +307,20 @@ def test_the_address_is_kept_for_this_computer(
     assert memory.address() is None and not kept.exists()
 
 
+@pytest.mark.parametrize("command", ["SET", "HSET", "ZADD", "EXPIRE", "SCAN"])
+def test_a_user_that_may_not_do_all_of_it_is_told_at_once(
+    redis: SmallRedis,
+    command: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    redis.forbidden = {command}
+    monkeypatch.setattr("sys.stdin", io.StringIO(redis.url))
+    assert memory.main(["set"]) == 1
+    assert f"NOPERM no permissions to run the '{command}'" in capsys.readouterr().err
+    assert memory.address() is None
+
+
 def test_a_redis_that_starts_at_the_same_time_is_waited_for(
     redis: SmallRedis, monkeypatch: pytest.MonkeyPatch
 ) -> None:
