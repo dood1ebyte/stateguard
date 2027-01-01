@@ -1,6 +1,6 @@
 {
  "about": "Read by stateguard/known.py. How to add or check an entry: scripts/check_known.py.",
- "checked": "2026-12-27",
+ "checked": "2027-01-02",
  "servers": [
   {
    "names": ["npm:@aashari/mcp-server-atlassian-confluence"],
@@ -65,6 +65,36 @@
     "get_orders"
    },
    "note": "Marks its tools itself. Alpaca rejects a second order with the same client_order_id."
+  },
+  {
+   "names": ["npm:@apify/actors-mcp-server", "url:mcp.apify.com"],
+   "version": "0.25.3",
+   "read": [
+    "apify-api-details", "apify-api-read", "apify-api-search", "fetch-actor-details",
+    "fetch-apify-docs", "get-actor-build", "get-actor-build-list", "get-actor-build-log",
+    "get-actor-list", "get-actor-run", "get-actor-run-list", "get-actor-run-log",
+    "get-actor-task", "get-actor-version", "get-dataset", "get-dataset-items",
+    "get-dataset-list", "get-dataset-schema", "get-key-value-store", "get-key-value-store-keys",
+    "get-key-value-store-list", "get-key-value-store-record", "get-schedule", "search-actors",
+    "search-apify-docs"
+   ],
+   "write": [
+    "apify-api-write", "build-actor", "call-actor", "call-actor-mcp-tool", "call-actor-task",
+    "create-actor", "create-actor-task", "create-actor-version", "create-schedule",
+    "send-feedback", "send-server-actor-request"
+   ],
+   "repeatable": [
+    "abort-actor-run", "delete-actor", "delete-actor-version", "delete-schedule",
+    "publish-actor-task", "unpublish-actor-task", "update-actor-task", "update-actor-version",
+    "update-schedule"
+   ],
+   "corrects": ["update-actor-version"],
+   "shown_by": {
+    "build-actor": "get-actor-build-list", "call-actor": "get-actor-run-list",
+    "call-actor-task": "get-actor-run-list", "create-actor": "get-actor-list",
+    "create-actor-version": "get-actor-version", "apify-api-write": "apify-api-read"
+   },
+   "note": "Marks its tools itself. Every run of an Actor costs, and is a new one."
   },
   {
    "names": ["npm:argocd-mcp"],
@@ -151,6 +181,44 @@
    },
    "lags": ["jira_searchIssues"],
    "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:backlog-mcp-server"],
+   "version": "0.26.1",
+   "read": [
+    "count_issues", "count_notifications", "get_categories", "get_custom_fields",
+    "get_document", "get_document_comments", "get_document_tree", "get_documents",
+    "get_git_repositories", "get_git_repository", "get_issue", "get_issue_attachment",
+    "get_issue_comments", "get_issue_types", "get_issues", "get_myself", "get_notifications",
+    "get_priorities", "get_project", "get_project_list", "get_project_users",
+    "get_pull_request", "get_pull_request_comments", "get_pull_request_diff",
+    "get_pull_requests", "get_pull_requests_count", "get_related_issues", "get_resolutions",
+    "get_space", "get_space_activities", "get_statuses", "get_user_recent_updates",
+    "get_user_stars_count", "get_users", "get_version_milestone_list",
+    "get_watching_list_count", "get_watching_list_items", "get_wiki", "get_wiki_pages",
+    "get_wikis_count", "list_organizations"
+   ],
+   "write": [
+    "add_category", "add_document", "add_issue", "add_issue_comment", "add_project",
+    "add_pull_request", "add_pull_request_comment", "add_related_issue",
+    "add_version_milestone", "add_watching", "add_wiki"
+   ],
+   "repeatable": [
+    "delete_issue", "delete_version", "delete_watching", "mark_notification_as_read",
+    "mark_watching_as_read", "remove_related_issue", "reset_unread_notification_count",
+    "update_document", "update_document_content", "update_issue", "update_issue_comment",
+    "update_project", "update_pull_request", "update_pull_request_comment",
+    "update_version_milestone", "update_watching", "update_wiki"
+   ],
+   "shown_by": {
+    "add_category": "get_categories", "add_document": "get_documents", "add_issue":
+    "get_issues", "add_issue_comment": "get_issue_comments", "add_project": "get_project_list",
+    "add_pull_request": "get_pull_requests", "add_pull_request_comment":
+    "get_pull_request_comments", "add_related_issue": "get_related_issues",
+    "add_version_milestone": "get_version_milestone_list", "add_watching":
+    "get_watching_list_items", "add_wiki": "get_wiki_pages"
+   },
+   "note": "Marks its tools itself. Nulab's Backlog."
   },
   {
    "names": ["npm:bitbucket-mcp"],
@@ -274,6 +342,71 @@
    "note": "Marks none of its tools."
   },
   {
+   "names": ["npm:@contentful/mcp-server"],
+   "version": "0.12.72",
+   "read": [
+    "export_space", "get_ai_action", "get_ai_action_invocation", "get_asset", "get_component",
+    "get_concept", "get_concept_scheme", "get_content_type", "get_data_assembly",
+    "get_design_token", "get_editor_interface", "get_entry", "get_entry_preview_url",
+    "get_entry_snapshot", "get_experience", "get_experience_fragment",
+    "get_experience_template", "get_initial_context", "get_locale", "get_org",
+    "get_published_data_assembly", "get_release", "get_release_action", "get_space",
+    "get_usages", "list_ai_actions", "list_assets", "list_components", "list_concept_schemes",
+    "list_concepts", "list_content_previews", "list_content_types", "list_data_assemblies",
+    "list_design_tokens", "list_editor_interfaces", "list_environments",
+    "list_experience_fragments", "list_experience_templates", "list_experiences",
+    "list_locales", "list_orgs", "list_published_data_assemblies", "list_release_actions",
+    "list_releases", "list_scheduled_actions", "list_spaces", "list_tags",
+    "resolve_entry_references", "search_entries", "semantic_search",
+    "space_to_space_param_collection"
+   ],
+   "write": [
+    "create_ai_action", "create_component", "create_concept", "create_concept_scheme",
+    "create_content_type", "create_data_assembly", "create_entry", "create_environment",
+    "create_experience", "create_experience_fragment", "create_experience_template",
+    "create_locale", "create_release", "create_tag", "import_space", "invoke_ai_action",
+    "patch_entry", "schedule_publish_release", "schedule_unpublish_release", "upload_asset"
+   ],
+   "repeatable": [
+    "cancel_scheduled_release", "delete_ai_action", "delete_asset", "delete_component",
+    "delete_concept", "delete_concept_scheme", "delete_content_type",
+    "delete_content_type_field", "delete_data_assembly", "delete_design_token", "delete_entry",
+    "delete_environment", "delete_experience", "delete_experience_fragment",
+    "delete_experience_template", "delete_locale", "delete_release",
+    "disable_content_type_field", "omit_content_type_field", "update_ai_action", "update_asset",
+    "update_concept", "update_concept_scheme", "update_content_type", "update_data_assembly",
+    "update_editor_interface", "update_entry", "update_experience_fragment", "update_locale",
+    "update_release", "upsert_component", "upsert_design_token", "upsert_experience",
+    "upsert_experience_template"
+   ],
+   "corrects": [
+    "cancel_scheduled_release", "delete_ai_action", "delete_asset", "delete_component",
+    "delete_concept", "delete_concept_scheme", "delete_content_type",
+    "delete_content_type_field", "delete_data_assembly", "delete_design_token", "delete_entry",
+    "delete_environment", "delete_experience", "delete_experience_fragment",
+    "delete_experience_template", "delete_locale", "delete_release",
+    "disable_content_type_field", "omit_content_type_field", "update_ai_action", "update_asset",
+    "update_concept", "update_concept_scheme", "update_content_type", "update_data_assembly",
+    "update_editor_interface", "update_entry", "update_experience_fragment", "update_locale",
+    "update_release", "upsert_component", "upsert_design_token", "upsert_experience",
+    "upsert_experience_template"
+   ],
+   "shown_by": {
+    "create_ai_action": "list_ai_actions", "create_component": "list_components",
+    "create_concept": "list_concepts", "create_concept_scheme": "list_concept_schemes",
+    "create_content_type": "list_content_types", "create_data_assembly": "list_data_assemblies",
+    "create_entry": "search_entries", "create_environment": "list_environments",
+    "create_experience": "list_experiences", "create_experience_fragment":
+    "list_experience_fragments", "create_experience_template": "list_experience_templates",
+    "create_locale": "list_locales", "create_release": "list_releases", "create_tag":
+    "list_tags", "patch_entry": "get_entry", "upload_asset": "list_assets",
+    "schedule_publish_release": "list_scheduled_actions", "schedule_unpublish_release":
+    "list_scheduled_actions"
+   },
+   "lags": ["search_entries"],
+   "note": "Marks its tools, but its updates and deletions as if a repeat changed more."
+  },
+  {
    "names": ["npm:creem"],
    "version": "2.7.0",
    "read": [
@@ -335,6 +468,43 @@
    "note": "Marks none of its tools. Creem takes a key for customer credits; a refund is always the full rest, so a second finds nothing."
   },
   {
+   "names": ["npm:@currents/mcp"],
+   "version": "2.9.0",
+   "read": [
+    "currents-find-run", "currents-get-action", "currents-get-action-executions",
+    "currents-get-affected-test-executions", "currents-get-context",
+    "currents-get-errors-explorer", "currents-get-project", "currents-get-project-insights",
+    "currents-get-projects", "currents-get-run-details", "currents-get-runs",
+    "currents-get-slack-settings", "currents-get-spec-files-performance",
+    "currents-get-spec-instance", "currents-get-test-evidence", "currents-get-test-results",
+    "currents-get-tests-performance", "currents-get-tests-signatures", "currents-get-webhook",
+    "currents-list-actions", "currents-list-affected-tests", "currents-list-audit-log",
+    "currents-list-jira-issue-types", "currents-list-jira-projects",
+    "currents-list-project-terms", "currents-list-pull-requests",
+    "currents-list-slack-channels", "currents-list-slack-installations",
+    "currents-list-test-issues", "currents-list-webhooks"
+   ],
+   "write": [
+    "currents-add-attachments", "currents-create-action", "currents-create-evidence-links",
+    "currents-create-jira-issue", "currents-create-session", "currents-create-share-link",
+    "currents-create-slack-destination", "currents-create-webhook", "currents-link-jira-issue",
+    "currents-send-slack-test-message"
+   ],
+   "repeatable": [
+    "currents-cancel-run", "currents-cancel-run-github-ci", "currents-delete-action",
+    "currents-delete-run", "currents-delete-slack-destination", "currents-delete-webhook",
+    "currents-disable-action", "currents-enable-action", "currents-replace-slack-destination",
+    "currents-reset-run", "currents-save-slack-settings", "currents-update-action",
+    "currents-update-webhook"
+   ],
+   "shown_by": {
+    "currents-create-action": "currents-list-actions", "currents-create-slack-destination":
+    "currents-get-slack-settings", "currents-create-webhook": "currents-list-webhooks",
+    "currents-create-evidence-links": "currents-get-test-evidence"
+   },
+   "note": "Marks its tools itself."
+  },
+  {
    "names": ["npm:@delorenj/mcp-server-trello"],
    "version": "1.8.1",
    "read": [
@@ -366,6 +536,66 @@
     "list_boards", "create_checklist": "get_card", "create_label": "get_board_labels"
    },
    "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@discourse/mcp"],
+   "version": "0.4.1",
+   "read": [
+    "discourse_ai_export_agent", "discourse_ai_export_custom_tool", "discourse_ai_get_agent",
+    "discourse_ai_get_custom_tool", "discourse_ai_get_custom_tool_guide",
+    "discourse_ai_get_feature_config", "discourse_ai_list_agents",
+    "discourse_ai_list_custom_tools", "discourse_ai_list_features",
+    "discourse_evaluate_workflow_expression", "discourse_get_draft", "discourse_get_group",
+    "discourse_get_theme", "discourse_get_webhook", "discourse_get_workflow",
+    "discourse_get_workflow_execution", "discourse_list_group_members",
+    "discourse_list_group_membership_requests", "discourse_list_latest_posts",
+    "discourse_list_private_messages", "discourse_list_themes", "discourse_list_webhook_events",
+    "discourse_list_webhooks", "discourse_list_workflow_credentials",
+    "discourse_list_workflow_executions", "discourse_list_workflow_node_types",
+    "discourse_list_workflow_templates", "discourse_list_workflow_versions",
+    "discourse_list_workflows", "discourse_read_private_message", "discourse_read_topic_posts",
+    "discourse_resolve_workflow_entity"
+   ],
+   "write": [
+    "discourse_ai_create_agent", "discourse_ai_create_custom_tool",
+    "discourse_ai_test_custom_tool", "discourse_create_post",
+    "discourse_create_private_message", "discourse_create_query", "discourse_create_theme",
+    "discourse_create_topic", "discourse_create_webhook", "discourse_create_workflow",
+    "discourse_install_theme", "discourse_invite_group_members_by_email",
+    "discourse_invite_to_private_message", "discourse_ping_webhook",
+    "discourse_redeliver_webhook_event", "discourse_reply_private_message",
+    "discourse_run_workflow", "discourse_run_workflow_step", "discourse_upload_file",
+    "discourse_upload_theme_asset"
+   ],
+   "repeatable": [
+    "discourse_ai_delete_agent", "discourse_ai_delete_custom_tool", "discourse_ai_update_agent",
+    "discourse_ai_update_custom_tool", "discourse_ai_update_feature_config",
+    "discourse_create_category", "discourse_create_group", "discourse_create_user",
+    "discourse_delete_draft", "discourse_delete_group", "discourse_delete_query",
+    "discourse_delete_webhook", "discourse_delete_workflow", "discourse_discard_workflow_draft",
+    "discourse_handle_group_membership_request", "discourse_join_group",
+    "discourse_leave_group", "discourse_save_draft", "discourse_update_group",
+    "discourse_update_post", "discourse_update_query", "discourse_update_site_setting",
+    "discourse_update_topic", "discourse_update_user", "discourse_update_webhook",
+    "discourse_update_workflow_pin_data"
+   ],
+   "corrects": [
+    "discourse_ai_delete_agent", "discourse_ai_delete_custom_tool", "discourse_delete_webhook",
+    "discourse_update_webhook"
+   ],
+   "shown_by": {
+    "discourse_ai_create_agent": "discourse_ai_list_agents", "discourse_ai_create_custom_tool":
+    "discourse_ai_list_custom_tools", "discourse_create_post": "discourse_read_topic_posts",
+    "discourse_create_private_message": "discourse_list_private_messages",
+    "discourse_reply_private_message": "discourse_read_private_message",
+    "discourse_create_theme": "discourse_list_themes", "discourse_create_topic":
+    "discourse_list_latest_posts", "discourse_create_webhook": "discourse_list_webhooks",
+    "discourse_create_workflow": "discourse_list_workflows", "discourse_install_theme":
+    "discourse_list_themes", "discourse_ping_webhook": "discourse_list_webhook_events",
+    "discourse_redeliver_webhook_event": "discourse_list_webhook_events",
+    "discourse_run_workflow": "discourse_list_workflow_executions"
+   },
+   "note": "Marks some of its tools, but not those that write a post, a topic or a message."
   },
   {
    "names": ["npm:douyinpay_mcp"],
@@ -528,6 +758,31 @@
    "note": "Marks none of its tools. Every deploy makes a new revision."
   },
   {
+   "names": ["npm:@hubspot/mcp-server"],
+   "version": "0.4.0",
+   "read": [
+    "hubspot-batch-read-objects", "hubspot-generate-feedback-link",
+    "hubspot-get-association-definitions", "hubspot-get-engagement", "hubspot-get-link",
+    "hubspot-get-property", "hubspot-get-schemas", "hubspot-get-user-details",
+    "hubspot-get-workflow", "hubspot-list-associations", "hubspot-list-objects",
+    "hubspot-list-properties", "hubspot-list-workflows", "hubspot-search-objects"
+   ],
+   "write": ["hubspot-batch-create-objects", "hubspot-create-engagement"],
+   "repeatable": [
+    "hubspot-batch-create-associations", "hubspot-batch-update-objects",
+    "hubspot-create-property", "hubspot-update-engagement", "hubspot-update-property"
+   ],
+   "corrects": [
+    "hubspot-batch-update-objects", "hubspot-create-property", "hubspot-update-property"
+   ],
+   "shown_by": {
+    "hubspot-batch-create-objects": "hubspot-search-objects", "hubspot-create-engagement":
+    "hubspot-list-associations"
+   },
+   "lags": ["hubspot-search-objects"],
+   "note": "Marks its tools, but its updates as if a repeat changed more."
+  },
+  {
    "names": ["npm:@infimind/image-mcp-cli"],
    "version": "1.0.9",
    "read": ["get_user_credits", "get_user_products", "get_user_tasks"],
@@ -550,6 +805,13 @@
     "submit_koc_note_package_task": "get_user_tasks"
    },
    "note": "Marks none of its tools; every task it creates or submits is a new job."
+  },
+  {
+   "names": ["npm:@instantdb/mcp"],
+   "version": "1.0.67",
+   "read": ["get-perms", "get-schema", "learn", "query"],
+   "repeatable": ["push-perms", "push-schema", "transact"],
+   "note": "Marks none of its tools. A transaction names the ids of what it writes, so the same one again writes the same."
   },
   {
    "names": ["npm:@junjan/jira-server-mcp"],
@@ -691,6 +953,31 @@
     "list_networks"
    },
    "note": "Marks its reads and deletes; its other tools only as not destructive."
+  },
+  {
+   "names": ["npm:mcp-server-kubernetes"],
+   "version": "4.2.5",
+   "read": [
+    "explain_resource", "kubectl_describe", "kubectl_get", "kubectl_logs", "list_api_resources",
+    "ping"
+   ],
+   "write": [
+    "exec_in_pod", "kubectl_create", "kubectl_delete", "kubectl_generic", "kubectl_patch",
+    "kubectl_rollout", "upgrade_helm_chart"
+   ],
+   "repeatable": [
+    "install_helm_chart", "kubectl_apply", "kubectl_reconnect", "kubectl_scale",
+    "node_management", "port_forward", "stop_port_forward", "uninstall_helm_chart"
+   ],
+   "corrects": [
+    "install_helm_chart", "kubectl_apply", "kubectl_reconnect", "kubectl_scale",
+    "node_management", "uninstall_helm_chart"
+   ],
+   "shown_by": {
+    "kubectl_create": "kubectl_get", "kubectl_delete": "kubectl_get", "kubectl_patch":
+    "kubectl_get", "kubectl_rollout": "kubectl_get", "upgrade_helm_chart": "kubectl_get"
+   },
+   "note": "Marks its reads and, all alike, the rest. A pod that is deleted by its label or comes back under its name is deleted again by a repeat."
   },
   {
    "names": ["pypi:mcp-server-qdrant"],
@@ -1111,6 +1398,23 @@
    "note": "Marks its tools itself, and well."
   },
   {
+   "names": ["npm:n8n-mcp"],
+   "version": "2.109.0",
+   "read": [
+    "get_node", "get_template", "n8n_audit_instance", "n8n_explore_node_resources",
+    "n8n_get_workflow", "n8n_health_check", "n8n_list_catalog", "n8n_list_workflows",
+    "n8n_validate_workflow", "search_nodes", "search_templates", "tools_documentation",
+    "validate_node", "validate_workflow"
+   ],
+   "write": ["n8n_create_workflow", "n8n_deploy_template", "n8n_test_workflow"],
+   "repeatable": ["n8n_autofix_workflow", "n8n_delete_workflow", "n8n_update_full_workflow"],
+   "corrects": ["n8n_delete_workflow"],
+   "shown_by": {
+    "n8n_create_workflow": "n8n_list_workflows", "n8n_deploy_template": "n8n_list_workflows"
+   },
+   "note": "Marks its tools. Those that do several things, by an argument, are not on record."
+  },
+  {
    "names": ["npm:@notionhq/notion-mcp-server"],
    "version": "2.7.0",
    "read": ["API-post-search", "API-query-data-source"],
@@ -1134,6 +1438,41 @@
     "set_table_width"
    ],
    "note": "Marks its reads and deletes, and leaves its other writes unmarked."
+  },
+  {
+   "names": ["npm:@ory/mcp-server"],
+   "version": "1.17.0",
+   "read": [
+    "ory_check_permission", "ory_get_identity", "ory_get_identity_config", "ory_get_jwk",
+    "ory_get_oauth2_client", "ory_get_oauth2_config", "ory_get_permission_config",
+    "ory_get_project", "ory_get_workspace", "ory_introspect_token", "ory_list_event_streams",
+    "ory_list_identities", "ory_list_oauth2_clients", "ory_list_organizations",
+    "ory_list_projects", "ory_list_relationships", "ory_list_workspaces",
+    "ory_parse_relationships", "ory_validate_identity"
+   ],
+   "write": [
+    "ory_api_request", "ory_create_event_stream", "ory_create_jwk", "ory_create_oauth2_client",
+    "ory_create_organization", "ory_create_project", "ory_create_relationship",
+    "ory_create_relationships_from_file", "ory_create_workspace", "ory_import_identities",
+    "ory_import_jwk", "ory_import_oauth2_client", "ory_patch_project"
+   ],
+   "repeatable": [
+    "ory_delete_event_stream", "ory_delete_identity", "ory_delete_jwk",
+    "ory_delete_oauth2_access_tokens", "ory_delete_oauth2_client", "ory_delete_organization",
+    "ory_delete_relationships", "ory_patch_opl", "ory_revoke_token", "ory_update_event_stream",
+    "ory_update_oauth2_client", "ory_update_opl", "ory_update_organization",
+    "ory_update_project", "ory_use_project"
+   ],
+   "shown_by": {
+    "ory_create_event_stream": "ory_list_event_streams", "ory_create_oauth2_client":
+    "ory_list_oauth2_clients", "ory_create_organization": "ory_list_organizations",
+    "ory_create_project": "ory_list_projects", "ory_create_relationship":
+    "ory_list_relationships", "ory_create_relationships_from_file": "ory_list_relationships",
+    "ory_create_workspace": "ory_list_workspaces", "ory_import_identities":
+    "ory_list_identities", "ory_import_oauth2_client": "ory_list_oauth2_clients",
+    "ory_patch_project": "ory_get_project"
+   },
+   "note": "Marks none of its tools."
   },
   {
    "names": ["npm:@paddle/paddle-mcp"],
@@ -1226,6 +1565,33 @@
    "note": "Marks none of its tools, create_refund included, and sends no key PayPal could recognise a repeat by."
   },
   {
+   "names": ["npm:@phantom/mcp-server"],
+   "version": "3.0.5",
+   "read": [
+    "get_connection_status", "get_perp_account", "get_perp_markets", "get_perp_orders",
+    "get_perp_positions", "get_perp_trade_history", "get_token_allowance", "get_token_balances",
+    "get_token_price", "get_wallet_addresses", "simulate_transaction"
+   ],
+   "write": [
+    "buy_token", "close_perp_position", "deposit_to_hyperliquid", "open_perp_position",
+    "pay_api_access", "portfolio_rebalance", "send_evm_transaction", "send_solana_transaction",
+    "transfer_spot_to_perps", "transfer_tokens", "withdraw_from_hyperliquid_spot",
+    "withdraw_from_perps"
+   ],
+   "repeatable": [
+    "cancel_perp_order", "phantom_logout", "sign_evm_personal_message", "sign_evm_typed_data",
+    "sign_solana_message", "update_perp_leverage"
+   ],
+   "corrects": [
+    "cancel_perp_order", "phantom_logout", "sign_evm_personal_message", "sign_evm_typed_data",
+    "sign_solana_message", "update_perp_leverage"
+   ],
+   "shown_by": {
+    "open_perp_position": "get_perp_positions", "close_perp_position": "get_perp_positions"
+   },
+   "note": "Marks its tools. With a blockchain transfer there is nothing to cancel, and no tool lists the transfers that were made."
+  },
+  {
    "names": ["npm:@piotr-agier/google-drive-mcp"],
    "version": "3.1.0",
    "write": [
@@ -1276,6 +1642,45 @@
    "read": ["check"],
    "write": ["createProcessOnMind"],
    "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@qase/mcp-server"],
+   "version": "4.3.0",
+   "read": [
+    "qase_discover_tools", "qase_get", "qase_list", "qase_project_context", "qase_tool_help",
+    "qql_help", "qql_search"
+   ],
+   "write": [
+    "qase_attachment_upload", "qase_case_bulk_create", "qase_case_create", "qase_ci_report",
+    "qase_configuration_create", "qase_configuration_group_create", "qase_custom_field_create",
+    "qase_defect_create", "qase_environment_create", "qase_milestone_create",
+    "qase_plan_create", "qase_regression_run", "qase_result_record", "qase_review_bulk_create",
+    "qase_review_create", "qase_run_create", "qase_shared_parameter_create",
+    "qase_shared_step_create", "qase_suite_create", "qase_triage_defect"
+   ],
+   "repeatable": [
+    "qase_attachment_delete", "qase_case_delete", "qase_case_update",
+    "qase_custom_field_delete", "qase_custom_field_update", "qase_defect_delete",
+    "qase_defect_update", "qase_environment_delete", "qase_environment_update",
+    "qase_external_issue_link", "qase_milestone_delete", "qase_milestone_update",
+    "qase_plan_delete", "qase_plan_update", "qase_project_access_revoke", "qase_project_create",
+    "qase_project_delete", "qase_result_delete", "qase_result_update", "qase_review_delete",
+    "qase_review_update", "qase_run_complete", "qase_run_delete", "qase_run_publicity",
+    "qase_run_update", "qase_shared_parameter_delete", "qase_shared_parameter_update",
+    "qase_shared_step_delete", "qase_shared_step_update", "qase_suite_delete",
+    "qase_suite_update"
+   ],
+   "corrects": ["qase_project_create"],
+   "shown_by": {
+    "qase_attachment_upload": "qase_list", "qase_case_bulk_create": "qase_list",
+    "qase_case_create": "qase_list", "qase_configuration_create": "qase_list",
+    "qase_configuration_group_create": "qase_list", "qase_custom_field_create": "qase_list",
+    "qase_defect_create": "qase_list", "qase_environment_create": "qase_list",
+    "qase_milestone_create": "qase_list", "qase_plan_create": "qase_list", "qase_result_record":
+    "qase_list", "qase_run_create": "qase_list", "qase_shared_parameter_create": "qase_list",
+    "qase_shared_step_create": "qase_list", "qase_suite_create": "qase_list"
+   },
+   "note": "Marks its tools itself."
   },
   {
    "names": ["docker:razorpay/mcp", "url:mcp.razorpay.com", "program:razorpay-mcp-server"],
@@ -1368,6 +1773,30 @@
    "note": "Marks none of its tools."
   },
   {
+   "names": ["npm:@runpod/mcp-server"],
+   "version": "6.4.0",
+   "write": [
+    "create-cluster", "create-cost-center", "create-delegation", "create-external-volume",
+    "create-global-volume", "create-network-volume", "create-organization-group",
+    "create-organization-invite", "create-organization-role", "create-registry", "create-tag",
+    "create-template", "deploy-hub-repo", "exec-pod", "pod-action", "retry-job", "run-endpoint",
+    "runsync-endpoint"
+   ],
+   "keys": {"create-pod": "Idempotency-Key", "create-endpoint": "Idempotency-Key"},
+   "shown_by": {
+    "create-pod": "list-pods", "create-endpoint": "list-endpoints", "create-cluster":
+    "list-clusters", "create-cost-center": "list-cost-centers", "create-delegation":
+    "list-delegations", "create-external-volume": "list-external-volumes",
+    "create-global-volume": "list-global-volumes", "create-network-volume":
+    "list-network-volumes", "create-organization-group": "list-organization-groups",
+    "create-organization-invite": "list-organization-invites", "create-organization-role":
+    "list-organization-roles", "create-registry": "list-registries", "create-tag": "list-tags",
+    "create-template": "list-templates", "deploy-hub-repo": "list-endpoints", "pod-action":
+    "get-pod", "retry-job": "get-job-status"
+   },
+   "note": "Marks its tools. Pods and endpoints cost money from the moment they exist; for these two Runpod takes a key, for 24 hours."
+  },
+  {
    "names": ["npm:@sentry/mcp-server", "url:mcp.sentry.dev"],
    "version": "4.9.0",
    "write": [
@@ -1404,6 +1833,49 @@
     "manage-product-variants": "get-product-by-id"
    },
    "note": "Marks none of its tools."
+  },
+  {
+   "names": ["npm:@shortcut/mcp"],
+   "version": "0.25.0",
+   "read": [
+    "custom-fields-list", "documents-get-by-id", "documents-list", "documents-search",
+    "epics-get-by-id", "epics-search", "iterations-get-active", "iterations-get-by-id",
+    "iterations-get-stories", "iterations-get-upcoming", "iterations-search",
+    "labels-get-stories", "labels-list", "objectives-get-by-id", "objectives-search",
+    "projects-get-by-id", "projects-get-stories", "projects-list", "stories-get-branch-name",
+    "stories-get-by-external-link", "stories-get-by-id", "stories-get-history",
+    "stories-search", "teams-get-by-id", "teams-list", "users-get-current",
+    "users-get-current-teams", "users-list", "workflows-get-by-id", "workflows-get-default",
+    "workflows-list"
+   ],
+   "write": [
+    "documents-create", "epics-create", "epics-create-comment", "iterations-create",
+    "labels-create", "stories-add-relation", "stories-add-task", "stories-create",
+    "stories-create-comment", "stories-create-subtask", "stories-upload-file"
+   ],
+   "repeatable": [
+    "documents-update", "epics-delete", "epics-update", "iterations-delete",
+    "iterations-update", "stories-add-external-link", "stories-add-subtask",
+    "stories-assign-current-user", "stories-remove-external-link", "stories-remove-subtask",
+    "stories-set-external-links", "stories-unassign-current-user", "stories-update",
+    "stories-update-task"
+   ],
+   "corrects": [
+    "documents-update", "epics-delete", "epics-update", "iterations-delete",
+    "iterations-update", "stories-add-external-link", "stories-add-subtask",
+    "stories-assign-current-user", "stories-remove-external-link", "stories-remove-subtask",
+    "stories-set-external-links", "stories-unassign-current-user", "stories-update",
+    "stories-update-task"
+   ],
+   "shown_by": {
+    "documents-create": "documents-list", "epics-create": "epics-search",
+    "epics-create-comment": "epics-get-by-id", "iterations-create": "iterations-search",
+    "labels-create": "labels-list", "stories-add-relation": "stories-get-by-id",
+    "stories-add-task": "stories-get-by-id", "stories-create": "stories-search",
+    "stories-create-comment": "stories-get-by-id", "stories-create-subtask": "stories-get-by-id"
+   },
+   "lags": ["epics-search", "iterations-search", "stories-search"],
+   "note": "Marks every tool that is not a read as if a repeat changed more, its updates included."
   },
   {
    "names": ["npm:slack-mcp-server"],
@@ -1609,6 +2081,95 @@
    "note": "Marks none of its tools."
   },
   {
+   "names": ["npm:@tiberriver256/mcp-server-azure-devops"],
+   "version": "0.2.11",
+   "read": [
+    "download_pipeline_artifact", "get_all_repositories_tree", "get_analytics_metrics",
+    "get_analytics_schema", "get_backlog_work_items", "get_build_changes",
+    "get_build_test_results", "get_file_content", "get_iteration_capacities",
+    "get_iteration_work_items", "get_me", "get_my_capacity", "get_pipeline", "get_pipeline_log",
+    "get_pipeline_run", "get_project", "get_project_details", "get_pull_request",
+    "get_pull_request_changes", "get_pull_request_checks", "get_pull_request_comments",
+    "get_repository", "get_repository_details", "get_repository_tree", "get_saved_query",
+    "get_team_capacity", "get_team_settings", "get_test_plan", "get_test_suite",
+    "get_wiki_page", "get_wikis", "get_work_item", "get_work_item_comments",
+    "get_work_item_revisions", "get_work_item_type", "get_work_items_batch", "list_backlogs",
+    "list_branches", "list_commits", "list_event_types", "list_iterations", "list_my_branches",
+    "list_my_pending_approvals", "list_my_pipeline_runs", "list_my_pull_requests",
+    "list_my_work_items", "list_organizations", "list_pipeline_revisions", "list_pipeline_runs",
+    "list_pipelines", "list_projects", "list_prs_by_commits", "list_pull_requests",
+    "list_repositories", "list_suite_test_cases", "list_team_iterations", "list_teams",
+    "list_test_plans", "list_test_suites", "list_wiki_pages", "list_work_items",
+    "list_work_items_for_artifact", "pipeline_timeline", "poll_events", "query_analytics",
+    "search_code", "search_wiki", "search_work_items"
+   ],
+   "write": [
+    "add_pull_request_comment", "add_work_item_comment", "create_branch", "create_commit",
+    "create_iteration", "create_pipeline", "create_pull_request", "create_test_case",
+    "create_test_plan", "create_test_suite", "create_wiki", "create_work_item",
+    "create_work_item_attachment", "merge_pull_request", "retry_pipeline_stage",
+    "trigger_pipeline", "update_work_items_batch"
+   ],
+   "repeatable": [
+    "add_test_cases_to_suite", "assign_iteration", "create_wiki_page",
+    "delete_work_item_attachment", "get_work_item_attachment", "link_work_item_to_pr",
+    "manage_pull_request_reviewers", "manage_work_item_link", "remove_test_cases_from_suite",
+    "rename_pipeline", "update_pull_request", "update_pull_request_comment",
+    "update_pull_request_thread_status", "update_team_capacity", "update_test_case_steps",
+    "update_wiki_page", "update_work_item", "update_work_item_comment", "vote_pull_request"
+   ],
+   "shown_by": {
+    "add_pull_request_comment": "get_pull_request_comments", "add_work_item_comment":
+    "get_work_item_comments", "create_branch": "list_branches", "create_commit": "list_commits",
+    "create_iteration": "list_iterations", "create_pipeline": "list_pipelines",
+    "create_pull_request": "list_pull_requests", "create_test_case": "list_work_items",
+    "create_test_plan": "list_test_plans", "create_test_suite": "list_test_suites",
+    "create_wiki": "get_wikis", "create_work_item": "list_work_items",
+    "create_work_item_attachment": "get_work_item", "merge_pull_request": "get_pull_request",
+    "retry_pipeline_stage": "pipeline_timeline", "trigger_pipeline": "list_pipeline_runs",
+    "update_work_items_batch": "get_work_items_batch"
+   },
+   "note": "Marks its tools itself. Its batch update can carry comments, and a repeat adds them again."
+  },
+  {
+   "names": ["npm:@todoist/mcp"],
+   "version": "26.4.0",
+   "read": [
+    "fetch", "fetch-object", "find-activity", "find-comments", "find-completed-tasks",
+    "find-filters", "find-folders", "find-labels", "find-project-collaborators",
+    "find-projects", "find-reminders", "find-sections", "find-tasks", "find-tasks-by-date",
+    "find-templates", "get-overview", "get-productivity-stats", "get-project-activity-stats",
+    "get-project-health", "get-user-status", "get-workspace-insights", "list-workspaces",
+    "search", "user-info", "view-attachment"
+   ],
+   "write": [
+    "add-comments", "add-filters", "add-folders", "add-labels", "add-projects", "add-reminders",
+    "add-sections", "add-tasks", "add-template", "complete-tasks", "import-into-project"
+   ],
+   "repeatable": [
+    "delete-object", "project-management", "project-move", "reorder-objects",
+    "reschedule-tasks", "set-user-status", "uncomplete-tasks", "update-comments",
+    "update-filters", "update-folders", "update-labels", "update-projects", "update-reminders",
+    "update-sections", "update-tasks", "update-template"
+   ],
+   "corrects": [
+    "reschedule-tasks", "uncomplete-tasks", "update-comments", "update-filters",
+    "update-labels", "update-projects", "update-sections", "update-tasks"
+   ],
+   "shown_by": {
+    "add-comments": "find-comments", "add-filters": "find-filters", "add-folders":
+    "find-folders", "add-labels": "find-labels", "add-projects": "find-projects",
+    "add-reminders": "find-reminders", "add-sections": "find-sections", "add-tasks":
+    "find-tasks", "add-template": "find-templates", "complete-tasks": "find-completed-tasks",
+    "import-into-project": "find-tasks"
+   },
+   "lags": [
+    "find-comments", "find-completed-tasks", "find-filters", "find-folders", "find-labels",
+    "find-projects", "find-reminders", "find-sections", "find-tasks", "find-templates"
+   ],
+   "note": "Marks its tools, but its updates as if a repeat changed more. Completing a recurring task twice completes two of its dates."
+  },
+  {
    "names": ["npm:@tsmztech/mcp-server-salesforce"],
    "version": "0.0.8",
    "write": ["salesforce_dml_records", "salesforce_execute_anonymous"],
@@ -1618,6 +2179,27 @@
    ],
    "shown_by": {"salesforce_dml_records": "salesforce_query_records"},
    "note": "Marks its reads and leaves its writes unmarked."
+  },
+  {
+   "names": ["npm:@vantasdk/vanta-mcp-server"],
+   "version": "1.2.0",
+   "read": [
+    "controls", "document_resources", "documents", "download_document_file", "frameworks",
+    "get_trust_center", "get_trust_center_document", "get_trust_center_resource_media",
+    "get_trust_center_subscriber", "get_vendor_security_review", "groups",
+    "integration_resources", "integrations", "list_control_documents", "list_control_tests",
+    "list_discovered_vendor_accounts", "list_discovered_vendors", "list_framework_controls",
+    "list_group_people", "list_library_controls", "list_test_entities",
+    "list_trust_center_historical_access_requests", "list_trust_center_resources",
+    "list_trust_center_subscribers", "list_trust_center_viewer_activity_events",
+    "list_vendor_risk_attributes", "list_vendor_security_review_documents",
+    "list_vulnerability_remediations", "monitored_computers", "people", "policies", "risks",
+    "tests", "trust_center_access_requests", "trust_center_control_categories",
+    "trust_center_controls", "trust_center_faqs", "trust_center_subprocessors",
+    "trust_center_subscriber_groups", "trust_center_updates", "trust_center_viewers",
+    "vendor_compliance", "vendors", "vulnerabilities", "vulnerable_assets"
+   ],
+   "note": "Marks none of its tools; all of them look something up."
   },
   {
    "names": ["npm:@winor30/mcp-server-datadog"],

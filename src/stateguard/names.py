@@ -1,11 +1,12 @@
 """What a tool's name says, for the servers that say nothing about their tools.
 
 Most home-made MCP servers set no annotations, and are on nobody's record. Their tools do have
-names. Checked against the 2,373 tools in ``known.json``, whose behaviour was read from source or
-documentation (``scripts/check_names.py`` repeats it): of the 510 whose name says "new", none only
-reads, and 90% do it again when they are called again. Of the 1,040 whose name says "read", 1,035
-only read. The words were chosen with those tools in view, so also on others: on 88 servers that are
-not on record and mark their own tools, 295 of 301 "new" names are marked as changing something.
+names. Checked against the 3,201 tools in ``known.json``, whose behaviour was read from source or
+documentation (``scripts/check_names.py`` repeats it): of the 666 whose name says "new", none only
+reads, and 90% do it again when they are called again. Of the 1,417 whose name says "read", 1,411
+only read. The words were chosen with the first 2,373 of those tools in view, and hold on the rest:
+of 156 "new" names none only reads, and 376 of 377 "read" names do. Also on 88 servers that are not
+on record and mark their own tools: 295 of 301 "new" names are marked as changing something.
 
 That is good enough to hold a repeat back while nobody knows what the first call did
 (``--hold-named``), and to take a look for a look. It is never a reason to repeat a call: that takes

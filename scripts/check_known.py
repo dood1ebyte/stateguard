@@ -28,10 +28,13 @@ from typing import Any
 RECORD = Path(__file__).parent.parent / "src" / "stateguard" / "known.json"
 AGENT = {"User-Agent": "known-servers-check/1.0"}
 LARGEST = 60_000_000
-#: Where a package keeps the tools it serves, when that is another package.
+#: Where a package keeps the tools it serves, when that is another package. The version on record is
+#: then that package's.
 INSIDE = {
     "npm:@paypal/mcp": "npm:@paypal/agent-toolkit",
     "npm:@mondaydotcomorg/monday-api-mcp": "npm:@mondaydotcomorg/agent-toolkit",
+    "npm:@phantom/mcp-server": "npm:@phantom/cli",
+    "npm:@contentful/mcp-server": "npm:@contentful/mcp-tools",
 }
 #: Programs whose source is on GitHub.
 PROGRAMS = {

@@ -105,7 +105,7 @@ without StateGuard and in none of 60 with it ([how](https://github.com/dood1ebyt
 
 StateGuard goes by what the server says about its tools. Many popular servers say nothing (PayPal's
 marks none of its 47, refunds included), so it also keeps
-[a record of 74 servers](https://github.com/dood1ebyte/stateguard/blob/main/docs/KNOWN_SERVERS.md), read from their source or the
+[a record of 91 servers](https://github.com/dood1ebyte/stateguard/blob/main/docs/KNOWN_SERVERS.md), read from their source or the
 vendor's documentation. GitHub's, Notion's, Atlassian's and Razorpay's own are among them.
 `stateguard known` shows it. For many of their tools it also knows where to look, so the agent is
 told, say, to use `get_order` to see whether the refund was made.
@@ -135,8 +135,8 @@ two computers, 55 of 80 refunded twice without it and none of 80 with it.
 
 **Your own servers.** Where a server marks nothing and is not on record, StateGuard goes by the
 tool's name: one that makes something (`create_ticket`, `send_email`, `issue_refund`) has a repeat
-held while nobody knows what the first call did. We checked that rule on the 2,373 tools whose code
-or documentation we have read: 510 have such a name, none of them only reads, and 90% do it again when
+held while nobody knows what the first call did. We checked that rule on the 3,201 tools whose code
+or documentation we have read: 666 have such a name, none of them only reads, and 90% do it again when
 repeated. `--no-hold-named` switches it off.
 
 **What needs one more step.** Names do not tell everything. `stateguard tools` starts each server,
@@ -247,7 +247,7 @@ every one of them to go through a layer that you can trust, whatever the agent, 
   what was already done. A log on your machine shows how reliable each
   server and agent was.
 - **Next:** put many more servers on record, so that StateGuard knows from their code which calls are safe
-  to repeat. Today those are 74.
+  to repeat. Today those are 91.
 - **Later:** show which agents, models and servers can be trusted with which jobs, from what they really
   did. We are also exploring limits that you set, such as "no refund above 100".
 
