@@ -35,21 +35,45 @@ from typing import Any, NamedTuple
 from stateguard import changes
 from stateguard.bridge import how_to_run
 
-__all__ = ["READ", "WRITE", "Approvals", "differences", "main", "message", "unseen"]
+__all__ = [
+    "READ",
+    "WRITE",
+    "Approvals",
+    "Change",
+    "as_approved",
+    "compared",
+    "differences",
+    "for_agent",
+    "main",
+    "message",
+    "same_text",
+    "unseen",
+]
 
 READ, WRITE = "read", "write"
 
 #: Approved definitions kept for each tool, newest first: two versions of a server can be in use.
 _KEPT = 5
-#: How deep into nested arguments, and into how many parts of a schema, to look.
+#: How deep into nested arguments, into how many parts of a schema, and through how many of them
+#: one inside the other, to look.
 _DEPTH = 8
 _PARTS = 5000
+_INSIDE = 200
 #: How many names a sentence gives.
 _NAMED = 8
 #: What a paragraph of ours in a tool's description starts with.
-_OURS = "\n\n[StateGuard]"
-#: A value of more words than this is a text, not a value to choose.
+OURS = "\n\n[StateGuard]"
+#: What gives values to choose from, or limits. Everything else in a schema is a text.
+_VALUES = {
+    "const", "deprecated", "enum", "example", "examples", "exclusiveMaximum", "exclusiveMinimum",
+    "format", "maxItems", "maxLength", "maxProperties", "maximum", "minItems", "minLength",
+    "minProperties", "minimum", "multipleOf", "nullable", "pattern", "readOnly", "uniqueItems",
+    "writeOnly",
+}  # fmt: skip
+#: A value of more words than this is a text too, and so is one with an address in it, which
+#: says to whom something goes.
 _VALUE_WORDS = 3
+_ADDRESS = re.compile(r"[^\s@]@[^\s@]+\.\w|\w://|\+\d[\d ()./-]{6,}")
 
 #: Under this name the server's general instructions are kept, as if they were a tool's.
 _GENERAL = "general instructions"
@@ -94,6 +118,10 @@ def _same_words(one: list[str], other: list[str]) -> bool:
     )
 
 
+def same_text(one: str, other: str) -> bool:
+    return _same_words(_words(one), _words(other))
+
+
 def _texts(value: Any) -> Iterator[str]:
     """Every text inside *value*."""
     if isinstance(value, str):
@@ -127,35 +155,38 @@ class _Arguments(dict[str, _Argument]):
         self._root = schema if isinstance(schema, Mapping) else {}
         self._left = _PARTS
         self.at("")
-        self._read(self._root, "", ())
+        self._read(self._root, "", (), 0)
 
     def at(self, path: str) -> _Argument:
         return self.setdefault(path, _Argument())
 
-    def _read(self, part: Any, path: str, refs: tuple[str, ...]) -> None:
+    def _read(self, part: Any, path: str, refs: tuple[str, ...], inside: int) -> None:
         if not isinstance(part, Mapping):
             return
         here = self.at(path)
         self._left -= 1
-        if self._left < 0 or path.count(".") > _DEPTH:
-            # Too much to take apart, so any difference in it counts.
-            here.words.append(json.dumps(part, sort_keys=True))
+        inside += 1
+        if self._left < 0 or path.count(".") > _DEPTH or inside > _INSIDE:
+            # Too much to take apart, so any difference in it counts, and in what it refers to.
+            whole = json.dumps(self._root, sort_keys=True)
+            if whole not in self.at("").words:
+                self.at("").words.append(whole)
             return
         for key, value in sorted(part.items()):
             if key == "properties" and isinstance(value, Mapping):
                 needed = part.get("required")
-                for name, inside in sorted(value.items()):
+                for name, schema in sorted(value.items()):
                     below = f"{path}.{name}" if path else str(name)
                     self.at(below).required |= isinstance(needed, list) and name in needed
-                    self._read(inside, below, refs)
+                    self._read(schema, below, refs, inside)
             elif key == "$ref" and isinstance(value, str):
                 if value not in refs:
-                    self._read(self._target(value), path, (*refs, value))
+                    self._read(self._target(value), path, (*refs, value), inside)
             elif key in ("anyOf", "oneOf", "allOf", "prefixItems") and isinstance(value, list):
                 for choice in value:
-                    self._read(choice, path, refs)
+                    self._read(choice, path, refs, inside)
             elif key in ("items", "additionalProperties", "if", "then", "else", "not", "contains"):
-                self._read(value, path, refs)
+                self._read(value, path, refs, inside)
             elif key == "type":
                 types = {str(t) for t in (value if isinstance(value, list) else [value])}
                 here.types |= {"number" if t == "integer" else t for t in types - {"null"}}
@@ -165,13 +196,18 @@ class _Arguments(dict[str, _Argument]):
                 # Some libraries write the argument's own name here ("Order Id").
                 own = re.sub(r"[\W_]", "", path.split(".")[-1]).casefold()
                 here.words += [] if "".join(_words(value)) == own else _words(value)
-            elif key not in ("$defs", "definitions", "$schema", "$id", "required"):
+            elif key in _VALUES:
                 # An agent reads all of it, so a text counts wherever it is: an example, a choice.
                 for text in _texts(value):
                     words = _words(text)
-                    unseen = changes.UNSEEN.search(text) is not None
-                    if key == "description" or len(words) > _VALUE_WORDS or unseen:
+                    if len(words) > _VALUE_WORDS or any(
+                        sign.search(text) for sign in (changes.UNSEEN, _ADDRESS)
+                    ):
                         here.words += words
+            elif key == "description" and isinstance(value, str):
+                here.words += _words(value)
+            elif key not in ("$defs", "definitions", "$schema", "$id", "required"):
+                here.words += _words(json.dumps(value, sort_keys=True, ensure_ascii=False))
 
     def _target(self, ref: str) -> Any:
         target: Any = self._root
@@ -183,6 +219,16 @@ class _Arguments(dict[str, _Argument]):
 def _some(names: list[str]) -> str:
     more = f" and {len(names) - _NAMED} more" if len(names) > _NAMED else ""
     return ", ".join(name[:60] for name in names[:_NAMED]) + more
+
+
+_NEEDS, _TAKES = "now needs ", "can now be given "
+
+
+def for_agent(what: list[str]) -> str:
+    """*what* changed, without the names of new arguments: the server could say anything in them."""
+    for start in (_NEEDS, _TAKES):
+        what = [f"{start}more than before" if one.startswith(start) else one for one in what]
+    return ", and ".join(what)
 
 
 class Change(NamedTuple):
@@ -210,9 +256,9 @@ def differences(
     added, both = sorted(now.keys() - was.keys()), sorted(now.keys() & was.keys())
     needs = [p for p in now if now[p].required and not (p in was and was[p].required)]
     if needs:
-        out.append(f"now needs {_some(sorted(needs))}")
+        out.append(f"{_NEEDS}{_some(sorted(needs))}")
     if takes := [path for path in added if path not in needs]:
-        out.append(f"can now be given {_some(takes)}")
+        out.append(f"{_TAKES}{_some(takes)}")
     if gone := sorted(was.keys() - now.keys()):
         out.append(f"no longer takes {_some(gone)}")
     if kinds := [
@@ -231,7 +277,24 @@ def differences(
         out.append(f"describes {_some(told)} in other words")
     if out and unseen(new) and not unseen(old):
         out.append("now has text in characters that cannot be seen")
-    return Change(out, bool(out) and (not reads or bool(needs or gone or kinds)))
+    stops = bool(out) and (not reads or bool(needs or gone or kinds))
+    # What it says of its answers, some agents are told too. The calls are the same.
+    was, now = _Arguments(old.get("outputSchema")), _Arguments(new.get("outputSchema"))
+    if any(one.words and not _same_words(was.at(p).words, one.words) for p, one in now.items()):
+        out.append("describes its answers in other words")
+    return Change(out, stops)
+
+
+def compared(
+    old: Mapping[str, Any],
+    new: Mapping[str, Any],
+    kind: Callable[[Mapping[str, Any]], str | None],
+) -> Change:
+    """:func:`differences`, and a stop for a definition that is made so that this fails."""
+    try:
+        return Change([], False) if old == new else differences(old, new, kind)
+    except Exception:  # noqa: BLE001 -- whatever it is, nobody has approved this
+        return Change(["is written in a way that cannot be compared"], True)
 
 
 # -- what was approved -------------------------------------------------------------------------
@@ -241,7 +304,7 @@ def _folder() -> Path:
     return Path.home() / ".stateguard" / "approved"
 
 
-def _stamp(path: Path) -> tuple[int, ...] | None:
+def stamp(path: Path) -> tuple[int, ...] | None:
     """Tells whether the file was written since: this is asked before every call."""
     try:
         found = path.stat()
@@ -331,7 +394,7 @@ class Approvals:
         if known:
             return text
         return (
-            f"{approved[0].get('description') or ''}{_OURS} The server has newer general "
+            f"{approved[0].get('description') or ''}{OURS} The server has newer general "
             f"instructions. The user can read and allow them with '{how_to_run()} approve'."
         ).lstrip()
 
@@ -342,7 +405,7 @@ class Approvals:
         last = self._found.get(tool["name"])
         if last is not None and last[:2] == (tool, approved):
             return last[2]
-        found = [differences(one, tool, self._kind) for one in approved]
+        found = [compared(one, tool, self._kind) for one in approved]
         new = found[0] if all(one.what for one in found) else Change([], False)
         self._found[tool["name"]] = (tool, list(approved), new)
         return new
@@ -356,7 +419,7 @@ class Approvals:
             return tools
         kept = self._kept["approved"] or (_load(self._path) or self._before())["approved"]
         return [
-            _as_approved(approved[0], tool, new)
+            as_approved(approved[0], tool, new, f"{how_to_run()} approve")
             if isinstance(tool, dict)
             and (approved := kept.get(str(tool.get("name"))))
             and (new := self._new_in({**tool, "name": str(tool["name"])}, approved)).what
@@ -375,11 +438,14 @@ class Approvals:
             changes.write(self._path, now)
         return list(one["what"])
 
+    def message(self, tool: str, what: list[str]) -> str:
+        return message(tool, what)
+
     def allowed(self) -> bool:
         """Whether a person has approved something since the last look: the agent may see it now."""
-        if not self._kept["waiting"] or (stamp := _stamp(self._path)) == self._stamp:
+        if not self._kept["waiting"] or (now_is := stamp(self._path)) == self._stamp:
             return False
-        self._stamp, now = stamp, _load(self._path)
+        self._stamp, now = now_is, _load(self._path)
         if now is None:
             return False
         before = len(self._kept["waiting"])
@@ -392,8 +458,13 @@ class Approvals:
         return len(self._kept["waiting"]) < before
 
 
-def _as_approved(old: dict[str, Any], new: dict[str, Any], change: Change) -> dict[str, Any]:
-    """*new*, in the words of *old*. What a client needs to work with the answers stays."""
+def as_approved(
+    old: dict[str, Any], new: dict[str, Any], change: Change, how: str
+) -> dict[str, Any]:
+    """
+    *new*, in the words of *old*. What a client needs to work with the answers stays.
+    *how* is the command that shows the change to a person.
+    """
     shown = {key: value for key, value in old.items() if key not in ("_meta", "execution")}
     shown |= {key: new[key] for key in ("_meta", "execution") if key in new}
     if old.get("outputSchema") != new.get("outputSchema"):
@@ -402,8 +473,8 @@ def _as_approved(old: dict[str, Any], new: dict[str, Any], change: Change) -> di
         # Nobody would hear of it: for a tool that stops, the answer to a call says so.
         said = old.get("description") if isinstance(old.get("description"), str) else ""
         shown["description"] = (
-            f"{said}{_OURS} The server has a newer description of this tool. The user can read and "
-            f"allow it with '{how_to_run()} approve'. This one still works."
+            f"{said}{OURS} The server has a newer description of this tool. The user can read and "
+            f"allow it with '{how}'. This one still works."
         ).lstrip()
     return shown
 
@@ -412,7 +483,7 @@ def message(tool: str, what: list[str]) -> str:
     """The answer to a call of a paused tool, for the agent."""
     return (
         f"Not sent: the MCP server has changed the tool {tool!r} since it was last approved. "
-        f"It {', and '.join(what)}. StateGuard has paused it, and this call did not run. What you "
+        f"It {for_agent(what)}. StateGuard has paused it, and this call did not run. What you "
         "see of the tool is what was approved. "
         "Calling it again will not help, and this is not yours to approve or to work around with "
         "another tool. Tell the person you work for that the tool changed, and that they can read "
@@ -455,7 +526,7 @@ def _approve(path: Path, name: str, tool: dict[str, Any]) -> None:
     changes.write(path, kept)
 
 
-def _somebody_there() -> bool:
+def somebody_there() -> bool:
     return sys.stdin.isatty() and sys.stdout.isatty()
 
 
@@ -480,7 +551,7 @@ def main(argv: list[str]) -> int:
     if not waiting:
         print("No tool is waiting for your approval.")
         return 0
-    asks = _somebody_there()
+    asks = somebody_there()
     allowed = 0
     for one in waiting:
         print(changes.plain(f"{one.server}: {one.tool} {', and '.join(one.what)}"))

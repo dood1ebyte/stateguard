@@ -85,7 +85,10 @@ def inspect(
 def listing(
     spec: Mapping[str, Any], home: Path, command: list[str], timeout: float = 60
 ) -> dict[str, Any]:
-    """Start the server and list its tools as they are, or ``{"error": why}``."""
+    """
+    Start the server and ask what it says of itself: ``{"tools": [...], "instructions": text}``, as
+    they are, or ``{"error": why}``.
+    """
     declared = spec.get("env")
     env = dict(os.environ)
     for name, value in (declared if isinstance(declared, dict) else {}).items():
@@ -121,7 +124,8 @@ def listing(
             cursor = page["result"].get("nextCursor")
             if not cursor:
                 break
-        return {"tools": tools}
+        said = hello["result"].get("instructions") if isinstance(hello["result"], dict) else None
+        return {"tools": tools, "instructions": said if isinstance(said, str) else ""}
     except OSError as exc:
         return {"error": f"it stopped: {exc}"}
     finally:

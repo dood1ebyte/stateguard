@@ -129,6 +129,9 @@ class Handler(BaseHTTPRequestHandler):
             self.connection.close()
         elif fault == "nonsense":
             self.reply(200, b"<html>hello</html>", Content_Type="text/html")
+        elif fault.startswith("deep "):
+            deep = int(fault[5:])
+            self.reply(200, b"[" * deep + b"]" * deep, Content_Type="application/json")
         elif fault == "batch":
             note = {"jsonrpc": "2.0", "method": "notifications/progress", "params": {}}
             self.reply(200, json.dumps([note, full]).encode(), Content_Type="application/json")
@@ -391,6 +394,15 @@ def test_an_error_in_the_body_of_a_refusal_reaches_the_client(
     error = call(session)["error"]
     assert (error["code"], error["message"]) == (-32602, "no such order")
     assert error["data"]["why"] == 1 and error["data"].get(STATE) == state
+
+
+# How deep Python reads and writes differs by version, and by how much room the thread has.
+@pytest.mark.parametrize("deep", [3, 500, 700, 900, 1100, 5000, 20000, 60000, 400000])
+def test_an_answer_that_cannot_be_read_is_no_silence(shop: Shop, deep: int) -> None:
+    session = Direct(shop.url)
+    hello(session)
+    shop.faults = [f"deep {deep}"]
+    assert call(session)["error"]["data"][STATE] == "unknown"
 
 
 def test_a_batch_is_passed_on_message_by_message(shop: Shop) -> None:

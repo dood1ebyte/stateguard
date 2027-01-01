@@ -115,7 +115,10 @@ class Activity:
         elif event == "instructions_changed":
             self._write(what="instructions_changed")
         elif event == "tool_paused":
-            self._paused[repr(fields.get("id"))] = fields.get("changed")
+            self._paused[repr(fields.get("id"))] = {
+                "changed": fields.get("changed"),
+                **({"locked": True} if fields.get("locked") else {}),
+            }
         elif event == "call" and fields.get("proposal") in _WROTE:
             self._about[repr(fields.get("id"))] = {"wrote": _WROTE[fields["proposal"]]}
         elif event == "repair_fallback":  # the server did not take the repaired call either
@@ -125,7 +128,7 @@ class Activity:
             how = str(fields.get("resolution"))
             changed = self._paused.pop(repr(fields["id"]), None)
             if changed is not None:
-                self._write(tool=fields["tool"], how="paused", changed=changed)
+                self._write(tool=fields["tool"], how="paused", **changed)
                 return
             first, near = self._stopped.pop(repr(fields["id"]), (None, False))
             if first is not None:
@@ -207,6 +210,8 @@ def _kind(line: Mapping[str, Any]) -> str:
     if how.startswith("recovered"):
         again = line.get("why") == "resent" and (line.get("error") or how != "recovered")
         return "answered" if again else "recovered"  # the same error twice recovered nothing
+    if how == "paused" and line.get("locked"):
+        return "not_locked"
     if how in ("repeat_stopped", "paused"):
         return how
     if unresolved(how):
@@ -234,6 +239,9 @@ def _told(line: Mapping[str, Any]) -> str | None:
     if kind == "paused":
         what = ", and ".join(map(str, line.get("changed") or ["changed"]))
         return f"paused, because the server changed the tool: it {what} ('stateguard approve')"
+    if kind == "not_locked":
+        what = ", and ".join(map(str, line.get("changed") or ["is not in stateguard.lock"]))
+        return f"not sent, because the tool {what} ('stateguard lock')"
     if kind == "answered":
         return "repaired a call that was written wrong" if line.get("wrote") == "repaired" else None
     why = _WHY.get(str(line.get("why")), "no answer came")
@@ -271,6 +279,7 @@ def one_line(days: int = 7) -> str | None:
             ("repeat_stopped", "repeat(s) stopped"),
             ("repeat_keyed", "repeat(s) made safe with a key"),
             ("paused", "to a changed tool paused ('stateguard approve' shows it)"),
+            ("not_locked", "not as in stateguard.lock and not sent ('stateguard lock' shows why)"),
             ("outcome_unknown", "with an unknown outcome"),
             ("reply_lost", "answered with an error that hid a lost reply"),
             ("recovered", "recovered"),
@@ -336,6 +345,7 @@ def main(argv: list[str]) -> int:
     print(f"The last {args.days} days on this machine\n")
     print(f"  {'server':24s}" + "".join(f"{title:>{len(title) + 2}s}" for _, title in _COLUMNS))
     for server, count in sorted(counts.items(), key=lambda one: -one[1]["calls"]):
+        count = Counter(count) + Counter(paused=count["not_locked"])
         cells = "".join(f"{count[kind]:>{len(title) + 2}d}" for kind, title in _COLUMNS)
         print(f"  {_plain(server, 24):24s}{cells}")
     if not events:

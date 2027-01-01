@@ -197,6 +197,12 @@ details to a stranger's number (16 of 20, and 0 of 20)
 - On a server that runs unattended, a change stops that tool until somebody approves it. Pin the
   server's version, or use `--no-pause-changed`.
 
+**The same tools on every computer.** A new container or a colleague's laptop has no earlier version to
+compare with. `stateguard lock` (from 0.6.0) writes what your servers say into `stateguard.lock`, which
+you commit: every computer is then held to it, a tool that is not in it cannot be called, and a change to
+it is reviewed like code. `stateguard lock --check` does that in CI
+([how](https://github.com/dood1ebyte/stateguard/blob/main/docs/LOCK.md)).
+
 **What it does not cover.** Servers whose sign-in service does not let programs register themselves
 (unless you bring your own OAuth app, with `--client-id`), and servers your code starts itself. Both
 are listed for you, not skipped in silence. `stateguard status --check` fails while anything is open,
