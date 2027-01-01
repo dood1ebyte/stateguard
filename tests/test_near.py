@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from stateguard.near import same_action
+from stateguard.near import promised, same_action
 
 ONE, TWO = "7d0c9c3e-2f0b-4a51-9a57-0c8f7f8f1a11", "0b1f6a52-93c4-4f0e-8d5a-5b6f2f0f9c22"
 
@@ -200,3 +200,50 @@ def test_odd_input_does_not_raise() -> None:
         {"properties": {"a": {"items": 3}}},
     ):
         assert same_action("refund", {"a": {1: 2}, "b": [None]}, schema=schema) is not None
+
+
+def _promised(said: str, key: str = "request_id", *, tool: str = "") -> list[str]:
+    schema = {"properties": {key: {"type": "string", **({"description": said} if said else {})}}}
+    return promised({key: "abc-1", "order": "7"}, schema=schema, description=tool)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [  # all but the last from servers that are on record
+        "A unique identifier for this request, used to ensure idempotency.",
+        "Client-generated unique ID for this request to ensure idempotency",
+        "Optional unique key that prevents duplicate sends on retries (sent as the Idempotency-Key "
+        "header). Use the same key when retrying; use a new key for a different email.",
+        "Unique idempotent key, if not passed, idempotent processing cannot be achieved",
+        "A custom string sequence used to request deduplication when sending messages.",
+        "Used to avoid repeated creation of leave records.",
+        "Client-generated unique ID for this request, to prevent duplicates",
+    ],
+)
+def test_an_id_that_the_tool_says_it_does_only_once(said: str) -> None:
+    assert _promised(said) == ["request_id"]
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "",
+        "Unique request ID",
+        "The access request's ID",
+        "Not used for deduplication.",
+        "Request id. Does not prevent duplicate orders.",
+        "Idempotency is ignored by this service.",
+    ],
+)
+def test_an_id_that_promises_nothing(said: str) -> None:
+    assert _promised(said) == []
+
+
+def test_where_a_promise_is_found() -> None:
+    assert _promised("", "idempotencyKey") == ["idempotencyKey"]
+    assert _promised("Ignored: idempotency is not supported.", "idempotency_key") == []
+    assert _promised("", tool="Refunds.\n request_id: prevents duplicates") == ["request_id"]
+    assert _promised("The tags, deduplicated.", "tags") == []
+    nested = {"body": {"idempotency_key": "k"}, "idempotency_key": " "}
+    assert promised(nested) == ["body.idempotency_key"]
+    assert promised("x") == []

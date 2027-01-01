@@ -181,6 +181,8 @@ class Invocation:
     runs: str | None = None
     #: What the arguments name (``stateguard.names.things``), to tell a look at this from another.
     names: Mapping[str, frozenset[str]] = field(default_factory=dict, repr=False)
+    #: The argument with an id of which the tool says that it does it only once, if it has one.
+    same_id: str | None = None
     #: Why the state is UNKNOWN: "transport_closed", "send_failed", "deadline".
     unknown_reason: str | None = None
     #: A server answer that arrived after the request was resolved UNKNOWN.

@@ -9,6 +9,8 @@ license: Apache-2.0
 A lost answer is not a failed call. The refund may have been made and only the reply dropped. Making
 the call again is a guess with someone's money, inbox or data.
 
+0. **Does the message say "You can send exactly the same call again, with the same ..."?** Then do
+   that, with nothing changed. This tool does one id only once.
 1. **Do not repeat it yet.** Not with the same arguments, and above all not with changed ones: a new
    reference number, a reworded message or a slightly different amount makes it a new action that no
    service can recognise as a repeat.

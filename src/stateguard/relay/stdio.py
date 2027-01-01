@@ -418,6 +418,7 @@ from stateguard.adapters.mcp.resend_guard import (
     look_first,
     resend_ignore_paths,
     resend_keys,
+    safe_again,
     with_doubt,
     with_note,
 )
@@ -565,6 +566,7 @@ class StdioRelay:
         if resend_guard is not None and hold_hinted:
             resend_guard.hinted = self._hinted_write
             resend_guard.hinted_key = self._known_key
+            resend_guard.promised = self._promised
             resend_guard.looked = self._looked
             resend_guard.look_settles = self._look_settles
             if known is not None:
@@ -1219,6 +1221,9 @@ class StdioRelay:
             self._internal_error("resend guard", exc, id=identifier)
             return False
         if held is None:
+            return False
+        if held.same_id is not None:
+            self._log("resend_same_id", category="D", id=identifier, **held.to_dict())
             return False
         if self._shadow:
             self._log("resend_would_hold", category="D", id=identifier, **held.to_dict())
@@ -2713,6 +2718,13 @@ class StdioRelay:
             description=entry.description,
         )
 
+    def _promised(self, tool: str, arguments: Any) -> list[str]:
+        """The arguments with an id that the tool says it does only once."""
+        entry = self.registry.find(tool)
+        if entry is None:
+            return []
+        return near.promised(arguments, schema=entry.input_schema, description=entry.description)
+
     def _note_look(self, identifier: Any, message: dict[str, Any]) -> None:
         """Remember when a read-only tool was last asked something it answered."""
         invocation = self.ledger.get(identifier)
@@ -2744,7 +2756,8 @@ class StdioRelay:
     ) -> dict[str, Any]:
         invocation = self.ledger.get(client_id)
         look_with = self._look_with(invocation.does) if invocation is not None else None
-        return unknown_outcome_response(client_id, reason, verdict, look_with)
+        same_id = invocation.same_id if invocation is not None else None
+        return unknown_outcome_response(client_id, reason, verdict, look_with, same_id)
 
     def _declaration(self, tool: str | None) -> EffectDeclaration:
         """The tool's effect declaration (with the server's hints, as the operator chose)."""
@@ -2819,7 +2832,8 @@ class StdioRelay:
         if self._shadow or answered is None or not answered.doubtful or not answered.does:
             return message
         self._log("reply_lost_upstream", category="I", id=client_id, tool=answered.does)
-        return with_doubt(message, answered.does, self._look_with(answered.does))
+        look_with = self._look_with(answered.does)
+        return with_doubt(message, answered.does, look_with, answered.same_id)
 
     def _internal_error(self, where: str, exc: BaseException, **fields: Any) -> None:
         """Record a StateGuard failure (category Z). The caller fails open."""
@@ -3782,7 +3796,11 @@ ATTRIBUTION_KEY = "io.stateguard/attribution"
 
 
 def unknown_outcome_response(
-    identifier: Any, reason: str, verdict: Verdict | None = None, look_with: str | None = None
+    identifier: Any,
+    reason: str,
+    verdict: Verdict | None = None,
+    look_with: str | None = None,
+    same_id: str | None = None,
 ) -> dict[str, Any]:
     """
     The relay's answer for a request whose outcome it cannot know.
@@ -3809,12 +3827,13 @@ def unknown_outcome_response(
         "relay_stopping": "the relay stopped (no server left to ask) before it had an answer",
     }.get(reason, "the relay cannot determine the outcome")
     data: dict[str, Any] = {UNKNOWN_OUTCOME_KEY: "unknown", "io.stateguard/reason": reason}
-    message = (
-        f"Outcome unknown: {why}. The request may or may not have been executed; "
-        "do not retry it unless it is safe to run twice."
-    )
+    message = f"Outcome unknown: {why}. The request may or may not have been executed"
+    if same_id is not None:
+        message += f". {safe_again(same_id)}"
+    else:
+        message += "; do not retry it unless it is safe to run twice."
     if look_with:
-        message += f" {look_first(look_with)}"
+        message += "" if same_id is not None else f" {look_first(look_with)}"
         data["io.stateguard/lookWith"] = look_with.partition(" ")[0]  # not what it goes through
     if verdict is not None:
         data[CONTRACT_KEY] = RECONCILIATION_CONTRACT

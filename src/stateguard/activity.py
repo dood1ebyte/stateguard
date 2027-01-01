@@ -37,6 +37,7 @@ LIMIT = 10_000_000
 #: Relay audit events that are a line of their own -> the word for it here.
 _STEPS = {
     "resend_keyed": "repeat_keyed",
+    "resend_same_id": "repeat_same_id",
     "reply_lost_upstream": "reply_lost",
     "server_crashed": "crashed",
     "server_restarted": "restarted",
@@ -202,6 +203,8 @@ def _told(line: Mapping[str, Any]) -> str | None:
         "repeat_stopped": f"stopped {repeat}, because {first}",
         "reply_lost": "its error left open whether it ran; told the agent that it may have run",
         "repeat_keyed": "sent a repeat on with the first call's key, so the provider runs it once",
+        "repeat_same_id": "let a repeat through, because it has the first call's id and the tool "
+        "says that it does an id only once",
         "outcome_unknown": f"{why}; told the agent that it may have run",
         "not_run": "it never reached the server; told the agent that it did not run",
         "recovered": f"{why}; asked again safely and got the answer",

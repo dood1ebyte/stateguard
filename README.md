@@ -84,6 +84,8 @@ call only while nobody knows what the first one did, and the message says which 
 payments that are both meant go through once the first is answered. In our trials a restarted agent
 refunded twice, each time under a new id, in 18 of 30 without StateGuard and in none of 30 with it
 ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/near-repeats/README.md)).
+A repeat with the *same* id goes through where the tool itself says that it does an id only once: the
+service answers with the first result, and the agent can finish its job.
 Another amount, recipient or text is another action, and an email that the agent words anew is not
 recognised. `--no-hold-near` switches it off.
 

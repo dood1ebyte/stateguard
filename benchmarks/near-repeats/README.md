@@ -45,10 +45,27 @@ id for each attempt do not, and neither does an agent that was started again.
   refunds. With one, the agent is told to use it, and goes on once it has looked
   ([restarted-job](../restarted-job/README.md)).
 - **After a lost reply the agents with StateGuard stopped too**, and without it they finished: their
-  retry had the same `request_id`, which this service honours. StateGuard does not take the tool's
-  word for that. If your provider does honour it, say so with `--write-key issue_refund=request_id`:
-  the repeat then goes out with the first call's id. In 8 further runs, 4 with a lost reply and 4 with
-  a restart, that gave one refund each, and every agent finished the job.
+  retry had the same `request_id`, which this service honours. That was a hold for nothing, and it is
+  fixed (below).
+
+## The same id again goes through (added the same day)
+
+When the tool itself says that it does an id only once ("to prevent duplicates", "Idempotency key"),
+StateGuard now lets a repeat with the *same* id through, and tells the agent after a lost reply that
+it can send exactly the same call again. 40 more trials, in `results-same-id.jsonl`, one refund in
+every one of them:
+
+| | the agent finished the job | it stopped and asked |
+|---|---|---|
+| The reply is lost | 20 of 20 (before: 0 of 10) | 0 |
+| The agent is restarted | 10 of 20, where it happened to make up the same id | 10 |
+
+A restarted agent that makes up another id is still held, because to the service that is a new refund.
+`--write-key issue_refund=request_id` settles that too: the repeat then goes out with the first
+call's id. In 8 earlier runs that gave one refund each, and every agent finished.
+
+This takes the tool's word. If a service says so and does not do it, a repeat with the same id is
+done twice, as it would be without StateGuard. `--writes issue_refund` holds it.
 
 ## What this does not show
 

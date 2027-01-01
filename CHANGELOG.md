@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   older StateGuard ignores. In `benchmarks/near-repeats` a restarted agent refunded twice in 18 of 30
   trials without StateGuard, in 14 of 30 when only identical calls count, and in 0 of 30 with this.
 
+- **A retry with the same id goes through.** Where a tool says of an argument that it does an id only
+  once ("Idempotency key", "to prevent duplicates"), a repeat with the same one is no longer held, and
+  the message after a lost reply says that the same call can be sent again. Agents then finish the job:
+  20 of 20 in `benchmarks/near-repeats`, where all had stopped to ask. Not for tools declared with
+  `--writes`: there your word counts.
 - **`--pause-changed`** (`relay stdio`; on in `stateguard guard`) and **`stateguard approve`**: when a
   server gives a tool that can change something another description, other arguments or other claims
   about itself than were approved, calls to it are answered "not sent" until a person has read the
