@@ -37,9 +37,10 @@ The agent is a script and the server a practice one; the output and the timing a
 uvx --from sguard stateguard demo        # from 0.5.0
 ```
 
-Five jobs go wrong, without StateGuard and with it: a lost reply, a restarted job, a call that is
-written a little wrong, a crash, and a tool that an update changed. It takes a few seconds, uses a
-practice shop on your machine and a script as the agent, and needs no account or key.
+Six jobs go wrong, without StateGuard and with it: a lost reply, an answer in the wrong form, a
+restarted job, a call that is written a little wrong, a crash, and a tool that an update changed. It
+takes a few seconds, uses a practice shop on your machine and a script as the agent, and needs no
+account or key.
 
 ## Add it to your project
 
