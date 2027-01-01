@@ -9,13 +9,16 @@ import socket
 import stat
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from stateguard import memory
-from stateguard.adapters.mcp.hold_record import HoldRecord, HoldRecordError
+from stateguard.adapters.mcp.hold_record import HoldRecord, HoldRecordError, TurnLostError
+from stateguard.adapters.mcp.ledger import Invocation
+from stateguard.adapters.mcp.resend_guard import ResendGuard
 from stateguard.adapters.mcp.shared_record import (
     SharedRecord,
     SharedRecordError,
@@ -144,6 +147,75 @@ def test_a_turn_that_took_too_long_writes_nothing(redis: SmallRedis) -> None:
         found = slow.earlier("refund")
     assert found is not None and found.request_id == 2
     assert not slow._mine
+
+
+def _when_it_writes(record: SharedRecord, happens: Callable[[], None], *, before: bool) -> None:
+    """The next time *record* writes what it noted, the connection breaks, and this *happens*."""
+    redis = record._redis
+    real = redis._exchange
+
+    def exchange(commands: list[tuple[Any, ...]]) -> list[Any]:
+        if not commands or commands[0] != ("MULTI",):
+            return real(commands)
+        redis._exchange = real  # type: ignore[method-assign]
+        if not before:
+            real(commands)
+        happens()
+        raise ConnectionResetError("cut")
+
+    redis._exchange = exchange  # type: ignore[method-assign]
+
+
+def test_a_connection_that_breaks_while_writing(redis: SmallRedis) -> None:
+    """Whether the cut came before the Redis had it or after: the call is noted, and once."""
+    for before in (True, False):
+        what, record = f"refund {before}", _record(redis)
+        _when_it_writes(record, lambda: None, before=before)
+        _add(record, what)
+        assert _state(_record(redis), what) == "running"
+        assert sum(":call:" in key for key in redis.data) == 1 + (not before)
+
+
+def test_a_connection_that_hangs_while_writing_until_another_had_its_turn(
+    redis: SmallRedis,
+) -> None:
+    """What was decided before is not written over the other's call: the guard looks again."""
+    slow, other = _record(redis), _record(redis)
+
+    def turn_is_over() -> None:
+        for key in [k for k in redis.data if ":lock:" in k]:
+            del redis.data[key]
+        _add(other)
+
+    _when_it_writes(slow, turn_is_over, before=True)
+    with pytest.raises(TurnLostError, match="too long"):
+        _add(slow)
+    assert not slow._mine
+    assert sum(":call:" in key for key in redis.data) == 1
+    assert _state(slow) == "running"
+
+
+def test_the_guard_looks_again_when_its_turn_was_over(redis: SmallRedis) -> None:
+    def guard() -> tuple[ResendGuard, SharedRecord]:
+        record = _record(redis)
+        return ResendGuard({"refund": ()}, WINDOW, record=record), record
+
+    (slow, its_record), (other, _) = guard(), guard()
+    failed: list[Exception] = []
+    slow.on_record_error = failed.append
+
+    def claim(one: ResendGuard, request: int) -> Any:
+        call = Invocation(request_id=request, method="tools/call", tool="refund")
+        return one._claim_recorded("refund 1017", "refund", call)
+
+    def turn_is_over() -> None:
+        for key in [k for k in redis.data if ":lock:" in k]:
+            del redis.data[key]
+        assert claim(other, 1) is None  # goes out
+
+    _when_it_writes(its_record, turn_is_over, before=True)
+    held = claim(slow, 2)
+    assert held is not None and held[1].request_id == 1 and not failed
 
 
 def test_a_relay_killed_in_its_turn_does_not_cost_the_next_one_the_record(

@@ -18,8 +18,11 @@ How it stays right
 * **A relay that is killed in its turn** leaves the lock, for three seconds. The next one waits for
   longer than that, so it gets its turn and does not have to go on without the record.
 * **Clocks.** Times are those of the Redis, so the computers' clocks do not matter.
-* **A connection that breaks** is made again. An end that could not be written is kept, and written
-  when the Redis is back. Until then the others see a call nobody knows the outcome of, and hold.
+* **A connection that breaks or hangs** is made again. Before a turn is written a second time, the
+  lock is looked at again: if another relay had its turn meanwhile, nothing is written and the guard
+  looks once more.
+* **An end that could not be written** is kept, and written when the Redis is back. Until then the
+  others see a call nobody knows the outcome of, and hold.
 * **A Redis that starts empty** gets the running calls again with their next refresh.
 * **A Redis that is gone** raises, and the guard goes on with what it has in memory. One that does
   not even refuse is left alone for a while, so that not every call waits for it.
@@ -51,6 +54,7 @@ from stateguard.adapters.mcp.hold_record import (
     KEEP_SECONDS,
     HoldRecordError,
     RecordedCall,
+    TurnLostError,
 )
 
 __all__ = ["SharedRecord", "SharedRecordError", "look_around"]
@@ -62,6 +66,14 @@ TURN_SECONDS = 3.0
 
 class SharedRecordError(HoldRecordError, OSError):
     """The Redis could not be reached, or refused."""
+
+
+class _TurnLostError(SharedRecordError, TurnLostError):
+    """The lock is somebody else's by now."""
+
+
+class _BrokenError(SharedRecordError):
+    """The connection broke. What was sent may have been done."""
 
 
 class _RefusedError(Exception):
@@ -166,6 +178,19 @@ class _Redis:
             return None if int(rest) < 0 else [self._answer() for _ in range(int(rest))]
         raise ConnectionError(f"not an answer of a Redis: {line[:40]!r}")
 
+    def once(self, *commands: tuple[Any, ...]) -> list[Any]:
+        """The answers to *commands*, which are not sent a second time."""
+        try:
+            if self._socket is None:
+                self._connect()
+            return self._exchange(list(commands))
+        except _RefusedError as exc:
+            self.close()
+            raise SharedRecordError(f"{self} refused: {exc}") from None
+        except (OSError, ValueError) as exc:
+            self.close()
+            raise _BrokenError(f"{self}: {exc}") from None
+
     def __call__(self, *commands: tuple[Any, ...]) -> list[Any]:
         """
         The answers to *commands*, which must do no harm when sent twice: a connection may have
@@ -174,22 +199,15 @@ class _Redis:
         began = time.monotonic()
         if began < self._rest_until:
             raise SharedRecordError(f"{self} did not answer a moment ago")
-        for again in (True, False):
-            try:
-                if self._socket is None:
-                    self._connect()
-                return self._exchange(list(commands))
-            except _RefusedError as exc:
-                self.close()
-                raise SharedRecordError(f"{self} refused: {exc}") from None
-            except (OSError, ValueError) as exc:
-                self.close()
-                if not again:
-                    # Long after a wait, and next to nothing after a refusal.
-                    now = time.monotonic()
-                    self._rest_until = now + min(30.0, 10 * (now - began))
-                    raise SharedRecordError(f"{self}: {exc}") from None
-        raise AssertionError("not reached")
+        with contextlib.suppress(_BrokenError):
+            return self.once(*commands)
+        try:
+            return self.once(*commands)
+        except _BrokenError:
+            # Long after a wait, and next to nothing after a refusal.
+            now = time.monotonic()
+            self._rest_until = now + min(30.0, 10 * (now - began))
+            raise
 
 
 class SharedRecord:
@@ -270,7 +288,7 @@ class SharedRecord:
             self._since = self._now - self.window
             try:
                 yield
-                self._commit(lock, token)
+                self._commit(lock, token, self._mine.keys() - before)
             except BaseException:
                 for row in self._mine.keys() - before:
                     del self._mine[row]
@@ -278,19 +296,31 @@ class SharedRecord:
                     self._free(lock, token)
                 raise
 
-    def _commit(self, lock: str, token: str) -> None:
-        for _ in range(2):  # a connection that breaks forgets WATCH, so all of it goes again
+    def _commit(self, lock: str, token: str, added: set[int]) -> None:
+        """Write, if the lock is still ours. What *added* rows say must not be lost silently."""
+        for again in (True, True, False):
             _, holder = self._redis(("WATCH", lock), ("GET", lock))
             if holder != token:
                 break
-            *_, done = self._redis(("MULTI",), *self._writes, ("DEL", lock), ("EXEC",))
+            try:
+                # Never sent again as it is: a new connection knows nothing of WATCH, and the lock
+                # may be somebody else's by now. So it is looked at first.
+                *_, done = self._redis.once(("MULTI",), *self._writes, ("DEL", lock), ("EXEC",))
+            except _BrokenError:
+                if not again:
+                    raise
+                continue
             if done is not None:
                 return
-        raise SharedRecordError(f"{self._redis}: this took too long, and the lock is gone")
+        # The lock also goes with what it protects: it may have been written, and only the answer
+        # got lost.
+        if added and all(self._redis(*(("HGETALL", self._call(row)) for row in added))):
+            return
+        raise _TurnLostError(f"{self._redis}: this took too long, and the lock is gone")
 
     def _free(self, lock: str, token: str) -> None:
         _, holder = self._redis(("WATCH", lock), ("GET", lock))
-        self._redis(("MULTI",), *([("DEL", lock)] if holder == token else []), ("EXEC",))
+        self._redis.once(("MULTI",), *([("DEL", lock)] if holder == token else []), ("EXEC",))
 
     def _expire(self, *keys: str) -> list[tuple[Any, ...]]:
         return [("EXPIRE", key, self._keep) for key in keys]

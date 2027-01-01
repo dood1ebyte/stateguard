@@ -113,7 +113,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from stateguard.adapters.mcp.hold_record import HoldRecord, RecordedCall
+from stateguard.adapters.mcp.hold_record import HoldRecord, RecordedCall, TurnLostError
 from stateguard.adapters.mcp.jsonrpc import (
     JSONRPC_VERSION,
     PROTOCOL_VERSION_META_KEY,
@@ -852,42 +852,52 @@ class ResendGuard:
             )
             if key is not None or self.look_settles(tool):
                 window = max(window, LOOK_WINDOW)
-        try:
-            with self.record.transaction(does or fingerprint):
-                if look:
-                    found = self.record.earlier(
-                        fingerprint, keyed=key is not None, window=window, ignore=ignore
-                    )
-                if (
-                    found is not None
-                    and key is None
-                    and not declared
-                    and self.looked(self._held_from(tool, found, window, invocation))
-                ):
-                    self.record.settle(fingerprint)
-                    found = None
-                if look and found is None and near is not None:
-                    found = self.record.earlier(
-                        fingerprint,
-                        keyed=key is not None,
-                        window=max(window, LOOK_WINDOW) if self.look_settles_near(tool) else window,
-                        ignore=ignore or ("failed", "settled"),
-                        near=does,
-                    )
-                    differs = tuple(near[1])
+        for again in (True, False):
+            try:
+                with self.record.transaction(does or fingerprint):
+                    row, found, differs = None, None, None
+                    if look:
+                        found = self.record.earlier(
+                            fingerprint, keyed=key is not None, window=window, ignore=ignore
+                        )
                     if (
                         found is not None
                         and key is None
-                        and self.looked(self._held_from(tool, found, window, invocation, differs))
+                        and not declared
+                        and self.looked(self._held_from(tool, found, window, invocation))
                     ):
-                        self.record.settle(fingerprint, does)
+                        self.record.settle(fingerprint)
                         found = None
-                if invocation is not None and (found is None or key is not None):
-                    used = found.provider_key if found is not None else key
-                    row = self.record.add(fingerprint, tool, invocation.request_id, used, does)
-        except _RECORD_ERRORS as exc:
-            self._record_failed(exc)
-            row = None  # what was read still counts
+                    if look and found is None and near is not None:
+                        found = self.record.earlier(
+                            fingerprint,
+                            keyed=key is not None,
+                            window=max(window, LOOK_WINDOW)
+                            if self.look_settles_near(tool)
+                            else window,
+                            ignore=ignore or ("failed", "settled"),
+                            near=does,
+                        )
+                        differs = tuple(near[1])
+                        if (
+                            found is not None
+                            and key is None
+                            and self.looked(
+                                self._held_from(tool, found, window, invocation, differs)
+                            )
+                        ):
+                            self.record.settle(fingerprint, does)
+                            found = None
+                    if invocation is not None and (found is None or key is not None):
+                        used = found.provider_key if found is not None else key
+                        row = self.record.add(fingerprint, tool, invocation.request_id, used, does)
+                break
+            except _RECORD_ERRORS as exc:
+                if again and isinstance(exc, TurnLostError):
+                    continue  # another relay had the turn, maybe with this call: look once more
+                self._record_failed(exc)
+                row = None  # what was read still counts
+                break
         if row is not None and invocation is not None:
             self._rows[id(invocation)] = row
             invocation.on_finish = self._finished

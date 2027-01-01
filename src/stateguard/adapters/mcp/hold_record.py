@@ -56,7 +56,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-__all__ = ["HoldRecord", "HoldRecordError", "RecordedCall"]
+__all__ = ["HoldRecord", "HoldRecordError", "RecordedCall", "TurnLostError"]
 
 #: SQLite's ``application_id`` of a hold record ("SGhr"): another program's database is refused.
 APPLICATION_ID = 0x53476872
@@ -86,6 +86,10 @@ _NEAR_INDEX = "CREATE INDEX IF NOT EXISTS calls_near ON calls (near, at) WHERE n
 
 class HoldRecordError(Exception):
     """The file cannot be used as a hold record."""
+
+
+class TurnLostError(HoldRecordError):
+    """The turn to look and record ended too early: nothing was written. Look again."""
 
 
 @dataclass(frozen=True)

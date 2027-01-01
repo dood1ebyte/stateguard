@@ -90,6 +90,12 @@ in which processes were killed as well. 2,399 calls were sent once and none twic
 process was killed after it had noted the call and before it sent it. Another agent is told that such a
 call may have run, and can look.
 
+One moment is too short for a race to hit: the connection hangs after a computer has looked and before
+it has written that it will send, for so long that another one gets its turn. So we made that happen, 40
+times with the write lost and 40 times with it arriving late. In our first version both computers sent
+all 80 calls. Now each is sent once, and
+[a test](../../tests/adapters/mcp/test_shared_record.py) keeps it so.
+
 ## What this does not show
 
 The server is a stand-in with four of PayPal's 47 tools, and nothing contacted PayPal. The order shows a

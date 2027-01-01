@@ -85,4 +85,5 @@ Write `sguard==` and a version to stay on one. A URL goes in the place of the co
 headers in the environment variable `STATEGUARD_HEADERS`, one `Name: value` per line.
 
 The MCP libraries pass only a few environment variables on to a server. To keep `DO_NOT_TRACK` or
-`STATEGUARD_ACTIVITY=off`, put them in its `env` (Python's `guarded()` does that for you).
+`STATEGUARD_ACTIVITY=off`, put them in its `env` (Python's `guarded()` does that for you). The same goes
+for `STATEGUARD_MEMORY`, the address of [a memory that several computers share](SHARED_MEMORY.md).
