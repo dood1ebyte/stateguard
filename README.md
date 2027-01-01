@@ -128,8 +128,10 @@ again does not know what it already did. In our trials that is where most double
 57 of 80 without StateGuard, none of 80 with it ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/restarted-job/README.md)). A guarded
 server remembers for a day which calls changed something, as hashes in `~/.stateguard/calls`. The new
 session is told that the refund was already made, or may have been, and where to look. That folder has
-to survive the restart: for a job that starts on a new disk each time, put it on a volume, or pass
-`--hold-record FILE`.
+to survive the restart. For jobs that can start again on another computer or a new disk, give them one
+memory: a Redis that each reaches, in `STATEGUARD_MEMORY` or with `stateguard memory set`
+([how](https://github.com/dood1ebyte/stateguard/blob/main/docs/SHARED_MEMORY.md), from 0.6.0). In the same trials on
+two computers, 55 of 80 refunded twice without it and none of 80 with it.
 
 **Your own servers.** Where a server marks nothing and is not on record, StateGuard goes by the
 tool's name: one that makes something (`create_ticket`, `send_email`, `issue_refund`) has a repeat
@@ -241,10 +243,11 @@ Agents are starting to do real work: they pay, book, send and deploy. Each of th
 every one of them to go through a layer that you can trust, whatever the agent, the model or the server.
 
 - **Today:** repeats are held, also in other words, wrong calls and answers in a wrong form repaired,
-  crashed servers started again, and changed tools paused until you have read them. A log on your machine shows how reliable each
+  crashed servers started again, and changed tools paused until you have read them. Computers can share
+  what was already done. A log on your machine shows how reliable each
   server and agent was.
-- **Next:** remember what was already done when a job starts again on another machine. Today the record
-  stays on one.
+- **Next:** put many more servers on record, so that StateGuard knows from their code which calls are safe
+  to repeat. Today those are 74.
 - **Later:** show which agents, models and servers can be trusted with which jobs, from what they really
   did. We are also exploring limits that you set, such as "no refund above 100".
 

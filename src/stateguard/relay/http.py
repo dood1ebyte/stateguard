@@ -155,7 +155,7 @@ from stateguard.adapters.mcp.effects import (
     decide_retry,
 )
 from stateguard.adapters.mcp.failures import INTERNAL_ERROR_CODE
-from stateguard.adapters.mcp.hold_record import HoldRecord, HoldRecordError
+from stateguard.adapters.mcp.hold_record import HoldRecordError
 from stateguard.adapters.mcp.idempotency import (
     IDEMPOTENCY_KEY,
     new_key,
@@ -191,6 +191,7 @@ from stateguard.adapters.mcp.resend_guard import (
     with_note,
 )
 from stateguard.core.models.config import GuardConfig, RepairMode
+from stateguard.memory import open_record
 
 SESSION_HEADER = "mcp-session-id"
 LAST_EVENT_ID = "last-event-id"
@@ -390,7 +391,9 @@ class Relay:
                 {name: ignore.get(name, ()) for name in guarded},
                 args.hold_resends,
                 keys=resend_keys(args.effects) if args.effects else {},
-                record=HoldRecord(record_path, args.hold_resends) if record_path else None,
+                record=open_record(record_path, args.hold_resends, [args.upstream])
+                if record_path
+                else None,
             )
             self.resend_guard.on_record_error = lambda exc: self.log(
                 "hold_record_failed", category="D", error=repr(exc)
@@ -1992,7 +1995,8 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
         "--hold-record",
         metavar="FILE",
         help="as the stdio relay: with --hold-resends, also keep the guarded calls in FILE, so "
-        "they count after the relay restarts. One file per MCP server. Not used with --shadow",
+        "they count after the relay restarts. One file per MCP server. 'shared' is the record that "
+        "computers share ('stateguard memory --help'). Not used with --shadow",
     )
     parser.add_argument("--trust-read-only-hints", action="store_true")
     parser.add_argument(
@@ -2111,7 +2115,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     try:
         relay = Relay(args)
     except HoldRecordError as exc:
-        parser.error(f"--hold-record {exc}")
+        parser.error(f"--hold-record: {exc}")
     # uvicorn shuts down gracefully on SIGINT/SIGTERM and then raises the signal again under
     # the handler it found. A no-op handler here lets main() return after that shutdown, so a
     # caller can finish (``stateguard capture http`` writes its bundle then).

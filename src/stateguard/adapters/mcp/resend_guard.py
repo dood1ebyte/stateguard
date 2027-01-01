@@ -111,15 +111,18 @@ import uuid
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from stateguard.adapters.mcp.hold_record import HoldRecord, RecordedCall
+from stateguard.adapters.mcp.hold_record import HoldRecord, RecordedCall, TurnLostError
 from stateguard.adapters.mcp.jsonrpc import (
     JSONRPC_VERSION,
     PROTOCOL_VERSION_META_KEY,
     RESULT_TYPE_SINCE,
 )
 from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
+
+if TYPE_CHECKING:
+    from stateguard.adapters.mcp.shared_record import SharedRecord
 
 __all__ = [
     "HELD_AS",
@@ -137,6 +140,9 @@ __all__ = [
 
 #: How a held call is answered (``--held-as``); the first is the default.
 HELD_AS = ("protocol-error", "tool-error")
+
+#: What a record raises when it fails: a file, or one that computers share.
+_RECORD_ERRORS = (sqlite3.Error, OSError)
 
 #: How long a call that another relay never saw answered holds back an undeclared repeat, when the
 #: client can end that by looking (or the repeat is keyed). Seconds.
@@ -503,7 +509,7 @@ class ResendGuard:
         *,
         clock: Callable[[], float] | None = None,
         keys: Mapping[str, str] | None = None,
-        record: HoldRecord | None = None,
+        record: HoldRecord | SharedRecord | None = None,
         hinted: Callable[[str], bool] | None = None,
     ) -> None:
         if window <= 0:
@@ -792,7 +798,7 @@ class ResendGuard:
         if self.record is not None and row is not None:
             try:
                 self.record.ended(row, state)
-            except sqlite3.Error as exc:
+            except _RECORD_ERRORS as exc:
                 self._record_failed(exc)
 
     @staticmethod
@@ -846,42 +852,52 @@ class ResendGuard:
             )
             if key is not None or self.look_settles(tool):
                 window = max(window, LOOK_WINDOW)
-        try:
-            with self.record.transaction():
-                if look:
-                    found = self.record.earlier(
-                        fingerprint, keyed=key is not None, window=window, ignore=ignore
-                    )
-                if (
-                    found is not None
-                    and key is None
-                    and not declared
-                    and self.looked(self._held_from(tool, found, window, invocation))
-                ):
-                    self.record.settle(fingerprint)
-                    found = None
-                if look and found is None and near is not None:
-                    found = self.record.earlier(
-                        fingerprint,
-                        keyed=key is not None,
-                        window=max(window, LOOK_WINDOW) if self.look_settles_near(tool) else window,
-                        ignore=ignore or ("failed", "settled"),
-                        near=does,
-                    )
-                    differs = tuple(near[1])
+        for again in (True, False):
+            try:
+                with self.record.transaction(does or fingerprint):
+                    row, found, differs = None, None, None
+                    if look:
+                        found = self.record.earlier(
+                            fingerprint, keyed=key is not None, window=window, ignore=ignore
+                        )
                     if (
                         found is not None
                         and key is None
-                        and self.looked(self._held_from(tool, found, window, invocation, differs))
+                        and not declared
+                        and self.looked(self._held_from(tool, found, window, invocation))
                     ):
-                        self.record.settle(fingerprint, does)
+                        self.record.settle(fingerprint)
                         found = None
-                if invocation is not None and (found is None or key is not None):
-                    used = found.provider_key if found is not None else key
-                    row = self.record.add(fingerprint, tool, invocation.request_id, used, does)
-        except sqlite3.Error as exc:
-            self._record_failed(exc)
-            row = None  # what was read still counts
+                    if look and found is None and near is not None:
+                        found = self.record.earlier(
+                            fingerprint,
+                            keyed=key is not None,
+                            window=max(window, LOOK_WINDOW)
+                            if self.look_settles_near(tool)
+                            else window,
+                            ignore=ignore or ("failed", "settled"),
+                            near=does,
+                        )
+                        differs = tuple(near[1])
+                        if (
+                            found is not None
+                            and key is None
+                            and self.looked(
+                                self._held_from(tool, found, window, invocation, differs)
+                            )
+                        ):
+                            self.record.settle(fingerprint, does)
+                            found = None
+                    if invocation is not None and (found is None or key is not None):
+                        used = found.provider_key if found is not None else key
+                        row = self.record.add(fingerprint, tool, invocation.request_id, used, does)
+                break
+            except _RECORD_ERRORS as exc:
+                if again and isinstance(exc, TurnLostError):
+                    continue  # another relay had the turn, maybe with this call: look once more
+                self._record_failed(exc)
+                row = None  # what was read still counts
+                break
         if row is not None and invocation is not None:
             self._rows[id(invocation)] = row
             invocation.on_finish = self._finished
@@ -931,7 +947,7 @@ class ResendGuard:
                 if gone is not None and how == "answered":
                     how, gone.row = "cancelled", row  # the client does not know the answer
                 self.record.ended(row, how)
-        except sqlite3.Error as exc:
+        except _RECORD_ERRORS as exc:
             self._record_failed(exc)
 
     def _record_failed(self, exc: Exception) -> None:

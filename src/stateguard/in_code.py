@@ -59,8 +59,9 @@ def _settings() -> dict[str, str]:
     their choice (HOME, PATH, ...), so it would not see that somebody turned something off.
     """
     found = {}
-    if (activity := os.environ.get("STATEGUARD_ACTIVITY")) is not None:
-        found["STATEGUARD_ACTIVITY"] = activity
+    for name in ("STATEGUARD_ACTIVITY", "STATEGUARD_MEMORY"):
+        if (value := os.environ.get(name)) is not None:
+            found[name] = value
     if usage.off_because() is not None:
         found["STATEGUARD_TELEMETRY"] = "off"
     return found

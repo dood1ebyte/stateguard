@@ -45,16 +45,20 @@ def _folder() -> Path:
     return Path.home() / ".stateguard" / "tools"
 
 
+def without_version(command: list[str]) -> list[str]:
+    program = re.split(r"[\\/]", command[0])[-1].lower()
+    version = _TAG if program.startswith(("docker", "podman")) else _VERSION
+    return [version.sub("", part) for part in command]
+
+
 def server_id(command: list[str], *, anywhere: bool = False) -> str:
     """
     A file name for a server, whatever its version. Hashed: arguments can be keys. The folder it
     is started in counts, unless the command means the same server *anywhere* and is given no path
     from there.
     """
-    program = re.split(r"[\\/]", command[0])[-1].lower()
-    version = _TAG if program.startswith(("docker", "podman")) else _VERSION
     here = not anywhere or any(part.startswith(".") for part in command)
-    same = [os.getcwd() if here else "", *(version.sub("", part) for part in command)]
+    same = [os.getcwd() if here else "", *without_version(command)]
     return hashlib.sha256(json.dumps(same).encode()).hexdigest()[:24]
 
 

@@ -20,7 +20,13 @@ GUARD = ["-P", "-m", "stateguard", "guard"]
 
 @pytest.fixture(autouse=True)
 def plain(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    for name in ("DO_NOT_TRACK", "CI", "STATEGUARD_TELEMETRY", "STATEGUARD_ACTIVITY"):
+    for name in (
+        "DO_NOT_TRACK",
+        "CI",
+        "STATEGUARD_TELEMETRY",
+        "STATEGUARD_ACTIVITY",
+        "STATEGUARD_MEMORY",
+    ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
@@ -115,7 +121,12 @@ def test_an_opt_out_reaches_it(monkeypatch: pytest.MonkeyPatch, name: str) -> No
     """The MCP SDKs pass on a few variables only, and not this one."""
     monkeypatch.setenv(name, "off" if name == "STATEGUARD_TELEMETRY" else "1")
     monkeypatch.setenv("STATEGUARD_ACTIVITY", "off")
-    off = {"STATEGUARD_ACTIVITY": "off", "STATEGUARD_TELEMETRY": "off"}
+    monkeypatch.setenv("STATEGUARD_MEMORY", "redis://r")
+    off = {
+        "STATEGUARD_ACTIVITY": "off",
+        "STATEGUARD_MEMORY": "redis://r",
+        "STATEGUARD_TELEMETRY": "off",
+    }
     assert guarded({"command": "shop"})["env"] == off
     shop: dict[str, Any] = {"command": "shop", "env": {"STATEGUARD_ACTIVITY": "on", "A": "b"}}
     assert guarded(shop)["env"] == {**off, **shop["env"]}
