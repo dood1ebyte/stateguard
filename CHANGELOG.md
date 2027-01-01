@@ -9,9 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`stateguard demo`** shows five things that go wrong between an agent and its tools, without
+- **`stateguard demo`** shows six things that go wrong between an agent and its tools, without
   StateGuard and with it, in a few seconds: no account, no key, no model. What it prints is counted
   from what its practice shop did; `--json` for programs.
+- **`--fix-answers`** (`relay stdio`; on in `stateguard guard`): a tool's answer that does not have the
+  form that the tool declares (`outputSchema`) reaches the agent. Clients built on the official SDKs
+  throw such an answer away and report an error, although the tool ran, and the agent does it again.
+  StateGuard puts the answer in the declared form where that changes nothing that it says: a number
+  written as a text, null in a field that may be left out, a field that is not allowed, a structured
+  answer that is only there as text, `content` that is not a list. What the server said stays readable as text. Where
+  something is missing or not one of the allowed values, nothing is made up: the agent gets the
+  answer as text, marked as an error, with a line that says that the tool did run. Until now results
+  were passed on untouched, which `--no-fix-answers` restores.
 - **`stateguard score`** shows how often each server gave a clear answer, how fast, and how often each
   agent wrote a call right the first time, from the local activity log, with the range in which the
   true share most likely is. `stateguard score SERVER` lists its tools; `--json` gives all of it. The

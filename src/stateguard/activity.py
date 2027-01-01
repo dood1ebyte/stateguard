@@ -136,6 +136,9 @@ class Activity:
             if fields.get("tool_error"):
                 about["error"] = True
             self._write(tool=fields["tool"], how=how, ms=fields.get("ms"), **about)
+        elif event == "answer_fixed":
+            what = "answer_in_words" if fields.get("how") == "as_error" else "answer_fixed"
+            self._write(what=what, tool=fields.get("tool"))
         elif event in _STEPS:
             if event == "reply_lost_upstream":
                 self._about.setdefault(repr(fields.get("id")), {})["lost"] = True
@@ -214,6 +217,7 @@ def totals(days: float) -> dict[str, Counter[str]]:
     out: dict[str, Counter[str]] = defaultdict(Counter)
     for line in read(days):
         out[line["server"]][_kind(line)] += 1
+        out[line["server"]]["off_form"] += str(line.get("what")).startswith("answer_")
         if "how" in line:
             out[line["server"]]["calls"] += 1
             out[line["server"]]["repaired"] += line.get("wrote") == "repaired"
@@ -242,6 +246,9 @@ def _told(line: Mapping[str, Any]) -> str | None:
         "outcome_unknown": f"{why}; told the agent that it may have run",
         "not_run": "it never reached the server; told the agent that it did not run",
         "recovered": f"{why}; asked again safely and got the answer",
+        "answer_fixed": "its answer did not have the promised form; put it in that form",
+        "answer_in_words": "its answer did not have the promised form; passed it on as text and "
+        "told the agent that the tool did run",
         "crashed": "the server crashed",
         "restarted": "started the server again",
     }.get(kind)
@@ -264,6 +271,7 @@ def one_line(days: int = 7) -> str | None:
             ("reply_lost", "answered with an error that hid a lost reply"),
             ("recovered", "recovered"),
             ("repaired", "written wrong and repaired"),
+            ("off_form", "with an answer that was not as promised"),
             ("crashed", "server crash(es)"),
             ("tools_changed", "change(s) to a server's tools ('stateguard changes' shows them)"),
         )
@@ -283,6 +291,7 @@ _COLUMNS = (
     ("repeat_stopped", "repeats stopped"),
     ("repeat_keyed", "repeats keyed"),
     ("paused", "paused"),
+    ("off_form", "answers fixed"),
     ("crashed", "crashes"),
 )
 

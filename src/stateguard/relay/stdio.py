@@ -206,7 +206,9 @@ first.
 Shadow mode never restarts anything; it logs what it would have done.
 
 Results are never touched, except that the answer to a retried call carries
-the client's request id. They are *checked* (``check_tool_result``): a
+the client's request id, and with ``--fix-answers`` (``stateguard.answers``), which
+puts an answer that breaks the tool's promise in a form the client does not throw
+away. They are *checked* (``check_tool_result``): a
 result that is not a ``CallToolResult``, or whose ``structuredContent``
 breaks the tool's ``outputSchema``, is logged as category H -- and delivered
 exactly as the server sent it. A response from the server is written to the
@@ -422,6 +424,7 @@ from stateguard.adapters.mcp.resend_guard import (
     with_doubt,
     with_note,
 )
+from stateguard.answers import fitted
 from stateguard.approvals import READ, WRITE, Approvals
 from stateguard.approvals import message as paused_message
 from stateguard.changes import server_id
@@ -535,7 +538,10 @@ class StdioRelay:
         activity: Activity | None = None,
         known: Known | None = None,
         pause_changed: list[str] | None = None,
+        fix_answers: bool = False,
     ) -> None:
+        #: --fix-answers: an answer that the client would throw away is put in the promised form.
+        self._fix_answers = fix_answers
         #: What stateguard.known has on record about this server, for tools it leaves undecided.
         self._known = known
         #: The server is reached by URL, through stateguard.bridge: its errors say what is known.
@@ -1252,14 +1258,19 @@ class StdioRelay:
             self._log("resend_would_hold", category="D", id=identifier, **held.to_dict())
             return False
         self._log("resend_held", category="D", id=identifier, **held.to_dict())
-        response = first_answer(message, held) or held_response(
-            message,
-            held,
-            code=UNKNOWN_OUTCOME_CODE,
-            state_key=UNKNOWN_OUTCOME_KEY,
-            held_as=self._held_as,
-            look_with=self._look_with(tool),
-            until_looked=self._shows(held) is not None,
+        first = first_answer(message, held)
+        response = (
+            self._fitted(identifier, first)
+            if first is not None
+            else held_response(
+                message,
+                held,
+                code=UNKNOWN_OUTCOME_CODE,
+                state_key=UNKNOWN_OUTCOME_KEY,
+                held_as=self._held_as,
+                look_with=self._look_with(tool),
+                until_looked=self._shows(held) is not None,
+            )
         )
         with self._answering():
             self.ledger.answered_locally(identifier)
@@ -2848,8 +2859,34 @@ class StdioRelay:
             return False, False
         return lost_reply(message), reports_failure(message)
 
+    def _fitted(self, client_id: Any, message: dict[str, Any]) -> dict[str, Any]:
+        """``--fix-answers``: *message* in a form that the client does not throw away."""
+        if not self._fix_answers or "result" not in message:
+            return message
+        try:
+            invocation = self.ledger.get(client_id)
+            if invocation is None or invocation.method != TOOLS_CALL or not invocation.tool:
+                return message
+            entry = self.registry.find(invocation.tool)
+            listed = entry.definition if entry is not None else {}
+            if self._approvals is not None and "outputSchema" in listed:
+                listed = self._approvals.shown([listed])[0]  # what the client holds it against
+            old = self._negotiated_version is not None and self._negotiated_version < "2025-06-18"
+            schema = None if old else listed.get("outputSchema")
+            found = fitted(invocation.tool, schema, message["result"])
+        except Exception as exc:  # noqa: BLE001 -- fail open: the answer goes on as it came
+            self._internal_error("fix answers", exc, id=client_id)
+            return message
+        if found is None:
+            return message
+        event = "answer_would_fix" if self._shadow else "answer_fixed"
+        about = {"id": client_id, "tool": invocation.tool, "how": found.how, "at": list(found.at)}
+        self._log(event, category="H", **about)
+        return message if self._shadow else {**message, "result": found.result}
+
     def _noted(self, client_id: Any, message: dict[str, Any]) -> dict[str, Any]:
         """*message*, an answer for the client, with what the relay knows and the client may not."""
+        message = self._fitted(client_id, message)
         repeat = self._rekeyed.pop(client_id, None)
         if repeat is not None:
             message = with_note(message, repeat)
@@ -3557,7 +3594,7 @@ class StdioRelay:
                 self._send_json(self._client_out, self._to_client, shown)
                 continue
             if (
-                self._resend_guard is not None
+                (self._resend_guard is not None or self._fix_answers)
                 and is_response(message)
                 and _hashable(identifier)
                 and (noted := self._noted(identifier, message)) is not message
@@ -4062,6 +4099,16 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     )
     parser.add_argument(
         "--no-audit", action="store_true", help="Keep no audit log (not even on stderr)."
+    )
+    parser.add_argument(
+        "--fix-answers",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="When a tool's answer does not have the form that the tool promises (its output "
+        "schema), many clients throw it away and report an error, although the tool ran. Put it in "
+        'that form where this changes nothing that it says ("25.00" for a number, the JSON in '
+        "its text); else pass it on as text, marked as an error, with a line that says that the "
+        "tool did run. --shadow only logs it.",
     )
     parser.add_argument(
         "--pause-changed",
@@ -4612,6 +4659,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         activity=Activity(asked) if args.activity else None,
         known=known,
         pause_changed=asked if args.pause_changed and not is_off() else None,
+        fix_answers=args.fix_answers,
     )
     scope_info = (
         {
@@ -4632,6 +4680,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         **({"serialize_tools": list(serialize_tools)} if serialize_tools else {}),
         **({"known": [known.names[0], known.version]} if known is not None else {}),
         **({"pause_changed": True} if args.pause_changed and not is_off() else {}),
+        **({"fix_answers": True} if args.fix_answers else {}),
         **(
             {
                 "hold_resends": {

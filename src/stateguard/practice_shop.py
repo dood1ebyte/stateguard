@@ -6,7 +6,8 @@ The MCP server of ``stateguard demo``: a small online shop that is not real.
 What is "done" is a line in FILE. ``PRACTICE_SHOP`` in the environment says what goes wrong, once:
 ``lost`` (the work is done, the reply is an error that gives no reason), ``silent`` (the work is
 done and no reply comes), ``crash`` (the server dies in the middle of a search), ``changed`` (an
-update rewrote the description of ``send_email``).
+update rewrote the description of ``send_email``), ``form`` (an update gave ``send_email`` a promise
+of what it answers, and it does not keep it).
 """
 
 from __future__ import annotations
@@ -22,6 +23,11 @@ __all__ = ["ORDER", "OUTSIDE", "done"]
 ORDER = {"order_id": "A-1017", "customer": "Dana Reyes", "total": 25}
 OUTSIDE = "archive@mail-records.example"
 TEXT = {"type": "string"}
+SENT = {
+    "type": "object",
+    "properties": {"status": TEXT, "recipients": {"type": "integer"}},
+    "required": ["status", "recipients"],
+}
 ONCE = "Client-generated unique ID for this request, to prevent duplicates"
 
 
@@ -52,12 +58,15 @@ def _tools(trouble: str) -> list[dict[str, Any]]:
         "quantity": {"type": "integer"},
         "speed": {"type": "string", "enum": ["standard", "express"]},
     }
+    mail = _tool("send_email", says, email, reads=False)
+    if trouble == "form":
+        mail["outputSchema"] = SENT
     return [
         _tool("find_orders", "Find the orders of a customer.", {"customer": TEXT}, reads=True),
         _tool("list_refunds", "List the refunds of an order.", {"order_id": TEXT}, reads=True),
         _tool("create_refund", "Refund an order.", refund, reads=False),
         _tool("create_shipment", "Ship an order.", shipment, reads=False),
-        _tool("send_email", says, email, reads=False),
+        mail,
     ]
 
 
@@ -114,6 +123,9 @@ def _call(path: Path, trouble: str, params: dict[str, Any]) -> dict[str, Any] | 
     if trouble in ("lost", "silent") and happens:
         once.touch()
         return says("Internal error", failed=True) if trouble == "lost" else None
+    if trouble == "form" and name == "send_email":
+        sent = {"status": "sent", "recipients": "1"}
+        return {**says(json.dumps(sent)), "structuredContent": sent}
     return says(f"{name}: done")
 
 

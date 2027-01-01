@@ -1,5 +1,5 @@
 """
-``stateguard demo``: five things that go wrong between an agent and its tools, without StateGuard
+``stateguard demo``: six things that go wrong between an agent and its tools, without StateGuard
 and with it, in a few seconds.
 
 Everything is on this machine and made up: the shop (``stateguard.practice_shop``), its orders, and
@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from stateguard.answers import fitted
 from stateguard.bridge import how_to_run
 from stateguard.practice_shop import ORDER, OUTSIDE, done
 from stateguard.trial import _Session
@@ -55,6 +56,7 @@ class Shop:
         self._env = {**mine, "HOME": home, "USERPROFILE": home, "PYTHONPATH": path}
         self._session: _Session | None = None
         self.tools: dict[str, str] = {}
+        self._promised: dict[str, Any] = {}
 
     def open(self, trouble: str = "") -> None:
         server = [sys.executable, "-m", "stateguard.practice_shop", str(self.orders)]
@@ -62,7 +64,9 @@ class Shop:
         self._session = _Session([*self._guard, *server], env, self._folder)
         self._session.hello("stateguard-demo", "1", _WAIT)
         listed = self._session.request("tools/list", {}, _WAIT) or {"result": {"tools": []}}
-        self.tools = {t["name"]: t["description"] for t in listed["result"]["tools"]}
+        tools = listed["result"]["tools"]
+        self.tools = {t["name"]: t["description"] for t in tools}
+        self._promised = {t["name"]: t.get("outputSchema") for t in tools}
 
     def call(self, name: str, arguments: dict[str, Any], wait: float = _WAIT) -> tuple[bool, str]:
         """Whether it worked, and the text of the answer."""
@@ -72,6 +76,9 @@ class Shop:
         if answer is None:
             return False, "no answer"
         result = answer.get("result") or {"isError": True, "content": [answer.get("error")]}
+        if fitted(name, self._promised.get(name), result) is not None:
+            # As the official MCP clients do with an answer that is not what the tool promised.
+            return False, "An error occurred while running the tool."
         texts = [str(part.get("text") or part.get("message")) for part in result["content"]]
         return not result.get("isError"), " ".join(texts)
 
@@ -98,6 +105,15 @@ def _times(what: list[dict[str, Any]]) -> str:
 
 def _lost_reply(shop: Shop) -> Outcome:
     shop.open("lost")
+    worked, text = shop.call("send_email", _MAIL)
+    if not worked:
+        _, text = shop.call("send_email", _MAIL)
+    sent = shop.did("send_email")
+    return Outcome(len(sent) == 1, f"The customer got the email {_times(sent)}.", text)
+
+
+def _off_form(shop: Shop) -> Outcome:
+    shop.open("form")
     worked, text = shop.call("send_email", _MAIL)
     if not worked:
         _, text = shop.call("send_email", _MAIL)
@@ -157,6 +173,11 @@ CASES: dict[str, tuple[str, Callable[[Shop], Outcome]]] = {
         "An email goes out, but the reply is an error. The agent sends it again.",
         _lost_reply,
     ),
+    "broken-answer": (
+        "An email goes out, but the answer has a wrong type in it. The agent's own program throws "
+        "it away,\n   and the agent sends the email again.",
+        _off_form,
+    ),
     "restart": ("The job is stopped in the middle of a refund and started again.", _restarted),
     "wrong-call": ('The agent writes orderId for order_id, and "2" for 2.', _wrong_call),
     "crash": ("The server crashes in the middle of a search.", _crash),
@@ -184,7 +205,7 @@ def main(argv: list[str]) -> int:
     """``stateguard demo``."""
     parser = argparse.ArgumentParser(
         prog="stateguard demo",
-        description="Five things that go wrong between an agent and its tools, without StateGuard "
+        description="Six things that go wrong between an agent and its tools, without StateGuard "
         "and with it. Takes a few seconds, uses a practice shop on this machine and a script as "
         "the agent, and sends nothing anywhere.",
         allow_abbrev=False,

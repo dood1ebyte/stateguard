@@ -1,10 +1,11 @@
 """
 Result integrity: does a ``tools/call`` result keep the tool's own contract?
 
-Observation only. StateGuard never changes a result: a result "repaired"
-into shape is a fabricated answer, and an error or empty result rewritten
-into a success is a phantom one. This module *checks* and reports; what to
-do with a finding is the host's decision.
+Observation only. A result with something made up in it is a fabricated
+answer, and an error or empty result rewritten into a success is a phantom
+one. This module *checks* and reports; what to do with a finding is the
+host's decision. ``stateguard.answers`` (``--fix-answers``) changes the form
+of an answer where that changes nothing that it says.
 
 What is checked
 ---------------

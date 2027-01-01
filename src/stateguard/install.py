@@ -50,6 +50,7 @@ GUARD_DEFAULTS = (
     "--hold-named",
     "--hold-near",
     "--pause-changed",
+    "--fix-answers",
     "--hold-record", "auto",
     "--known",
     "--held-as", "tool-error",
@@ -64,9 +65,9 @@ usage: stateguard guard [--writes LIST] [--reads LIST] [--write-key TOOL=ARGUMEN
 
 Run an MCP server behind StateGuard, with settings that suit most servers: 'stateguard relay
 stdio' with --retry auto --trust-read-only-hints --hold-resends 120 --hold-hinted
---hold-named --hold-near --pause-changed --hold-record auto --known --held-as tool-error
---restart 3 --restart-policy after-unknown --activity, and no audit log unless --audit FILE is
-given. Every option of 'stateguard relay stdio' is accepted and wins over these. 'stateguard
+--hold-named --hold-near --pause-changed --fix-answers --hold-record auto --known --held-as
+tool-error --restart 3 --restart-policy after-unknown --activity, and no audit log unless --audit
+FILE is given. Every option of 'stateguard relay stdio' is accepted and wins over these. 'stateguard
 summary' shows what it did; STATEGUARD_ACTIVITY=off keeps nothing.
 
 So that a job that is stopped and started again does not do things twice, calls that change
@@ -88,7 +89,11 @@ different, and nobody knows what the first call did. --no-hold-near switches tha
 When the server gives a tool another description or other arguments, the agent goes on seeing the
 old one, and calls to a tool that can change something stop, until somebody has read the change:
 'stateguard approve' shows it and asks.
---no-pause-changed switches that off."""
+--no-pause-changed switches that off.
+
+When a tool's answer does not have the form that the tool promises, many clients throw it away,
+although the tool ran. StateGuard puts it in that form, or passes it on as text and says that the
+tool did run. --no-fix-answers switches that off."""
 
 #: Project config files: path from any directory in the project -> (client, the servers' key).
 PROJECT_CONFIGS = {

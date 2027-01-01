@@ -37,12 +37,12 @@ class _Count:
 
     def __init__(self) -> None:
         self.calls = self.reached = self.lost = self.errors = self.recovered = 0
-        self.checked = self.wrong = self.repaired = self.repeats = self.crashes = 0
+        self.checked = self.wrong = self.repaired = self.repeats = self.crashes = self.off_form = 0
         self.ms: list[float] = []
 
     def add(self, line: Mapping[str, Any]) -> None:
-        if line.get("what") == "crashed":
-            self.crashes += 1
+        self.crashes += line.get("what") == "crashed"
+        self.off_form += str(line.get("what")).startswith("answer_")
         if "how" not in line:
             return
         how = str(line["how"])
@@ -75,6 +75,7 @@ class _Count:
             "lost": self.lost,
             "recovered": self.recovered,
             "errors": self.errors,
+            "off_form": self.off_form,
             "crashes": self.crashes,
             "ms_usual": _at(self.ms, 0.5),
             "ms_slow": _at(self.ms, 0.95),
@@ -110,8 +111,9 @@ def scores(lines: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     for line in lines:
         server = str(line["server"])
         servers[server].add(line)
+        if line.get("tool") is not None:
+            tools[server][str(line["tool"])].add(line)
         if "how" in line:
-            tools[server][str(line.get("tool"))].add(line)
             agents[str(line.get("client") or _UNNAMED)].add(line)
 
     def most(of: Mapping[str, _Count]) -> list[tuple[str, _Count]]:
@@ -192,6 +194,7 @@ def main(argv: list[str]) -> int:
             _said(one["clear_answers"], one["calls"]),
             str(one["lost"]),
             str(one["errors"]),
+            str(one["off_form"]),
             str(one.get("crashes", "")),
             _time(one["ms_usual"]),
             _time(one["ms_slow"]),
@@ -203,7 +206,11 @@ def main(argv: list[str]) -> int:
         if args.server:
             rows += [row(f"  {tool}", of) for tool, of in one["tools"].items()]
     print(f"The last {args.days} days on this machine\n")
-    _table("server", ["calls", "clear answers", "lost", "errors", "crashes", "usual", "slow"], rows)
+    _table(
+        "server",
+        ["calls", "clear answers", "lost", "errors", "not as promised", "crashes", "usual", "slow"],
+        rows,
+    )
     print()
     _table(
         "agent",
@@ -223,6 +230,7 @@ def main(argv: list[str]) -> int:
     print(
         "\nClear answers: the agent knew what happened, also when it was an error.\n"
         "Lost: no reply came, or one that hid whether the call ran.\n"
+        "Not as promised: the answer did not have the form that the tool declares.\n"
         "Right first time: the arguments fitted the tool.\n"
         "In brackets: where the true share most likely is, judging by this many calls.\n"
         "Slow: 1 call in 20 took longer."
