@@ -121,6 +121,7 @@ __all__ = [
     "Held",
     "Keyed",
     "ResendGuard",
+    "held_back_response",
     "held_response",
     "hinted_write",
     "with_doubt",
@@ -379,6 +380,13 @@ def held_response(
     if look_with:
         facts["io.stateguard/lookWith"] = look_with.partition(" ")[0]  # not what it goes through
     text = held.message(look_with, until_looked=until_looked)
+    return held_back_response(message, text, facts, code=code, held_as=held_as)
+
+
+def held_back_response(
+    message: Mapping[str, Any], text: str, facts: dict[str, Any], *, code: int, held_as: str
+) -> dict[str, Any]:
+    """The answer to a call that was not sent, as ``--held-as`` has it, with *facts* beside it."""
     answer: dict[str, Any] = {"jsonrpc": JSONRPC_VERSION, "id": message.get("id")}
     if held_as != "tool-error":
         answer["error"] = {"code": code, "message": text, "data": facts}

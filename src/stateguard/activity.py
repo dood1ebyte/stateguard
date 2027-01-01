@@ -74,6 +74,7 @@ class Activity:
         self.server = "unnamed server"
         self._command = command  # what starts the server; None once its tools were looked at
         self._stopped: dict[str, Any] = {}  # request id -> how the first of the two calls stood
+        self._paused: dict[str, Any] = {}  # request id -> what changed about the tool it calls
         self._off = is_off()
         if not self._off:
             with contextlib.suppress(Exception):
@@ -89,9 +90,7 @@ class Activity:
 
     def named(self, answer: Mapping[str, Any]) -> None:
         """Learn the server's name from its answer to ``initialize``, or, without one, to any."""
-        name = stateless.server_info(answer).get("name")
-        if isinstance(name, str) and name.strip():
-            self.server = name.strip()[:80]
+        self.server = stateless.server_name(answer) or self.server
 
     def note(self, event: str, fields: Mapping[str, Any]) -> None:
         """An audit event of the relay, if it is one a person would want to know about."""
@@ -100,8 +99,14 @@ class Activity:
                 fields.get("earlier"),
                 fields.get("differs") is not None,
             )
+        elif event == "tool_paused":
+            self._paused[repr(fields.get("id"))] = fields.get("changed")
         elif event == INVOCATION_EVENT and fields.get("tool") is not None:
             how = str(fields.get("resolution"))
+            changed = self._paused.pop(repr(fields["id"]), None)
+            if changed is not None:
+                self._write(tool=fields["tool"], how="paused", changed=changed)
+                return
             first, near = self._stopped.pop(repr(fields["id"]), (None, False))
             if first is not None:
                 more = {"near": True} if near else {}
@@ -165,7 +170,7 @@ def _kind(line: Mapping[str, Any]) -> str:
         return "answered"
     if how.startswith("recovered"):
         return "recovered"
-    if how == "repeat_stopped":
+    if how in ("repeat_stopped", "paused"):
         return how
     if unresolved(how):
         return "outcome_unknown"
@@ -187,6 +192,9 @@ def _told(line: Mapping[str, Any]) -> str | None:
     kind = _kind(line)
     if kind == "tools_changed":
         return changes.told(line)
+    if kind == "paused":
+        what = ", and ".join(map(str, line.get("changed") or ["changed"]))
+        return f"paused, because the server changed the tool: it {what} ('stateguard approve')"
     why = _WHY.get(str(line.get("why")), "no answer came")
     first = _FIRST.get(str(line.get("first")), "the first may have run")
     repeat = "a repeat in other words" if line.get("near") else "an identical repeat"
@@ -214,6 +222,7 @@ def one_line(days: int = 7) -> str | None:
         for kind, words in (
             ("repeat_stopped", "repeat(s) stopped"),
             ("repeat_keyed", "repeat(s) made safe with a key"),
+            ("paused", "to a changed tool paused ('stateguard approve' shows it)"),
             ("outcome_unknown", "with an unknown outcome"),
             ("reply_lost", "answered with an error that hid a lost reply"),
             ("recovered", "recovered"),
@@ -234,6 +243,7 @@ _COLUMNS = (
     ("reply_lost", "replies lost"),
     ("repeat_stopped", "repeats stopped"),
     ("repeat_keyed", "repeats keyed"),
+    ("paused", "paused"),
     ("crashed", "crashes"),
 )
 

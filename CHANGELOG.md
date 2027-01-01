@@ -19,6 +19,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   older StateGuard ignores. In `benchmarks/near-repeats` a restarted agent refunded twice in 18 of 30
   trials without StateGuard, in 14 of 30 when only identical calls count, and in 0 of 30 with this.
 
+- **`--pause-changed`** (`relay stdio`; on in `stateguard guard`) and **`stateguard approve`**: when a
+  server gives a tool that can change something another description, other arguments or other claims
+  about itself than were approved, calls to it are answered "not sent" until a person has read the
+  old and the new text and said yes at a terminal. The first definition seen counts as approved; on a
+  machine that used 0.4.0, the one of the last run. A typo, punctuation, dates, another list of
+  choices and the same schema written in another way are not changes. Tools that only read go on.
+  Kept in `~/.stateguard/approved`; nothing is kept or paused with `STATEGUARD_ACTIVITY=off`, and
+  `--no-pause-changed` switches it off. `benchmarks/changed-tool` has trials with agents.
+
 ### Fixed
 
 - A look at what a call did was sometimes not counted when it came within milliseconds of that call's

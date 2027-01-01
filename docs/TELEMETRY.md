@@ -21,8 +21,9 @@ time, and a random id made on your machine. The id is not derived from anything 
 environment variables, or the name of the project.
 
 Tool and server names do appear in `~/.stateguard/activity`, which `stateguard summary` reads, and
-each guarded server's list of tools is in `~/.stateguard/tools`, which `stateguard changes` reads.
-Both folders stay on your machine: nothing sends them, or anything taken from them.
+each guarded server's list of tools is in `~/.stateguard/tools`, which `stateguard changes` reads. The
+definitions you have approved are in `~/.stateguard/approved`, for `stateguard approve`.
+These folders stay on your machine: nothing sends them, or anything taken from them.
 
 **When.** Only after the notice has been shown on that machine, by a command a person or their
 agent ran (`install`, `status`, `telemetry`). A teammate who only has the guarded config sends

@@ -317,7 +317,7 @@ from operator import itemgetter
 from pathlib import Path
 from typing import IO, Any, NamedTuple, NoReturn
 
-from stateguard import ContractGuard, bridge, names, near, usage
+from stateguard import ContractGuard, bridge, names, near, stateless, usage
 from stateguard.activity import Activity, is_off
 from stateguard.adapters.mcp import (
     Effect,
@@ -412,6 +412,7 @@ from stateguard.adapters.mcp.resend_guard import (
     Keyed,
     ResendGuard,
     first_answer,
+    held_back_response,
     held_response,
     hinted_write,
     look_first,
@@ -420,6 +421,8 @@ from stateguard.adapters.mcp.resend_guard import (
     with_doubt,
     with_note,
 )
+from stateguard.approvals import READ, WRITE, Approvals
+from stateguard.approvals import message as paused_message
 from stateguard.changes import server_id
 from stateguard.core.models.config import GuardConfig, RepairMode
 from stateguard.known import Known, decides, identify
@@ -530,6 +533,7 @@ class StdioRelay:
         bridged: bool = False,
         activity: Activity | None = None,
         known: Known | None = None,
+        pause_changed: list[str] | None = None,
     ) -> None:
         #: What stateguard.known has on record about this server, for tools it leaves undecided.
         self._known = known
@@ -540,6 +544,11 @@ class StdioRelay:
         self.tally: Counter[str] = Counter()
         #: What the person using this server can look up later (``stateguard summary``).
         self._activity = activity
+        #: --pause-changed: what a person has approved, for the server that this command starts.
+        self._approvals = (
+            None if pause_changed is None else Approvals(pause_changed, self._reads_or_writes)
+        )
+        self._server_name = "unnamed server"
         # --hold-resends: a client's identical re-send of a declared non_idempotent call that
         # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         self._resend_guard = resend_guard
@@ -1008,9 +1017,62 @@ class StdioRelay:
             ],
         )
         self._check_keys(tools)
+        self._check_approved(tools)
         self._listing_ready.set()
         if self._activity is not None:
             self._activity.listed(tools)
+
+    def _name_server(self, answer: Mapping[str, Any]) -> None:
+        self._server_name = stateless.server_name(answer) or self._server_name
+
+    def _check_approved(self, tools: list[Any]) -> None:
+        """``--pause-changed``: compare the list with what was approved, before it is used."""
+        if self._approvals is None:
+            return
+        try:
+            for tool, what in self._approvals.listed(self._server_name, tools).items():
+                self._log("tool_changed", category="D", tool=tool, changed=what)
+        except Exception as exc:  # noqa: BLE001 -- fail open: nothing is paused
+            self._internal_error("approved tools", exc)
+
+    def _reads_or_writes(self, tool: Mapping[str, Any]) -> str | None:
+        """Of a tool's definition, now or earlier: whose word counts is as for a repeat."""
+        name, own = str(tool.get("name")), tool.get("annotations")
+        declared = self._effects.of(name)
+        if declared.source == "operator":
+            return READ if declared.effect is Effect.READ_ONLY else WRITE
+        hints = own if isinstance(own, Mapping) else None
+        if self._known is not None:
+            hints = self._known.hints(name, hints)
+        if decides(hints):
+            return READ if hints is not None and hints.get("readOnlyHint") is True else WRITE
+        said = names.says(name) if self._hold_named else None
+        return None if said is None else READ if said == names.READ else WRITE
+
+    def _pause(self, request: ToolCallRequest) -> bytes | None:
+        """``--pause-changed``: the answer to a call of a tool that waits for approval, or None."""
+        if self._approvals is None:
+            return None
+        try:
+            what = self._approvals.paused(request.name)
+        except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
+            self._internal_error("approved tools", exc, id=request.id)
+            return None
+        if not what:
+            return None
+        event = "tool_would_pause" if self._shadow else "tool_paused"
+        self._log(event, category="D", id=request.id, tool=request.name, changed=what)
+        if self._shadow:
+            return None
+        return self._encode(
+            held_back_response(
+                request.message,
+                paused_message(request.name, what),
+                {UNKNOWN_OUTCOME_KEY: "not_sent", "io.stateguard/paused": request.name},
+                code=UNKNOWN_OUTCOME_CODE,
+                held_as=self._held_as,
+            )
+        )
 
     def _check_keys(self, tools: list[Any]) -> None:
         """--keys auto: say, once per tool, whether the server advertises its keys."""
@@ -2802,6 +2864,7 @@ class StdioRelay:
         ):
             version = message["result"].get("protocolVersion")
             self._negotiated_version = version if isinstance(version, str) else None
+            self._name_server(message["result"])
             if self._activity is not None:
                 self._activity.named(message["result"])
             # An initialize session: requests carry no per-request version,
@@ -2818,6 +2881,7 @@ class StdioRelay:
         candidate = self._versioned.pop(_id_key(identifier), None)
         if candidate is not None and isinstance(message.get("result"), dict):
             self._era = "modern"
+            self._name_server(message["result"])
             if self._activity is not None:
                 self._activity.named(message["result"])
             self._protocol_meta = candidate
@@ -2898,6 +2962,9 @@ class StdioRelay:
             return True, line  # the server's to reject
 
         stale = not self._listing_ready.wait(LISTING_WAIT_SECONDS) or self._listing_stale
+        paused = self._pause(request)
+        if paused is not None:
+            return False, paused
         evaluated = self._evaluate(line, request)
         if isinstance(evaluated, tuple):
             return evaluated
@@ -3936,6 +4003,16 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "--no-audit", action="store_true", help="Keep no audit log (not even on stderr)."
     )
     parser.add_argument(
+        "--pause-changed",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="When the server gives a tool that can change something another text, other arguments "
+        "or other claims about itself than a person approved, answer calls to it 'not sent' until "
+        "somebody has read the change and allowed it with 'stateguard approve'. The first "
+        "definition seen counts as approved. Kept in ~/.stateguard/approved, so not with "
+        "STATEGUARD_ACTIVITY=off. --shadow only logs it.",
+    )
+    parser.add_argument(
         "--activity",
         action="store_true",
         help="Keep what 'stateguard summary' shows, on this machine only: times, server and tool "
@@ -4472,6 +4549,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         bridged=bridged,
         activity=Activity(asked) if args.activity else None,
         known=known,
+        pause_changed=asked if args.pause_changed and not is_off() else None,
     )
     scope_info = (
         {
@@ -4491,6 +4569,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         mode="passthrough" if args.passthrough else mode.value,
         **({"serialize_tools": list(serialize_tools)} if serialize_tools else {}),
         **({"known": [known.names[0], known.version]} if known is not None else {}),
+        **({"pause_changed": True} if args.pause_changed and not is_off() else {}),
         **(
             {
                 "hold_resends": {
