@@ -84,6 +84,17 @@ command, or its URL. It edits those files, comments and all, and starts nothing.
 the change first. `--user` includes your own client settings, such as the servers you added with
 `claude mcp add` or in Claude Desktop.
 
+**If your own code starts the servers,** wrap what you give your agent kit (Python, from 0.6.0):
+
+```python
+from stateguard import guarded   # pip install sguard
+
+MCPServerStdio(params=guarded({"command": "npx", "args": ["-y", "some-mcp-server"]}))
+```
+
+The same word works with the official SDK, OpenAI Agents SDK, LangChain, Pydantic AI, Google ADK,
+AutoGen, CrewAI and smolagents. [One example for each, and TypeScript](https://github.com/dood1ebyte/stateguard/blob/main/docs/IN_CODE.md).
+
 **What you get straight away.** For a tool that changes something, an identical call is not sent
 while the first has no answer: the agent is told the first may have run. The same goes for an
 answer that says the service's own reply was lost ("socket hang up", a 504), and for an error that

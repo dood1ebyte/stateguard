@@ -16,6 +16,8 @@ Quickstart::
     # result.repaired_output -> Weather(temperature=31.5, humidity=80)
 """
 
+from typing import TYPE_CHECKING, Any
+
 from stateguard.core.errors.results import (
     RepairAttempt,
     RepairResult,
@@ -31,10 +33,15 @@ from stateguard.core.models.config import GuardConfig, RepairConfig
 from stateguard.guard import ContractGuard
 from stateguard.logging.repair_history import RepairHistoryRecorder
 
+if TYPE_CHECKING:
+    from stateguard.in_code import guarded
+
 __version__ = "0.5.0"
 
 __all__ = [
     "__version__",
+    # In front of an MCP server that your own code starts
+    "guarded",
     # Guard
     "ContractGuard",
     # Results
@@ -52,3 +59,12 @@ __all__ = [
     # Local repair history (optional)
     "RepairHistoryRecorder",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    # Only when asked for: it needs what the relay, which starts with every server, does not.
+    if name == "guarded":
+        from stateguard.in_code import guarded  # noqa: PLC0415
+
+        return guarded
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

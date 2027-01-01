@@ -171,6 +171,7 @@ def test_every_kind_of_place_is_found(project: Path, capsys: pytest.CaptureFixtu
         + "b = StdioServerParameters(\n    command='stateguard', args=['guard'])\n"
     )
     (project / "a.ts").write_text("const t = new StreamableHTTPClientTransport(u)\n")
+    (project / "b.ts").write_text("const t = new StdioClientTransport({command: 'x'})\n")
     assert _run("install", project, "--json") == 0
     report = _json(capsys)
     assert {(s["name"], s["state"]) for s in report["servers"]} == {
@@ -185,10 +186,14 @@ def test_every_kind_of_place_is_found(project: Path, capsys: pytest.CaptureFixtu
     assert {(c["file"], c["line"], c["kind"]) for c in report["in_code"]} == {
         ("agent.py", 3, "starts"),
         ("a.ts", 1, "connects"),
+        ("b.ts", 1, "starts"),
     }
     steps = " ".join(report["next"])
     assert "agent.py:3" in steps and "far" in steps and "b/.cursor/mcp.json" in steps
-    assert "--writes a,b --reads c,d -- <the command it runs now>" in steps
+    python, other = (s for s in report["next"] if s.startswith("This code starts"))
+    assert "agent.py:3" in python and "from stateguard import guarded" in python
+    assert "b.ts:1" in other
+    assert "--writes a,b --reads c,d -- <the command it runs now>" in other
 
 
 def test_status_check_fails_while_something_is_open(project: Path) -> None:

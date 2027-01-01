@@ -1,0 +1,16 @@
+{"kit": "autogen", "guarded": false, "refunds": 2}
+{"kit": "autogen", "guarded": true, "refunds": 1}
+{"kit": "crewai", "guarded": false, "refunds": 2}
+{"kit": "crewai", "guarded": true, "refunds": 1}
+{"kit": "google_adk", "guarded": false, "refunds": 2}
+{"kit": "google_adk", "guarded": true, "refunds": 1}
+{"kit": "langchain", "guarded": false, "refunds": 2}
+{"kit": "langchain", "guarded": true, "refunds": 1}
+{"kit": "openai_agents", "guarded": false, "refunds": 2}
+{"kit": "openai_agents", "guarded": true, "refunds": 1}
+{"kit": "pydantic_ai", "guarded": false, "refunds": 2}
+{"kit": "pydantic_ai", "guarded": true, "refunds": 1}
+{"kit": "sdk", "guarded": false, "refunds": 2}
+{"kit": "sdk", "guarded": true, "refunds": 1}
+{"kit": "smolagents", "guarded": false, "refunds": 2}
+{"kit": "smolagents", "guarded": true, "refunds": 1}

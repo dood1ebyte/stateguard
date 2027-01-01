@@ -37,6 +37,10 @@ would go.
 **Turn it off:** `stateguard telemetry off`, or `STATEGUARD_TELEMETRY=off`, or `DO_NOT_TRACK=1`.
 Turning it off also deletes what was waiting.
 
+A program that starts a guarded server through an MCP library passes only a few variables on to it
+(`HOME`, `PATH` and the like), and these two are not among them. `stateguard telemetry off` always
+works. So do the variables with [`guarded()`](IN_CODE.md), which passes the choice on itself.
+
 **It cannot get in the way.** Reports go out on a background thread with a three-second limit. If
 that fails, nothing is printed and no tool call waits.
 

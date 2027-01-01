@@ -29,7 +29,7 @@ import os
 import re
 import shutil
 import sys
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -58,6 +58,9 @@ GUARD_DEFAULTS = (
     "--restart-policy", "after-unknown",
     "--activity",
 )  # fmt: skip
+
+#: How to guard a server that a program starts itself, kit by kit.
+IN_CODE_PAGE = "https://github.com/dood1ebyte/stateguard/blob/main/docs/IN_CODE.md"
 
 GUARD_USAGE = """\
 usage: stateguard guard [--writes LIST] [--reads LIST] [--write-key TOOL=ARGUMENT]
@@ -123,7 +126,7 @@ SKIP_DIRS = {
 CODE_SUFFIXES = {".py", ".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs", ".cjs"}
 CODE_STARTS = re.compile(
     r"\b(StdioServerParameters|StdioServerParams|MCPServerStdio|StdioClientTransport"
-    r"|Experimental_StdioMCPTransport|MultiServerMCPClient)\s*\("
+    r"|Experimental_StdioMCPTransport|MultiServerMCPClient|MCPToolset)\s*\("
 )
 CODE_CONNECTS = re.compile(
     r"\b(streamablehttp_client|streamable_http_client|sse_client|MCPServerStreamableHttp"
@@ -292,7 +295,7 @@ def _with_argv(spec: Mapping[str, Any], argv: list[str]) -> dict[str, Any]:
     return out
 
 
-def _by_command(server: Server, run: list[str]) -> dict[str, Any]:
+def by_command(server: Server, run: list[str], options: Sequence[str] = ()) -> dict[str, Any]:
     """The entry of a server reached by URL, as one that is started: the guard, with its URL."""
     gone = {*URL_KEYS, *HEADER_KEYS, "type"}
     spec = {k: v for k, v in server.spec.items() if k not in gone}
@@ -306,11 +309,11 @@ def _by_command(server: Server, run: list[str]) -> dict[str, Any]:
     if extra:
         own = spec.get("env")
         spec["env"] = {**(own if isinstance(own, dict) else {}), **extra}
-    return _with_argv(spec, [*run, "guard", "--", str(server.url)])
+    return _with_argv(spec, [*run, "guard", *options, "--", str(server.url)])
 
 
 def _by_url(server: Server, url: str) -> dict[str, Any]:
-    """Undo ``_by_command``: the entry in the form this client documents."""
+    """Undo ``by_command``: the entry in the form this client documents."""
     spec = {k: v for k, v in server.spec.items() if k not in ("command", "args", "env")}
     env = dict(server.spec.get("env") or {})
     lines = env.pop(bridge.HEADERS_VARIABLE, "")
@@ -575,15 +578,28 @@ def _next_steps(report: dict[str, Any], run: list[str]) -> list[str]:
             "If you cannot confirm that, leave it out: the write is still held."
         )
     starts = [c for c in report["in_code"] if c["kind"] == "starts"]
-    if starts:
-        where = ", ".join(f"{c['file']}:{c['line']}" for c in starts[:20])
-        steps.append(
-            f"This code starts MCP servers itself: {where}. At each place that is not a test, "
+    python = [c for c in starts if c["file"].endswith(".py")]
+    for found, how in (
+        (
+            python,
+            "add 'sguard' to what this project installs, then 'from stateguard import guarded', "
+            "and wrap what describes the server: guarded(<the parameters it has now>, "
+            "writes=['a', 'b'], reads=['c', 'd'])",
+        ),
+        (
+            [c for c in starts if c not in python],
             f"put the guard in front of the server's command: '{command} --writes a,b --reads "
-            "c,d -- <the command it runs now>'. Name its tools as above: 'tools' cannot see a "
-            "server started in code, and a repeat of a tool nobody declared may not be held. If "
-            "the same server is in a config too, use the same lists in both places."
-        )
+            "c,d -- <the command it runs now>'",
+        ),
+    ):
+        if found:
+            where = ", ".join(f"{c['file']}:{c['line']}" for c in found[:20])
+            steps.append(
+                f"This code starts MCP servers itself: {where}. At each place that is not a test, "
+                f"{how}. Name its tools as above: 'tools' cannot see a server started in code, "
+                "and a repeat of a tool nobody declared may not be held. If the same server is in "
+                f"a config too, use the same lists in both places. Examples: {IN_CODE_PAGE}"
+            )
     for item in report["not_rewritten"]:
         steps.append(
             f"{item['file']} was left alone: {item['why']}. Edit it by hand: each server's "
@@ -620,6 +636,7 @@ def _next_steps(report: dict[str, Any], run: list[str]) -> list[str]:
             f"This code connects to MCP servers by URL: {', '.join(connects[:20])}. To guard one, "
             f"start '{command} -- <its URL>' over stdio there instead, with its request headers "
             f"in the environment variable {bridge.HEADERS_VARIABLE} (one 'Name: value' per line). "
+            f"In Python, guarded({{'url': ..., 'headers': ...}}) does both: {IN_CODE_PAGE}. "
             f"If it wants a sign-in, '{' '.join(run)} login <its URL>' does that once per machine."
         )
     if "guarded" in states and run[0].endswith("uvx"):
@@ -712,7 +729,7 @@ def _install(args: argparse.Namespace) -> int:
             and server.url_problem is None
             and (server.needs_no_sign_in or server.name in args.url_server)
         ):
-            changes.append((server, _by_command(server, run)))
+            changes.append((server, by_command(server, run)))
             continue
         else:
             continue
@@ -786,7 +803,7 @@ def _login(args: argparse.Namespace) -> int:
         if server.remote:
             absolute = root not in server.file.parents
             run = runner(args.runner, args.package, absolute=absolute)
-            changes.append((server, _by_command(server, run)))
+            changes.append((server, by_command(server, run)))
     _apply(changes)
     changed = [f"{_relative(s.file, root)}: {s.name}" for s, _ in changes]
     run = runner(args.runner, args.package, absolute=False)
