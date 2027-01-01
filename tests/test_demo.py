@@ -19,6 +19,7 @@ def test_every_case_goes_wrong_without_and_well_with(
     for case in found.values():
         assert [case["without"]["well"], case["with"]["well"]] == [False, True], case
     assert "TWICE" in found["lost-reply"]["without"]["happened"]
+    assert "TWICE" in found["broken-answer"]["without"]["happened"]
     assert found["restart"]["with"]["happened"] == "The customer was refunded once: 25 dollars."
     assert found["restart"]["with"]["said"].startswith("Not sent")
 
@@ -46,4 +47,4 @@ def test_it_says_so_when_a_case_goes_wrong(
 def test_no_such_case(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         demo.main(["nothing"])
-    assert "there are lost-reply, restart" in capsys.readouterr().err
+    assert "there are lost-reply, broken-answer, restart" in capsys.readouterr().err

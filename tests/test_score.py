@@ -41,6 +41,8 @@ def test_what_counts_as_what() -> None:
         line("repeat_stopped", first="running"),
         line("paused", changed=["has another description"]),
         {"server": "shop", "what": "crashed"},
+        {"server": "shop", "what": "answer_fixed", "tool": "pay"},
+        {"server": "shop", "what": "answer_in_words", "tool": "pay"},
         {"server": "shop", "what": "reply_lost", "tool": "pay"},  # its call has a line of its own
     ]
     found = score.scores(lines)
@@ -51,6 +53,7 @@ def test_what_counts_as_what() -> None:
     assert shop["clear_answers"]["low"] < 24 / 27 < shop["clear_answers"]["high"]
     assert (shop["ms_usual"], shop["ms_slow"]) == (10, 10)
     assert shop["tools"]["pay"]["calls"] == 27
+    assert shop["off_form"] == shop["tools"]["pay"]["off_form"] == 2
     agent = found["agents"]["agent"]
     assert agent["calls"] == 31
     assert agent["right_first_time"]["share"] == round(27 / 29, 4)
