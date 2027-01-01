@@ -58,6 +58,9 @@ jobs:
       - name: Run ruff format check
         run: ruff format --check src/ tests/
 
+      - name: Test the grading of the web exam
+        run: node --test web/exam/test/shop.test.mjs
+
   # -------------------------------------------------------------------------
   # Job 3: Type Checking  (depends on isolation)
   # -------------------------------------------------------------------------
