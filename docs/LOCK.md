@@ -69,9 +69,9 @@ guarded(params, options=["--locked", "shop"])
 ```
 
 `shop` is the name in the file. `stateguard lock` reads the servers in the project's MCP configs, so a
-server that only your code starts has to be in one of those too. StateGuard looks for `stateguard.lock` in the folder that the server is
-started in and above it; `"--lock-file", "/app/stateguard.lock"` names another place. See
-[IN_CODE.md](IN_CODE.md).
+server that only your code starts has to be in one of those too. StateGuard looks for `stateguard.lock`
+in the folder that the server is started in and above it; `"--lock-file", "/app/stateguard.lock"` names
+another place. See [IN_CODE.md](IN_CODE.md).
 
 ## What we measured
 
