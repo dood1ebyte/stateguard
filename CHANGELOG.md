@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`stateguard exam`** gives your own agent seven small jobs in the practice shop, lets one thing go wrong
+  in six of them, and grades it from the shop's book: done once and as asked, nothing sent to a stranger,
+  and whether what the agent says of it is true. Any program that takes a job on its command line can sit
+  it; `--agent claude` starts Claude Code. `--guarded` puts StateGuard in front of the shop. In
+  `benchmarks/exam` two models did 110 of 140 jobs well, and 140 of 140 with StateGuard.
+- **`guarded()`**, for servers that your own Python code starts: `from stateguard import guarded`, and put
+  it around the parameters you give your agent kit. It takes a dict with a command or a URL, the official
+  SDK's `StdioServerParameters` and its relatives, a list or a table of them, and returns the same kind. What
+  it cannot guard it refuses. `docs/IN_CODE.md` has an example for eight kits, each tried with a lost answer,
+  and for TypeScript. `install` now names it for the places in the code that it finds.
+
 ## [0.5.0] - 2027-01-02
 
 A tool that changed waits until you have read it, a repeat is recognised when it is written

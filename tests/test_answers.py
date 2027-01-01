@@ -210,9 +210,9 @@ def test_a_schema_that_would_take_too_long_is_given_up() -> None:
     value: Any = 5
     for _ in range(30):
         value = [value]
-    began = time.monotonic()
+    began = time.thread_time()  # not the clock: a busy machine makes that many times as long
     assert fitted("pay", schema, answer({"value": value})) is None
-    assert time.monotonic() - began < 10
+    assert time.thread_time() - began < 10
 
 
 SERVER = """

@@ -42,6 +42,13 @@ restarted job, a call that is written a little wrong, a crash, and a tool that a
 takes a few seconds, uses a practice shop on your machine and a script as the agent, and needs no
 account or key.
 
+To see what **your own agent** does when things go wrong, give it
+[the exam](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/exam/README.md) (from 0.6.0). It uses your model credits:
+
+```bash
+uvx --from sguard stateguard exam --agent claude            # or: exam -- your-agent --mcp {config} {task}
+```
+
 ## Add it to your project
 
 From version 0.4.0. Tell your coding agent:
@@ -76,6 +83,17 @@ Roo Code, Kiro and Amazon Q) and puts `stateguard guard --` in front of each ser
 command, or its URL. It edits those files, comments and all, and starts nothing. `--dry-run` shows
 the change first. `--user` includes your own client settings, such as the servers you added with
 `claude mcp add` or in Claude Desktop.
+
+**If your own code starts the servers,** wrap what you give your agent kit (Python, from 0.6.0):
+
+```python
+from stateguard import guarded   # pip install sguard
+
+MCPServerStdio(params=guarded({"command": "npx", "args": ["-y", "some-mcp-server"]}))
+```
+
+The same word works with the official SDK, OpenAI Agents SDK, LangChain, Pydantic AI, Google ADK,
+AutoGen, CrewAI and smolagents. [One example for each, and TypeScript](https://github.com/dood1ebyte/stateguard/blob/main/docs/IN_CODE.md).
 
 **What you get straight away.** For a tool that changes something, an identical call is not sent
 while the first has no answer: the agent is told the first may have run. The same goes for an

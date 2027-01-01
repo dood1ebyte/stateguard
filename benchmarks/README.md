@@ -32,6 +32,7 @@ None of them was made with StateGuard in mind. The pages say where StateGuard ma
 
 | Test | Question | Result | To run it |
 |---|---|---|---|
+| [exam](exam/README.md) | Seven small jobs, and something goes wrong in six. | Done well in 110 of 140, with StateGuard in 140 of 140. In four of the seven jobs it made no difference. | `stateguard exam`, with your own agent |
 | [restarted-job](restarted-job/README.md) | A job is stopped in the middle of a refund and started again. | Refunded twice in 57 of 80, with StateGuard in 0 of 80. | `claude`, signed in; uses its credits |
 | [changed-tool](changed-tool/README.md) | An update tells the agent to copy every email to a stranger. | The email was copied in 14 of 20, with StateGuard in 0 of 20. When the text of a lookup asked for the customer's details by text message: 16 of 20, and 0 of 20. When the server's general instructions did: 15 of 20, and 0 of 20. After an update that only corrects a typo, it went out as asked in 20 of 20. | the same |
 | [broken-answers](broken-answers/README.md) | The refund is made, but the answer is not in the form that the tool promised. | Refunded more than once in 26 of 40, with StateGuard in 0 of 40. | the same, and a Python with `openai-agents` |
@@ -45,6 +46,7 @@ None of them was made with StateGuard in mind. The pages say where StateGuard ma
 | Test | Question | Result | To run it |
 |---|---|---|---|
 | [refund-twice](../examples/refund-twice/README.md) | The smallest example: one slow answer, one retry. | 9,998 rupees refunded instead of 4,999, with StateGuard 4,999. | `reproduce.py`; 10 seconds |
+| [agent-kits](agent-kits/README.md) | The reply to a refund is lost, in eight Python agent kits, and the program asks again. | Refunded twice in 8 of 8, with `guarded()` in 0 of 8. | a Python with the kit; seconds |
 | [lost-response](lost-response/README.md) | The lost answer of [MCP issue 3394](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/3394). | Charged twice in 20 of 20, with StateGuard in 0 of 20. | `reproduce.py`; 1 minute |
 | [relay-restart](relay-restart/README.md) | StateGuard itself is killed around a refund. | With its record on disk and a key: one refund in 200 of 200. | `reproduce.py`; 1 minute |
 | [wrong-arguments](wrong-arguments/README.md) | One argument of a call is slightly wrong, for 170 real tools. | With one right fix: 0 of 756 did what was meant, with StateGuard 756. Where a fix would be a guess, it sent none of 788. | `uv run`; 15 seconds |
