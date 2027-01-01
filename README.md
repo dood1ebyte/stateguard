@@ -16,6 +16,7 @@ An AI agent is only as dependable as its tool calls, and they go wrong in more t
 | A job is stopped halfway and started again | Tells the new run what the last one already did | [Refunded twice](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/restarted-job/README.md): 57 of 80, then 0 of 80 |
 | The agent gets a call slightly wrong | Fixes names, types and spellings against the tool's schema, and never guesses | [Ran as meant](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/wrong-arguments/README.md): 0 of 756, then 756 of 756 |
 | The connection breaks before a search answers | Asks again, because reading twice changes nothing | [Got the answer](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/dropped-answers/README.md): 0 of 40, then 40 of 40 |
+| A tool's answer breaks its own promise, and the agent's program throws it away | Puts it in the promised form, or says that the tool did run | [Refunded more than once](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/broken-answers/README.md): 26 of 40, then 0 of 40 |
 | A server crashes | Starts it again, and says which call was cut off | [Clients that could go on](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/seams-lab/README.md): 1 of 10, then 10 of 10 |
 | A tool's instructions change overnight | Pauses the tool until you have read the old text and the new | [Customer emails copied to a stranger](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/changed-tool/README.md): 14 of 20, then 0 of 20 |
 | Nobody knows what the agent did | Keeps a log on your machine: `stateguard summary` | |
@@ -137,6 +138,14 @@ server gave a clear answer and how fast, and how often each agent wrote a call r
 It gives no share for fewer than 20 calls, and says how sure it can be for more. It knows whether a
 call was answered, not whether the answer was true.
 
+**When an answer is not what the tool promised.** A tool can declare the form of its answers. Programs
+built on the official MCP SDKs throw away an answer that does not fit it, such as `"25.00"` where a
+number was promised, although the tool ran. The agent reads "an error occurred" and may do it again.
+StateGuard (from 0.5.0) puts such an answer in the promised form where that changes nothing that it
+says. Where something is missing it makes nothing up: the agent gets the answer as text, with a line
+that says that the tool did run. `--no-fix-answers` switches it off
+([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/broken-answers/README.md)).
+
 **When a server changes under you.** Most servers are fetched fresh each time they start, so a tool's
 description, which your agent follows, can differ from yesterday's without anyone being told. The
 summary names a server whose tools changed since the last run, and `stateguard changes`
@@ -155,7 +164,7 @@ details to a stranger's number (16 of 20, and 0 of 20)
 - The first version StateGuard sees counts as approved, and so does a tool that is new on the server.
 - A tool that only reads goes on working, unless a call in the old form no longer fits it.
 - A new feature of a changed tool also waits for you. After you approve it, the agent may need a
-  restart to see it. What a tool answers, and a server's general instructions, are not compared.
+  restart to see it. What a tool's answer says, and a server's general instructions, are not compared.
 - On a server that runs unattended, a change stops that tool until somebody approves it. Pin the
   server's version, or use `--no-pause-changed`.
 
@@ -204,10 +213,10 @@ looks at 56 popular MCP servers: 17 mark nothing, and 25 never say whether a rep
 Agents are starting to do real work: they pay, book, send and deploy. Each of those is a tool call. We want
 every one of them to go through a layer that you can trust, whatever the agent, the model or the server.
 
-- **Today:** repeats are held, also in other words, wrong calls repaired, crashed servers started again,
-  and changed tools paused until you have read them. A log on your machine shows how reliable each
+- **Today:** repeats are held, also in other words, wrong calls and answers in a wrong form repaired,
+  crashed servers started again, and changed tools paused until you have read them. A log on your machine shows how reliable each
   server and agent was.
-- **Next:** check and repair the answers too.
+- **Next:** notice an answer that has the right form and still cannot be right.
 - **Later:** show which agents, models and servers can be trusted with which jobs, from what they really
   did. We are also exploring limits that you set, such as "no refund above 100".
 

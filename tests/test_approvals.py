@@ -456,7 +456,8 @@ def test_the_agent_sees_what_was_approved(shop: Shop, answers: list[str]) -> Non
 
     answers += ["y", "y"]
     assert approvals.main([]) == 0
-    assert call(session, "get_order", id="2")["result"]["content"][0]["text"] == "done"
+    after = call(session, "get_order", id="2")["result"]["content"]
+    assert after[-1]["text"] == "done"  # after a line that says that it is not what was promised
     assert all(
         one["description"] == bad for name, one in texts(session).items() if name != "new_one"
     )
