@@ -838,6 +838,7 @@ class StdioRelay:
                 faults=faults,
                 resolution=kind,
                 server_outcome=outcome,
+                **({"tool_error": True} if _is_tool_error(message) else {}),
                 ms=round((time.monotonic() - invocation.received_at) * 1000),
             )
         except Exception as exc:  # noqa: BLE001 -- fail open
@@ -1674,6 +1675,8 @@ class StdioRelay:
         if is_request(message, "initialize"):
             params = message.get("params")
             self._client_init = dict(params) if isinstance(params, dict) else {}
+            if self._activity is not None:
+                self._activity.client(self._client_init.get("clientInfo"))
             self._client_init_id = message.get("id")
         elif is_notification(message, "notifications/initialized"):
             self._client_initialized = True
@@ -2880,6 +2883,8 @@ class StdioRelay:
         versioned = {
             key: value for key, value in meta.items() if key.startswith("io.modelcontextprotocol/")
         }
+        if self._activity is not None:
+            self._activity.client(meta.get("io.modelcontextprotocol/clientInfo"))
         if self._era == "modern":
             self._protocol_meta = versioned
         elif self._era is None and self._client_init is None and is_request(message, TOOLS_CALL):
@@ -3825,6 +3830,11 @@ POSTCONDITION_KEY = "io.stateguard/postcondition"
 CONTRACT_KEY = "io.stateguard/reconciliationContract"
 RECONCILIATION_CONTRACT = "2"
 ATTRIBUTION_KEY = "io.stateguard/attribution"
+
+
+def _is_tool_error(message: dict[str, Any] | None) -> bool:
+    result = message.get("result") if message is not None else None
+    return isinstance(result, dict) and result.get("isError") is True
 
 
 def unknown_outcome_response(

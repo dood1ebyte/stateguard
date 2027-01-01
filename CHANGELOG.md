@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`stateguard demo`** shows five things that go wrong between an agent and its tools, without
   StateGuard and with it, in a few seconds: no account, no key, no model. What it prints is counted
   from what its practice shop did; `--json` for programs.
+- **`stateguard score`** shows how often each server gave a clear answer, how fast, and how often each
+  agent wrote a call right the first time, from the local activity log, with the range in which the
+  true share most likely is. `stateguard score SERVER` lists its tools; `--json` gives all of it. The
+  log now also holds the name of the agent's program and whether a call was written wrong, and
+  `stateguard summary` counts the calls that were repaired. Still nothing of it leaves the machine.
 - **`--hold-near`** (`relay stdio`, with `--hold-resends`; on in `stateguard guard`): a call also
   counts as a repeat when it differs from an earlier one only in a field that belongs to the try (an
   idempotency key, a client token, a request id, the time of sending), in its `reason`, or in how a
@@ -39,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `stateguard summary` said "got the answer" of a lookup that had failed twice with an error.
 - A look at what a call did was sometimes not counted when it came within milliseconds of that call's
   end, on a busy machine: the repeat was held, and the agent had to look once more.
 

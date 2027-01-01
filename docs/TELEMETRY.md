@@ -20,7 +20,8 @@ time, and a random id made on your machine. The id is not derived from anything 
 **What is never sent.** Tool names, arguments, results, server names, commands, file paths,
 environment variables, or the name of the project.
 
-Tool and server names do appear in `~/.stateguard/activity`, which `stateguard summary` reads, and
+Tool and server names, and the name of the agent's program, do appear in `~/.stateguard/activity`,
+which `stateguard summary` and `stateguard score` read, and
 each guarded server's list of tools is in `~/.stateguard/tools`, which `stateguard changes` reads. The
 definitions you have approved are in `~/.stateguard/approved`, for `stateguard approve`.
 These folders stay on your machine: nothing sends them, or anything taken from them.

@@ -126,10 +126,16 @@ runs it once. `stateguard logout NAME` deletes the sign-in.
 
 **What it did for you.** `stateguard summary` shows the calls each server got, the
 repeats that were stopped, the calls whose outcome nobody knows, and the crashes. It reads
-`~/.stateguard/activity`: times, server and tool names, and outcomes, never arguments or results.
+`~/.stateguard/activity`: times, the names of servers, tools and agent programs, and outcomes, never
+arguments or results.
 Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A guarded server that
 crashes is started again, up to three times in a row. A call it was running is reported as an unknown outcome
 and not sent again.
+
+**Who was reliable.** `stateguard score` (from 0.5.0) works out, from the same file, how often each
+server gave a clear answer and how fast, and how often each agent wrote a call right the first time.
+It gives no share for fewer than 20 calls, and says how sure it can be for more. It knows whether a
+call was answered, not whether the answer was true.
 
 **When a server changes under you.** Most servers are fetched fresh each time they start, so a tool's
 description, which your agent follows, can differ from yesterday's without anyone being told. The
@@ -199,7 +205,8 @@ Agents are starting to do real work: they pay, book, send and deploy. Each of th
 every one of them to go through a layer that you can trust, whatever the agent, the model or the server.
 
 - **Today:** repeats are held, also in other words, wrong calls repaired, crashed servers started again,
-  and changed tools paused until you have read them. A log of it stays on your machine.
+  and changed tools paused until you have read them. A log on your machine shows how reliable each
+  server and agent was.
 - **Next:** check and repair the answers too.
 - **Later:** show which agents, models and servers can be trusted with which jobs, from what they really
   did. We are also exploring limits that you set, such as "no refund above 100".

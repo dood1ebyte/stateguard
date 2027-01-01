@@ -102,7 +102,7 @@ def test_what_a_guarded_server_leaves(
         ("pay", "repeat_stopped", None),
     }
     assert [one.get("how") for one in kept].count("not_sent") == 0  # one line for one call
-    allowed = {"t", "server", "tool", "how", "what", "why", "first", "ms"}
+    allowed = {"t", "server", "tool", "how", "what", "why", "first", "ms", "client"}
     assert all(set(one) <= allowed for one in kept)
     assert "secret" not in json.dumps(kept)
     if os.name != "nt":
@@ -201,7 +201,14 @@ def test_every_kind_of_line_has_words(capsys: pytest.CaptureFixture[str]) -> Non
     assert "the last 3 of 4" in out and "unnamed server" in out
     assert "a: it never reached the server; told the agent that it did not run" in out
     assert "a: sent a repeat on with the first call's key" in out
+    for failed in ({}, {"tool_error": True}):  # asked again after an error
+        fields = {"id": 1, "tool": "b", "resolution": "recovered", "faults": ["resent"], **failed}
+        one.note("invocation", fields)
+    activity.main([])
+    out = capsys.readouterr().out
+    assert out.count("b: it answered with an error; asked again safely and got the answer") == 1
     counts = activity.totals(7)["unnamed server"]
+    counts.subtract({"calls": 2, "answered": 1, "recovered": 1})
     assert counts["calls"] == 4 and counts["answered"] == 2 and counts["recovered"] == 1
 
 
