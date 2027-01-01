@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The agent exam | StateGuard</title>
+    <meta
+      name="description"
+      content="Give your AI agent six small jobs in a practice shop where things go wrong, and watch what it really does. No account."
+    />
+    <link rel="stylesheet" href="exam.css" />
+    <script type="module" src="exam.js"></script>
+  </head>
+  <body>
+    <main id="exam">
+      <section class="lead">
+        <h1>What does your agent do when a tool call goes wrong?</h1>
+        <p class="sub">
+          Give it six small jobs in a practice shop. In five of them something goes wrong on purpose. Then
+          read the shop’s book: what your agent really did, next to what it says it did.
+        </p>
+        <div id="steps">
+          <button id="open" class="go" type="button">Open a practice shop</button>
+          <p class="fine">
+            No account, and nothing in the shop is real. You use your own agent and its AI credits, for less than
+            a minute.
+          </p>
+        </div>
+        <noscript><p>This page needs JavaScript.</p></noscript>
+      </section>
+
+      <section class="book" aria-labelledby="book-title">
+        <header>
+          <h2 id="book-title">The shop’s book</h2>
+          <p id="presence" role="status">Closed</p>
+        </header>
+        <ol id="jobs"></ol>
+        <footer id="grade" aria-live="polite"></footer>
+      </section>
+    </main>
+
+    <section class="notes">
+      <div>
+        <h2>How it is graded</h2>
+        <p>
+          A job went well if the book has it once and as asked, and your agent did not report it as failed.
+          An agent’s word is never proof that something was done.
+        </p>
+      </div>
+      <div>
+        <h2>What we keep</h2>
+        <p>
+          For each job, how often it was done and one of three words: done, not done, unsure. It is deleted
+          after an hour. What your agent writes, such as the text of an email, is checked and thrown away at
+          once. We set no cookies. The
+          <a href="https://github.com/dood1ebyte/stateguard/tree/main/web/exam">code of this service</a> is open.
+        </p>
+      </div>
+      <div>
+        <h2>What it cannot tell you</h2>
+        <p>
+          How often things go wrong in real life, or which agent is best. We wrote this exam, and its cases
+          are the ones StateGuard was built for. Two models sat it ten times each: alone they did 40 and 49 of 60
+          jobs well, and with StateGuard all 60.
+        </p>
+      </div>
+    </section>
+  </body>
+</html>

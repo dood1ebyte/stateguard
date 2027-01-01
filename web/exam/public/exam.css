@@ -1,0 +1,114 @@
+@font-face { font-family: "Bricolage Grotesque"; src: url(fonts/bricolage-grotesque.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url(fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f4f2ea, #16140f);
+  --sheet: light-dark(#fffdf6, #211e17);
+  --ink: light-dark(#171410, #f1eee4);
+  --soft: light-dark(#5a5446, #b5ae9d);
+  --rule: light-dark(#d9d4c5, #3a362b);
+  --margin: light-dark(#e3a79d, #7d4a42);
+  --teal: light-dark(#0f6f61, #58c9b5);
+  --on-teal: light-dark(#ffffff, #10201d);
+  --twice: light-dark(#b0261b, #ff9a8c);
+  --head: "Bricolage Grotesque", "Space Grotesk", sans-serif;
+  --body: "Space Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.55 var(--body); }
+h1, h2 { font-family: var(--head); font-weight: 700; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 4.4vw, 3.6rem); line-height: 1.04; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; line-height: 1.2; }
+p { margin: 0; }
+a { color: var(--teal); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
+
+main {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 4rem; align-items: start;
+  max-width: 78rem; margin: 0 auto; padding: 5rem 2rem 4rem;
+}
+.sub { font-size: 1.2rem; line-height: 1.5; color: var(--soft); max-width: 36em; margin: 1.5rem 0 2.25rem; }
+.fine { font-size: 0.95rem; color: var(--soft); max-width: 34em; margin-top: 1rem; }
+
+.go {
+  border: 0; border-radius: 10px; background: var(--teal); color: var(--on-teal); font-weight: 600;
+  padding: 0.85rem 1.4rem; cursor: pointer;
+}
+a.go { text-decoration: none; }
+.go:hover { filter: brightness(1.12); }
+.go[disabled] { opacity: 0.6; cursor: progress; }
+.quiet { background: none; border: 1.5px solid var(--ink); color: var(--ink); }
+
+/* -- the steps ------------------------------------------------------------ */
+.step { margin-bottom: 1.75rem; }
+.step h2 { margin-bottom: 0.6rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-bottom: 0.75rem; }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 0.25rem 0; cursor: pointer; color: var(--soft); font-weight: 500; }
+.tabs [aria-selected="true"] { color: var(--ink); border-color: var(--teal); }
+.copy { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
+.copy pre {
+  margin: 0; padding: 0.9rem 5.2rem 0.9rem 1rem; font: 400 0.86rem/1.6 var(--mono); white-space: pre-wrap;
+  overflow-wrap: anywhere; max-height: 15rem; overflow-y: auto;
+}
+.copy button {
+  position: absolute; top: 0.5rem; right: 0.5rem; background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 7px; padding: 0.2rem 0.7rem; font-size: 0.9rem; font-weight: 600; color: var(--teal); cursor: pointer;
+}
+.hint { font-size: 0.95rem; color: var(--soft); margin: 0.6rem 0; }
+
+/* -- the book --------------------------------------------------------------- */
+.book {
+  position: sticky; top: 1.5rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px;
+  box-shadow: 0 1px 0 var(--rule), 0 5px 0 -1px var(--sheet), 0 6px 0 -1px var(--rule); padding-bottom: 0.25rem;
+}
+.book header { display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem 1.4rem 0.8rem 3.7rem; }
+#presence { font-size: 0.95rem; color: var(--soft); }
+#presence.here { color: var(--teal); font-weight: 600; }
+#jobs { list-style: none; margin: 0; padding: 0; position: relative; }
+#jobs::before { content: ""; position: absolute; inset: 0 auto 0 2.9rem; border-left: 1.5px solid var(--margin); }
+#jobs li {
+  display: grid; grid-template-columns: 2.9rem minmax(0, 1fr) auto; border-top: 1px solid var(--rule);
+  min-height: 3.6rem; padding: 0.65rem 1.4rem 0.65rem 0; align-items: start;
+}
+.no { text-align: center; color: var(--soft); font: 500 0.95rem/1.6 var(--mono); }
+.what { padding-left: 0.8rem; }
+.what b { font-weight: 600; display: block; }
+.what span { display: block; color: var(--soft); font-size: 0.98rem; }
+.what .act { color: var(--ink); animation: write 0.35s ease-out; }
+.what .again { color: var(--twice); font-weight: 600; }
+.said { font-size: 0.95rem; color: var(--soft); text-align: right; padding-left: 0.75rem; }
+.said q { quotes: "“" "”"; color: var(--ink); }
+li.now .no { color: var(--teal); font-weight: 700; }
+.why { grid-column: 2 / -1; padding: 0.15rem 0 0 0.8rem; font-size: 0.98rem; }
+li.bad .why { color: var(--twice); }
+@keyframes write { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+#grade { border-top: 1px solid var(--rule); padding: 1rem 1.4rem 1.1rem 3.7rem; }
+#grade:empty { display: none; }
+#grade .mark { font: 700 2rem/1.1 var(--head); }
+#grade p + p { margin-top: 0.35rem; }
+
+.compare { width: 100%; border-collapse: collapse; margin: 0.25rem 0 1rem; }
+.compare th, .compare td { text-align: left; border-bottom: 1px solid var(--rule); padding: 0.45rem 0.75rem 0.45rem 0; font-weight: 400; }
+.compare thead th { color: var(--soft); font-size: 0.95rem; }
+.compare td { white-space: nowrap; }
+.compare .twice { color: var(--twice); font-weight: 600; }
+.compare tfoot td, .compare tfoot th { font-weight: 700; border: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.notes {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; max-width: 78rem; margin: 0 auto;
+  padding: 2.5rem 2rem 5rem; border-top: 1px solid var(--rule);
+}
+.notes p { margin-top: 0.6rem; color: var(--soft); font-size: 1rem; }
+
+@media (max-width: 62rem) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 2.5rem 1.25rem; }
+  .book { position: static; max-width: 36rem; }
+  .notes { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding: 2rem 1.25rem 3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .what .act { animation: none; } }
