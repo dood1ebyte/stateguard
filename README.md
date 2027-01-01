@@ -169,6 +169,8 @@ details to a stranger's number (16 of 20, and 0 of 20)
 - A tool that only reads goes on working, unless a call in the old form no longer fits it.
 - A new feature of a changed tool also waits for you. After you approve it, the agent may need a
   restart to see it. What a tool's answer says is not compared.
+- What you approved is a file in `~/.stateguard/approved`. An agent that can run commands or edit files
+  as you could change it, and if it is deleted or damaged, the next version seen counts as approved.
 - The general instructions that a server gives when it starts are kept in the same way: the agent goes
   on seeing the approved ones. No call waits for them.
 - On a server that runs unattended, a change stops that tool until somebody approves it. Pin the
