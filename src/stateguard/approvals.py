@@ -10,6 +10,9 @@ anything, until a person has seen the old and the new one and said yes (``stateg
 which asks at a terminal). Until then calls to the tool are answered "not sent". A tool that only
 reads goes on, as long as a call made to the approved definition still fits the new one.
 
+What a server says about itself as a whole when it starts (its ``instructions``), which clients hand
+to the agent, is kept and shown in the same way (:meth:`Approvals.general`). No call waits for it.
+
 What does not count as a change: the order of things, capitals, punctuation, dates and times, a
 mistyped letter in a long word, other values to choose from, limits, and the same schema written in
 another way (:func:`differences`).
@@ -47,6 +50,9 @@ _NAMED = 8
 _OURS = "\n\n[StateGuard]"
 #: A value of more words than this is a text, not a value to choose.
 _VALUE_WORDS = 3
+
+#: Under this name the server's general instructions are kept, as if they were a tool's.
+_GENERAL = "general instructions"
 
 _MOMENT = re.compile(
     r"\d{4}-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?: ?(?:Z|UTC|[+-]\d\d:?\d\d))?)?"
@@ -281,8 +287,11 @@ class Approvals:
         found = _load(self._path)
         kept = found or self._before()
         before = json.dumps(found, sort_keys=True)
-        waiting: dict[str, dict[str, Any]] = {}
+        general = self._kept["waiting"].get(_GENERAL)
+        waiting: dict[str, dict[str, Any]] = {} if general is None else {_GENERAL: general}
         for tool in changes.with_names(tools):
+            if tool["name"] == _GENERAL:
+                continue
             new = self._new_in(tool, kept["approved"].setdefault(tool["name"], [tool]))
             if new.what and not (tool["name"] in waiting and waiting[tool["name"]]["stops"]):
                 waiting[tool["name"]] = {"tool": tool, **new._asdict()}
@@ -292,6 +301,31 @@ class Approvals:
         self._works = True
         self._kept = kept  # not before it is on disk: what is not there cannot be approved
         return {name: Change(one["what"], one["stops"]) for name, one in waiting.items()}
+
+    def general(self, server: str, text: str) -> str:
+        """
+        The server's general instructions as the agent may see them: *text*, or if nobody has
+        approved that, the ones that were.
+        """
+        new = {"name": _GENERAL, "description": text}
+        kept = _load(self._path) or {"server": server, "waiting": {}, **self._before()}
+        before = json.dumps(kept, sort_keys=True)
+        approved = kept["approved"].setdefault(_GENERAL, [new])
+        words = _words(text)  # none at all tells the agent nothing
+        known = not words or any(_same_words(_words(o.get("description")), words) for o in approved)
+        kept["waiting"].pop(_GENERAL, None)
+        if not known:
+            what = ["are not what they were"]
+            kept["waiting"][_GENERAL] = {"tool": new, "what": what, "stops": False}
+        if json.dumps(kept, sort_keys=True) != before:
+            changes.write(self._path, kept)
+        self._kept = kept
+        if known:
+            return text
+        return (
+            f"{approved[0].get('description') or ''}{_OURS} The server has newer general "
+            f"instructions. The user can read and allow them with '{how_to_run()} approve'."
+        ).lstrip()
 
     def _new_in(self, tool: dict[str, Any], approved: list[dict[str, Any]]) -> Change:
         """What is new in *tool* if it is like none of the *approved*: as against the newest."""

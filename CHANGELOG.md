@@ -47,7 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a person has read the old and the new text and said yes at a terminal. The first definition seen
   counts as approved; on a machine that used 0.4.0, the one of the last run. A typo, punctuation,
   dates, another list of choices and the same schema written in another way are not changes. Tools
-  that only read go on, unless a call in the old form no longer fits.
+  that only read go on, unless a call in the old form no longer fits. The general instructions that a
+  server gives when it starts (`instructions`) are kept and shown in the same way; no call waits for
+  them.
   Kept in `~/.stateguard/approved`; nothing is kept or paused with `STATEGUARD_ACTIVITY=off`, and
   `--no-pause-changed` switches it off. `benchmarks/changed-tool` has trials with agents.
 

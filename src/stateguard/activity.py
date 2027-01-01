@@ -112,6 +112,8 @@ class Activity:
                 fields.get("earlier"),
                 fields.get("differs") is not None,
             )
+        elif event == "instructions_changed":
+            self._write(what="instructions_changed")
         elif event == "tool_paused":
             self._paused[repr(fields.get("id"))] = fields.get("changed")
         elif event == "call" and fields.get("proposal") in _WROTE:
@@ -249,6 +251,8 @@ def _told(line: Mapping[str, Any]) -> str | None:
         "answer_fixed": "its answer did not have the promised form; put it in that form",
         "answer_in_words": "its answer did not have the promised form; passed it on as text and "
         "told the agent that the tool did run",
+        "instructions_changed": "the server changed its general instructions; the agent goes on "
+        "seeing the approved ones ('stateguard approve')",
         "crashed": "the server crashed",
         "restarted": "started the server again",
     }.get(kind)
@@ -273,6 +277,11 @@ def one_line(days: int = 7) -> str | None:
             ("repaired", "written wrong and repaired"),
             ("off_form", "with an answer that was not as promised"),
             ("crashed", "server crash(es)"),
+            (
+                "instructions_changed",
+                "start(s) with changed general instructions, kept from the "
+                "agent ('stateguard approve' shows them)",
+            ),
             ("tools_changed", "change(s) to a server's tools ('stateguard changes' shows them)"),
         )
         if total[kind]

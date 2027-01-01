@@ -701,6 +701,7 @@ class StdioRelay:
         # The client's initialize, replayed to a restarted server.
         self._client_init: dict[str, Any] | None = None
         self._client_init_id: Any = None
+        self._told_instructions = False
         self._client_initialized = False
         self._negotiated_version: str | None = None
         self._reinit_id: str | None = None
@@ -1046,6 +1047,25 @@ class StdioRelay:
                 )
         except Exception as exc:  # noqa: BLE001 -- fail open: nothing is paused
             self._internal_error("approved tools", exc)
+
+    def _greeting(self, message: dict[str, Any]) -> dict[str, Any]:
+        """*message*, what the server says of itself, with the general instructions as approved."""
+        result = message.get("result")
+        if self._approvals is None or not isinstance(result, dict):
+            return message
+        said = result.get("instructions")
+        text = said if isinstance(said, str) else ""
+        try:
+            shown = self._approvals.general(stateless.server_name(result) or "", text)
+        except Exception as exc:  # noqa: BLE001 -- fail open: they go on as they came
+            self._internal_error("approved instructions", exc)
+            return message
+        if shown == text:
+            return message
+        if not self._told_instructions:  # a client can greet in two ways, one after the other
+            self._told_instructions = True
+            self._log("instructions_changed", category="D")
+        return message if self._shadow else {**message, "result": {**result, "instructions": shown}}
 
     def _as_approved(self, message: dict[str, Any]) -> dict[str, Any]:
         """*message*, a page of the tool list for the client, with changed tools as approved."""
@@ -3583,6 +3603,9 @@ class StdioRelay:
                         self._sync(listing, source="client tools/list")
                     if page:
                         shown = self._as_approved(message)
+                    asked = self.ledger.get(identifier) if _hashable(identifier) else None
+                    if asked is not None and asked.method in _GREETINGS:
+                        shown = self._greeting(message)
                 elif is_notification(message, TOOLS_LIST_CHANGED):
                     self._listing_stale = True
                     self._listing_ready.clear()
@@ -3866,6 +3889,8 @@ POSTCONDITION_KEY = "io.stateguard/postcondition"
 #: Which reconciliation contract a verdict in ``data`` follows.
 CONTRACT_KEY = "io.stateguard/reconciliationContract"
 RECONCILIATION_CONTRACT = "2"
+#: The requests that a server answers with what it says of itself.
+_GREETINGS = ("initialize", "server/discover")
 ATTRIBUTION_KEY = "io.stateguard/attribution"
 
 
