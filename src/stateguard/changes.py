@@ -29,7 +29,7 @@ from typing import Any
 from stateguard.adapters.jsonschema.diff import SchemaChangeStatus
 from stateguard.adapters.mcp.registry import ToolChange, ToolRegistry
 
-__all__ = ["main", "since_last_time", "told"]
+__all__ = ["last_list", "main", "since_last_time", "told"]
 
 #: The version at the end of a package's name (npm, PyPI). ``me@host`` has none.
 _VERSION = re.compile(r"(?<=[\w\]])(@([\^~]?\d[\w.*-]*|latest|next|beta|alpha|canary)|==[\w.*]+)$")
@@ -62,6 +62,20 @@ def _file(command: list[str]) -> Path:
     return _folder() / f"{server_id(command)}.json"
 
 
+def with_names(tools: Any) -> list[dict[str, Any]]:
+    """The entries of a tool list that are tools."""
+    tools = tools if isinstance(tools, list) else []
+    return [t for t in tools if isinstance(t, dict) and isinstance(t.get("name"), str)]
+
+
+def last_list(command: list[str]) -> list[dict[str, Any]]:
+    """The tools this server had in its last run; empty if that is not known."""
+    try:
+        return with_names(json.loads(_file(command).read_text(encoding="utf-8"))["tools"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
 def since_last_time(command: list[str], server: str, tools: list[Any]) -> dict[str, Any] | None:
     """
     What is different from the list this server gave last time, or None; and remember this one.
@@ -69,7 +83,7 @@ def since_last_time(command: list[str], server: str, tools: list[Any]) -> dict[s
     ``{"added": [names], "removed": [names], "changed": {name: [what]}}``.
     """
     path = _file(command)
-    named = [t for t in tools if isinstance(t, dict) and isinstance(t.get("name"), str)]
+    named = with_names(tools)
     try:
         before = json.loads(path.read_text(encoding="utf-8"))["tools"]
     except (OSError, ValueError, KeyError, TypeError):
@@ -81,11 +95,11 @@ def since_last_time(command: list[str], server: str, tools: list[Any]) -> dict[s
     if found:
         kept |= {"changed": datetime.now().astimezone().isoformat(timespec="seconds")}
         kept |= {"before": before}
-    _write(path, kept)
+    write(path, kept)
     return found
 
 
-def _write(path: Path, kept: Mapping[str, Any]) -> None:
+def write(path: Path, kept: Mapping[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     handle, name = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     try:
@@ -178,7 +192,7 @@ def _remembered() -> Iterator[dict[str, Any]]:
     yield from sorted(found, key=lambda kept: str(kept["changed"]), reverse=True)
 
 
-def _plain(text: object) -> str:
+def plain(text: object) -> str:
     """A server's own words, without anything that could steer a terminal."""
     return "".join(c if c.isprintable() else " " for c in str(text))
 
@@ -187,12 +201,18 @@ def _differences(before: list[Any], now: list[Any], names: Mapping[str, Any]) ->
     """The old and new words of each changed tool, line by line."""
     old, new = ({t["name"]: t for t in tools} for tools in (before, now))
     for name in names:
-        texts = [json.dumps(tools[name], indent=1, sort_keys=True) for tools in (old, new)]
-        was, is_now = (text.replace("\\n", "\n").splitlines() for text in texts)
-        yield f"    {_plain(name)}"
-        for line in list(difflib.unified_diff(was, is_now, lineterm="", n=0))[2:]:
-            if not line.startswith("@@"):
-                yield f"      {_plain(line)}"
+        yield f"    {plain(name)}"
+        for line in text_diff(old[name], new[name]):
+            yield f"      {line}"
+
+
+def text_diff(old: Mapping[str, Any], new: Mapping[str, Any]) -> Iterator[str]:
+    """The lines of a tool's definition that are not the same, ``-`` before and ``+`` now."""
+    texts = [json.dumps(tool, indent=1, sort_keys=True) for tool in (old, new)]
+    was, is_now = (text.replace("\\n", "\n").splitlines() for text in texts)
+    for line in list(difflib.unified_diff(was, is_now, lineterm="", n=0))[2:]:
+        if not line.startswith("@@"):
+            yield plain(line)
 
 
 def main(argv: list[str]) -> int:
@@ -220,7 +240,7 @@ def main(argv: list[str]) -> int:
         return 0
     for kept in report:
         when = datetime.fromisoformat(kept["changed"]).strftime("%d %b %Y %H:%M")
-        print(f"{_plain(kept.get('server'))}, {when}: {_plain(told(kept['found']))}")
+        print(f"{plain(kept.get('server'))}, {when}: {plain(told(kept['found']))}")
         for line in _differences(kept["before"], kept["tools"], kept["found"]["changed"]):
             print(line)
         print()

@@ -83,6 +83,11 @@ the answer was not an error.
 With ``--known`` such a tool may also be known to take a key (``stateguard.known``): a repeat is
 then keyed instead of held, in the same narrower case.
 
+A repeat of such an undeclared call is let through when it carries the same id as the first and the
+tool itself says that it does an id only once ("Idempotency key", ``near.promised``): the service
+then answers with the first result, and the agent can finish. An operator's declaration is stronger
+than what the server says, so a declared tool needs ``resend_key`` for that.
+
 With ``--hold-near`` a call also counts as a repeat when it is not identical but does the same as an
 earlier one: another request id, another wording of the reason (``stateguard.near``). That is a
 guess where "identical" is none, so the rule is the narrower one for every tool, declared or not:
@@ -104,7 +109,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -121,11 +126,13 @@ __all__ = [
     "Held",
     "Keyed",
     "ResendGuard",
+    "held_back_response",
     "held_response",
     "hinted_write",
     "with_doubt",
     "resend_ignore_paths",
     "resend_keys",
+    "safe_again",
 ]
 
 #: How a held call is answered (``--held-as``); the first is the default.
@@ -170,6 +177,8 @@ class Held:
     differs: tuple[str, ...] | None = None
     #: When it ended, on the guard's clock: "how long ago" is older by the time it is read.
     ended_at: float | None = field(default=None, compare=False, repr=False)
+    #: Not held after all: both carry this id, and the tool says that it does an id only once.
+    same_id: str | None = None
 
     def message(self, look_with: str | None = None, *, until_looked: bool = False) -> str:
         """
@@ -253,6 +262,7 @@ class Held:
             "window_s": self.window,
             **({"differs": list(self.differs)} if self.differs is not None else {}),
             **({"other_relay": True} if self.other_relay else {}),
+            **({"same_id": self.same_id} if self.same_id is not None else {}),
         }
 
 
@@ -321,9 +331,13 @@ def first_answer(message: Mapping[str, Any], held: Held) -> dict[str, Any] | Non
     return _with_text({**held.answer, "id": message.get("id")}, text)
 
 
-def with_doubt(answer: dict[str, Any], tool: str, look_with: str | None = None) -> dict[str, Any]:
+def with_doubt(
+    answer: dict[str, Any], tool: str, look_with: str | None = None, same_id: str | None = None
+) -> dict[str, Any]:
     """*answer*, a ``lost_reply``, with a line that says what it leaves open."""
     then = look_first(look_with) if look_with else "Check what it did before you send it again."
+    if same_id is not None:
+        then = safe_again(same_id)
     text = f"StateGuard: this error leaves open whether {tool} ran. It may have. {then}"
     error = answer.get("error")
     if isinstance(error, dict):  # its message is what most clients show the model
@@ -350,6 +364,14 @@ def hinted_write(annotations: Mapping[str, Any] | None) -> bool:
     if hints.get("readOnlyHint") is True or hints.get("idempotentHint") is True:
         return False
     return hints.get("readOnlyHint") is False or hints.get("destructiveHint") is True
+
+
+def safe_again(same_id: str) -> str:
+    """What to do after a lost answer when the tool does a call with the same id only once."""
+    return (
+        f"You can send exactly the same call again, with the same {same_id}: this tool says that "
+        f"it does one {same_id} only once. Do not change it, or it counts as a new action."
+    )
 
 
 def look_first(tool: str, call: str = "it") -> str:
@@ -379,6 +401,13 @@ def held_response(
     if look_with:
         facts["io.stateguard/lookWith"] = look_with.partition(" ")[0]  # not what it goes through
     text = held.message(look_with, until_looked=until_looked)
+    return held_back_response(message, text, facts, code=code, held_as=held_as)
+
+
+def held_back_response(
+    message: Mapping[str, Any], text: str, facts: dict[str, Any], *, code: int, held_as: str
+) -> dict[str, Any]:
+    """The answer to a call that was not sent, as ``--held-as`` has it, with *facts* beside it."""
     answer: dict[str, Any] = {"jsonrpc": JSONRPC_VERSION, "id": message.get("id")}
     if held_as != "tool-error":
         answer["error"] = {"code": code, "message": text, "data": facts}
@@ -502,6 +531,8 @@ class ResendGuard:
         self.repeats: Callable[[str], bool] = lambda _: False
         #: What a call does and the fields set aside for that (``--hold-near``), or None.
         self.near: Callable[[str, Any], tuple[str, dict[str, str]] | None] = lambda *_: None
+        #: The arguments of a call that hold an id of which the tool says that it does it once.
+        self.promised: Callable[[str, Any], list[str]] = lambda *_: []
         #: The digest of what a call does -> the digests of the calls that do it, each with the
         #: fields set aside. What counts of them is in ``_seen``.
         self._same: dict[bytes, dict[bytes, dict[str, str]]] = {}
@@ -570,6 +601,8 @@ class ResendGuard:
                 repeat = self._claim_near(fingerprint, tool, near, now, keyed=True)
             own = _get(arguments, path)
             key = own if isinstance(own, str) and own else asked or str(uuid.uuid4())
+            if invocation is not None and key == own:
+                invocation.same_id = ".".join(path)
             if repeat is not None:
                 key = self._keys[id(repeat[0])]
                 if repeat[1].earlier == "late" and repeat[1].differs is None:
@@ -609,7 +642,8 @@ class ResendGuard:
     def claim(self, tool: str, arguments: Any, invocation: Invocation | None) -> Held | None:
         """
         A ``Held`` if this call repeats one that may have run; else None, and the call is
-        recorded (when *invocation*, its ledger record, is given) so later repeats see it.
+        recorded (when *invocation*, its ledger record, is given) so later repeats see it. One with
+        ``same_id`` is recorded and goes through too.
         """
         if not self.guards(tool):
             return None
@@ -618,6 +652,9 @@ class ResendGuard:
         with self._lock:
             kept: list[Invocation] = []
             held: Held | None = None
+            once = [] if tool in self._ignore else self.promised(tool, arguments)
+            if invocation is not None and once:
+                invocation.same_id = once[0]
             for earlier in self._recall(key):
                 if earlier.asked:
                     continue  # this call goes on with it, or starts it over
@@ -635,7 +672,10 @@ class ResendGuard:
             if held is None:
                 recorded = self._claim_recorded(key, tool, invocation, near=near)
                 held = recorded[0] if recorded is not None else None
-            if held is None and invocation is not None:
+            if held is not None and held.answer is None:
+                same = [path for path in once if path not in (held.differs or ())]
+                held = replace(held, same_id=same[0]) if same else held
+            if (held is None or held.same_id is not None) and invocation is not None:
                 kept.append(invocation)
             self._remember(key, tool, kept, now, near)
             return held

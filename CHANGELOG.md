@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`stateguard demo`** shows five things that go wrong between an agent and its tools, without
+  StateGuard and with it, in a few seconds: no account, no key, no model. What it prints is counted
+  from what its practice shop did; `--json` for programs.
+- **`stateguard score`** shows how often each server gave a clear answer, how fast, and how often each
+  agent wrote a call right the first time, from the local activity log, with the range in which the
+  true share most likely is. `stateguard score SERVER` lists its tools; `--json` gives all of it. The
+  log now also holds the name of the agent's program and whether a call was written wrong, and
+  `stateguard summary` counts the calls that were repaired. Still nothing of it leaves the machine.
 - **`--hold-near`** (`relay stdio`, with `--hold-resends`; on in `stateguard guard`): a call also
   counts as a repeat when it differs from an earlier one only in a field that belongs to the try (an
   idempotency key, a client token, a request id, the time of sending), in its `reason`, or in how a
@@ -19,8 +27,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   older StateGuard ignores. In `benchmarks/near-repeats` a restarted agent refunded twice in 18 of 30
   trials without StateGuard, in 14 of 30 when only identical calls count, and in 0 of 30 with this.
 
+- **A retry with the same id goes through.** Where a tool says of an argument that it does an id only
+  once ("Idempotency key", "to prevent duplicates"), a repeat with the same one is no longer held, and
+  the message after a lost reply says that the same call can be sent again. Agents then finish the job:
+  20 of 20 in `benchmarks/near-repeats`, where all had stopped to ask. Not for tools declared with
+  `--writes`: there your word counts.
+- **`--pause-changed`** (`relay stdio`; on in `stateguard guard`) and **`stateguard approve`**: when a
+  server gives a tool another description, other arguments or other claims about itself than were
+  approved, the agent goes on seeing the approved one, and calls to it are answered "not sent", until
+  a person has read the old and the new text and said yes at a terminal. The first definition seen
+  counts as approved; on a machine that used 0.4.0, the one of the last run. A typo, punctuation,
+  dates, another list of choices and the same schema written in another way are not changes. Tools
+  that only read go on, unless a call in the old form no longer fits.
+  Kept in `~/.stateguard/approved`; nothing is kept or paused with `STATEGUARD_ACTIVITY=off`, and
+  `--no-pause-changed` switches it off. `benchmarks/changed-tool` has trials with agents.
+
 ### Fixed
 
+- `stateguard summary` said "got the answer" of a lookup that had failed twice with an error.
 - A look at what a call did was sometimes not counted when it came within milliseconds of that call's
   end, on a busy machine: the repeat was held, and the agent had to look once more.
 

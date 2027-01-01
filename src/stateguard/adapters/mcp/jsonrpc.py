@@ -438,6 +438,10 @@ class ToolListAccumulator:
         cursor = params.get("cursor") if isinstance(params, Mapping) else None
         self._pending[identifier] = cursor if isinstance(cursor, str) else None
 
+    def expects(self, message: Any) -> bool:
+        """Whether *message* answers a request for a page that was observed."""
+        return is_response(message) and request_id(message) in self._pending
+
     def observe_response(self, message: Any) -> list[Any] | None:
         """The complete tool list when *message* finishes one; else ``None``."""
         if not is_response(message):

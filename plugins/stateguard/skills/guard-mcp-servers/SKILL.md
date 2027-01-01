@@ -37,7 +37,18 @@ When you decide what a tool does:
 
 - `uvx --from sguard stateguard status`: which servers are guarded.
 - `uvx --from sguard stateguard summary`: what it did, such as repeats it stopped.
+- `uvx --from sguard stateguard changes`: servers whose tools changed, with the old and the new text.
 - `uvx --from sguard stateguard doctor`: what is wrong, if a server does not start.
+
+## When a tool is paused
+
+"Not sent: the MCP server has changed the tool ..." means that the call did not run, because the
+server now says something else about that tool than what was approved. Tell the user what changed and
+that `uvx --from sguard stateguard approve`, run by them in a terminal, shows both texts and asks. Do
+not answer it for them, and do not get the same thing done with another tool.
+
+A description that ends in "[StateGuard] The server has a newer description of this tool" works as it
+stands. Mention it to the user once: the same command shows them the new text.
 
 ## Remove it
 

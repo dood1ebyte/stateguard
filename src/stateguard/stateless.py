@@ -73,6 +73,12 @@ def server_info(result: Mapping[str, Any]) -> dict[str, Any]:
     return info if isinstance(info, dict) else {}
 
 
+def server_name(answer: Mapping[str, Any]) -> str | None:
+    """What the server calls itself in that answer, if it does."""
+    name = server_info(answer).get("name")
+    return name.strip()[:80] if isinstance(name, str) and name.strip() else None
+
+
 def offered(answer: Mapping[str, Any]) -> bool:
     """Whether the answer to ``server/discover`` offers a version without sessions."""
     result, error = answer.get("result"), answer.get("error")

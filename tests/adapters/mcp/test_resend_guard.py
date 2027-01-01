@@ -323,6 +323,55 @@ def test_a_keyed_call_after_the_window_gets_a_new_key(clock: Clock) -> None:
     assert repeat is None and later["idempotency_key"] != first["idempotency_key"]
 
 
+def _once(clock: Clock, tools: dict[str, Any] | None = None, **more: Any) -> ResendGuard:
+    guard = ResendGuard(tools or {}, 60.0, clock=clock, hinted=lambda _: True, **more)
+    guard.promised = lambda _, arguments: ["id"] if "id" in arguments else []
+    return guard
+
+
+def test_a_repeat_with_an_id_that_is_done_once_goes_through(clock: Clock) -> None:
+    guard, ledger = _once(clock), InvocationLedger(clock=clock)
+    first = ledger.received(1, "tools/call", "refund")
+    assert guard.claim("refund", {**REFUND, "id": "a"}, first) is None
+    assert first.same_id == "id"  # so that a lost answer can say what to do
+    ledger.sent(1)
+    for n in (2, 3):
+        again = guard.claim(
+            "refund", {**REFUND, "id": "a"}, ledger.received(n, "tools/call", "refund")
+        )
+        assert again is not None and again.same_id == "id"
+        ledger.sent(n)
+    other = guard.claim("refund", REFUND, ledger.received(4, "tools/call", "refund"))
+    assert other is None  # without the id it is not the same call
+
+
+def test_an_operators_declaration_is_stronger_than_the_tools_promise(clock: Clock) -> None:
+    guard, ledger = _once(clock, {"refund": ()}), InvocationLedger(clock=clock)
+    for n, goes in ((1, True), (2, False)):
+        call = ledger.received(n, "tools/call", "refund")
+        held = guard.claim("refund", {**REFUND, "id": "a"}, call)
+        assert (held is None) is goes
+        assert held is None or held.same_id is None
+        ledger.sent(n)
+
+
+@pytest.mark.parametrize(("aside", "goes"), [({"why": "1"}, True), ({"id": "b"}, False)])
+def test_in_other_words_the_id_has_to_be_the_same(
+    clock: Clock, aside: dict[str, str], goes: bool
+) -> None:
+    guard, ledger = _once(clock), InvocationLedger(clock=clock)
+    guard.near = lambda _, arguments: (
+        str(arguments["payment"]),
+        {k: str(v) for k, v in arguments.items() if k in ("id", "why")},
+    )
+    first = {**REFUND, "id": "a", "why": "0"}
+    guard.claim("refund", first, ledger.received(1, "tools/call", "refund"))
+    ledger.sent(1)
+    held = guard.claim("refund", {**first, **aside}, ledger.received(2, "tools/call", "refund"))
+    assert held is not None
+    assert (held.same_id == "id") is goes
+
+
 def test_resend_keys_are_read_from_the_effects_file(tmp_path: Path) -> None:
     path = tmp_path / "effects.json"
     path.write_text(json.dumps({"tools": [

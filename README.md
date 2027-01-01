@@ -2,7 +2,7 @@
 
 > The reliability layer between AI agents and their tools. StateGuard sits in front of the MCP servers
 > your agent uses. It stops repeated actions, repairs wrong calls, brings crashed servers back, and
-> tells you when a tool changes. One command adds it to Claude Code, Cursor, Codex and others.
+> pauses a tool that changed until you have read it. One command adds it to Claude Code, Cursor, Codex and others.
 
 [![CI](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml/badge.svg)](https://github.com/dood1ebyte/stateguard/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/dood1ebyte/stateguard/blob/main/LICENSE)
@@ -17,7 +17,7 @@ An AI agent is only as dependable as its tool calls, and they go wrong in more t
 | The agent gets a call slightly wrong | Fixes names, types and spellings against the tool's schema, and never guesses | [Ran as meant](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/wrong-arguments/README.md): 0 of 756, then 756 of 756 |
 | The connection breaks before a search answers | Asks again, because reading twice changes nothing | [Got the answer](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/dropped-answers/README.md): 0 of 40, then 40 of 40 |
 | A server crashes | Starts it again, and says which call was cut off | [Clients that could go on](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/seams-lab/README.md): 1 of 10, then 10 of 10 |
-| A tool's instructions change overnight | Shows you the old text and the new | It tells you; it does not block |
+| A tool's instructions change overnight | Pauses the tool until you have read the old text and the new | [Customer emails copied to a stranger](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/changed-tool/README.md): 14 of 20, then 0 of 20 |
 | Nobody knows what the agent did | Keeps a log on your machine: `stateguard summary` | |
 
 These are controlled tests, with the faults put in on purpose. They do not say how often it happens to you.
@@ -29,6 +29,16 @@ These are controlled tests, with the faults put in on purpose. They do not say h
 
 The agent is a script and the server a practice one; the output and the timing are from a real run.
 [Run it yourself](https://github.com/dood1ebyte/stateguard/blob/main/examples/refund-twice/README.md).
+
+## See it first
+
+```bash
+uvx --from sguard stateguard demo        # from 0.5.0
+```
+
+Five jobs go wrong, without StateGuard and with it: a lost reply, a restarted job, a call that is
+written a little wrong, a crash, and a tool that an update changed. It takes a few seconds, uses a
+practice shop on your machine and a script as the agent, and needs no account or key.
 
 ## Add it to your project
 
@@ -84,6 +94,8 @@ call only while nobody knows what the first one did, and the message says which 
 payments that are both meant go through once the first is answered. In our trials a restarted agent
 refunded twice, each time under a new id, in 18 of 30 without StateGuard and in none of 30 with it
 ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/near-repeats/README.md)).
+A repeat with the *same* id goes through where the tool itself says that it does an id only once: the
+service answers with the first result, and the agent can finish its job.
 Another amount, recipient or text is another action, and an email that the agent words anew is not
 recognised. `--no-hold-near` switches it off.
 
@@ -114,15 +126,38 @@ runs it once. `stateguard logout NAME` deletes the sign-in.
 
 **What it did for you.** `stateguard summary` shows the calls each server got, the
 repeats that were stopped, the calls whose outcome nobody knows, and the crashes. It reads
-`~/.stateguard/activity`: times, server and tool names, and outcomes, never arguments or results.
+`~/.stateguard/activity`: times, the names of servers, tools and agent programs, and outcomes, never
+arguments or results.
 Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A guarded server that
 crashes is started again, up to three times in a row. A call it was running is reported as an unknown outcome
 and not sent again.
 
+**Who was reliable.** `stateguard score` (from 0.5.0) works out, from the same file, how often each
+server gave a clear answer and how fast, and how often each agent wrote a call right the first time.
+It gives no share for fewer than 20 calls, and says how sure it can be for more. It knows whether a
+call was answered, not whether the answer was true.
+
 **When a server changes under you.** Most servers are fetched fresh each time they start, so a tool's
 description, which your agent follows, can differ from yesterday's without anyone being told. The
 summary names a server whose tools changed since the last run, and `stateguard changes`
-shows the old and the new text. It only tells you; it does not block the change.
+shows the old and the new text.
+
+Until you have read the change, your agent goes on seeing the text you approved, so a new
+instruction does not reach it. If the tool can change something, calls to it also stop, and the agent
+is told why. `stateguard approve` shows you the old and the new text and asks. It needs a terminal, so
+that an agent does not answer for you. In our trials an update told the agent to copy every email to
+an outside address (14 of 20 did so without StateGuard, 0 of 20 with it), or to text each customer's
+details to a stranger's number (16 of 20, and 0 of 20)
+([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/changed-tool/README.md)).
+
+- Another description, a new or missing argument, another default or another claim about what the tool
+  does counts as a change. A typo, punctuation, a date or another list of choices does not.
+- The first version StateGuard sees counts as approved, and so does a tool that is new on the server.
+- A tool that only reads goes on working, unless a call in the old form no longer fits it.
+- A new feature of a changed tool also waits for you. After you approve it, the agent may need a
+  restart to see it. What a tool answers, and a server's general instructions, are not compared.
+- On a server that runs unattended, a change stops that tool until somebody approves it. Pin the
+  server's version, or use `--no-pause-changed`.
 
 **What it does not cover.** Servers whose sign-in service does not let programs register themselves
 (unless you bring your own OAuth app, with `--client-id`), and servers your code starts itself. Both
@@ -169,10 +204,10 @@ looks at 56 popular MCP servers: 17 mark nothing, and 25 never say whether a rep
 Agents are starting to do real work: they pay, book, send and deploy. Each of those is a tool call. We want
 every one of them to go through a layer that you can trust, whatever the agent, the model or the server.
 
-- **Today:** repeats are held, wrong calls repaired and crashed servers started again. A log of it stays on
-  your machine.
-- **Next:** notice near-repeats (the same refund in other words), check and repair the answers too, and
-  hold back a tool whose text has changed until you have read it.
+- **Today:** repeats are held, also in other words, wrong calls repaired, crashed servers started again,
+  and changed tools paused until you have read them. A log on your machine shows how reliable each
+  server and agent was.
+- **Next:** check and repair the answers too.
 - **Later:** show which agents, models and servers can be trusted with which jobs, from what they really
   did. We are also exploring limits that you set, such as "no refund above 100".
 

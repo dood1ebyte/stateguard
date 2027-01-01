@@ -49,6 +49,7 @@ GUARD_DEFAULTS = (
     "--hold-hinted",
     "--hold-named",
     "--hold-near",
+    "--pause-changed",
     "--hold-record", "auto",
     "--known",
     "--held-as", "tool-error",
@@ -63,10 +64,10 @@ usage: stateguard guard [--writes LIST] [--reads LIST] [--write-key TOOL=ARGUMEN
 
 Run an MCP server behind StateGuard, with settings that suit most servers: 'stateguard relay
 stdio' with --retry auto --trust-read-only-hints --hold-resends 120 --hold-hinted
---hold-named --hold-near --hold-record auto --known --held-as tool-error --restart 3
---restart-policy after-unknown --activity, and no audit log unless --audit FILE is given. Every
-option of 'stateguard relay stdio' is accepted and wins over these. 'stateguard summary' shows what
-it did; STATEGUARD_ACTIVITY=off keeps nothing.
+--hold-named --hold-near --pause-changed --hold-record auto --known --held-as tool-error
+--restart 3 --restart-policy after-unknown --activity, and no audit log unless --audit FILE is
+given. Every option of 'stateguard relay stdio' is accepted and wins over these. 'stateguard
+summary' shows what it did; STATEGUARD_ACTIVITY=off keeps nothing.
 
 So that a job that is stopped and started again does not do things twice, calls that change
 something are remembered in ~/.stateguard/calls for a day, as hashes. A job that starts each time
@@ -82,7 +83,12 @@ nothing either, a tool whose name says that it makes something (create_ticket, s
 repeat held while nobody knows what the first call did; --no-hold-named switches that off.
 
 A call counts as a repeat too when only its request id, its reason or the way a value is written is
-different, and nobody knows what the first call did. --no-hold-near switches that off."""
+different, and nobody knows what the first call did. --no-hold-near switches that off.
+
+When the server gives a tool another description or other arguments, the agent goes on seeing the
+old one, and calls to a tool that can change something stop, until somebody has read the change:
+'stateguard approve' shows it and asks.
+--no-pause-changed switches that off."""
 
 #: Project config files: path from any directory in the project -> (client, the servers' key).
 PROJECT_CONFIGS = {

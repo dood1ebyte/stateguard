@@ -317,7 +317,7 @@ from operator import itemgetter
 from pathlib import Path
 from typing import IO, Any, NamedTuple, NoReturn
 
-from stateguard import ContractGuard, bridge, names, near, usage
+from stateguard import ContractGuard, bridge, names, near, stateless, usage
 from stateguard.activity import Activity, is_off
 from stateguard.adapters.mcp import (
     Effect,
@@ -412,14 +412,18 @@ from stateguard.adapters.mcp.resend_guard import (
     Keyed,
     ResendGuard,
     first_answer,
+    held_back_response,
     held_response,
     hinted_write,
     look_first,
     resend_ignore_paths,
     resend_keys,
+    safe_again,
     with_doubt,
     with_note,
 )
+from stateguard.approvals import READ, WRITE, Approvals
+from stateguard.approvals import message as paused_message
 from stateguard.changes import server_id
 from stateguard.core.models.config import GuardConfig, RepairMode
 from stateguard.known import Known, decides, identify
@@ -530,6 +534,7 @@ class StdioRelay:
         bridged: bool = False,
         activity: Activity | None = None,
         known: Known | None = None,
+        pause_changed: list[str] | None = None,
     ) -> None:
         #: What stateguard.known has on record about this server, for tools it leaves undecided.
         self._known = known
@@ -540,6 +545,12 @@ class StdioRelay:
         self.tally: Counter[str] = Counter()
         #: What the person using this server can look up later (``stateguard summary``).
         self._activity = activity
+        #: --pause-changed: what a person has approved, for the server that this command starts.
+        self._tells_changes = False  # the client expects to hear when the tools change
+        self._approvals = (
+            None if pause_changed is None else Approvals(pause_changed, self._reads_or_writes)
+        )
+        self._server_name = "unnamed server"
         # --hold-resends: a client's identical re-send of a declared non_idempotent call that
         # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
         self._resend_guard = resend_guard
@@ -556,6 +567,7 @@ class StdioRelay:
         if resend_guard is not None and hold_hinted:
             resend_guard.hinted = self._hinted_write
             resend_guard.hinted_key = self._known_key
+            resend_guard.promised = self._promised
             resend_guard.looked = self._looked
             resend_guard.look_settles = self._look_settles
             if known is not None:
@@ -826,6 +838,7 @@ class StdioRelay:
                 faults=faults,
                 resolution=kind,
                 server_outcome=outcome,
+                **({"tool_error": True} if _is_tool_error(message) else {}),
                 ms=round((time.monotonic() - invocation.received_at) * 1000),
             )
         except Exception as exc:  # noqa: BLE001 -- fail open
@@ -1008,9 +1021,83 @@ class StdioRelay:
             ],
         )
         self._check_keys(tools)
+        self._check_approved(tools)
         self._listing_ready.set()
         if self._activity is not None:
             self._activity.listed(tools)
+
+    def _name_server(self, answer: Mapping[str, Any]) -> None:
+        self._server_name = stateless.server_name(answer) or self._server_name
+
+    def _check_approved(self, tools: list[Any]) -> None:
+        """``--pause-changed``: compare the list with what was approved, before it is used."""
+        if self._approvals is None:
+            return
+        try:
+            for tool, new in self._approvals.listed(self._server_name, tools).items():
+                self._log(
+                    "tool_changed", category="D", tool=tool, changed=new.what, stops=new.stops
+                )
+        except Exception as exc:  # noqa: BLE001 -- fail open: nothing is paused
+            self._internal_error("approved tools", exc)
+
+    def _as_approved(self, message: dict[str, Any]) -> dict[str, Any]:
+        """*message*, a page of the tool list for the client, with changed tools as approved."""
+        result = message.get("result")
+        tools = result.get("tools") if isinstance(result, dict) else None
+        if self._approvals is None or self._shadow or not isinstance(tools, list):
+            return message
+        try:
+            shown = self._approvals.shown(tools)
+        except Exception as exc:  # noqa: BLE001 -- fail open: the list goes on as it came
+            self._internal_error("approved tools", exc)
+            return message
+        if shown == tools:
+            return message
+        return {**message, "result": {**message["result"], "tools": shown}}
+
+    def _reads_or_writes(self, tool: Mapping[str, Any]) -> str | None:
+        """Of a tool's definition, now or earlier: whose word counts is as for a repeat."""
+        name, own = str(tool.get("name")), tool.get("annotations")
+        declared = self._effects.of(name)
+        if declared.source == "operator":
+            return READ if declared.effect is Effect.READ_ONLY else WRITE
+        hints = own if isinstance(own, Mapping) else None
+        if self._known is not None:
+            hints = self._known.hints(name, hints)
+        if decides(hints):
+            return READ if hints is not None and hints.get("readOnlyHint") is True else WRITE
+        said = names.says(name) if self._hold_named else None
+        return None if said is None else READ if said == names.READ else WRITE
+
+    def _pause(self, request: ToolCallRequest) -> bytes | None:
+        """``--pause-changed``: the answer to a call of a tool that waits for approval, or None."""
+        if self._approvals is None:
+            return None
+        try:
+            if self._approvals.allowed() and self._tells_changes:
+                # The client lists the tools again, and its agent sees what was approved.
+                changed = {"jsonrpc": JSONRPC_VERSION, "method": TOOLS_LIST_CHANGED}
+                self._send_json(self._client_out, self._to_client, changed)
+            what = self._approvals.paused(request.name)
+        except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
+            self._internal_error("approved tools", exc, id=request.id)
+            return None
+        if not what:
+            return None
+        event = "tool_would_pause" if self._shadow else "tool_paused"
+        self._log(event, category="D", id=request.id, tool=request.name, changed=what)
+        if self._shadow:
+            return None
+        return self._encode(
+            held_back_response(
+                request.message,
+                paused_message(request.name, what),
+                {UNKNOWN_OUTCOME_KEY: "not_sent", "io.stateguard/paused": request.name},
+                code=UNKNOWN_OUTCOME_CODE,
+                held_as=self._held_as,
+            )
+        )
 
     def _check_keys(self, tools: list[Any]) -> None:
         """--keys auto: say, once per tool, whether the server advertises its keys."""
@@ -1157,6 +1244,9 @@ class StdioRelay:
             self._internal_error("resend guard", exc, id=identifier)
             return False
         if held is None:
+            return False
+        if held.same_id is not None:
+            self._log("resend_same_id", category="D", id=identifier, **held.to_dict())
             return False
         if self._shadow:
             self._log("resend_would_hold", category="D", id=identifier, **held.to_dict())
@@ -1585,6 +1675,8 @@ class StdioRelay:
         if is_request(message, "initialize"):
             params = message.get("params")
             self._client_init = dict(params) if isinstance(params, dict) else {}
+            if self._activity is not None:
+                self._activity.client(self._client_init.get("clientInfo"))
             self._client_init_id = message.get("id")
         elif is_notification(message, "notifications/initialized"):
             self._client_initialized = True
@@ -2651,6 +2743,13 @@ class StdioRelay:
             description=entry.description,
         )
 
+    def _promised(self, tool: str, arguments: Any) -> list[str]:
+        """The arguments with an id that the tool says it does only once."""
+        entry = self.registry.find(tool)
+        if entry is None:
+            return []
+        return near.promised(arguments, schema=entry.input_schema, description=entry.description)
+
     def _note_look(self, identifier: Any, message: dict[str, Any]) -> None:
         """Remember when a read-only tool was last asked something it answered."""
         invocation = self.ledger.get(identifier)
@@ -2682,7 +2781,8 @@ class StdioRelay:
     ) -> dict[str, Any]:
         invocation = self.ledger.get(client_id)
         look_with = self._look_with(invocation.does) if invocation is not None else None
-        return unknown_outcome_response(client_id, reason, verdict, look_with)
+        same_id = invocation.same_id if invocation is not None else None
+        return unknown_outcome_response(client_id, reason, verdict, look_with, same_id)
 
     def _declaration(self, tool: str | None) -> EffectDeclaration:
         """The tool's effect declaration (with the server's hints, as the operator chose)."""
@@ -2757,7 +2857,8 @@ class StdioRelay:
         if self._shadow or answered is None or not answered.doubtful or not answered.does:
             return message
         self._log("reply_lost_upstream", category="I", id=client_id, tool=answered.does)
-        return with_doubt(message, answered.does, self._look_with(answered.does))
+        look_with = self._look_with(answered.does)
+        return with_doubt(message, answered.does, look_with, answered.same_id)
 
     def _internal_error(self, where: str, exc: BaseException, **fields: Any) -> None:
         """Record a StateGuard failure (category Z). The caller fails open."""
@@ -2782,6 +2883,8 @@ class StdioRelay:
         versioned = {
             key: value for key, value in meta.items() if key.startswith("io.modelcontextprotocol/")
         }
+        if self._activity is not None:
+            self._activity.client(meta.get("io.modelcontextprotocol/clientInfo"))
         if self._era == "modern":
             self._protocol_meta = versioned
         elif self._era is None and self._client_init is None and is_request(message, TOOLS_CALL):
@@ -2802,6 +2905,10 @@ class StdioRelay:
         ):
             version = message["result"].get("protocolVersion")
             self._negotiated_version = version if isinstance(version, str) else None
+            self._name_server(message["result"])
+            offers = message["result"].get("capabilities")
+            tools = offers.get("tools") if isinstance(offers, dict) else None
+            self._tells_changes = isinstance(tools, dict) and tools.get("listChanged") is True
             if self._activity is not None:
                 self._activity.named(message["result"])
             # An initialize session: requests carry no per-request version,
@@ -2818,6 +2925,7 @@ class StdioRelay:
         candidate = self._versioned.pop(_id_key(identifier), None)
         if candidate is not None and isinstance(message.get("result"), dict):
             self._era = "modern"
+            self._name_server(message["result"])
             if self._activity is not None:
                 self._activity.named(message["result"])
             self._protocol_meta = candidate
@@ -2898,6 +3006,9 @@ class StdioRelay:
             return True, line  # the server's to reject
 
         stale = not self._listing_ready.wait(LISTING_WAIT_SECONDS) or self._listing_stale
+        paused = self._pause(request)
+        if paused is not None:
+            return False, paused
         evaluated = self._evaluate(line, request)
         if isinstance(evaluated, tuple):
             return evaluated
@@ -3426,11 +3537,15 @@ class StdioRelay:
                 continue
             if is_response(message) and identifier is not None and not self._deliverable(message):
                 continue
+            shown = message
             try:
                 if is_response(message):
+                    page = self._client_lists.expects(message)
                     listing = self._client_lists.observe_response(message)
                     if listing is not None:
                         self._sync(listing, source="client tools/list")
+                    if page:
+                        shown = self._as_approved(message)
                 elif is_notification(message, TOOLS_LIST_CHANGED):
                     self._listing_stale = True
                     self._listing_ready.clear()
@@ -3438,6 +3553,9 @@ class StdioRelay:
             except Exception as exc:  # noqa: BLE001 -- fail open
                 self._internal_error("server message", exc)
                 self._listing_ready.set()
+            if shown is not message:
+                self._send_json(self._client_out, self._to_client, shown)
+                continue
             if (
                 self._resend_guard is not None
                 and is_response(message)
@@ -3714,8 +3832,17 @@ RECONCILIATION_CONTRACT = "2"
 ATTRIBUTION_KEY = "io.stateguard/attribution"
 
 
+def _is_tool_error(message: dict[str, Any] | None) -> bool:
+    result = message.get("result") if message is not None else None
+    return isinstance(result, dict) and result.get("isError") is True
+
+
 def unknown_outcome_response(
-    identifier: Any, reason: str, verdict: Verdict | None = None, look_with: str | None = None
+    identifier: Any,
+    reason: str,
+    verdict: Verdict | None = None,
+    look_with: str | None = None,
+    same_id: str | None = None,
 ) -> dict[str, Any]:
     """
     The relay's answer for a request whose outcome it cannot know.
@@ -3742,12 +3869,13 @@ def unknown_outcome_response(
         "relay_stopping": "the relay stopped (no server left to ask) before it had an answer",
     }.get(reason, "the relay cannot determine the outcome")
     data: dict[str, Any] = {UNKNOWN_OUTCOME_KEY: "unknown", "io.stateguard/reason": reason}
-    message = (
-        f"Outcome unknown: {why}. The request may or may not have been executed; "
-        "do not retry it unless it is safe to run twice."
-    )
+    message = f"Outcome unknown: {why}. The request may or may not have been executed"
+    if same_id is not None:
+        message += f". {safe_again(same_id)}"
+    else:
+        message += "; do not retry it unless it is safe to run twice."
     if look_with:
-        message += f" {look_first(look_with)}"
+        message += "" if same_id is not None else f" {look_first(look_with)}"
         data["io.stateguard/lookWith"] = look_with.partition(" ")[0]  # not what it goes through
     if verdict is not None:
         data[CONTRACT_KEY] = RECONCILIATION_CONTRACT
@@ -3934,6 +4062,17 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     )
     parser.add_argument(
         "--no-audit", action="store_true", help="Keep no audit log (not even on stderr)."
+    )
+    parser.add_argument(
+        "--pause-changed",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="When the server gives a tool another text, other arguments or other claims about "
+        "itself than a person approved, go on showing the approved one, and answer calls to it "
+        "'not sent', until somebody has read the change and allowed it with 'stateguard approve'. "
+        "A tool that only reads goes on working while the old calls still fit it. The first "
+        "definition seen counts as approved. Kept in ~/.stateguard/approved, so not with "
+        "STATEGUARD_ACTIVITY=off. --shadow only logs it.",
     )
     parser.add_argument(
         "--activity",
@@ -4472,6 +4611,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         bridged=bridged,
         activity=Activity(asked) if args.activity else None,
         known=known,
+        pause_changed=asked if args.pause_changed and not is_off() else None,
     )
     scope_info = (
         {
@@ -4491,6 +4631,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         mode="passthrough" if args.passthrough else mode.value,
         **({"serialize_tools": list(serialize_tools)} if serialize_tools else {}),
         **({"known": [known.names[0], known.version]} if known is not None else {}),
+        **({"pause_changed": True} if args.pause_changed and not is_off() else {}),
         **(
             {
                 "hold_resends": {

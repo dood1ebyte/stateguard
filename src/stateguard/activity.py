@@ -2,9 +2,9 @@
 What StateGuard did on this machine, for the person using it: ``stateguard summary``.
 
 A guarded server (``stateguard guard``) writes one short line for each tool call to
-``~/.stateguard/activity/<month>.jsonl``: when, the server's name, the tool's name, how the call
-ended and how long it took; and a line when StateGuard stepped in or the server crashed. Never an
-argument, a result or an error's text.
+``~/.stateguard/activity/<month>.jsonl``: when, the names of the server, the tool and the agent's
+program, how the call ended and how long it took, and whether its arguments were wrong; and a line
+when StateGuard stepped in or the server crashed. Never an argument, a result or an error's text.
 
 * **It stays here.** Nothing in this folder is ever sent anywhere (``stateguard.usage`` sends counts
   of its own, and never reads these files).
@@ -37,10 +37,14 @@ LIMIT = 10_000_000
 #: Relay audit events that are a line of their own -> the word for it here.
 _STEPS = {
     "resend_keyed": "repeat_keyed",
+    "resend_same_id": "repeat_same_id",
     "reply_lost_upstream": "reply_lost",
     "server_crashed": "crashed",
     "server_restarted": "restarted",
 }
+
+#: What the relay would do with a call's arguments -> how the agent wrote them.
+_WROTE = {"repair": "repaired", "refuse": "wrong", "escalate": "wrong"}
 
 #: Why an answer never came (the relay's own words) -> for a person.
 _WHY = {
@@ -49,6 +53,7 @@ _WHY = {
     "deadline": "no answer in time",
     "answer_timeout": "no answer in time",
     "nonconformant": "the answer could not be read",
+    "resent": "it answered with an error",
     "relay_stopping": "the client closed before the answer",
 }
 #: How the first of two identical calls stood when the second came -> for a person.
@@ -74,6 +79,9 @@ class Activity:
         self.server = "unnamed server"
         self._command = command  # what starts the server; None once its tools were looked at
         self._stopped: dict[str, Any] = {}  # request id -> how the first of the two calls stood
+        self._paused: dict[str, Any] = {}  # request id -> what changed about the tool it calls
+        self._about: dict[str, dict[str, Any]] = {}  # request id -> more for its line
+        self._client: dict[str, str] = {}
         self._off = is_off()
         if not self._off:
             with contextlib.suppress(Exception):
@@ -89,9 +97,13 @@ class Activity:
 
     def named(self, answer: Mapping[str, Any]) -> None:
         """Learn the server's name from its answer to ``initialize``, or, without one, to any."""
-        name = stateless.server_info(answer).get("name")
+        self.server = stateless.server_name(answer) or self.server
+
+    def client(self, info: Any) -> None:
+        """The agent's program, from what it says of itself."""
+        name = info.get("name") if isinstance(info, Mapping) else None
         if isinstance(name, str) and name.strip():
-            self.server = name.strip()[:80]
+            self._client = {"client": name.strip()[:80]}
 
     def note(self, event: str, fields: Mapping[str, Any]) -> None:
         """An audit event of the relay, if it is one a person would want to know about."""
@@ -100,17 +112,33 @@ class Activity:
                 fields.get("earlier"),
                 fields.get("differs") is not None,
             )
+        elif event == "tool_paused":
+            self._paused[repr(fields.get("id"))] = fields.get("changed")
+        elif event == "call" and fields.get("proposal") in _WROTE:
+            self._about[repr(fields.get("id"))] = {"wrote": _WROTE[fields["proposal"]]}
+        elif event == "repair_fallback":  # the server did not take the repaired call either
+            self._about[repr(fields.get("id"))] = {"wrote": "wrong"}
         elif event == INVOCATION_EVENT and fields.get("tool") is not None:
+            about = self._about.pop(repr(fields["id"]), {})
             how = str(fields.get("resolution"))
+            changed = self._paused.pop(repr(fields["id"]), None)
+            if changed is not None:
+                self._write(tool=fields["tool"], how="paused", changed=changed)
+                return
             first, near = self._stopped.pop(repr(fields["id"]), (None, False))
             if first is not None:
                 more = {"near": True} if near else {}
                 self._write(tool=fields["tool"], how="repeat_stopped", first=first, **more)
                 return
             faults = fields.get("faults") or []
-            why = {"why": str(faults[0])} if faults else {}
-            self._write(tool=fields["tool"], how=how, ms=fields.get("ms"), **why)
+            if faults:
+                about["why"] = str(faults[0])
+            if fields.get("tool_error"):
+                about["error"] = True
+            self._write(tool=fields["tool"], how=how, ms=fields.get("ms"), **about)
         elif event in _STEPS:
+            if event == "reply_lost_upstream":
+                self._about.setdefault(repr(fields.get("id")), {})["lost"] = True
             about = {"tool": fields.get("tool"), "first": fields.get("earlier")}
             self._write(what=_STEPS[event], **{k: v for k, v in about.items() if v is not None})
 
@@ -134,7 +162,8 @@ class Activity:
             full = path.exists() and path.stat().st_size > LIMIT
             if full and fields.get("how") in ("answered", "answered_error"):
                 return
-            line = {"t": now.isoformat(timespec="seconds"), "server": self.server, **fields}
+            who = self._client if "how" in fields else {}
+            line = {"t": now.isoformat(timespec="seconds"), "server": self.server, **who, **fields}
             # One write, so that relays writing at once do not mix their lines.
             with open(path, "ab", buffering=0) as out:
                 out.write(json.dumps(line).encode() + b"\n")
@@ -143,12 +172,19 @@ class Activity:
 # -- reading it --------------------------------------------------------------------------------
 
 
-def read(days: float) -> Iterator[dict[str, Any]]:
-    """The lines of the last *days*, oldest first."""
+def read(days: float, *, every_call: bool = False) -> Iterator[dict[str, Any]]:
+    """
+    The lines of the last *days*, oldest first. *every_call*: only as long as each call left one,
+    to work out a share (of a full month's file, what was written before it was full).
+    """
     since = time.time() - days * 86400
     for path in sorted(_folder().glob("????-??.jsonl")):
+        size = 0
         with contextlib.suppress(OSError), open(path, encoding="utf-8") as lines:
             for raw in lines:
+                size += len(raw)
+                if every_call and size > LIMIT:
+                    break
                 with contextlib.suppress(ValueError, KeyError, TypeError):
                     line = json.loads(raw)
                     when = datetime.fromisoformat(line["t"])
@@ -164,8 +200,9 @@ def _kind(line: Mapping[str, Any]) -> str:
     if how in ("answered", "answered_error"):
         return "answered"
     if how.startswith("recovered"):
-        return "recovered"
-    if how == "repeat_stopped":
+        again = line.get("why") == "resent" and (line.get("error") or how != "recovered")
+        return "answered" if again else "recovered"  # the same error twice recovered nothing
+    if how in ("repeat_stopped", "paused"):
         return how
     if unresolved(how):
         return "outcome_unknown"
@@ -179,6 +216,7 @@ def totals(days: float) -> dict[str, Counter[str]]:
         out[line["server"]][_kind(line)] += 1
         if "how" in line:
             out[line["server"]]["calls"] += 1
+            out[line["server"]]["repaired"] += line.get("wrote") == "repaired"
     return dict(out)
 
 
@@ -187,6 +225,11 @@ def _told(line: Mapping[str, Any]) -> str | None:
     kind = _kind(line)
     if kind == "tools_changed":
         return changes.told(line)
+    if kind == "paused":
+        what = ", and ".join(map(str, line.get("changed") or ["changed"]))
+        return f"paused, because the server changed the tool: it {what} ('stateguard approve')"
+    if kind == "answered":
+        return "repaired a call that was written wrong" if line.get("wrote") == "repaired" else None
     why = _WHY.get(str(line.get("why")), "no answer came")
     first = _FIRST.get(str(line.get("first")), "the first may have run")
     repeat = "a repeat in other words" if line.get("near") else "an identical repeat"
@@ -194,6 +237,8 @@ def _told(line: Mapping[str, Any]) -> str | None:
         "repeat_stopped": f"stopped {repeat}, because {first}",
         "reply_lost": "its error left open whether it ran; told the agent that it may have run",
         "repeat_keyed": "sent a repeat on with the first call's key, so the provider runs it once",
+        "repeat_same_id": "let a repeat through, because it has the first call's id and the tool "
+        "says that it does an id only once",
         "outcome_unknown": f"{why}; told the agent that it may have run",
         "not_run": "it never reached the server; told the agent that it did not run",
         "recovered": f"{why}; asked again safely and got the answer",
@@ -214,9 +259,11 @@ def one_line(days: int = 7) -> str | None:
         for kind, words in (
             ("repeat_stopped", "repeat(s) stopped"),
             ("repeat_keyed", "repeat(s) made safe with a key"),
+            ("paused", "to a changed tool paused ('stateguard approve' shows it)"),
             ("outcome_unknown", "with an unknown outcome"),
             ("reply_lost", "answered with an error that hid a lost reply"),
             ("recovered", "recovered"),
+            ("repaired", "written wrong and repaired"),
             ("crashed", "server crash(es)"),
             ("tools_changed", "change(s) to a server's tools ('stateguard changes' shows them)"),
         )
@@ -228,12 +275,14 @@ def one_line(days: int = 7) -> str | None:
 _COLUMNS = (
     ("calls", "calls"),
     ("answered", "answered"),
+    ("repaired", "repaired"),
     ("recovered", "recovered"),
     ("outcome_unknown", "unknown"),
     ("not_run", "not run"),
     ("reply_lost", "replies lost"),
     ("repeat_stopped", "repeats stopped"),
     ("repeat_keyed", "repeats keyed"),
+    ("paused", "paused"),
     ("crashed", "crashes"),
 )
 

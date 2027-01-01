@@ -646,3 +646,19 @@ def test_the_documentation_lists_every_entry() -> None:
     text = page.read_text(encoding="utf-8")
     for entry in known.servers():
         assert f"`{entry.names[0].partition(':')[2]}`" in text
+
+
+@pytest.mark.parametrize(("key", "options", "sent"), [("k1", (), 2), ("k2", (), 1)])
+def test_the_same_key_goes_through_where_the_tool_has_one(
+    npx: None, monkeypatch: pytest.MonkeyPatch, key: str, options: tuple[str, ...], sent: int
+) -> None:
+    monkeypatch.setenv("ANSWER", "Error executing tool create_refund")
+    tools = [tool("create_refund", "id", "idempotency_key"), tool("count")]
+    session = start("someone-elses-server", tools, "create_refund", *options)
+    first = {"name": "create_refund", "arguments": {"id": "c1", "idempotency_key": "k1"}}
+    answer = session.request("tools/call", first, timeout=20)
+    assert answer is not None
+    text = answer["result"]["content"][-1]["text"]
+    assert "You can send exactly the same call again, with the same idempotency_key" in text
+    _, calls = repeat(session, "create_refund", {"id": "c1", "idempotency_key": key}, lost=False)
+    assert [c["name"] for c in calls].count("create_refund") == sent

@@ -713,10 +713,13 @@ def _build_parser() -> argparse.ArgumentParser:
     # -- install, status, tools, uninstall, guard, telemetry ------------------
     # Listed for --help; main() hands them to stateguard.install and stateguard.usage.
     sub.add_parser("install", help="Guard every MCP server this project uses.")
+    sub.add_parser("demo", help="Five things that go wrong, without StateGuard and with it.")
     sub.add_parser("status", help="Which MCP servers are guarded, and which are not.")
     sub.add_parser("tools", help="Which tools are writes, reads or undecided; declare them.")
     sub.add_parser("summary", help="What StateGuard did on this machine lately.")
+    sub.add_parser("score", help="How reliable your MCP servers and agents were.")
     sub.add_parser("changes", help="Servers whose tools changed since an earlier run.")
+    sub.add_parser("approve", help="Read what changed about a paused tool, and allow it.")
     sub.add_parser("known", help="The popular servers whose tools StateGuard already knows.")
     sub.add_parser("lint", help="For server authors: what your tools do not say: lint -- SERVER...")
     sub.add_parser("login", help="Guard a server reached by URL, signing in to it if needed.")
@@ -1172,10 +1175,22 @@ def main(argv: list[str] | None = None) -> None:
         from stateguard import activity  # noqa: PLC0415 -- only when asked
 
         sys.exit(activity.main(raw[1:]))
+    if raw[:1] == ["score"]:
+        from stateguard import score  # noqa: PLC0415 -- only when asked
+
+        sys.exit(score.main(raw[1:]))
     if raw[:1] == ["changes"]:
         from stateguard import changes  # noqa: PLC0415 -- only when asked
 
         sys.exit(changes.main(raw[1:]))
+    if raw[:1] == ["approve"]:
+        from stateguard import approvals  # noqa: PLC0415 -- only when asked
+
+        sys.exit(approvals.main(raw[1:]))
+    if raw[:1] == ["demo"]:
+        from stateguard import demo  # noqa: PLC0415 -- only when asked
+
+        sys.exit(demo.main(raw[1:]))
     if raw[:1] == ["known"]:
         from stateguard import known  # noqa: PLC0415 -- only when asked
 
