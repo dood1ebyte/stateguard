@@ -28,6 +28,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hashes, states and times, for a day ([docs/SHARED_MEMORY.md](docs/SHARED_MEMORY.md)). In 80 jobs that
   were killed after a refund and started again on another computer, 55 refunded twice while each computer
   remembered for itself, and none with the shared memory.
+- **17 more servers on record**, 91 now, with 3,201 tools: HubSpot, n8n, Kubernetes, Azure DevOps, Vanta,
+  Currents, Backlog, Apify, Ory, Qase, Phantom, Discourse, Todoist, Shortcut, Runpod, InstantDB and
+  Contentful ([docs/KNOWN_SERVERS.md](docs/KNOWN_SERVERS.md)). Six of them mark tools as if a
+  repeat changed more where it does not, such as setting a field to the same value: after a lost answer a
+  repeat of those now goes through at once. Creating a Runpod pod or endpoint is repeated with the first
+  call's key. For 143 more writes the message to the agent names the tool that shows whether the call ran.
+
+### Fixed
+
+- **Hidden text in a changed tool.** A model reads characters that no screen shows (Unicode tags,
+  variation selectors, zero-width and private-use characters), and whole sentences can be written in
+  them. Put after a space, such text did not count as a change in 0.5.0, so the tool was not paused. It
+  counts now, in descriptions, arguments and values, and `stateguard approve` shows what it says.
+- `stateguard approve` and `stateguard changes` showed text in other alphabets as codes (`\u652f`), so
+  nobody could read what they were asked to approve. It is shown as written, and a letter that only looks
+  like a Latin one is spelled out.
 
 ## [0.5.0] - 2027-01-02
 

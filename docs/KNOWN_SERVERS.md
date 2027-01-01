@@ -4,8 +4,8 @@ An agent that got no answer from a tool has to know one thing before it tries ag
 change something? MCP servers can say so (`readOnlyHint` and the other annotations). Many popular
 ones do not. PayPal's has 47 tools, `create_refund` among them, and marks none.
 
-StateGuard keeps a record of such servers: 74 servers and 2373 tools so far, GitHub's, Notion's and
-Atlassian's own among them. The packages alone have about 22 million downloads a month, build machines included. A
+StateGuard keeps a record of such servers: 91 servers and 3201 tools so far, GitHub's, Notion's and
+Atlassian's own among them. The packages alone have about 23 million downloads a month, build machines included. A
 server run through `stateguard guard` is looked up in it by its package, container or address, so
 nobody has to declare anything.
 
@@ -24,7 +24,7 @@ stateguard known paypal       # each of its tools
 | **read** | A call that got no answer is asked again. |
 | not on record | What the server marks counts. If it marks nothing, a tool whose name says that it makes something (`create_ticket`, `send_email`) is treated as a write. Otherwise nothing, unless you declare it. |
 
-For 437 of the writes the record also names the tool of the same server that shows whether the call
+For 580 of the writes the record also names the tool of the same server that shows whether the call
 ran, from what the agent already knows: a refund's own id is lost with the answer, so for PayPal's
 `create_refund` it is `get_order`, whose answer lists the order's refunds. When a call may have run,
 the message to the agent names that tool, if the running server lists it. Where a server has no such
@@ -42,7 +42,7 @@ made. StateGuard recognises such texts (a closed connection, a timeout, a status
 524) and errors that give no reason at all ("Internal server error", or "Error executing tool
 create_refund", which is what the official Python SDK makes of a tool that crashed), adds a line that says so, and holds a repeat until the agent has called the tool that shows it,
 or for two minutes. A refused connection or an unknown host is not one of them: nothing was sent. For
-16 servers the look-up goes through a search, which may not have it yet; there only the two minutes
+20 servers the look-up goes through a search, which may not have it yet; there only the two minutes
 count.
 
 A client that stops waiting, as those with a short timeout do, may be answered too late. If it said
@@ -103,14 +103,20 @@ Downloads are per month, December 2026.
 | `mcp-server-axiom` | 383K | - | - | 3 | - | Marks none of its tools; all of them query. |
 | `slack-mcp-server` | 286K | 2 | 8 | 8 | - | From the package's own documentation; its program is a compiled binary. |
 | `creem` | 285K | 18 | 31 | 47 | 5 | Marks none of its tools. Takes a key for customer credits; a refund is always for the full rest, so a second one finds nothing. |
+| `@hubspot/mcp-server` | 269K | 2 | 5 | 14 | - | Marks its tools, but its updates as if a repeat changed more. |
 | `@modelcontextprotocol/server-google-maps` | 223K | - | - | 7 | - | Marks none of its tools; all of them look something up. |
 | `@tacticlaunch/mcp-linear` | 212K | 44 | 73 | 76 | - | Marks 4 of its tools. |
 | `@xeroapi/xero-mcp-server` | 208K | 14 | 11 | 26 | - | Marks none of its tools and passes Xero no key, though Xero's API accepts one. |
 | `email-mcp-pro` | 201K | 1 | 2 | 4 | - | Marks none of its tools, send_email included. |
 | `chroma-mcp` | 200K | - | 7 | 6 | - | Marks none of its tools. Refuses a document id or collection name it already has. |
+| `n8n-mcp` | 196K | 3 | 3 | 14 | - | Marks its tools. Those that do several things, by an argument, are not on record. |
 | `@zencoderai/slack-mcp-server` | 179K | 2 | 1 | 5 | - | Marks none of its tools. |
 | `@infimind/image-mcp-cli` | 162K | 14 | - | 3 | - | Marks none of its tools; every task it creates or submits is a new job. |
+| `@vantasdk/vanta-mcp-server` | 151K | - | - | 45 | - | Marks none of its tools; all of them look something up. |
+| `@currents/mcp` | 144K | 10 | 13 | 30 | - | Marks its tools itself. |
 | `elevenlabs-mcp` | 134K | 5 | - | - | - | Marks its reads and phone calls; what it creates only as not destructive. |
+| `backlog-mcp-server` | 127K | 11 | 17 | 41 | - | Marks its tools itself. Nulab's Backlog. |
+| `@apify/actors-mcp-server` | 121K | 11 | 9 | 25 | - | Marks its tools itself. Every run of an Actor costs, and is a new one. |
 | `resend-mcp` | 119K | - | - | - | 8 | Marks its tools itself. Resend deduplicates on the key for these. |
 | `@winor30/mcp-server-datadog` | 115K | 1 | 3 | 17 | - | Marks none of its tools. |
 | `tavily-mcp` | 97K | - | - | 4 | - | Marks none of its tools; all of them search or read pages. |
@@ -121,23 +127,34 @@ Downloads are per month, December 2026.
 | `@aashari/mcp-server-atlassian-jira` | 86K | 2 | 2 | 1 | - | One tool per HTTP method of the Jira API; marks none. |
 | `@thirdstrandstudio/mcp-figma` | 85K | 2 | 5 | 24 | - | Marks none of its tools. |
 | `@larksuiteoapi/lark-mcp` | 79K | 13 | 5 | 15 | 8 | Marks none of its tools; its presets are on record. Lark deduplicates on these ids. |
+| `mcp-server-kubernetes` | 73K | 7 | 8 | 6 | - | Marks its reads and, all alike, the rest. A pod that is deleted by its label or comes back under its name is deleted again by a repeat. |
 | `@gongrzhe/server-gmail-autoauth-mcp` | 70K | 4 | 9 | 6 | - | Marks none of its tools. |
+| `@tiberriver256/mcp-server-azure-devops` | 69K | 17 | 19 | 68 | - | Marks its tools itself. Its batch update can carry comments, and a repeat adds them again. |
 | `@google-cloud/cloud-run-mcp` | 66K | 4 | - | 4 | - | Marks none of its tools. Every deploy makes a new revision. |
 | `mcp-email` | 64K | 1 | 2 | 4 | - | Marks none of its tools, send_email included. |
+| `@ory/mcp-server` | 61K | 13 | 15 | 19 | - | Marks none of its tools. |
 | `douyinpay_mcp` | 59K | 2 | 1 | 2 | 1 | Marks none of its tools. Douyin Pay refunds one refundNo only once. |
+| `@qase/mcp-server` | 59K | 20 | 31 | 7 | - | Marks its tools itself. |
+| `@phantom/mcp-server` | 57K | 12 | 6 | 11 | - | Marks its tools. With a blockchain transfer there is nothing to cancel, and no tool lists the transfers that were made. |
 | `@piotr-agier/google-drive-mcp` | 56K | 42 | 48 | - | - | Marks its reads, and leaves the rest unmarked on purpose. Sharing a file twice changes nothing: it looks for the permission first. |
 | `argocd-mcp` | 52K | 2 | 3 | 11 | - | Marks none of its tools. |
+| `@discourse/mcp` | 51K | 20 | 26 | 32 | - | Marks some of its tools, but not those that write a post, a topic or a message. |
+| `@todoist/mcp` | 48K | 11 | 16 | 25 | - | Marks its tools, but its updates as if a repeat changed more. Completing a recurring task twice completes two of its dates. |
 | `@atlassian-dc-mcp/jira` | 47K | 6 | 9 | 8 | - | Marks none of its tools. |
 | `@fanyangmeng/ghost-mcp` | 43K | 8 | 17 | 17 | - | Marks none of its tools. |
+| `@shortcut/mcp` | 43K | 11 | 14 | 31 | - | Marks every tool that is not a read as if a repeat changed more, its updates included. |
 | `mcp-server-sqlite` | 40K | 3 | - | 3 | - | read_query refuses anything but a SELECT. |
 | `snowflake-labs-mcp` | 40K | - | 3 | 9 | - | Marks none of its tools. run_snowflake_query runs any SQL it is given, so it stays undecided. |
 | `@atlassian-dc-mcp/confluence` | 39K | 3 | 3 | 4 | - | Marks none of its tools. |
 | `bitbucket-mcp` | 39K | 6 | 17 | 26 | - | Marks none of its tools, runPipeline included. |
 | `@aashari/mcp-server-atlassian-confluence` | 39K | 2 | 2 | 1 | - | One tool per HTTP method of the Confluence API; marks none. |
 | `alpaca-mcp-server` | 38K | - | - | - | 3 | Marks its tools itself. Alpaca rejects a second order with the same client_order_id. |
+| `@runpod/mcp-server` | 38K | 18 | - | - | 2 | Marks its tools. Pods and endpoints cost money from the moment they exist; for these two Runpod takes a key, for 24 hours. |
+| `@instantdb/mcp` | 36K | - | 3 | 4 | - | Marks none of its tools. A transaction names the ids of what it writes, so the same one again writes the same. |
 | `@tsmztech/mcp-server-salesforce` | 35K | 2 | 5 | - | - | Marks its reads and leaves its writes unmarked. |
 | `@atlassian-dc-mcp/bitbucket` | 33K | 5 | 6 | 20 | - | Marks none of its tools. |
 | `@junjan/jira-server-mcp` | 33K | 2 | - | 7 | - | Marks none of its tools. |
+| `@contentful/mcp-server` | 32K | 20 | 34 | 51 | - | Marks its tools, but its updates and deletions as if a repeat changed more. |
 | `@alipay/mcp-server-alipay` | 29K | 4 | - | 2 | 1 | Marks none of its tools. Alipay refunds one outRequestNo only once. |
 | `mcp-server-qdrant` | 26K | 1 | - | 1 | - | Marks none of its tools; every store adds a new point. |
 | `@modelcontextprotocol/server-gdrive` | 24K | - | - | 1 | - | Its one tool searches. |
