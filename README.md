@@ -222,7 +222,8 @@ every one of them to go through a layer that you can trust, whatever the agent, 
 - **Today:** repeats are held, also in other words, wrong calls and answers in a wrong form repaired,
   crashed servers started again, and changed tools paused until you have read them. A log on your machine shows how reliable each
   server and agent was.
-- **Next:** notice an answer that has the right form and still cannot be right.
+- **Next:** remember what was already done when a job starts again on another machine. Today the record
+  stays on one.
 - **Later:** show which agents, models and servers can be trusted with which jobs, from what they really
   did. We are also exploring limits that you set, such as "no refund above 100".
 
