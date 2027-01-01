@@ -389,7 +389,7 @@ far only we have run them. If you do,
   runs, against 292 for a raw client at the same injected fault rates
   ([Phase 2 report](https://github.com/dood1ebyte/stateguard/blob/main/docs/runtime/PHASE2_COMPLETION_REPORT.md)).
 - **Overhead:** about 1 ms for a call that reads and 2 ms for one that changes something, and
-  28 MB of memory for each server. For a server at a URL, 1 ms more and the time to open a
+  28 MB of memory for each server, up to 46 MB after 30,000 calls in one session. For a server at a URL, 1 ms more and the time to open a
   connection. [benchmarks/overhead](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/overhead/README.md).
 
 ## Tell us what happened

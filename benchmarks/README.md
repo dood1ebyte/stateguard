@@ -55,7 +55,7 @@ None of them was made with StateGuard in mind. The pages say where StateGuard ma
 ## What it costs
 
 [overhead](overhead/README.md): about 1 ms for a call that reads, 2 ms for one that changes something, and 28 MB of
-memory for each server. `python benchmarks/overhead/run.py` measures it on your machine in 20 seconds.
+memory for each server (46 MB after 30,000 calls in one session). `python benchmarks/overhead/run.py` measures it on your machine in 20 seconds.
 
 ## What servers say about themselves
 

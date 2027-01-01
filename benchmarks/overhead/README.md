@@ -37,6 +37,9 @@ It uses 28 MB of memory for each server, and one more process of the same size f
 different writes in one session a write still took 2 ms, and memory had gone from 28 to 38 MB. The table counts 1,000
 calls for each of the first five kinds, and 5 rounds for the others.
 
+With version 0.5.0's checks added, one session with 30,000 reads levelled off at 37 MB. Another with 22,500 reads
+and 7,500 different writes levelled off at 46 MB, and a write then took 3.6 ms instead of 2.5 ms on that machine.
+
 All times: [results.jsonl](results.jsonl).
 
 ## What this does not say

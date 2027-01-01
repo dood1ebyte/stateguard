@@ -66,7 +66,10 @@ nearly every month. New and removed arguments are not in that count, so the true
   about how often servers do such a thing.
 - What a tool *answers* can also talk an agent into something. That is not covered.
 - A server that is malicious from the first day is approved like any other: the first version that
-  StateGuard sees is the one it compares with. So is a tool that is new.
+  StateGuard sees is the one it compares with.
+- A tool that is new on a server is not held back either; `stateguard summary` names it. In the same
+  comparison of published versions one appeared in 30 of 223 server-months (11 of 38 servers), and some
+  servers list their tools only after you have signed in, so holding each back would stop honest work.
 - The agent does not hear of a new feature either, until somebody has approved it. For a tool that only
   reads, its description says that there is a newer one. In the 20 trials the small model never passed
   that on and the mid-size one always did.
