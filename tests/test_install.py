@@ -128,14 +128,19 @@ def test_a_dry_run_changes_nothing_and_says_what_it_would(
 
 
 def test_an_older_pin_moves_up_and_a_newer_one_stays(
-    project: Path, monkeypatch: pytest.MonkeyPatch
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(install.stateguard, "__version__", "0.10.0")
 
     def after(pin: str) -> str:
         args = ["--from", pin, "stateguard", "guard", "--writes", "a", "--", "node", "s.js"]
         _write(project / ".mcp.json", {"mcpServers": {"s": {"command": "uvx", "args": args}}})
+        capsys.readouterr()
+        _run("status", project)
+        told = capsys.readouterr().out
+        assert ("runs version 0.9.1" in told) == ("Run 'install' again" in told) == ("0.9" in pin)
         _run("install", project)
+        assert "runs version" not in capsys.readouterr().out
         got = _read(project / ".mcp.json")["mcpServers"]["s"]["args"]
         assert got[2:] == args[2:]
         return str(got[1])

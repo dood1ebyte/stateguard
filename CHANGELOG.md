@@ -53,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Kept in `~/.stateguard/approved`; nothing is kept or paused with `STATEGUARD_ACTIVITY=off`, and
   `--no-pause-changed` switches it off. `benchmarks/changed-tool` has trials with agents.
 
+- `stateguard status` says when a config starts an older version of StateGuard than the one you run, and
+  the README says how to update: `uvx --from sguard@latest stateguard install`.
+
 ### Fixed
 
 - `stateguard summary` said "got the answer" of a lookup that had failed twice with an error.

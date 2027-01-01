@@ -36,6 +36,8 @@ When you decide what a tool does:
 ## Check it
 
 - `uvx --from sguard stateguard status`: which servers are guarded.
+- `uvx --from sguard@latest stateguard install`: moves them to the newest version, and keeps what was
+  declared. Each config names the version that it starts, so it does not change on its own.
 - `uvx --from sguard stateguard summary`: what it did, such as repeats it stopped.
 - `uvx --from sguard stateguard changes`: servers whose tools changed, with the old and the new text.
 - `uvx --from sguard stateguard doctor`: what is wrong, if a server does not start.

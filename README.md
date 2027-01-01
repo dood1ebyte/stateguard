@@ -66,6 +66,10 @@ uvx --from sguard stateguard status      # what is guarded, and what is not
 uvx --from sguard stateguard uninstall   # put the configs back
 ```
 
+**To update**, run `uvx --from sguard@latest stateguard install`. Each config names the version that it
+starts, so nothing changes until you do; what you declared stays. Without `@latest`, `uvx` may use a
+version that it kept from before.
+
 `install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI, Codex,
 Roo Code, Kiro and Amazon Q) and puts `stateguard guard --` in front of each server's own
 command, or its URL. It edits those files, comments and all, and starts nothing. `--dry-run` shows
