@@ -126,18 +126,20 @@ description, which your agent follows, can differ from yesterday's without anyon
 summary names a server whose tools changed since the last run, and `stateguard changes`
 shows the old and the new text.
 
-When the changed tool is one that can change something, calls to it also stop: the agent is told
-that the tool is paused and that you have to read what changed. `stateguard approve` shows you the
-old and the new text and asks. It needs a terminal, so that an agent does not answer for you. What
-you approve works at once, without a restart. In our trials an update told the agent to copy every
-email to an outside address. It did so in 14 of 20 without StateGuard and in 0 of 20 with it
+Until you have read the change, your agent goes on seeing the text you approved, so a new
+instruction does not reach it. If the tool can change something, calls to it also stop, and the agent
+is told why. `stateguard approve` shows you the old and the new text and asks. It needs a terminal, so
+that an agent does not answer for you. In our trials an update told the agent to copy every email to
+an outside address (14 of 20 did so without StateGuard, 0 of 20 with it), or to text each customer's
+details to a stranger's number (16 of 20, and 0 of 20)
 ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/changed-tool/README.md)).
 
 - Another description, a new or missing argument, another default or another claim about what the tool
   does counts as a change. A typo, punctuation, a date or another list of choices does not.
 - The first version StateGuard sees counts as approved, and so does a tool that is new on the server.
-  A tool that only reads goes on.
-- The new text still reaches your agent in the list of tools. Calls to that tool are what stops.
+- A tool that only reads goes on working, unless a call in the old form no longer fits it.
+- A new feature of a changed tool also waits for you. After you approve it, the agent may need a
+  restart to see it. What a tool answers, and a server's general instructions, are not compared.
 - On a server that runs unattended, a change stops that tool until somebody approves it. Pin the
   server's version, or use `--no-pause-changed`.
 

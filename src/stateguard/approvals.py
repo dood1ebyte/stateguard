@@ -4,10 +4,11 @@ A tool that changed stops until a person has read what changed: ``--pause-change
 
 A tool's description is an instruction to the agent, and most servers are fetched fresh, so that
 instruction can be another one tomorrow. The first definition seen of each tool counts as approved.
-When the server later gives a tool that can change something another text, other arguments or other
-claims about itself, calls to it are answered "not sent" until a person has seen the old and the
-new one and said yes (``stateguard approve``, which asks at a terminal). A tool that only reads goes
-on, and the change is in ``stateguard changes``.
+When the server later gives a tool another text, other arguments or other claims about itself, the
+agent goes on seeing the approved one (:meth:`Approvals.shown`), so the new text cannot tell it
+anything, until a person has seen the old and the new one and said yes (``stateguard approve``,
+which asks at a terminal). Until then calls to the tool are answered "not sent". A tool that only
+reads goes on, as long as a call made to the approved definition still fits the new one.
 
 What does not count as a change: the order of things, capitals, punctuation, dates and times, a
 mistyped letter in a long word, other values to choose from, limits, and the same schema written in
@@ -42,6 +43,8 @@ _DEPTH = 8
 _PARTS = 5000
 #: How many names a sentence gives.
 _NAMED = 8
+#: What a paragraph of ours in a tool's description starts with.
+_OURS = "\n\n[StateGuard]"
 #: A value of more words than this is a text, not a value to choose.
 _VALUE_WORDS = 3
 
@@ -170,20 +173,24 @@ def _some(names: list[str]) -> str:
     return ", ".join(name[:60] for name in names[:_NAMED]) + more
 
 
+class Change(NamedTuple):
+    what: list[str]  # in words; empty if nothing that a person should know
+    stops: bool  # whether calls wait, or only the new text
+
+
 def differences(
     old: Mapping[str, Any],
     new: Mapping[str, Any],
     kind: Callable[[Mapping[str, Any]], str | None],
-) -> list[str]:
+) -> Change:
     """
-    What a person should know before *new* is used like *old*, in words; empty if nothing.
+    What a person should know before *new* is used like *old*.
     *kind* says of a definition whether the tool reads, writes, or None.
     """
     before, after = kind(old), kind(new)
-    if before == after == READ:
-        return []
+    reads = before == after == READ
     out = []
-    if before == READ:
+    if before == READ and not reads:
         out.append("no longer says that it only reads")
     elif before == WRITE and after == READ:
         out.append("now says that it only reads")
@@ -210,7 +217,7 @@ def differences(
         out.append("has another description")
     if told := [p for p in both if p and not _same_words(was[p].words, now[p].words)]:
         out.append(f"describes {_some(told)} in other words")
-    return out
+    return Change(out, bool(out) and (not reads or bool(needs or gone or kinds)))
 
 
 # -- what was approved -------------------------------------------------------------------------
@@ -220,13 +227,26 @@ def _folder() -> Path:
     return Path.home() / ".stateguard" / "approved"
 
 
+def _stamp(path: Path) -> tuple[int, ...] | None:
+    """Tells whether the file was written since: this is asked before every call."""
+    try:
+        found = path.stat()
+    except OSError:
+        return None
+    return found.st_mtime_ns, found.st_size, found.st_ino
+
+
 def _load(path: Path) -> dict[str, Any] | None:
     """A server's file, or None if there is none that can be read."""
     try:
         kept = json.loads(path.read_text(encoding="utf-8"))
         approved = {str(n): [dict(t) for t in tools] for n, tools in kept["approved"].items()}
         waiting = {
-            str(name): {"tool": dict(one["tool"]), "what": [str(w) for w in one["what"]]}
+            str(name): {
+                "tool": dict(one["tool"]),
+                "what": [str(w) for w in one["what"]],
+                "stops": one["stops"] is not False,
+            }
             for name, one in kept["waiting"].items()
         }
         return {"server": str(kept["server"]), "approved": approved, "waiting": waiting}
@@ -242,53 +262,116 @@ class Approvals:
         self._command = command
         self._kind = kind
         self._kept: dict[str, Any] = {"server": "", "approved": {}, "waiting": {}}
+        self._stamp: tuple[int, ...] | None = None
+        self._works = True  # what cannot be kept cannot be approved, so nothing waits
+        #: The last answer for a tool: a list is compared when it comes, and again to be shown.
+        self._found: dict[str, tuple[dict[str, Any], list[dict[str, Any]], Change]] = {}
 
-    def listed(self, server: str, tools: list[Any]) -> dict[str, list[str]]:
+    def _before(self) -> dict[str, Any]:
+        """What the last run listed, where nothing is kept yet."""
+        return {"approved": {t["name"]: [t] for t in changes.last_list(self._command)}}
+
+    def listed(self, server: str, tools: list[Any]) -> dict[str, Change]:
         """
-        The server's tools as it lists them now. Returns what is paused, and why. The list of the
+        The server's tools as it lists them now. Returns what waits, and why. The list of the
         last run counts as approved where this has no file yet, so call it before
         ``changes.since_last_time``, which writes that.
         """
+        self._works = False
         found = _load(self._path)
-        kept = found or {"approved": {t["name"]: [t] for t in changes.last_list(self._command)}}
+        kept = found or self._before()
         before = json.dumps(found, sort_keys=True)
         waiting: dict[str, dict[str, Any]] = {}
         for tool in changes.with_names(tools):
-            if what := self._new_in(tool, kept["approved"].setdefault(tool["name"], [tool])):
-                waiting[tool["name"]] = {"tool": tool, "what": what}
+            new = self._new_in(tool, kept["approved"].setdefault(tool["name"], [tool]))
+            if new.what and not (tool["name"] in waiting and waiting[tool["name"]]["stops"]):
+                waiting[tool["name"]] = {"tool": tool, **new._asdict()}
         kept |= {"server": server, "waiting": waiting}
         if json.dumps(kept, sort_keys=True) != before:
             changes.write(self._path, kept)
+        self._works = True
         self._kept = kept  # not before it is on disk: what is not there cannot be approved
-        return {name: one["what"] for name, one in waiting.items()}
+        return {name: Change(one["what"], one["stops"]) for name, one in waiting.items()}
 
-    def _new_in(self, tool: dict[str, Any], approved: list[dict[str, Any]]) -> list[str]:
+    def _new_in(self, tool: dict[str, Any], approved: list[dict[str, Any]]) -> Change:
         """What is new in *tool* if it is like none of the *approved*: as against the newest."""
         if tool in approved:
-            return []
+            return Change([], False)
+        last = self._found.get(tool["name"])
+        if last is not None and last[:2] == (tool, approved):
+            return last[2]
         found = [differences(one, tool, self._kind) for one in approved]
-        return found[0] if all(found) else []
+        new = found[0] if all(one.what for one in found) else Change([], False)
+        self._found[tool["name"]] = (tool, list(approved), new)
+        return new
+
+    def shown(self, tools: list[Any]) -> list[Any]:
+        """
+        A page of the server's list as the agent may see it: each tool that waits is as it was
+        approved. The same list if none does. A page comes before the whole list is known.
+        """
+        if not self._works:
+            return tools
+        kept = self._kept["approved"] or (_load(self._path) or self._before())["approved"]
+        return [
+            _as_approved(approved[0], tool, new)
+            if isinstance(tool, dict)
+            and (approved := kept.get(str(tool.get("name"))))
+            and (new := self._new_in({**tool, "name": str(tool["name"])}, approved)).what
+            else tool
+            for tool in tools
+        ]
 
     def paused(self, tool: str) -> list[str]:
-        """Why calls to *tool* are paused; empty if they are not, or have been approved since."""
+        """Why calls to *tool* are paused; empty if they are not."""
         one = self._kept["waiting"].get(tool)
-        if one is None:
+        if one is None or not one["stops"]:
             return []
-        now = _load(self._path) or self._kept
-        if not self._new_in(one["tool"], now["approved"].get(tool) or [one["tool"]]):
-            self._kept["waiting"].pop(tool, None)
-            return []
-        if now["waiting"].get(tool) != one:  # another run of this server had nothing waiting
-            now["waiting"][tool] = one
+        now = _load(self._path)
+        if now is not None and now["waiting"].get(tool) != one:
+            now["waiting"][tool] = one  # another run of this server had nothing waiting
             changes.write(self._path, now)
         return list(one["what"])
+
+    def allowed(self) -> bool:
+        """Whether a person has approved something since the last look: the agent may see it now."""
+        if not self._kept["waiting"] or (stamp := _stamp(self._path)) == self._stamp:
+            return False
+        self._stamp, now = stamp, _load(self._path)
+        if now is None:
+            return False
+        before = len(self._kept["waiting"])
+        self._kept["approved"] = now["approved"]
+        self._kept["waiting"] = {
+            name: one
+            for name, one in self._kept["waiting"].items()
+            if self._new_in(one["tool"], now["approved"].get(name) or [one["tool"]]).what
+        }
+        return len(self._kept["waiting"]) < before
+
+
+def _as_approved(old: dict[str, Any], new: dict[str, Any], change: Change) -> dict[str, Any]:
+    """*new*, in the words of *old*. What a client needs to work with the answers stays."""
+    shown = {key: value for key, value in old.items() if key not in ("_meta", "execution")}
+    shown |= {key: new[key] for key in ("_meta", "execution") if key in new}
+    if old.get("outputSchema") != new.get("outputSchema"):
+        shown.pop("outputSchema", None)  # the client would hold the new answers against it
+    if not change.stops:
+        # Nobody would hear of it: for a tool that stops, the answer to a call says so.
+        said = old.get("description") if isinstance(old.get("description"), str) else ""
+        shown["description"] = (
+            f"{said}{_OURS} The server has a newer description of this tool. The user can read and "
+            f"allow it with '{how_to_run()} approve'. This one still works."
+        ).lstrip()
+    return shown
 
 
 def message(tool: str, what: list[str]) -> str:
     """The answer to a call of a paused tool, for the agent."""
     return (
         f"Not sent: the MCP server has changed the tool {tool!r} since it was last approved. "
-        f"It {', and '.join(what)}. StateGuard has paused it, and this call did not run. "
+        f"It {', and '.join(what)}. StateGuard has paused it, and this call did not run. What you "
+        "see of the tool is what was approved. "
         "Calling it again will not help, and this is not yours to approve or to work around with "
         "another tool. Tell the person you work for that the tool changed, and that they can read "
         f"the old and the new text and allow it by running '{how_to_run()} approve' in a terminal."
@@ -376,7 +459,10 @@ def main(argv: list[str]) -> int:
     if not asks:
         print("Nothing was approved: a person has to answer, so run this in a terminal.")
     elif allowed:
-        print(f"Approved: {allowed}. Your agent can call it now; nothing has to be restarted.")
+        print(
+            f"Approved: {allowed}. Your agent can call it now. It may have to be restarted to see "
+            "the new text."
+        )
     if left:
-        print(f"Still paused: {left}.")
+        print(f"Still waiting: {left}.")
     return 1 if left else 0

@@ -85,8 +85,9 @@ repeat held while nobody knows what the first call did; --no-hold-named switches
 A call counts as a repeat too when only its request id, its reason or the way a value is written is
 different, and nobody knows what the first call did. --no-hold-near switches that off.
 
-When the server gives a tool that can change something another description or other arguments, calls
-to it stop until somebody has read the change: 'stateguard approve' shows it and asks.
+When the server gives a tool another description or other arguments, the agent goes on seeing the
+old one, and calls to a tool that can change something stop, until somebody has read the change:
+'stateguard approve' shows it and asks.
 --no-pause-changed switches that off."""
 
 #: Project config files: path from any directory in the project -> (client, the servers' key).

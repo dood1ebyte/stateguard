@@ -546,6 +546,7 @@ class StdioRelay:
         #: What the person using this server can look up later (``stateguard summary``).
         self._activity = activity
         #: --pause-changed: what a person has approved, for the server that this command starts.
+        self._tells_changes = False  # the client expects to hear when the tools change
         self._approvals = (
             None if pause_changed is None else Approvals(pause_changed, self._reads_or_writes)
         )
@@ -1032,10 +1033,27 @@ class StdioRelay:
         if self._approvals is None:
             return
         try:
-            for tool, what in self._approvals.listed(self._server_name, tools).items():
-                self._log("tool_changed", category="D", tool=tool, changed=what)
+            for tool, new in self._approvals.listed(self._server_name, tools).items():
+                self._log(
+                    "tool_changed", category="D", tool=tool, changed=new.what, stops=new.stops
+                )
         except Exception as exc:  # noqa: BLE001 -- fail open: nothing is paused
             self._internal_error("approved tools", exc)
+
+    def _as_approved(self, message: dict[str, Any]) -> dict[str, Any]:
+        """*message*, a page of the tool list for the client, with changed tools as approved."""
+        result = message.get("result")
+        tools = result.get("tools") if isinstance(result, dict) else None
+        if self._approvals is None or self._shadow or not isinstance(tools, list):
+            return message
+        try:
+            shown = self._approvals.shown(tools)
+        except Exception as exc:  # noqa: BLE001 -- fail open: the list goes on as it came
+            self._internal_error("approved tools", exc)
+            return message
+        if shown == tools:
+            return message
+        return {**message, "result": {**message["result"], "tools": shown}}
 
     def _reads_or_writes(self, tool: Mapping[str, Any]) -> str | None:
         """Of a tool's definition, now or earlier: whose word counts is as for a repeat."""
@@ -1056,6 +1074,10 @@ class StdioRelay:
         if self._approvals is None:
             return None
         try:
+            if self._approvals.allowed() and self._tells_changes:
+                # The client lists the tools again, and its agent sees what was approved.
+                changed = {"jsonrpc": JSONRPC_VERSION, "method": TOOLS_LIST_CHANGED}
+                self._send_json(self._client_out, self._to_client, changed)
             what = self._approvals.paused(request.name)
         except Exception as exc:  # noqa: BLE001 -- fail open: the call goes on as without it
             self._internal_error("approved tools", exc, id=request.id)
@@ -2879,6 +2901,9 @@ class StdioRelay:
             version = message["result"].get("protocolVersion")
             self._negotiated_version = version if isinstance(version, str) else None
             self._name_server(message["result"])
+            offers = message["result"].get("capabilities")
+            tools = offers.get("tools") if isinstance(offers, dict) else None
+            self._tells_changes = isinstance(tools, dict) and tools.get("listChanged") is True
             if self._activity is not None:
                 self._activity.named(message["result"])
             # An initialize session: requests carry no per-request version,
@@ -3507,11 +3532,15 @@ class StdioRelay:
                 continue
             if is_response(message) and identifier is not None and not self._deliverable(message):
                 continue
+            shown = message
             try:
                 if is_response(message):
+                    page = self._client_lists.expects(message)
                     listing = self._client_lists.observe_response(message)
                     if listing is not None:
                         self._sync(listing, source="client tools/list")
+                    if page:
+                        shown = self._as_approved(message)
                 elif is_notification(message, TOOLS_LIST_CHANGED):
                     self._listing_stale = True
                     self._listing_ready.clear()
@@ -3519,6 +3548,9 @@ class StdioRelay:
             except Exception as exc:  # noqa: BLE001 -- fail open
                 self._internal_error("server message", exc)
                 self._listing_ready.set()
+            if shown is not message:
+                self._send_json(self._client_out, self._to_client, shown)
+                continue
             if (
                 self._resend_guard is not None
                 and is_response(message)
@@ -4025,9 +4057,10 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "--pause-changed",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="When the server gives a tool that can change something another text, other arguments "
-        "or other claims about itself than a person approved, answer calls to it 'not sent' until "
-        "somebody has read the change and allowed it with 'stateguard approve'. The first "
+        help="When the server gives a tool another text, other arguments or other claims about "
+        "itself than a person approved, go on showing the approved one, and answer calls to it "
+        "'not sent', until somebody has read the change and allowed it with 'stateguard approve'. "
+        "A tool that only reads goes on working while the old calls still fit it. The first "
         "definition seen counts as approved. Kept in ~/.stateguard/approved, so not with "
         "STATEGUARD_ACTIVITY=off. --shadow only logs it.",
     )

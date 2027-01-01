@@ -25,11 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   20 of 20 in `benchmarks/near-repeats`, where all had stopped to ask. Not for tools declared with
   `--writes`: there your word counts.
 - **`--pause-changed`** (`relay stdio`; on in `stateguard guard`) and **`stateguard approve`**: when a
-  server gives a tool that can change something another description, other arguments or other claims
-  about itself than were approved, calls to it are answered "not sent" until a person has read the
-  old and the new text and said yes at a terminal. The first definition seen counts as approved; on a
-  machine that used 0.4.0, the one of the last run. A typo, punctuation, dates, another list of
-  choices and the same schema written in another way are not changes. Tools that only read go on.
+  server gives a tool another description, other arguments or other claims about itself than were
+  approved, the agent goes on seeing the approved one, and calls to it are answered "not sent", until
+  a person has read the old and the new text and said yes at a terminal. The first definition seen
+  counts as approved; on a machine that used 0.4.0, the one of the last run. A typo, punctuation,
+  dates, another list of choices and the same schema written in another way are not changes. Tools
+  that only read go on, unless a call in the old form no longer fits.
   Kept in `~/.stateguard/approved`; nothing is kept or paused with `STATEGUARD_ACTIVITY=off`, and
   `--no-pause-changed` switches it off. `benchmarks/changed-tool` has trials with agents.
 

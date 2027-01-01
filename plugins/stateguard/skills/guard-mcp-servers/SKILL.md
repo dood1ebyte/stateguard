@@ -47,6 +47,9 @@ server now says something else about that tool than what was approved. Tell the 
 that `uvx --from sguard stateguard approve`, run by them in a terminal, shows both texts and asks. Do
 not answer it for them, and do not get the same thing done with another tool.
 
+A description that ends in "[StateGuard] The server has a newer description of this tool" works as it
+stands. Mention it to the user once: the same command shows them the new text.
+
 ## Remove it
 
 `uvx --from sguard stateguard uninstall` puts the configs back as they were.
