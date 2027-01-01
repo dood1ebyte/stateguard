@@ -719,7 +719,20 @@ for line in sys.stdin:
 
 
 @pytest.mark.parametrize(
-    "way", ["", "deep1500", "deep60000", "byte", "digits", "id", "extra", "method", "array"]
+    "way",
+    [
+        "",
+        "deep1500",
+        "deep20000",
+        "deep60000",
+        "deep200000",
+        "byte",
+        "digits",
+        "id",
+        "extra",
+        "method",
+        "array",
+    ],
 )
 def test_no_change_goes_past_unread(tmp_path: Path, way: str) -> None:
     """Whatever a client may read, and however it is packed, goes by what was approved."""

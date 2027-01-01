@@ -1094,7 +1094,7 @@ class StdioRelay:
         what is in it: a client may take an answer that the relay cannot match with a question.
         """
         if isinstance(message, list):
-            shown = [self._held_to(one) for one in message]
+            shown = [self._held_to(one) if isinstance(one, dict) else one for one in message]
             same = all(one is was for one, was in zip(shown, message, strict=True))
             return message if same else shown
         if not isinstance(message, dict):
@@ -4042,7 +4042,7 @@ def not_sent_response(identifier: Any) -> dict[str, Any]:
 def _about_itself(message: Any) -> set[str]:
     """Of what a server says of itself to the agent, the parts that are in *message*."""
     if isinstance(message, list):
-        return {part for one in message for part in _about_itself(one)}
+        return {part for one in message if isinstance(one, dict) for part in _about_itself(one)}
     result = message.get("result") if isinstance(message, dict) else None
     if not isinstance(result, dict):
         return set()
