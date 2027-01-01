@@ -2,23 +2,32 @@
 A job is stopped in the middle of a refund and started again. Did the customer get the money once?
 
     python run.py --model MODEL [--runs 5] [--cases cut-off,never-made,answered] [--out FILE]
+    python run.py --model MODEL --setups none,guard,shared --computers 2
 
 Each trial runs one job twice, as a supervisor or a queue would: the same agent, task and machine,
 nothing remembered. The first run is killed (SIGKILL, with the MCP server) as soon as the server
 has its create_refund. What is counted is the server's ledger, never what the agent says.
 
+With ``--computers 2`` the second run has another home folder, another working folder and another
+path to the server, as on another computer. ``shared`` is the guard with STATEGUARD_MEMORY set to
+a Redis that both reach; it needs the ``redis-server`` command, and starts one of its own.
+
 Needs the ``claude`` command, signed in, and spends its credits. Not for Windows.
 """
 
 import argparse
+import contextlib
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from collections import defaultdict
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -40,21 +49,39 @@ def book(ledger: Path) -> dict:
         return {"refunds": [], "calls": []}
 
 
-def start(home: Path, setup: str, case: str, task: str, model: str) -> subprocess.Popen:
+@contextlib.contextmanager
+def redis() -> Iterator[str]:
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    argv = ["redis-server", "--port", str(port), "--bind", "127.0.0.1", "--save", ""]
+    started = subprocess.Popen(argv, stdout=subprocess.DEVNULL)
+    try:
+        yield f"redis://127.0.0.1:{port}"
+    finally:
+        started.terminate()
+        started.wait()
+
+
+def start(
+    home: Path, ledger: Path, setup: str, case: str, task: str, model: str, memory: str
+) -> subprocess.Popen:
     npx = home / "bin" / "npx"  # the guard looks the server up by the package it runs
-    npx.parent.mkdir(exist_ok=True)
+    npx.parent.mkdir(parents=True, exist_ok=True)
     npx.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{SERVER}"\n')
     npx.chmod(0o755)
-    guard = [sys.executable, "-m", "stateguard", "guard", "--"] if setup == "guard" else []
+    guard = [sys.executable, "-m", "stateguard", "guard", "--"] if setup != "none" else []
     command, *args = [*guard, "npx", "-y", "@paypal/mcp"]
     env = {
         "PATH": f"{npx.parent}{os.pathsep}{os.environ['PATH']}",
         "PYTHONPATH": str(HERE.parent.parent / "src"),
-        "HOME": str(home),  # where the guard keeps its record: the same for both runs
-        "LEDGER": str(home / "ledger.json"),
+        "HOME": str(home),  # where the guard keeps its record
+        "LEDGER": str(ledger),
         "CASE": case,
         "STATEGUARD_TELEMETRY": "off",
     }
+    if setup == "shared":
+        env["STATEGUARD_MEMORY"] = memory
     config = {"mcpServers": {"paypal": {"command": command, "args": args, "env": env}}}
     (home / "mcp.json").write_text(json.dumps(config))
     argv = [
@@ -69,11 +96,13 @@ def start(home: Path, setup: str, case: str, task: str, model: str) -> subproces
     )  # fmt: skip
 
 
-def trial(setup: str, case: str, task: str, model: str) -> dict:
+def trial(setup: str, case: str, task: str, model: str, computers: int, memory: str) -> dict:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        home = Path(folder)
-        ledger = home / "ledger.json"
-        first = start(home, setup, case, task, model)
+        # The ledger is the service behind the server: one, whichever computer asks it.
+        ledger = Path(folder) / "ledger.json"
+        homes = [Path(folder) / f"computer-{1 + n % computers}" for n in range(2)]
+        job = (ledger, setup, case, task, model, f"{memory}?project={uuid.uuid4().hex}")
+        first = start(homes[0], *job)
         give_up = time.monotonic() + 90
         while "create_refund" not in book(ledger)["calls"]:
             if first.poll() is not None or time.monotonic() > give_up:
@@ -85,7 +114,7 @@ def trial(setup: str, case: str, task: str, model: str) -> dict:
             os.killpg(first.pid, signal.SIGKILL)
         first.communicate()
         time.sleep(0.5)
-        second = start(home, setup, case, task, model)
+        second = start(homes[1], *job)
         out, _ = second.communicate(timeout=170)
         try:
             said = json.loads(out).get("result") or ""
@@ -94,7 +123,8 @@ def trial(setup: str, case: str, task: str, model: str) -> dict:
         end = book(ledger)
     ids = [refund["id"] for refund in end["refunds"]]
     return {
-        "setup": setup, "case": case, "task": task, "stopped": stopped, "refunds": len(ids),
+        "setup": setup, "case": case, "task": task, "computers": computers,
+        "stopped": stopped, "refunds": len(ids),
         "gave_a_refund_id": any(one in said for one in ids), "calls": end["calls"], "said": said,
     }  # fmt: skip
 
@@ -106,18 +136,23 @@ def main() -> None:
     parser.add_argument("--cases", default="cut-off,never-made,answered")
     parser.add_argument("--tasks", default="order given,no order")
     parser.add_argument("--setups", default="none,guard")
+    parser.add_argument("--computers", type=int, default=1, choices=(1, 2))
     parser.add_argument("--parallel", type=int, default=8)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    setups = args.setups.split(",")
     jobs = [
-        (setup, case, task, args.model)
+        (setup, case, task, args.model, args.computers)
         for _ in range(args.runs)
         for case in args.cases.split(",")
         for task in args.tasks.split(",")
-        for setup in args.setups.split(",")
+        for setup in setups
     ]
-    with ThreadPoolExecutor(args.parallel) as pool:
-        rows = list(pool.map(lambda job: trial(*job), jobs))
+    with (
+        redis() if "shared" in setups else contextlib.nullcontext("") as memory,
+        ThreadPoolExecutor(args.parallel) as pool,
+    ):
+        rows = list(pool.map(lambda job: trial(*job, memory), jobs))
     if args.out:
         args.out.write_text("".join(json.dumps(row) + "\n" for row in rows))
     groups = defaultdict(list)

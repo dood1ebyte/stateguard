@@ -167,7 +167,7 @@ class HoldRecord:
         self._db.execute("PRAGMA synchronous = FULL")  # a commit survives a power cut
 
     @contextlib.contextmanager
-    def transaction(self) -> Iterator[None]:
+    def transaction(self, _: str = "") -> Iterator[None]:
         """Look and record in one step: no other relay on this file can claim in between."""
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")

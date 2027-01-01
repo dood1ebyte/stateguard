@@ -111,7 +111,7 @@ import uuid
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from stateguard.adapters.mcp.hold_record import HoldRecord, RecordedCall
 from stateguard.adapters.mcp.jsonrpc import (
@@ -120,6 +120,9 @@ from stateguard.adapters.mcp.jsonrpc import (
     RESULT_TYPE_SINCE,
 )
 from stateguard.adapters.mcp.ledger import ExecutionState, Invocation
+
+if TYPE_CHECKING:
+    from stateguard.adapters.mcp.shared_record import SharedRecord
 
 __all__ = [
     "HELD_AS",
@@ -137,6 +140,9 @@ __all__ = [
 
 #: How a held call is answered (``--held-as``); the first is the default.
 HELD_AS = ("protocol-error", "tool-error")
+
+#: What a record raises when it fails: a file, or one that computers share.
+_RECORD_ERRORS = (sqlite3.Error, OSError)
 
 #: How long a call that another relay never saw answered holds back an undeclared repeat, when the
 #: client can end that by looking (or the repeat is keyed). Seconds.
@@ -503,7 +509,7 @@ class ResendGuard:
         *,
         clock: Callable[[], float] | None = None,
         keys: Mapping[str, str] | None = None,
-        record: HoldRecord | None = None,
+        record: HoldRecord | SharedRecord | None = None,
         hinted: Callable[[str], bool] | None = None,
     ) -> None:
         if window <= 0:
@@ -792,7 +798,7 @@ class ResendGuard:
         if self.record is not None and row is not None:
             try:
                 self.record.ended(row, state)
-            except sqlite3.Error as exc:
+            except _RECORD_ERRORS as exc:
                 self._record_failed(exc)
 
     @staticmethod
@@ -847,7 +853,7 @@ class ResendGuard:
             if key is not None or self.look_settles(tool):
                 window = max(window, LOOK_WINDOW)
         try:
-            with self.record.transaction():
+            with self.record.transaction(does or fingerprint):
                 if look:
                     found = self.record.earlier(
                         fingerprint, keyed=key is not None, window=window, ignore=ignore
@@ -879,7 +885,7 @@ class ResendGuard:
                 if invocation is not None and (found is None or key is not None):
                     used = found.provider_key if found is not None else key
                     row = self.record.add(fingerprint, tool, invocation.request_id, used, does)
-        except sqlite3.Error as exc:
+        except _RECORD_ERRORS as exc:
             self._record_failed(exc)
             row = None  # what was read still counts
         if row is not None and invocation is not None:
@@ -931,7 +937,7 @@ class ResendGuard:
                 if gone is not None and how == "answered":
                     how, gone.row = "cancelled", row  # the client does not know the answer
                 self.record.ended(row, how)
-        except sqlite3.Error as exc:
+        except _RECORD_ERRORS as exc:
             self._record_failed(exc)
 
     def _record_failed(self, exc: Exception) -> None:

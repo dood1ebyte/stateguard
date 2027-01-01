@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import sqlite3
 import stat
 import threading
@@ -16,6 +17,8 @@ import pytest
 from stateguard.adapters.mcp.hold_record import HoldRecord, HoldRecordError
 from stateguard.adapters.mcp.ledger import InvocationLedger
 from stateguard.adapters.mcp.resend_guard import Held, ResendGuard
+from stateguard.adapters.mcp.shared_record import SharedRecord
+from tests.adapters.mcp.redis_for_tests import REAL, real_redis, small_redis
 
 REFUND = {"payment": "p-secret-1", "amount": 2000}
 WINDOW = 60.0
@@ -32,8 +35,12 @@ class Clock:
 class Process:
     """One relay process: its guard and ledger, on a shared file. ``beat`` never comes on its own."""
 
-    def __init__(self, path: Path, clock: Clock, **options: Any) -> None:
-        self.record = HoldRecord(path, WINDOW, clock=clock, beat=5.0)
+    def __init__(self, path: Path | str, clock: Clock, **options: Any) -> None:
+        self.record: HoldRecord | SharedRecord
+        if isinstance(path, str):
+            self.record = SharedRecord(path, WINDOW, server="shop", clock=clock, beat=5.0)
+        else:
+            self.record = HoldRecord(path, WINDOW, clock=clock, beat=5.0)
         self.guard = ResendGuard(
             {"refund": ("note",), "charge": ()}, WINDOW, clock=clock, record=self.record, **options
         )
@@ -58,17 +65,55 @@ def clock() -> Clock:
     return Clock()
 
 
-@pytest.fixture
-def start(tmp_path: Path, clock: Clock) -> Iterator[Start]:
+KINDS = ["file", "small", pytest.param("real", marks=pytest.mark.skipif(not REAL, reason="none"))]
+
+
+@pytest.fixture(params=KINDS)
+def place(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Path | str]:
+    """Where the record is: a file, or a Redis."""
+    if request.param == "file":
+        yield tmp_path / "hold.db"
+    elif request.param == "small":
+        with small_redis() as url:
+            yield url
+    else:
+        with real_redis(tmp_path) as url:
+            yield url
+
+
+@contextlib.contextmanager
+def _starting(place: Path | str, clock: Clock) -> Iterator[Start]:
     made: list[Process] = []
 
     def _start(**options: Any) -> Process:
-        made.append(Process(tmp_path / "hold.db", clock, **options))
+        made.append(Process(place, clock, **options))
         return made[-1]
 
     yield _start
     for process in made:
         process.record.close()
+
+
+@pytest.fixture
+def start(place: Path | str, clock: Clock) -> Iterator[Start]:
+    with _starting(place, clock) as _start:
+        yield _start
+
+
+@pytest.fixture
+def start_file(tmp_path: Path, clock: Clock) -> Iterator[Start]:
+    """For what is true of a file only."""
+    with _starting(tmp_path / "hold.db", clock) as _start:
+        yield _start
+
+
+def _kept(process: Process) -> int:
+    """How many calls the record has."""
+    record = process.record
+    if isinstance(record, SharedRecord):
+        ((_, keys),) = record._redis(("SCAN", 0, "MATCH", "*:call:*", "COUNT", 9999))
+        return len(keys)
+    return int(record._db.execute("SELECT count(*) FROM calls").fetchone()[0])
 
 
 def _rows(tmp_path: Path) -> list[tuple[Any, ...]]:
@@ -105,7 +150,9 @@ def test_an_ended_call_is_held_for_the_rest_of_the_window(
         assert first.guard.client_cancelled(first.ledger.get(1))
     clock.now += 50  # past the window from the start, inside it from the end
     held = start().call(1)
-    assert held is not None and held.earlier == end and held.ended_ago == pytest.approx(50)
+    assert (
+        held is not None and held.earlier == end and held.ended_ago == pytest.approx(50, abs=0.05)
+    )
     clock.now += 11
     assert start().call(1) is None
 
@@ -132,12 +179,12 @@ def test_a_call_answered_after_the_client_gave_up_is_held_after_a_restart(
     assert before.errors == after.errors == []
 
 
-def test_a_call_the_relay_never_sent_holds_nothing(start: Start, tmp_path: Path) -> None:
+def test_a_call_the_relay_never_sent_holds_nothing(start: Start) -> None:
     first = start()
     first.guard.claim("refund", REFUND, first.ledger.received(1, "tools/call", "refund"))
-    assert len(_rows(tmp_path)) == 1  # on disk before anything is sent
+    assert _kept(first) == 1  # recorded before anything is sent
     first.ledger.answered_locally(1)
-    assert _rows(tmp_path) == []
+    assert _kept(first) == 0
     assert start().call(1) is None
 
 
@@ -155,14 +202,14 @@ def test_a_running_call_of_a_live_relay_is_held_however_long_it_takes(
 
 
 def test_a_held_call_is_not_recorded_so_it_never_extends_the_hold(
-    start: Start, clock: Clock, tmp_path: Path
+    start: Start, clock: Clock
 ) -> None:
     first = start()
     first.call(1)
     first.ledger.response(1, is_error=False)
     clock.now += 40
     assert start().call(2) is not None
-    assert len(_rows(tmp_path)) == 1
+    assert _kept(first) == 1
     clock.now += 21
     assert start().call(3) is None
 
@@ -239,19 +286,20 @@ def test_the_background_refresh_keeps_a_running_call_alive(tmp_path: Path) -> No
 
 
 def test_the_file_holds_no_arguments_and_only_its_owner_can_read_it(
-    start: Start, tmp_path: Path
+    start_file: Start, tmp_path: Path
 ) -> None:
-    start().call("request-1")
+    start_file().call("request-1")
     for path in tmp_path.iterdir():
         assert b"p-secret-1" not in path.read_bytes()
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
-def test_old_rows_are_deleted(start: Start, clock: Clock, tmp_path: Path) -> None:
-    start().call(1)
+def test_old_rows_are_deleted(start_file: Start, clock: Clock) -> None:
+    start_file().call(1)
     clock.now += 25 * 3600
-    start().call(2, {"other": True})
-    assert len(_rows(tmp_path)) == 1
+    last = start_file()
+    last.call(2, {"other": True})
+    assert _kept(last) == 1
 
 
 def test_a_clock_set_back_does_not_lengthen_the_hold_past_a_window(
@@ -265,8 +313,10 @@ def test_a_clock_set_back_does_not_lengthen_the_hold_past_a_window(
     assert start().call(1) is None
 
 
-def test_a_file_that_fails_while_running_leaves_the_guard_working_in_memory(start: Start) -> None:
-    relay = start()
+def test_a_file_that_fails_while_running_leaves_the_guard_working_in_memory(
+    start_file: Start,
+) -> None:
+    relay = start_file()
     relay.record._db.execute("DROP TABLE calls")
     assert relay.call(1) is None
     assert relay.call(2) is not None  # from memory

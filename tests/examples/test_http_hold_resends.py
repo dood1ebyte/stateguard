@@ -23,6 +23,7 @@ import pytest
 pytest.importorskip("mcp.server.mcpserver")
 httpx2 = pytest.importorskip("httpx2")
 
+from tests.adapters.mcp.redis_for_tests import small_redis  # noqa: E402
 from tests.examples.test_http_proxy import (  # noqa: E402
     ROOT,
     RELAY,
@@ -177,9 +178,21 @@ def test_a_repeat_after_the_relay_was_killed(rig: _Rig, tmp_path: Path, recorded
     assert "hold_record_failed" not in rig.events()
 
 
-def test_two_relays_on_one_file_write_once(rig: _Rig, tmp_path: Path) -> None:
+@pytest.fixture(params=["file", "shared"])
+def record(
+    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[str]:
+    if request.param == "file":
+        yield str(tmp_path / "hold.db")
+        return
+    with small_redis() as url:
+        monkeypatch.setenv("STATEGUARD_MEMORY", url)
+        yield "shared"
+
+
+def test_two_relays_on_one_record_write_once(record: str, rig: _Rig, tmp_path: Path) -> None:
     flags = ["--effects", _effects(tmp_path), "--hold-resends", "60",
-             "--hold-record", str(tmp_path / "hold.db")]  # fmt: skip
+             "--hold-record", record]  # fmt: skip
     rig.server()
     rig.faults("lost_response")
     rig.relay(*flags)

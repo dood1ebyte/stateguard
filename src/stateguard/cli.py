@@ -714,6 +714,7 @@ def _build_parser() -> argparse.ArgumentParser:
     # Listed for --help; main() hands them to stateguard.install and stateguard.usage.
     sub.add_parser("install", help="Guard every MCP server this project uses.")
     sub.add_parser("demo", help="Six things that go wrong, without StateGuard and with it.")
+    sub.add_parser("memory", help="The memory that several computers share, if one is set.")
     sub.add_parser("exam", help="Let things go wrong around your agent, and see what it does.")
     sub.add_parser("status", help="Which MCP servers are guarded, and which are not.")
     sub.add_parser("tools", help="Which tools are writes, reads or undecided; declare them.")
@@ -1196,6 +1197,10 @@ def main(argv: list[str] | None = None) -> None:
         from stateguard import exam  # noqa: PLC0415 -- only when asked
 
         sys.exit(exam.main(raw[1:]))
+    if raw[:1] == ["memory"]:
+        from stateguard import memory  # noqa: PLC0415 -- only when asked
+
+        sys.exit(memory.main(raw[1:]))
     if raw[:1] == ["known"]:
         from stateguard import known  # noqa: PLC0415 -- only when asked
 

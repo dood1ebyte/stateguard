@@ -319,7 +319,7 @@ from operator import itemgetter
 from pathlib import Path
 from typing import IO, Any, NamedTuple, NoReturn
 
-from stateguard import ContractGuard, bridge, names, near, stateless, usage
+from stateguard import ContractGuard, bridge, memory, names, near, stateless, usage
 from stateguard.activity import Activity, is_off
 from stateguard.adapters.mcp import (
     Effect,
@@ -355,7 +355,7 @@ from stateguard.adapters.mcp.executor_scope import (
     ScopeError,
     check_pid_namespace_capability,
 )
-from stateguard.adapters.mcp.hold_record import HoldRecord, HoldRecordError
+from stateguard.adapters.mcp.hold_record import HoldRecordError
 from stateguard.adapters.mcp.idempotency import (
     Outcome,
     call_key,
@@ -4310,7 +4310,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "missing), so a relay that restarts still holds, or keys, a re-send of a call made before "
         "it stopped. Holds a hash of the arguments, never the arguments. One file per MCP server, "
         "on a local disk; 'auto' keeps one for this server in ~/.stateguard/calls, unless "
-        "STATEGUARD_ACTIVITY=off. Not used with --shadow. Default: memory only.",
+        "STATEGUARD_ACTIVITY=off. 'shared' is the one that computers share ('stateguard memory "
+        "--help'); 'auto' uses it where it is set. Not used with --shadow. Default: memory only.",
     )
     parser.add_argument(
         "--restart",
@@ -4633,14 +4634,19 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         record = None
         if args.hold_record is not None and mode is not RepairMode.SHADOW:
             # Shadow sends calls as they came: a key it only would have used must not be recorded.
+            path = args.hold_record
+            shared = path == "auto"  # until it is known that none is set
             try:
-                path = args.hold_record
-                if path == "auto":
+                shared = shared and memory.address() is not None
+                if shared:
+                    path = memory.SHARED
+                elif path == "auto":
                     path = _own_hold_record(asked, anywhere=bridged or known is not None)
-                record = None if path is None else HoldRecord(path, args.hold_resends)
+                if path is not None:
+                    record = memory.open_record(path, args.hold_resends, asked)
             except HoldRecordError as exc:
-                if args.hold_record != "auto":
-                    parser.error(f"--hold-record {exc}")
+                if args.hold_record != "auto" or shared:
+                    parser.error(f"{'the shared memory' if shared else '--hold-record'}: {exc}")
                 no_record = exc  # nobody asked for this file, so nobody has to fix it first
         resend_guard = ResendGuard(
             {name: ignore.get(name, ()) for name in guarded},

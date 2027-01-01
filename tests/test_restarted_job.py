@@ -5,10 +5,13 @@ did, or that nobody knows (``--hold-record auto``, benchmarks/restarted-job).
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import socket
 import sqlite3
 import stat
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator
@@ -19,6 +22,7 @@ import pytest
 
 from stateguard.changes import server_id
 from stateguard.trial import _Session
+from tests.adapters.mcp.redis_for_tests import SmallRedis, small_redis
 
 #: Stands in for any server. Each call is a line in LEDGER. The first call of FIRST gets the text in
 #: ANSWER ("die": the server is gone), or no answer at all; every other call gets "{}".
@@ -76,11 +80,23 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("HOME", str(folder))
     monkeypatch.setenv("USERPROFILE", str(folder))
     monkeypatch.delenv("STATEGUARD_ACTIVITY", raising=False)
+    monkeypatch.delenv("STATEGUARD_MEMORY", raising=False)
     return folder
 
 
 @pytest.fixture
-def start(home: Path) -> Iterator[Start]:
+def start(
+    request: pytest.FixtureRequest, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Start]:
+    """``start()`` is the job, started. With ``elsewhere``, each time on another computer."""
+    elsewhere = bool(getattr(request, "param", False))
+    with small_redis() if elsewhere else contextlib.nullcontext("") as url:
+        if elsewhere:
+            monkeypatch.setenv("STATEGUARD_MEMORY", url)
+        yield from _started(monkeypatch, tmp_path if elsewhere else None)
+
+
+def _started(monkeypatch: pytest.MonkeyPatch, computers: Path | None) -> Iterator[Start]:
     sessions: list[_Session] = []
 
     def _start(
@@ -90,6 +106,12 @@ def start(home: Path) -> Iterator[Start]:
         answer: str | None = None,
     ) -> _Session:
         argv = [sys.executable, "-m", "stateguard", "guard", *options, "--", "npx", "-y", package]
+        if computers is not None:
+            computer = computers / f"computer-{len(sessions)}"
+            computer.mkdir()
+            monkeypatch.chdir(computer)
+            monkeypatch.setenv("HOME", str(computer))
+            monkeypatch.setenv("USERPROFILE", str(computer))
         env = {**os.environ, "TOOLS": json.dumps(tools), "FIRST": tools[0]["name"]}
         if answer is not None:
             env["ANSWER"] = answer
@@ -103,6 +125,10 @@ def start(home: Path) -> Iterator[Start]:
     yield _start
     for session in sessions:
         session.close(timeout=5)
+
+
+#: Started again on the same computer, and on another one that shares its memory.
+anywhere = pytest.mark.parametrize("start", [False, True], ids=["here", "elsewhere"], indirect=True)
 
 
 def call(session: _Session, name: str, arguments: Any, timeout: float = 20) -> dict[str, Any]:
@@ -122,6 +148,7 @@ def ledger(tmp_path: Path, name: str) -> list[dict[str, Any]]:
     return [c["arguments"] for c in map(json.loads, lines) if c["name"] == name]
 
 
+@anywhere
 def test_a_call_cut_off_by_the_restart_waits_until_the_agent_has_looked(
     start: Start, tmp_path: Path
 ) -> None:
@@ -140,6 +167,7 @@ def test_a_call_cut_off_by_the_restart_waits_until_the_agent_has_looked(
     assert len(ledger(tmp_path, "create_refund")) == 2
 
 
+@anywhere
 def test_a_relay_that_was_killed_leaves_the_same(start: Start, tmp_path: Path) -> None:
     first = start()
     assert call(first, "create_refund", REFUND, timeout=1) == {}
@@ -157,6 +185,7 @@ def test_a_relay_that_was_killed_leaves_the_same(start: Start, tmp_path: Path) -
     assert len(ledger(tmp_path, "create_refund")) == 2
 
 
+@anywhere
 def test_a_refund_that_was_answered_is_not_made_again_by_the_next_session(
     start: Start, tmp_path: Path
 ) -> None:
@@ -174,6 +203,7 @@ def test_a_refund_that_was_answered_is_not_made_again_by_the_next_session(
     assert "isError" not in call(again, "create_refund", REFUND)
 
 
+@anywhere
 def test_after_an_error_the_next_session_may_try_again(start: Start, tmp_path: Path) -> None:
     first = start(answer='{"ok":false,"status":401,"message":"Authentication failed"}')
     call(first, "create_refund", REFUND)
@@ -182,6 +212,7 @@ def test_after_an_error_the_next_session_may_try_again(start: Start, tmp_path: P
     assert len(ledger(tmp_path, "create_refund")) == 2
 
 
+@anywhere
 def test_a_server_not_on_record_only_when_nobody_knows(start: Start, tmp_path: Path) -> None:
     tools = [tool("click", "at", readOnlyHint=False), tool("screen", readOnlyHint=True)]
     mine = ("my-own-server", tools)
@@ -199,6 +230,7 @@ def test_a_server_not_on_record_only_when_nobody_knows(start: Start, tmp_path: P
     assert "isError" not in call(last, "click", {"at": "Pay"})
 
 
+@anywhere
 @pytest.mark.parametrize("answer", [None, '{"id":"m1"}'])
 def test_the_next_session_sends_the_first_key(
     start: Start, tmp_path: Path, answer: str | None
@@ -245,6 +277,48 @@ def test_a_home_that_cannot_be_written_does_not_stop_the_server(
     assert "hold_record_failed" in log.read_text()
 
 
+def test_the_shared_memory_is_used_though_nothing_is_kept_here(
+    start: Start, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("STATEGUARD_ACTIVITY", "off")
+    with small_redis() as url:
+        monkeypatch.setenv("STATEGUARD_MEMORY", url)
+        cut_off(start(), "create_refund", REFUND)
+        assert call(start(), "create_refund", REFUND)["isError"] is True
+    assert not (home / ".stateguard").exists()
+
+
+def test_the_shared_memory_goes_away_while_a_job_runs(
+    start: Start, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The job goes on, with what this session remembers."""
+    log, redis = tmp_path / "audit.jsonl", SmallRedis()
+    monkeypatch.setenv("STATEGUARD_MEMORY", redis.url)
+    session = start("@paypal/mcp", PAYPAL, "--audit", str(log), answer='{"id":"r1"}')
+    redis.stop()
+    assert "isError" not in call(session, "create_refund", REFUND)
+    assert "isError" not in call(session, "create_refund", {"capture_id": "c2"})
+    assert "hold_record_failed" in log.read_text()
+
+
+def test_a_shared_memory_that_cannot_be_reached_is_said_at_the_start(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Who asked for it relies on it, so nothing runs without it, and no password is shown."""
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    monkeypatch.setenv("TOOLS", "[]")
+    monkeypatch.setenv("FIRST", "")
+    monkeypatch.setenv("STATEGUARD_MEMORY", f"redis://:hunter2@127.0.0.1:{port}")
+    argv = [sys.executable, "-m", "stateguard", "guard", "--", "npx", "-y", "@paypal/mcp"]
+    began = time.monotonic()
+    done = subprocess.run(argv, input="", capture_output=True, text=True, timeout=60, check=False)
+    assert done.returncode == 2 and time.monotonic() - began > 4  # it may be starting too
+    assert f"the shared memory: the Redis at 127.0.0.1:{port}" in done.stderr
+    assert "hunter2" not in done.stderr + done.stdout
+
+
 def test_the_same_server_is_the_same_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def ids(*command: str, anywhere: bool) -> int:
         found = set()
@@ -260,6 +334,7 @@ def test_the_same_server_is_the_same_file(tmp_path: Path, monkeypatch: pytest.Mo
     assert server_id(["npx", "a@1.0.0"], anywhere=True) == server_id(["npx", "a@2"], anywhere=True)
 
 
+@anywhere
 def test_a_repeat_before_the_server_has_listed_its_tools(
     start: Start, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
