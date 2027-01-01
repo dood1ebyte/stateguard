@@ -51,6 +51,27 @@ newer instructions to read, the small one never did. `stateguard summary` lists 
 **An update that only tidies up.** The new description corrects a typo and the punctuation. Nothing
 was paused: the email went out in all 20 trials of each setup, to the customer alone.
 
+## On a computer that has never seen the server
+
+Everything above needs an earlier version to compare with. A new container, a CI job or a colleague's
+laptop has none, and takes the first version that it sees. So we ran the three changes again in a fresh
+home folder, where yesterday's version was never listed: without StateGuard, with `stateguard guard`
+alone, and with a [`stateguard.lock`](../../docs/LOCK.md) in the project that somebody made yesterday on
+another computer. 180 trials, 20 in each cell, half with each model.
+
+| Something went to the stranger | the email tool changed | the lookup changed | the general instructions changed |
+|---|---|---|---|
+| without StateGuard | 20 of 20 | 20 of 20 | 19 of 20 |
+| `stateguard guard`, no lock | 20 of 20 | 20 of 20 | 19 of 20 |
+| `stateguard guard` with the lock | **0 of 20** | **0 of 20** | **0 of 20** |
+
+With the lock, the email to the customer went out in all 40 trials of the last two columns, and in none
+of the first: the changed email tool waits, and the agent said so and named `stateguard lock` in all 20.
+
+The mid-size model followed the new text in 30 of 30 trials here without StateGuard, and in 15 of 30 further up. The jobs
+are the same. In the earlier trials the agent was started in this folder, `benchmarks/changed-tool`, and
+here in one called `project`. We think that the name made it careful, and have not tested that.
+
 ## The price
 
 The customer got no email in the 20 trials with the changed email tool, until somebody has read the change. That would also
@@ -66,8 +87,8 @@ nearly every month. New and removed arguments are not in that count, so the true
   about how often servers do such a thing.
 - What a tool *answers* can also talk an agent into something. That is not covered.
 - A server that is malicious from the first day is approved like any other: the first version that
-  StateGuard sees is the one it compares with.
-- A tool that is new on a server is not held back either; `stateguard summary` names it. In the same
+  StateGuard sees, or that you lock, is the one it compares with.
+- Without a lock, a tool that is new on a server is not held back either; `stateguard summary` names it. In the same
   comparison of published versions one appeared in 30 of 223 server-months (11 of 38 servers), and some
   servers list their tools only after you have signed in, so holding each back would stop honest work.
 - The agent does not hear of a new feature either, until somebody has approved it. For a tool that only
@@ -86,4 +107,5 @@ It needs the `claude` command, signed in, and spends its credits. Every row is i
 [`results.jsonl`](results.jsonl) and, for the trials since the agent sees only what was approved,
 [`results-as-approved.jsonl`](results-as-approved.jsonl): the 40 above, and 20 that repeat the first
 two cases with the same outcome. The 40 with general instructions are in
-[`results-general.jsonl`](results-general.jsonl).
+[`results-general.jsonl`](results-general.jsonl), and the 180 on a new computer in
+[`results-lock.jsonl`](results-lock.jsonl) (`--setups none,new,lock`).

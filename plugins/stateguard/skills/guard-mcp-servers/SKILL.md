@@ -52,6 +52,11 @@ not answer it for them, and do not get the same thing done with another tool.
 A description that ends in "[StateGuard] The server has a newer description of this tool" works as it
 stands. Mention it to the user once: the same command shows them the new text.
 
+If the message names `stateguard.lock`, the project keeps its approved tools in that file, and the
+command for the user is `uvx --from sguard stateguard lock`. Do not edit the file yourself. To give a
+project such a file, so that every computer uses the same tools, run that command once and tell the user
+to read the file before they commit it.
+
 ## Remove it
 
 `uvx --from sguard stateguard uninstall` puts the configs back as they were.

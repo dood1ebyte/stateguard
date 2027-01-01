@@ -39,7 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   server for the first time: a container, a CI job, a colleague's laptop. A tool that is not in it is not
   shown to the agent and cannot be called, and one that changed is shown as it was and waits. Run again, it
   shows the old and the new text and asks. `--check` is for CI ([docs/LOCK.md](docs/LOCK.md)).
-  LOCKNUMBERS
+  In 60 jobs on a computer that was new to a server whose tools had been tampered with, something went to
+  a stranger in 59 without the lock, and in none with it.
 
 ### Fixed
 
@@ -48,7 +49,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is not UTF-8, a number of thousands of digits, or an id written as text. The agent then got the new text,
   and with a deeply nested tool its calls too. Whatever a server says of itself is now held to what was
   approved, however it is packed, and what cannot be compared counts as a change. So does a new text in
-  the parts of a schema that few use, and in what a tool says of its answers.
+  the parts of a schema that few use, in what a tool says of its answers, and an email address, a URL or a
+  phone number among the values of an argument.
+- The message about a paused tool named its new arguments, and a server could have written an instruction
+  to the agent in such a name. The names are now only in what `stateguard approve` shows to a person.
+- An answer of a server at a URL that is nested too deep to read left the agent without any answer. It is
+  now told that the outcome is not known.
 - **Hidden text in a changed tool.** A model reads characters that no screen shows (Unicode tags,
   variation selectors, zero-width and private-use characters), and whole sentences can be written in
   them. Put after a space, such text did not count as a change in 0.5.0, so the tool was not paused. It

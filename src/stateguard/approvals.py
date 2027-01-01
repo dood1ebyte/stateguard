@@ -43,6 +43,7 @@ __all__ = [
     "as_approved",
     "compared",
     "differences",
+    "for_agent",
     "main",
     "message",
     "same_text",
@@ -69,8 +70,10 @@ _VALUES = {
     "minProperties", "minimum", "multipleOf", "nullable", "pattern", "readOnly", "uniqueItems",
     "writeOnly",
 }  # fmt: skip
-#: A value of more words than this is a text too.
+#: A value of more words than this is a text too, and so is one with an address in it, which
+#: says to whom something goes.
 _VALUE_WORDS = 3
+_ADDRESS = re.compile(r"[^\s@]@[^\s@]+\.\w|\w://|\+\d[\d ()./-]{6,}")
 
 #: Under this name the server's general instructions are kept, as if they were a tool's.
 _GENERAL = "general instructions"
@@ -197,7 +200,9 @@ class _Arguments(dict[str, _Argument]):
                 # An agent reads all of it, so a text counts wherever it is: an example, a choice.
                 for text in _texts(value):
                     words = _words(text)
-                    if len(words) > _VALUE_WORDS or changes.UNSEEN.search(text) is not None:
+                    if len(words) > _VALUE_WORDS or any(
+                        sign.search(text) for sign in (changes.UNSEEN, _ADDRESS)
+                    ):
                         here.words += words
             elif key == "description" and isinstance(value, str):
                 here.words += _words(value)
@@ -214,6 +219,16 @@ class _Arguments(dict[str, _Argument]):
 def _some(names: list[str]) -> str:
     more = f" and {len(names) - _NAMED} more" if len(names) > _NAMED else ""
     return ", ".join(name[:60] for name in names[:_NAMED]) + more
+
+
+_NEEDS, _TAKES = "now needs ", "can now be given "
+
+
+def for_agent(what: list[str]) -> str:
+    """*what* changed, without the names of new arguments: the server could say anything in them."""
+    for start in (_NEEDS, _TAKES):
+        what = [f"{start}more than before" if one.startswith(start) else one for one in what]
+    return ", and ".join(what)
 
 
 class Change(NamedTuple):
@@ -241,9 +256,9 @@ def differences(
     added, both = sorted(now.keys() - was.keys()), sorted(now.keys() & was.keys())
     needs = [p for p in now if now[p].required and not (p in was and was[p].required)]
     if needs:
-        out.append(f"now needs {_some(sorted(needs))}")
+        out.append(f"{_NEEDS}{_some(sorted(needs))}")
     if takes := [path for path in added if path not in needs]:
-        out.append(f"can now be given {_some(takes)}")
+        out.append(f"{_TAKES}{_some(takes)}")
     if gone := sorted(was.keys() - now.keys()):
         out.append(f"no longer takes {_some(gone)}")
     if kinds := [
@@ -468,7 +483,7 @@ def message(tool: str, what: list[str]) -> str:
     """The answer to a call of a paused tool, for the agent."""
     return (
         f"Not sent: the MCP server has changed the tool {tool!r} since it was last approved. "
-        f"It {', and '.join(what)}. StateGuard has paused it, and this call did not run. What you "
+        f"It {for_agent(what)}. StateGuard has paused it, and this call did not run. What you "
         "see of the tool is what was approved. "
         "Calling it again will not help, and this is not yours to approve or to work around with "
         "another tool. Tell the person you work for that the tool changed, and that they can read "

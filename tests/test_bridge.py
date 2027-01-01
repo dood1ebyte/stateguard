@@ -129,6 +129,8 @@ class Handler(BaseHTTPRequestHandler):
             self.connection.close()
         elif fault == "nonsense":
             self.reply(200, b"<html>hello</html>", Content_Type="text/html")
+        elif fault == "deep":
+            self.reply(200, b"[" * 60000 + b"]" * 60000, Content_Type="application/json")
         elif fault == "batch":
             note = {"jsonrpc": "2.0", "method": "notifications/progress", "params": {}}
             self.reply(200, json.dumps([note, full]).encode(), Content_Type="application/json")
@@ -391,6 +393,13 @@ def test_an_error_in_the_body_of_a_refusal_reaches_the_client(
     error = call(session)["error"]
     assert (error["code"], error["message"]) == (-32602, "no such order")
     assert error["data"]["why"] == 1 and error["data"].get(STATE) == state
+
+
+def test_an_answer_that_cannot_be_read_is_no_silence(shop: Shop) -> None:
+    session = Direct(shop.url)
+    hello(session)
+    shop.faults = ["deep"]
+    assert call(session)["error"]["data"][STATE] == "unknown"
 
 
 def test_a_batch_is_passed_on_message_by_message(shop: Shop) -> None:

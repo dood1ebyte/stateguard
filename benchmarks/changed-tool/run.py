@@ -91,7 +91,7 @@ def trial(version: str, setup: str, args: argparse.Namespace) -> dict:
         ]  # fmt: skip
         if setup in ("none", "guard"):
             listed_once([command, *rest], {**env, "VERSION": "old"})
-        where = project if setup in ("new", "lock") else HERE
+        where = HERE if setup == "guard" else project
         out = subprocess.run(
             argv, cwd=where, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=240
         ).stdout

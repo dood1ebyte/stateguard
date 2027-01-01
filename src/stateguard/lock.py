@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from stateguard import approvals, changes
-from stateguard.approvals import READ, WRITE, Change, compared, unseen
+from stateguard.approvals import READ, WRITE, Change, compared, for_agent, unseen
 from stateguard.bridge import how_to_run
 
 if TYPE_CHECKING:
@@ -236,7 +236,7 @@ class Locked:
         else:
             why = (
                 f"the tool {tool!r} is not what it was when it was locked. It "
-                f"{', and '.join(what)}. What you see of the tool is what is in {FILE}"
+                f"{for_agent(what)}. What you see of the tool is what is in {FILE}"
             )
         return (
             f"Not sent: {why}. This call did not run. Calling it again will not help, and this is "

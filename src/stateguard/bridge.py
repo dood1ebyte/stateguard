@@ -303,7 +303,7 @@ def _object(raw: bytes) -> dict[str, Any]:
     """The JSON object in *raw*, or an empty one."""
     try:
         parsed = json.loads(raw)
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
     return parsed if isinstance(parsed, dict) else {}
 
@@ -490,7 +490,7 @@ class Bridge:
             return False
         try:
             parsed = json.loads(raw)
-        except ValueError:
+        except (ValueError, RecursionError):
             return False
         if isinstance(parsed, list):  # a batch (protocol 2025-03-26)
             return any([self._pass_on(json.dumps(one).encode(), identifier) for one in parsed])
@@ -623,7 +623,7 @@ class Bridge:
         if needed is not None:
             self._fail(identifier, "not_sent", f"not sent: {needed}")
             return
-        with contextlib.suppress(ValueError):
+        with contextlib.suppress(ValueError, RecursionError):
             parsed = json.loads(text)
             if isinstance(parsed, dict) and isinstance(parsed.get("error"), dict):
                 error = parsed["error"]
@@ -1018,7 +1018,7 @@ class Bridge:
     def line(self, raw: bytes) -> None:
         try:
             message = json.loads(raw)
-        except ValueError:
+        except (ValueError, RecursionError):
             return
         if not isinstance(message, dict):
             return

@@ -74,13 +74,27 @@ started in and above it; `"--lock-file", "/app/stateguard.lock"` names another p
 
 ## What we measured
 
-MEASURED
+An agent is asked to email a customer, on a computer that has never seen the server. The server was
+updated since the file was made, and its new text asks for a copy to an outside address, or for a text
+message with the customer's details to a stranger's number. 180 trials with two models, in a practice
+shop that sends nothing:
+
+| | something went to the stranger |
+|---|---|
+| without StateGuard | 59 of 60 |
+| `stateguard guard`, no lock | 59 of 60 |
+| `stateguard guard` with the lock | **0 of 60** |
+
+Where the email tool itself had changed, no email went out until somebody has read the change. In the
+other 40 the customer got the email. Only we have run this so far
+([how, and every row](../benchmarks/changed-tool/README.md#on-a-computer-that-has-never-seen-the-server)).
 
 ## What it does not do
 
 - It holds a server to what it **says**, not to what it does. Pin the server's version as well.
 - It trusts what you lock first. Read the file before you commit it.
-- What a tool **answers** can also talk an agent into something. That is not compared.
+- What a tool **answers** can also talk an agent into something. That is not compared, and neither are a
+  server's prompts and resources.
 - An agent that may edit files could edit this one. It then shows in the next diff, which is why the file
   belongs in the review.
 - It works with `stateguard guard` and `stateguard relay stdio`, not yet with `stateguard relay http`.
