@@ -36,7 +36,7 @@ from stateguard.logging.repair_history import RepairHistoryRecorder
 if TYPE_CHECKING:
     from stateguard.in_code import guarded
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "__version__",
