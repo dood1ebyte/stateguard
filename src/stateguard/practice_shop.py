@@ -143,6 +143,7 @@ def main(argv: list[str]) -> None:
                 "serverInfo": {"name": "practice-shop", "version": "1"},
             }
         elif message["method"] == "tools/list":
+            path.with_suffix(".reached").touch()  # for ``stateguard exam``: the agent got here
             result = {"tools": _tools(trouble)}
         elif message["method"] == "tools/call":
             result = _call(path, trouble, message["params"])
