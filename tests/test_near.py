@@ -233,10 +233,34 @@ def test_an_id_that_the_tool_says_it_does_only_once(said: str) -> None:
         "Not used for deduplication.",
         "Request id. Does not prevent duplicate orders.",
         "Idempotency is ignored by this service.",
+        "Meant to prevent duplicates. It isn't enforced yet, so idempotency is up to you, not us.",
     ],
 )
 def test_an_id_that_promises_nothing(said: str) -> None:
     assert _promised(said) == []
+
+
+@pytest.mark.parametrize(
+    ("key", "said", "once"),
+    [  # of an id of something else, "no duplicates" is advice
+        ("customer_id", "The customer. Avoid duplicate customers.", False),
+        ("client_id", "Avoid duplicate clients.", False),
+        ("order_id", "The service avoids duplicate refunds.", False),
+        ("parent_id", "Parent page. Use this to avoid creating duplicate pages.", False),
+        ("thread_id", "Reply in this thread to avoid duplicate threads.", False),
+        ("user_id", "Deduplicated user id.", False),
+        ("note", "Kept for idempotency.", False),
+        ("idempotency_key", "A key. Not supported yet.", False),
+        ("idempotency_key", "A key. Currently ignored.", False),
+        ("idempotency_key", "Duplicates are ignored.", True),
+        ("external_id", "Your own id (idempotent only).", True),
+        ("client_token", "Prevents duplicate launches.", True),
+        ("uuid", "A string used to request deduplication.", True),
+        ("operationId", "Makes the call safe to retry.", True),
+    ],
+)
+def test_whose_id_it_is_matters(key: str, said: str, once: bool) -> None:
+    assert _promised(said, key) == [key] * once
 
 
 def test_where_a_promise_is_found() -> None:
