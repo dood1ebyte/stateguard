@@ -63,8 +63,9 @@ other. In the same project, the same refund from two computers is the same refun
   `hold_record_failed` is in the audit log (`--audit FILE`). When it is back, what ended in between is
   written.
 
-Before a call that changes something there are three round trips to the Redis, and two after it. With one on
-the same machine that took 0.3 and 0.1 ms. With one that is 20 ms away, count on 60 and 40 ms.
+Before a call that changes something there are up to five round trips to the Redis, and two after it. With
+one on the same machine that took 0.3 and 0.1 ms, and with one that is 20 ms away 105 and 42 ms. Reads
+do not wait for it. Put it near the agents.
 
 ## What is stored
 

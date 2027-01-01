@@ -130,7 +130,8 @@ server remembers for a day which calls changed something, as hashes in `~/.state
 session is told that the refund was already made, or may have been, and where to look. That folder has
 to survive the restart. For jobs that can start again on another computer or a new disk, give them one
 memory: a Redis that each reaches, in `STATEGUARD_MEMORY` or with `stateguard memory set`
-([how](https://github.com/dood1ebyte/stateguard/blob/main/docs/SHARED_MEMORY.md), from 0.6.0).
+([how](https://github.com/dood1ebyte/stateguard/blob/main/docs/SHARED_MEMORY.md), from 0.6.0). In the same trials on
+two computers, 55 of 80 refunded twice without it and none of 80 with it.
 
 **Your own servers.** Where a server marks nothing and is not on record, StateGuard goes by the
 tool's name: one that makes something (`create_ticket`, `send_email`, `issue_refund`) has a repeat

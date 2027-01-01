@@ -25,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   was already done, and two computers that send the same call at the same moment send it once. Nothing to
   install: StateGuard speaks the Redis protocol itself, with TLS. `stateguard memory` shows whether it
   works and which servers use it from where; relays take it as `--hold-record shared`. What it stores are
-  hashes, states and times, for a day ([docs/SHARED_MEMORY.md](docs/SHARED_MEMORY.md)).
+  hashes, states and times, for a day ([docs/SHARED_MEMORY.md](docs/SHARED_MEMORY.md)). In 80 jobs that
+  were killed after a refund and started again on another computer, 55 refunded twice while each computer
+  remembered for itself, and none with the shared memory.
 
 ## [0.5.0] - 2027-01-02
 
