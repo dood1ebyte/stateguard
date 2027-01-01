@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- **oncecall, run again** (`benchmarks/oncecall`): oncecall 0.1.2 fixed what we had reported, and its
+  check now passes with a held call's default answer: 18 of 18 runs, 0 of 120 rounds repeated. The
+  other 648 runs came out as they did in December.
+
 ## [0.4.0] - 2026-12-27
 
 One command guards every MCP server a project uses, a coding agent can run it alone, servers reached

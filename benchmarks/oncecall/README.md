@@ -7,11 +7,16 @@ simulated: oncecall's practice payment, order and e-mail servers, no model, no r
 StateGuard is 0.2.1 (`main` at `fc4dca6`), and for the `--held-as tool-error` rows the option as
 built later the same day, after this run showed the need for it (released in 0.2.2).
 
+**Run again on 2027-01-01** with oncecall 0.1.2 and StateGuard 0.4.0. One result changed: oncecall's
+check, unmodified, now passes with `--hold-resends` and StateGuard's default answer.
+[What changed](#3-run-again-oncecall-012). Everything else came out the same, and the text below
+describes the first run.
+
 **Short version: with a declared `resend_key`, StateGuard repeated nothing on servers that honour
 the key, in 40 of 40 rounds, and the retry succeeded. Declared on a server that ignores the key, it
 protected nothing.** Without a key, `--hold-resends` alone stopped every repeat on all three kinds
-of server, but the client was left with an error, and by default one that oncecall's own check
-cannot get past. With `--held-as tool-error`, built because of this run, the unmodified check passes.
+of server, but the client was left with an error, and by default one that oncecall 0.1.1's own
+check could not get past. With `--held-as tool-error`, built because of this run, the unmodified check passes.
 Without the guard, StateGuard changed no verdict. oncecall's own proxy, set up for each server,
 also repeated nothing, and it did better than StateGuard on servers with a look-up and no key.
 
@@ -71,6 +76,28 @@ waits 2 s: without a guard, 2 payments; held, 1, gave up; `resend_key` on `keys`
 proxy, 1, gave up ("in progress, try again shortly"). The patient client gets the answer in every
 arm. With no fault, every arm made one payment and the client was done at the first try.
 
+## 3. Run again: oncecall 0.1.2
+
+We reported the stop in note 1 to oncecall's author
+([oncecall#2](https://github.com/JASHD12/oncecall/issues/2)). Since 0.1.2 a retry that is refused
+with a JSON-RPC error no longer ends the check: it asks whether the server still answers, and then
+counts the effects. All 666 runs were made again on 2027-01-01 with oncecall 0.1.2 (`v0.1.2`,
+commit `6201a68`) and StateGuard 0.4.0 (`main` at `2a8f670`).
+
+`--hold-resends 60` with the default answer, oncecall's check unmodified:
+
+| | oncecall 0.1.1, StateGuard 0.2.1 | oncecall 0.1.2, StateGuard 0.4.0 |
+|---|---|---|
+| runs that reached a verdict | 0 of 18 | **18 of 18**, all passed |
+| rounds in which the effect happened twice | not known without `lenient_check.py` | **0 of 120** |
+
+- The other 108 runs of part 1 gave the same verdicts as before, round for round, in every arm. That
+  includes the wrong declaration: `resend_key` on servers that ignore the key still repeated in 80
+  of 80 rounds.
+- All 540 trials of part 2 gave the same payments and the same end for the client.
+- So `lenient_check.py` and `--held-as tool-error` are no longer needed to get a verdict from
+  oncecall. The option stays useful for any other client that raises a JSON-RPC error and stops.
+
 ## What this says about StateGuard
 
 - **`resend_key` is only as good as the server behind it.** Declare it only where the provider is
@@ -98,8 +125,9 @@ arm. With no fault, every arm made one payment and the client was done at the fi
 - oncecall counts a held call as safe: it asks whether the effect repeated, not whether the action
   was completed. The cost of holding a call that never ran is measured in
   [agent-crashtest](../agent-crashtest/README.md).
-- The relay's record is in memory. oncecall's proxy keeps its own in SQLite. Restarts of either were
-  not tested here.
+- In these runs the relay's record is in memory; `--hold-record` (0.3.0) keeps it in a file. oncecall's
+  proxy keeps its own in SQLite. Restarts of either were not tested here; StateGuard's are in
+  [restarted-job](../restarted-job/README.md).
 - oncecall's fourth server mode, `keys_fresh_after_5xx`, behaves like `keys` when served over MCP,
   so it was left out.
 
@@ -110,12 +138,12 @@ arm. With no fault, every arm made one payment and the client was done at the fi
 - `runs/check.jsonl`: one line per run with oncecall's JSON report, the effects per reference and
   the relay's held and keyed counts. `runs/upstream-faults.json` (hurried client) and
   `runs/upstream-faults-patient.json`: one entry per trial with what each try saw. Local paths are
-  replaced by `$WORK`.
+  replaced by `$WORK`. `runs/2027-01-01/`: the same three files from the second run.
 
 ## Reproduce
 
 ```bash
-git clone https://github.com/JASHD12/oncecall && cd oncecall && git checkout 7bb383a
+git clone https://github.com/JASHD12/oncecall && cd oncecall && git checkout v0.1.2   # first run: 7bb383a
 uv sync --frozen --no-dev && cd ..
 export ONCECALL="$PWD/oncecall/.venv/bin/oncecall" SG_STATEGUARD="$(command -v stateguard)"
 python run.py --out runs --jobs 4            # about 4 minutes; 2 with --jobs 10
