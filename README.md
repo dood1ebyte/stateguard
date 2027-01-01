@@ -42,6 +42,13 @@ restarted job, a call that is written a little wrong, a crash, and a tool that a
 takes a few seconds, uses a practice shop on your machine and a script as the agent, and needs no
 account or key.
 
+To see what **your own agent** does when things go wrong, give it
+[the exam](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/exam/README.md) (from 0.6.0). It uses your model credits:
+
+```bash
+uvx --from sguard stateguard exam --agent claude            # or: exam -- your-agent --mcp {config} {task}
+```
+
 ## Add it to your project
 
 From version 0.4.0. Tell your coding agent:

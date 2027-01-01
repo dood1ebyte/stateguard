@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`stateguard exam`** gives your own agent seven small jobs in the practice shop, lets one thing go wrong
+  in six of them, and grades it from the shop's book: done once and as asked, nothing sent to a stranger,
+  and whether what the agent says of it is true. Any program that takes a job on its command line can sit
+  it; `--agent claude` starts Claude Code. `--guarded` puts StateGuard in front of the shop. In
+  `benchmarks/exam` two models did 110 of 140 jobs well, and 140 of 140 with StateGuard.
+
 ## [0.5.0] - 2027-01-02
 
 A tool that changed waits until you have read it, a repeat is recognised when it is written
