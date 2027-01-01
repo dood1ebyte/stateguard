@@ -34,9 +34,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   repeat changed more where it does not, such as setting a field to the same value: after a lost answer a
   repeat of those now goes through at once. Creating a Runpod pod or endpoint is repeated with the first
   call's key. For 143 more writes the message to the agent names the tool that shows whether the call ran.
+- **`stateguard lock`** writes what a project's MCP servers say of themselves into `stateguard.lock`, a
+  file that is committed with the code, and holds them to it on every computer, also one that sees the
+  server for the first time: a container, a CI job, a colleague's laptop. A tool that is not in it is not
+  shown to the agent and cannot be called, and one that changed is shown as it was and waits. Run again, it
+  shows the old and the new text and asks. `--check` is for CI ([docs/LOCK.md](docs/LOCK.md)).
+  LOCKNUMBERS
 
 ### Fixed
 
+- **A changed tool could go past the pause unread.** In 0.5.0 a server could send its list of tools in
+  a form that StateGuard did not read and a client may: nested thousands of levels deep, with a byte that
+  is not UTF-8, a number of thousands of digits, or an id written as text. The agent then got the new text,
+  and with a deeply nested tool its calls too. Whatever a server says of itself is now held to what was
+  approved, however it is packed, and what cannot be compared counts as a change. So does a new text in
+  the parts of a schema that few use, and in what a tool says of its answers.
 - **Hidden text in a changed tool.** A model reads characters that no screen shows (Unicode tags,
   variation selectors, zero-width and private-use characters), and whole sentences can be written in
   them. Put after a space, such text did not count as a change in 0.5.0, so the tool was not paused. It

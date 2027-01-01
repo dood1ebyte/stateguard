@@ -48,6 +48,9 @@ Zero external dependencies -- dicts in, dicts out.
 from __future__ import annotations
 
 import copy
+import hashlib
+import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -59,6 +62,7 @@ from stateguard.core.explain import FieldDecisionKind, root_normalisation
 from stateguard.core.paths import MAX_PAYLOAD_DEPTH, nests_deeper_than
 
 __all__ = [
+    "DEEP",
     "is_conformant_response",
     "INVALID_PARAMS",
     "JSONRPC_VERSION",
@@ -76,6 +80,7 @@ __all__ = [
     "is_request",
     "is_response",
     "protocol_version",
+    "read_anyway",
     "refusal_response",
     "request_id",
     "tool_error_response",
@@ -396,6 +401,44 @@ def error_response(
     if data is not None:
         error["data"] = data
     return {"jsonrpc": JSONRPC_VERSION, "id": identifier, "error": error}
+
+
+# ---------------------------------------------------------------------------
+# Lines that json.loads refuses and a client may read
+# ---------------------------------------------------------------------------
+
+#: How deep :func:`read_anyway` reads. No tool that anybody uses is nested this deep.
+DEEP = 128
+_TOKENS = re.compile(r'"(?:[^"\\]|\\.)*"|[\[\]{}]', re.DOTALL)
+
+
+def read_anyway(line: bytes) -> Any:
+    """
+    What a client may make of a *line* that ``json.loads`` refuses: one that is nested deeper than
+    Python goes, has a byte that is not UTF-8 or a number of thousands of digits. What is nested
+    too deep is cut there, and a hash of it stands in its place. None if nobody could read it.
+    """
+    text = line.decode("utf-8", "replace")
+    out, depth, done, cut = [], 0, 0, 0
+    for token in _TOKENS.finditer(text):
+        if token[0] in ("{", "["):
+            depth += 1
+            if depth == DEEP + 1:
+                out.append(text[done : token.start()])
+                cut = token.start()
+        elif token[0] in ("}", "]"):
+            if depth == DEEP + 1:
+                digest = hashlib.sha256(text[cut : token.end()].encode("utf-8", "replace"))
+                out.append(f'{{"$comment": "nested too deep to read: {digest.hexdigest()}"}}')
+                done = token.end()
+            depth -= 1
+    try:
+        return json.loads(
+            "".join([*out, text[done:]]),
+            parse_int=lambda digits: int(digits) if len(digits) < 1000 else 10**300,
+        )
+    except (ValueError, RecursionError):
+        return None
 
 
 # ---------------------------------------------------------------------------

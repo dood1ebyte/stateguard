@@ -46,6 +46,8 @@ from pathlib import Path
 from typing import IO, Any
 
 from stateguard import stateless
+from stateguard.adapters.mcp.jsonrpc import DEEP, read_anyway
+from stateguard.core.paths import nests_deeper_than
 
 TRIAL_SCHEMA = "stateguard.trial/1"
 MODES = ("shadow", "auto")
@@ -136,8 +138,10 @@ class _Session:
         for raw in self.proc.stdout:
             try:
                 message = json.loads(raw)
-            except ValueError:
-                continue
+            except (ValueError, RecursionError):
+                message = None
+            if message is None or nests_deeper_than(message, DEEP):
+                message = read_anyway(raw)  # as the relay reads it
             if isinstance(message, dict):
                 self.lines.put(message)
         self.lines.put(None)

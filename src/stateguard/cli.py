@@ -722,6 +722,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("score", help="How reliable your MCP servers and agents were.")
     sub.add_parser("changes", help="Servers whose tools changed since an earlier run.")
     sub.add_parser("approve", help="Read what changed about a paused tool, and allow it.")
+    sub.add_parser("lock", help="Write the tools agents may use here into a file, to commit.")
     sub.add_parser("known", help="The popular servers whose tools StateGuard already knows.")
     sub.add_parser("lint", help="For server authors: what your tools do not say: lint -- SERVER...")
     sub.add_parser("login", help="Guard a server reached by URL, signing in to it if needed.")
@@ -1189,6 +1190,10 @@ def main(argv: list[str] | None = None) -> None:
         from stateguard import approvals  # noqa: PLC0415 -- only when asked
 
         sys.exit(approvals.main(raw[1:]))
+    if raw[:1] == ["lock"]:
+        from stateguard import lock  # noqa: PLC0415 -- only when asked
+
+        sys.exit(lock.main(raw[1:]))
     if raw[:1] == ["demo"]:
         from stateguard import demo  # noqa: PLC0415 -- only when asked
 

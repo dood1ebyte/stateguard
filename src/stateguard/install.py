@@ -535,6 +535,7 @@ def _describe(found: Scan, root: Path) -> dict[str, Any]:
                 "state": s.state,
                 **(_url_facts(s) if s.remote else {}),
                 **({"declared": _declared(s)} if s.state == "guarded" else {}),
+                **({"locked": True} if "--locked" in s.argv else {}),
                 **({"older_version": older} if (older := _older(s)) else {}),
                 **({"on_record": count} if (count := _on_record(s)) else {}),
                 **({"sign_in": s.sign_in} if s.sign_in else {}),
@@ -667,6 +668,8 @@ def _print_report(report: dict[str, Any]) -> None:
                 f"  ({on_record}{s['declared'] or 'none'} declared by you; "
                 "'stateguard tools' shows the rest)"
             )
+            if "locked" in s:
+                why += "  (held to stateguard.lock)"
             if "sign_in" in s:
                 why += "  (signed in)" if s["sign_in"] == "stored" else "  (nobody signed in here)"
         if "older_version" in s:

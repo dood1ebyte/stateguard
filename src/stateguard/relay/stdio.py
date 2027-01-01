@@ -373,6 +373,7 @@ from stateguard.adapters.mcp.incidence import (
     with_faults,
 )
 from stateguard.adapters.mcp.jsonrpc import (
+    DEEP,
     INVALID_PARAMS,
     JSONRPC_VERSION,
     PROTOCOL_VERSION_META_KEY,
@@ -384,6 +385,7 @@ from stateguard.adapters.mcp.jsonrpc import (
     is_notification,
     is_request,
     is_response,
+    read_anyway,
     request_id,
     tool_error_response,
 )
@@ -426,10 +428,11 @@ from stateguard.adapters.mcp.resend_guard import (
 )
 from stateguard.answers import fitted
 from stateguard.approvals import READ, WRITE, Approvals
-from stateguard.approvals import message as paused_message
 from stateguard.changes import server_id
 from stateguard.core.models.config import GuardConfig, RepairMode
+from stateguard.core.paths import nests_deeper_than
 from stateguard.known import Known, decides, identify
+from stateguard.lock import Locked, LockError, entry, find
 from stateguard.relay import keys as relay_keys
 from stateguard.relay.ending import Ending
 
@@ -538,6 +541,7 @@ class StdioRelay:
         activity: Activity | None = None,
         known: Known | None = None,
         pause_changed: list[str] | None = None,
+        locked: tuple[Path, str] | None = None,
         fix_answers: bool = False,
     ) -> None:
         #: --fix-answers: an answer that the client would throw away is put in the promised form.
@@ -553,9 +557,11 @@ class StdioRelay:
         self._activity = activity
         #: --pause-changed: what a person has approved, for the server that this command starts.
         self._tells_changes = False  # the client expects to hear when the tools change
-        self._approvals = (
-            None if pause_changed is None else Approvals(pause_changed, self._reads_or_writes)
-        )
+        self._approvals: Approvals | Locked | None = None
+        if locked is not None:  # --locked: what is in the project's file, for the server so called
+            self._approvals = Locked(*locked, self._reads_or_writes)
+        elif pause_changed is not None:
+            self._approvals = Approvals(pause_changed, self._reads_or_writes)
         self._server_name = "unnamed server"
         # --hold-resends: a client's identical re-send of a declared non_idempotent call that
         # may already have run is answered "not sent" (stateguard.adapters.mcp.resend_guard).
@@ -1004,6 +1010,7 @@ class StdioRelay:
             return "lost" if epoch in self._lost_epochs else "failed"
 
     def _sync(self, tools: list[Any], source: str) -> None:
+        self._check_approved(tools)  # first: whatever else fails on this list, a pause does not
         report = self.registry.sync(tools)
         self._listing_stale = False
         with self._listing_done:
@@ -1028,7 +1035,6 @@ class StdioRelay:
             ],
         )
         self._check_keys(tools)
-        self._check_approved(tools)
         self._listing_ready.set()
         if self._activity is not None:
             self._activity.listed(tools)
@@ -1037,7 +1043,7 @@ class StdioRelay:
         self._server_name = stateless.server_name(answer) or self._server_name
 
     def _check_approved(self, tools: list[Any]) -> None:
-        """``--pause-changed``: compare the list with what was approved, before it is used."""
+        """``--pause-changed``, ``--locked``: compare the list with what was approved, first."""
         if self._approvals is None:
             return
         try:
@@ -1066,6 +1072,43 @@ class StdioRelay:
             self._told_instructions = True
             self._log("instructions_changed", category="D")
         return message if self._shadow else {**message, "result": {**result, "instructions": shown}}
+
+    def _readable(self, line: bytes, message: Any) -> tuple[bytes, Any]:
+        """
+        *line* and *message*, which is what was read from it. If that is nothing, or nested very
+        deep, and it is something that the server says of itself, both as a client may read them:
+        nothing of that kind goes on unseen.
+        """
+        if message is not None and not (
+            _about_itself(message) and nests_deeper_than(message, DEEP)
+        ):
+            return line, message
+        found = read_anyway(line)
+        if not _about_itself(found):
+            return line, message
+        return self._encode(found), found
+
+    def _held_to(self, message: Any) -> Any:
+        """
+        *message*, from the server, with what it says of itself as somebody approved it. Goes by
+        what is in it: a client may take an answer that the relay cannot match with a question.
+        """
+        if isinstance(message, list):
+            shown = [self._held_to(one) for one in message]
+            same = all(one is was for one, was in zip(shown, message, strict=True))
+            return message if same else shown
+        if not isinstance(message, dict):
+            return message
+        identifier = request_id(message)
+        asked = self.ledger.get(identifier) if _hashable(identifier) else None
+        if asked is not None and asked.method == TOOLS_CALL:
+            return message
+        listed, greeted = _about_itself(message), asked is not None and asked.method in _GREETINGS
+        if "tools" in listed:
+            message = self._as_approved(message)
+        if "instructions" in listed or greeted:
+            message = self._greeting(message)
+        return message
 
     def _as_approved(self, message: dict[str, Any]) -> dict[str, Any]:
         """*message*, a page of the tool list for the client, with changed tools as approved."""
@@ -1097,7 +1140,7 @@ class StdioRelay:
         return None if said is None else READ if said == names.READ else WRITE
 
     def _pause(self, request: ToolCallRequest) -> bytes | None:
-        """``--pause-changed``: the answer to a call of a tool that waits for approval, or None."""
+        """The answer to a call of a tool that waits for somebody's approval, or None."""
         if self._approvals is None:
             return None
         try:
@@ -1112,13 +1155,14 @@ class StdioRelay:
         if not what:
             return None
         event = "tool_would_pause" if self._shadow else "tool_paused"
-        self._log(event, category="D", id=request.id, tool=request.name, changed=what)
+        by = {"locked": True} if isinstance(self._approvals, Locked) else {}
+        self._log(event, category="D", id=request.id, tool=request.name, changed=what, **by)
         if self._shadow:
             return None
         return self._encode(
             held_back_response(
                 request.message,
-                paused_message(request.name, what),
+                self._approvals.message(request.name, what),
                 {UNKNOWN_OUTCOME_KEY: "not_sent", "io.stateguard/paused": request.name},
                 code=UNKNOWN_OUTCOME_CODE,
                 held_as=self._held_as,
@@ -2890,7 +2934,8 @@ class StdioRelay:
             entry = self.registry.find(invocation.tool)
             listed = entry.definition if entry is not None else {}
             if self._approvals is not None and "outputSchema" in listed:
-                listed = self._approvals.shown([listed])[0]  # what the client holds it against
+                # What the client holds it against. --shadow lets a tool through that is not locked.
+                listed = (self._approvals.shown([listed]) or [listed])[0]
             old = self._negotiated_version is not None and self._negotiated_version < "2025-06-18"
             schema = None if old else listed.get("outputSchema")
             found = fitted(invocation.tool, schema, message["result"])
@@ -3536,6 +3581,8 @@ class StdioRelay:
                 self._send(self._client_out, self._to_client, line)
                 continue
             message = _parse(line)
+            if self._approvals is not None and not self._shadow:
+                line, message = self._readable(line, message)
             identifier = request_id(message)
             carried = self._bridge_state(message) if self._bridged else None
             if (
@@ -3594,18 +3641,11 @@ class StdioRelay:
                 continue
             if is_response(message) and identifier is not None and not self._deliverable(message):
                 continue
-            shown = message
             try:
                 if is_response(message):
-                    page = self._client_lists.expects(message)
                     listing = self._client_lists.observe_response(message)
                     if listing is not None:
                         self._sync(listing, source="client tools/list")
-                    if page:
-                        shown = self._as_approved(message)
-                    asked = self.ledger.get(identifier) if _hashable(identifier) else None
-                    if asked is not None and asked.method in _GREETINGS:
-                        shown = self._greeting(message)
                 elif is_notification(message, TOOLS_LIST_CHANGED):
                     self._listing_stale = True
                     self._listing_ready.clear()
@@ -3613,6 +3653,7 @@ class StdioRelay:
             except Exception as exc:  # noqa: BLE001 -- fail open
                 self._internal_error("server message", exc)
                 self._listing_ready.set()
+            shown = message if self._approvals is None else self._held_to(message)
             if shown is not message:
                 self._send_json(self._client_out, self._to_client, shown)
                 continue
@@ -3998,6 +4039,18 @@ def not_sent_response(identifier: Any) -> dict[str, Any]:
     }
 
 
+def _about_itself(message: Any) -> set[str]:
+    """Of what a server says of itself to the agent, the parts that are in *message*."""
+    if isinstance(message, list):
+        return {part for one in message for part in _about_itself(one)}
+    result = message.get("result") if isinstance(message, dict) else None
+    if not isinstance(result, dict):
+        return set()
+    return ({"tools"} if isinstance(result.get("tools"), list) else set()) | (
+        {"instructions"} if result.get("instructions") else set()
+    )
+
+
 def _parse(line: bytes) -> Any:
     try:
         return json.loads(line)
@@ -4145,6 +4198,20 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "A tool that only reads goes on working while the old calls still fit it. The first "
         "definition seen counts as approved. Kept in ~/.stateguard/approved, so not with "
         "STATEGUARD_ACTIVITY=off. --shadow only logs it.",
+    )
+    parser.add_argument(
+        "--locked",
+        metavar="NAME",
+        help="Hold the server to what stateguard.lock has under this name ('stateguard lock' "
+        "writes both). A tool that is not in it is not shown and not called; one that changed is "
+        "shown as it is there, and waits. Takes the place of --pause-changed. Without the file or "
+        "the name in it, nothing starts.",
+    )
+    parser.add_argument(
+        "--lock-file",
+        metavar="FILE",
+        help="Where that file is (default: the nearest stateguard.lock from the current folder "
+        "upwards, or from the project that Claude Code names).",
     )
     parser.add_argument(
         "--activity",
@@ -4400,6 +4467,17 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     command = args.server[1:] if args.server[:1] == ["--"] else args.server
     if not command:
         parser.error("give the server command after --")
+    locked = None
+    if args.locked is not None:
+        if args.passthrough:
+            parser.error("--locked: a --passthrough relay holds nothing back")
+        try:
+            locked = find(args.lock_file), args.locked
+            entry(*locked)  # before the server starts: without it, nothing does
+        except LockError as exc:
+            parser.error(f"--locked: {exc}")
+    elif args.lock_file is not None:
+        parser.error("--lock-file needs --locked")
     known = identify(command) if args.known else None
     asked = command  # as the config has it, before the relay wraps or resolves it
     bridged = len(command) == 1 and bridge.is_url(command[0])
@@ -4690,6 +4768,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         activity=Activity(asked) if args.activity else None,
         known=known,
         pause_changed=asked if args.pause_changed and not is_off() else None,
+        locked=locked,
         fix_answers=args.fix_answers,
     )
     scope_info = (
@@ -4711,6 +4790,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         **({"serialize_tools": list(serialize_tools)} if serialize_tools else {}),
         **({"known": [known.names[0], known.version]} if known is not None else {}),
         **({"pause_changed": True} if args.pause_changed and not is_off() else {}),
+        **({"locked": args.locked} if locked is not None else {}),
         **({"fix_answers": True} if args.fix_answers else {}),
         **(
             {
