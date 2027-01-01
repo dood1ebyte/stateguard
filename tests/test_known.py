@@ -463,6 +463,52 @@ def test_after_a_look_at_a_server_that_marks_nothing_the_call_goes_out(
     assert [c["name"] for c in calls].count("create_refund") == sent
 
 
+@pytest.mark.parametrize("declared", [(), ("--writes", "create_refund")])
+@pytest.mark.parametrize(
+    ("again", "options", "sent"),
+    [
+        ({"id": "c1", "idempotency_key": "k2", "reason": "it broke"}, (), 1),
+        ({"id": "c1", "idempotency_key": "k2"}, ("--no-hold-near",), 2),
+        ({"id": "c2", "idempotency_key": "k2"}, (), 2),  # another order
+    ],
+)
+def test_a_repeat_in_other_words_while_nobody_knows(
+    npx: None,
+    monkeypatch: pytest.MonkeyPatch,
+    declared: tuple[str, ...],
+    again: dict[str, str],
+    options: tuple[str, ...],
+    sent: int,
+) -> None:
+    monkeypatch.setenv("ANSWER", "Error executing tool create_refund")
+    tools = [tool("create_refund", "id", "idempotency_key", "reason"), tool("get_order", "id")]
+    session = start(
+        "someone-elses-server", [*tools, tool("count")], "create_refund", *declared, *options
+    )
+    first = {"id": "c1", "idempotency_key": "k1", "reason": "broken"}
+    assert session.request("tools/call", {"name": "create_refund", "arguments": first}, timeout=20)
+    answer, calls = repeat(session, "create_refund", again, lost=False)
+    assert [c["name"] for c in calls].count("create_refund") == sent
+    if sent == 1:
+        text = answer["content"][0]["text"]
+        assert "apart from idempotency_key and reason, the two are the same" in text
+        assert "Once you have looked, StateGuard lets this call through." in text
+
+
+@pytest.mark.parametrize("declared", [(), ("--writes", "create_refund")])
+def test_after_a_look_or_an_answer_a_call_with_another_key_goes_out(
+    npx: None, monkeypatch: pytest.MonkeyPatch, declared: tuple[str, ...]
+) -> None:
+    monkeypatch.setenv("ANSWER", "Error executing tool create_refund")
+    tools = [tool("create_refund", "id", "idempotency_key"), tool("get_order", "id"), tool("count")]
+    session = start("someone-elses-server", tools, "create_refund", *declared)
+    for name, key in (("create_refund", "k1"), ("get_order", None), ("create_refund", "k2")):
+        arguments = {"id": "c1", **({"idempotency_key": key} if key else {})}
+        assert session.request("tools/call", {"name": name, "arguments": arguments}, timeout=20)
+    _, calls = repeat(session, "create_refund", {"id": "c1", "idempotency_key": "k3"}, lost=False)
+    assert [c["name"] for c in calls].count("create_refund") == 3
+
+
 @pytest.mark.parametrize(("order", "sent"), [("c1", 2), ("c2", 1)])
 def test_a_look_that_the_relay_repeats_itself_is_still_a_look_at_one_thing(
     npx: None, monkeypatch: pytest.MonkeyPatch, order: str, sent: int

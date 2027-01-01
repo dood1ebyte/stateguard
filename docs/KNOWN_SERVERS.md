@@ -49,6 +49,12 @@ A client that stops waiting, as those with a short timeout do, may be answered t
 that it gave up (`notifications/cancelled`), an identical call then gets the first call's answer
 instead of running again.
 
+A call need not be identical to count as a repeat. While nobody knows what the first call did, one that
+differs only in a field that belongs to the try (`idempotency_key`, `client_token`, `sent_at`), in its
+`reason`, or in how a value is written is held too, and the message names the field. A `request_id`
+counts as such a field if the server describes it that way, or leaves it open and the id looks made up
+for the call. Where the server calls it "the access request's ID", it is what the call is about.
+
 The same holds after a restart. A session that repeats a call of an earlier session, one that was cut
 off or that got a good answer less than two minutes ago, is told so first. Clicks, key presses and
 other tools that are not on record are held only if nobody saw the answer.

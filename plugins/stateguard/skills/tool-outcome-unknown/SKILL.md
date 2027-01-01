@@ -1,6 +1,6 @@
 ---
 name: tool-outcome-unknown
-description: 'What to do when a tool call may or may not have run. Use when an MCP tool answers "Outcome unknown" or "Not sent: an identical call", or when a call that pays, refunds, books, sends, creates or deletes something timed out, was cancelled, lost its connection or failed with "socket hang up", 502 or 504. Use it before you make such a call again.'
+description: 'What to do when a tool call may or may not have run. Use when an MCP tool answers "Outcome unknown" or "Not sent: an identical call" or "Not sent: this call does the same as an earlier one", or when a call that pays, refunds, books, sends, creates or deletes something timed out, was cancelled, lost its connection or failed with "socket hang up", 502 or 504. Use it before you make such a call again.'
 license: Apache-2.0
 ---
 
@@ -26,6 +26,10 @@ the call again is a guess with someone's money, inbox or data.
 "Not sent: an identical call ..." comes from StateGuard. That second request did not run; the first
 one may have. StateGuard lets an identical call through again once the time in its message is over,
 or, where the message says so, once you have looked. Do steps 2 to 4, not a way around it.
+
+"Not sent: this call to ... does the same as an earlier one ..." means that the two differ only in the
+fields it names, such as a request id. A new id does not make it a new action. If the user does want it
+done twice, wait until the message says that it can go, and send it then.
 
 "In another session or before a restart" means that you are probably the second run of the same job,
 and the first run got this far. Find out what it already did, and go on from there. If you cannot look,

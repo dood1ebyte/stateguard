@@ -317,7 +317,7 @@ from operator import itemgetter
 from pathlib import Path
 from typing import IO, Any, NamedTuple, NoReturn
 
-from stateguard import ContractGuard, bridge, names, usage
+from stateguard import ContractGuard, bridge, names, near, usage
 from stateguard.activity import Activity, is_off
 from stateguard.adapters.mcp import (
     Effect,
@@ -526,6 +526,7 @@ class StdioRelay:
         held_as: str = HELD_AS[0],
         hold_hinted: bool = False,
         hold_named: bool = False,
+        hold_near: bool = False,
         bridged: bool = False,
         activity: Activity | None = None,
         known: Known | None = None,
@@ -547,6 +548,11 @@ class StdioRelay:
         self._hold_hinted = resend_guard is not None and hold_hinted
         self._hold_named = self._hold_hinted and hold_named
         self._hints_late = False  # the listing did not come in time once
+        self._hold_near = resend_guard is not None and hold_near
+        if resend_guard is not None and hold_near:
+            resend_guard.near = self._near
+            resend_guard.looked = self._looked
+            resend_guard.look_settles_near = self._near_settles
         if resend_guard is not None and hold_hinted:
             resend_guard.hinted = self._hinted_write
             resend_guard.hinted_key = self._known_key
@@ -1120,9 +1126,12 @@ class StdioRelay:
         """
         params = message.get("params") if isinstance(message, dict) else None
         tool = params.get("name") if isinstance(params, dict) else None
-        if not self._hold_hinted or not isinstance(tool, str) or self._hints_late:
+        if not isinstance(tool, str) or self._hints_late:
             return
-        if self._effects.of(tool).source == "operator" or self.registry.find(tool) is not None:
+        declared = self._effects.of(tool).source == "operator"
+        if not (self._hold_near if declared else self._hold_hinted):
+            return  # the operator's word is enough, except for what its arguments mean
+        if self.registry.find(tool) is not None:
             return
         # Once only: the call waits for the listing again before it is decided (_decide).
         self._hints_late = not self._listing_ready.wait(LISTING_WAIT_SECONDS)
@@ -2588,7 +2597,8 @@ class StdioRelay:
         tool that reads, and only where a repeat used to go through at once: after an answer that
         left it open, for a call of another session, and for a tool guarded by its name alone.
         """
-        if self._effects.of(held.tool).source == "operator":
+        is_near = held.differs is not None
+        if self._effects.of(held.tool).source == "operator" and not is_near:
             return None
         if held.earlier not in ("unknown", "doubtful", "late") and not held.other_relay:
             return None
@@ -2596,7 +2606,7 @@ class StdioRelay:
             return None
         if self._known is None:
             named = self._named(self.registry.find(held.tool)) is not None
-            if held.earlier == "unknown" and not held.other_relay and not named:
+            if held.earlier == "unknown" and not (held.other_relay or named or is_near):
                 return None
             can_look = any(self._reads(entry) for entry in self.registry.tools())
             if not can_look:
@@ -2624,6 +2634,23 @@ class StdioRelay:
     def _look_settles(self, tool: str) -> bool:
         """Whether the client can find out what a call of another session did."""
         return self._shows(Held(tool, None, "unknown", 0.0, 0.0, other_relay=True)) is not None
+
+    def _near_settles(self, tool: str) -> bool:
+        """The same for a near repeat of it."""
+        unknown = Held(tool, None, "unknown", 0.0, 0.0, other_relay=True, differs=())
+        return self._shows(unknown) is not None
+
+    def _near(self, tool: str, arguments: Any) -> tuple[str, dict[str, str]] | None:
+        """``--hold-near``: what the call does, as far as the tool's listing tells it."""
+        entry = self.registry.find(tool)
+        if entry is None:
+            return near.same_action(tool, arguments)
+        return near.same_action(
+            tool,
+            arguments,
+            schema=entry.input_schema,
+            description=entry.description,
+        )
 
     def _note_look(self, identifier: Any, message: dict[str, Any]) -> None:
         """Remember when a read-only tool was last asked something it answered."""
@@ -4058,6 +4085,15 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         "like one the server annotates as a write.",
     )
     parser.add_argument(
+        "--hold-near",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="With --hold-resends: a call also counts as a repeat when it only differs from an "
+        "earlier one in fields that belong to the try (a request id, an idempotency key, the time "
+        "of sending), in its reason, or in how a value is written. It is held only while nobody "
+        "can know what the earlier one did. The answer names the fields that differ.",
+    )
+    parser.add_argument(
         "--hold-record",
         metavar="FILE",
         help="With --hold-resends: also keep the guarded calls in FILE (SQLite, created if "
@@ -4374,6 +4410,8 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         parser.error("--hold-hinted needs --hold-resends")
     if args.hold_named and not args.hold_hinted:
         parser.error("--hold-named needs --hold-hinted")
+    if args.hold_near and args.hold_resends is None:
+        parser.error("--hold-near needs --hold-resends")
     if args.hold_resends is not None:
         guarded = effects.tools_declared(Effect.NON_IDEMPOTENT) if effects is not None else []
         if args.hold_resends <= 0:
@@ -4431,6 +4469,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
         held_as=args.held_as,
         hold_hinted=args.hold_hinted,
         hold_named=args.hold_named,
+        hold_near=args.hold_near,
         bridged=bridged,
         activity=Activity(asked) if args.activity else None,
         known=known,
@@ -4461,6 +4500,7 @@ def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
                     "held_as": args.held_as,
                     **({"hinted": True} if args.hold_hinted else {}),
                     **({"named": True} if args.hold_named else {}),
+                    **({"near": True} if args.hold_near else {}),
                     **({"record": True} if resend_guard.record is not None else {}),
                 }
             }

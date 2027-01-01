@@ -228,3 +228,18 @@ def test_a_folder_that_cannot_be_written_changes_nothing(folder: Path) -> None:
     one = activity.Activity()
     one.note("server_crashed", {})
     assert activity.totals(7) == {}
+
+
+def test_a_repeat_in_other_words_is_called_that(
+    server: list[str], folder: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    session = start(server)
+    first = {"card": "secret-argument", "client_token": "a1"}
+    session.request("tools/call", {"name": "pay", "arguments": first}, timeout=0.5)
+    again = {"name": "pay", "arguments": {**first, "client_token": "b2"}}
+    held = session.request("tools/call", again, timeout=20)
+    assert held is not None and "apart from client_token" in held["result"]["content"][0]["text"]
+    session.close(timeout=20)
+    assert "client_token" not in json.dumps(lines(folder))
+    assert activity.main([]) == 0
+    assert "pay: stopped a repeat in other words, because the first" in capsys.readouterr().out
