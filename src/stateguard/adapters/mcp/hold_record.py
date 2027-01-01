@@ -27,7 +27,8 @@ leaves the call *interrupted*.
 
 What is stored
 --------------
-The tool's name, a SHA-256 of the compared arguments (never the arguments), the request's id, the
+The tool's name, a SHA-256 of the compared arguments (never the arguments), with ``--hold-near``
+one more of those that say what the call does (``stateguard.near``), the request's id, the
 state, times, and for a keyed tool the idempotency key it was sent with. A hash does not hide
 arguments that can be guessed, so the file is created readable by its owner only.
 
@@ -78,6 +79,9 @@ _SCHEMA = (
 _KEY_INDEX = (
     "CREATE INDEX IF NOT EXISTS calls_key ON calls (provider_key) WHERE provider_key IS NOT NULL"
 )
+#: As well: the hash of what the call does (``stateguard.near``), for ``--hold-near``.
+_NEAR_COLUMN = "ALTER TABLE calls ADD COLUMN near TEXT"
+_NEAR_INDEX = "CREATE INDEX IF NOT EXISTS calls_near ON calls (near, at) WHERE near IS NOT NULL"
 
 
 class HoldRecordError(Exception):
@@ -153,6 +157,9 @@ class HoldRecord:
                     f"{self.path}: hold record version {version}; this StateGuard reads {VERSION}"
                 )
             self._db.execute(_KEY_INDEX)
+            if "near" not in {row[1] for row in self._db.execute("PRAGMA table_info(calls)")}:
+                self._db.execute(_NEAR_COLUMN)
+            self._db.execute(_NEAR_INDEX)
         # One flush per write instead of several. Another relay that is opening the file can make
         # this fail; any journal mode is correct, so the file's current one is then kept.
         with contextlib.suppress(sqlite3.OperationalError):
@@ -183,25 +190,34 @@ class HoldRecord:
         keyed: bool = False,
         window: float | None = None,
         ignore: tuple[str, ...] = (),
+        near: str | None = None,
     ) -> RecordedCall | None:
         """
         The latest identical call of *another* relay process inside the window (this one's own
         are the guard's, in memory). *keyed*: only one that was sent with a provider key.
         *window*: for one nobody knows the outcome of, if longer. *ignore*: states that do not
-        count. Inside ``transaction``.
+        count. *near*: what the call does; then the latest that did the same, but is not identical.
+        Inside ``transaction``.
         """
         now = self._clock()
-        digest = self._digest(fingerprint)
+        identical, digest = self._digest(fingerprint), self._digest(near or fingerprint)
+        column = "fingerprint" if near is None else "near"
         # The clock was set back: without this, the row would hold until the old time comes again.
         self._db.execute(
-            "UPDATE calls SET at = ? WHERE fingerprint = ? AND at > ?", (now, digest, now)
+            f"UPDATE calls SET at = ? WHERE {column} = ? AND at > ?", (now, digest, now)
         )
         rows = self._db.execute(
-            "SELECT request_id, state, at, provider_key FROM calls WHERE fingerprint = ?"
+            f"SELECT request_id, state, at, provider_key FROM calls WHERE {column} = ?"
             " AND owner != ? AND at > ?"
             + (" AND provider_key IS NOT NULL" if keyed else "")
+            + (" AND fingerprint != ?" if near is not None else "")
             + " ORDER BY at DESC",
-            (digest, self.owner, now - max(self.window, window or 0.0)),
+            (
+                digest,
+                self.owner,
+                now - max(self.window, window or 0.0),
+                *([identical] if near is not None else []),
+            ),
         ).fetchall()
         found = None
         for request_id, state, at, provider_key in rows:
@@ -216,15 +232,24 @@ class HoldRecord:
                 break  # the one the client can wait for
         return found
 
-    def settle(self, fingerprint: str) -> None:
-        """What the other relays' identical calls did is known now. Inside ``transaction``."""
+    def settle(self, fingerprint: str, near: str | None = None) -> None:
+        """
+        What the other relays' identical calls did is known now; with *near*, what those did that
+        do the same. Inside ``transaction``.
+        """
+        column = "fingerprint" if near is None else "near"
         self._db.execute(
-            "UPDATE calls SET state = 'settled' WHERE fingerprint = ? AND owner != ?",
-            (self._digest(fingerprint), self.owner),
+            f"UPDATE calls SET state = 'settled' WHERE {column} = ? AND owner != ?",
+            (self._digest(near or fingerprint), self.owner),
         )
 
     def add(
-        self, fingerprint: str, tool: str, request_id: Any, provider_key: str | None = None
+        self,
+        fingerprint: str,
+        tool: str,
+        request_id: Any,
+        provider_key: str | None = None,
+        near: str | None = None,
     ) -> int:
         """Record a call about to be sent, and return its row. Inside ``transaction``."""
         now = self._clock()
@@ -232,8 +257,8 @@ class HoldRecord:
             "DELETE FROM calls WHERE at < ?", (now - max(KEEP_SECONDS, 10 * self.window),)
         )
         cursor = self._db.execute(
-            "INSERT INTO calls (fingerprint, tool, request_id, owner, state, at, provider_key)"
-            " VALUES (?, ?, ?, ?, 'running', ?, ?)",
+            "INSERT INTO calls (fingerprint, tool, request_id, owner, state, at, provider_key,"
+            " near) VALUES (?, ?, ?, ?, 'running', ?, ?, ?)",
             (
                 self._digest(fingerprint),
                 tool,
@@ -241,6 +266,7 @@ class HoldRecord:
                 self.owner,
                 now,
                 provider_key,
+                None if near is None else self._digest(near),
             ),
         )
         row = cursor.lastrowid

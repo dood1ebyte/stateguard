@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`--hold-near`** (`relay stdio`, with `--hold-resends`; on in `stateguard guard`): a call also
+  counts as a repeat when it differs from an earlier one only in a field that belongs to the try (an
+  idempotency key, a client token, a request id, the time of sending), in its `reason`, or in how a
+  value is written. It is held only while nobody can know what the earlier one did, or after a
+  restart; the answer names the fields that differ. Two calls that are both meant go through once the
+  first is answered. `--no-hold-near` switches it off. Until now such a repeat was forwarded unless
+  the field was named in `resend_ignore`. A file of `--hold-record` gets one more column, which an
+  older StateGuard ignores. In `benchmarks/near-repeats` a restarted agent refunded twice in 18 of 30
+  trials without StateGuard, in 14 of 30 when only identical calls count, and in 0 of 30 with this.
+
+### Fixed
+
+- A look at what a call did was sometimes not counted when it came within milliseconds of that call's
+  end, on a busy machine: the repeat was held, and the agent had to look once more.
+
 ### Documentation
 
 - **oncecall, run again** (`benchmarks/oncecall`): oncecall 0.1.2 fixed what we had reported, and its

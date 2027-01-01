@@ -83,6 +83,12 @@ the answer was not an error.
 With ``--known`` such a tool may also be known to take a key (``stateguard.known``): a repeat is
 then keyed instead of held, in the same narrower case.
 
+With ``--hold-near`` a call also counts as a repeat when it is not identical but does the same as an
+earlier one: another request id, another wording of the reason (``stateguard.near``). That is a
+guess where "identical" is none, so the rule is the narrower one for every tool, declared or not:
+only while nobody can know what the earlier call did, or for a call of another relay process. A
+look ends it, for a declared tool too. The message names the fields that differ.
+
 The cost of holding is stated plainly: a call that really is meant to run twice with the same
 arguments within the window is held too (keyed, the provider answers it with the first result).
 That is why the guard is off by default, applies only to declared ``non_idempotent`` tools, and
@@ -160,6 +166,10 @@ class Held:
     names: Mapping[str, frozenset[str]] = field(default_factory=dict, repr=False)
     #: "late": the answer that the client no longer waited for (``first_answer``).
     answer: dict[str, Any] | None = field(default=None, repr=False)
+    #: Not identical, but it does the same (``--hold-near``): the arguments that differ.
+    differs: tuple[str, ...] | None = None
+    #: When it ended, on the guard's clock: "how long ago" is older by the time it is read.
+    ended_at: float | None = field(default=None, compare=False, repr=False)
 
     def message(self, look_with: str | None = None, *, until_looked: bool = False) -> str:
         """
@@ -183,6 +193,8 @@ class Held:
             what = f"was answered {self.ended_ago:.0f} s ago, after the client had given up on it"
         else:
             what = f"was answered {self.ended_ago:.0f} s ago"
+        if self.differs is not None:
+            return self._near_message(what, look_with, until_looked=until_looked)
         where = ", in another session or before a restart" if self.other_relay else ""
         so = "so it may already have run."
         then = "Check what the first call did before sending it again."
@@ -208,6 +220,30 @@ class Held:
             f"action does not run twice. {then}"
         )
 
+    def _near_message(self, what: str, look_with: str | None, *, until_looked: bool) -> str:
+        """What the agent is told when the two calls are not identical, but do the same."""
+        but = "the two are only written differently"
+        if self.differs:
+            but = f"apart from {' and '.join(self.differs)}, the two are the same"
+        where = ", in another session or before a restart" if self.other_relay else ""
+        then = "Find out what it did"
+        if look_with:
+            then = f"Use {look_with} to find out what it did"
+        elif until_looked:
+            then = "Find out what it did with a tool that only reads"
+        if until_looked:
+            way = "Once you have looked, StateGuard lets this call through."
+        elif self.ended_ago is None:
+            way = "If this is meant as a second one, send it again once the first is answered."
+        else:
+            left = max(1.0, self.window - self.ended_ago)
+            way = f"If this is meant as a second one, send it again in {left:.0f} s."
+        return (
+            f"Not sent: this call to {self.tool} does the same as an earlier one (request "
+            f"{self.earlier_id!r}{where}): {but}. The earlier one {what}, so it may already have "
+            f"run. This request did not execute. {then} before you send this again. {way}"
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "tool": self.tool,
@@ -215,6 +251,7 @@ class Held:
             "earlier": self.earlier,
             "ended_ago_s": None if self.ended_ago is None else round(self.ended_ago, 3),
             "window_s": self.window,
+            **({"differs": list(self.differs)} if self.differs is not None else {}),
             **({"other_relay": True} if self.other_relay else {}),
         }
 
@@ -409,6 +446,11 @@ def resend_ignore_paths(path: str | Path) -> dict[str, tuple[str, ...]]:
     return out
 
 
+def _differing(one: Mapping[str, str], other: Mapping[str, str]) -> tuple[str, ...]:
+    """The fields that are not the same in both calls."""
+    return tuple(sorted(k for k in one.keys() | other.keys() if one.get(k) != other.get(k)))
+
+
 def _without(value: Any, path: tuple[str, ...]) -> Any:
     """*value* with the key at *path* removed (copies only along the path)."""
     if not path or not isinstance(value, dict) or path[0] not in value:
@@ -454,8 +496,15 @@ class ResendGuard:
         self.looked: Callable[[Held], bool] = lambda _: False
         #: Whether looking can settle what an undeclared tool's call did in another session.
         self.look_settles: Callable[[str], bool] = lambda _: False
+        #: The same for a near repeat, which a look also settles for a declared tool.
+        self.look_settles_near: Callable[[str], bool] = lambda _: False
         #: Whether an undeclared tool is known to do the same again when it is called again.
         self.repeats: Callable[[str], bool] = lambda _: False
+        #: What a call does and the fields set aside for that (``--hold-near``), or None.
+        self.near: Callable[[str, Any], tuple[str, dict[str, str]] | None] = lambda *_: None
+        #: The digest of what a call does -> the digests of the calls that do it, each with the
+        #: fields set aside. What counts of them is in ``_seen``.
+        self._same: dict[bytes, dict[bytes, dict[str, str]]] = {}
         self.window = window
         self._clock = clock if clock is not None else time.monotonic
         #: The digest of a call -> its tool, and those of its invocations that may still count.
@@ -516,22 +565,25 @@ class ResendGuard:
                     kept.append(earlier)
                     if repeat is None and id(earlier) in self._keys:
                         repeat = (earlier, verdict)
+            near = self._near(tool, arguments)
+            if repeat is None:
+                repeat = self._claim_near(fingerprint, tool, near, now, keyed=True)
             own = _get(arguments, path)
             key = own if isinstance(own, str) and own else asked or str(uuid.uuid4())
             if repeat is not None:
                 key = self._keys[id(repeat[0])]
-                if repeat[1].earlier == "late":
+                if repeat[1].earlier == "late" and repeat[1].differs is None:
                     self._made_up_for(repeat[0], invocation, now)  # by this repeat's own answer
             verdict = repeat[1] if repeat is not None else None
             recorded = self._claim_recorded(
-                fingerprint, tool, invocation, key=key, look=repeat is None
+                fingerprint, tool, invocation, key=key, look=repeat is None, near=near
             )
             if recorded is not None and recorded[1].provider_key is not None:
                 verdict, key = recorded[0], recorded[1].provider_key
             if invocation is not None:
                 kept.append(invocation)
                 self._keys[id(invocation)] = key
-            self._remember(fingerprint, tool, kept, now)
+            self._remember(fingerprint, tool, kept, now, near)
         sent = arguments if _get(arguments, path) == key else _with(arguments, path, key)
         if verdict is None:
             return sent, None
@@ -542,12 +594,15 @@ class ResendGuard:
             tool, verdict.earlier_id, verdict.earlier, self.window, verdict.other_relay, replaced
         )
 
-    def fingerprint(self, tool: str, arguments: Any) -> str:
+    def _ignored(self, tool: str) -> tuple[tuple[str, ...], ...]:
         ignored = self._ignore.get(tool)
         if ignored is None:
             hinted = self._key_path(tool)
             ignored = () if hinted is None else (hinted,)
-        for path in ignored:
+        return ignored
+
+    def fingerprint(self, tool: str, arguments: Any) -> str:
+        for path in self._ignored(tool):
             arguments = _without(arguments, path)
         return json.dumps([tool, arguments], sort_keys=True, separators=(",", ":"), default=repr)
 
@@ -573,13 +628,50 @@ class ResendGuard:
                         held = verdict
                         if verdict.answer is not None:
                             self._made_up_for(earlier, invocation, now)
+            near = self._near(tool, arguments)
             if held is None:
-                recorded = self._claim_recorded(key, tool, invocation)
+                close = self._claim_near(key, tool, near, now)
+                held = close[1] if close is not None else None
+            if held is None:
+                recorded = self._claim_recorded(key, tool, invocation, near=near)
                 held = recorded[0] if recorded is not None else None
             if held is None and invocation is not None:
                 kept.append(invocation)
-            self._remember(key, tool, kept, now)
+            self._remember(key, tool, kept, now, near)
             return held
+
+    def _near(self, tool: str, arguments: Any) -> tuple[str, dict[str, str]] | None:
+        """``near`` without the arguments that an operator or the provider's key sets aside."""
+        for path in self._ignored(tool):
+            arguments = _without(arguments, path)
+        return self.near(tool, arguments)
+
+    def _claim_near(
+        self,
+        fingerprint: str,
+        tool: str,
+        near: tuple[str, dict[str, str]] | None,
+        now: float,
+        *,
+        keyed: bool = False,
+    ) -> tuple[Invocation, Held] | None:
+        """
+        An earlier call of this relay that did the same as this one without being identical, if
+        nobody can know what it did. *keyed*: only one that was sent with a provider key.
+        """
+        if near is None:
+            return None
+        this = self._digest(fingerprint)
+        for other, aside in self._same.get(self._digest(near[0]), {}).items():
+            if other == this:
+                continue
+            for earlier in self._seen.get(other, ("", []))[1]:
+                if earlier.asked or (keyed and id(earlier) not in self._keys):
+                    continue
+                held = self._verdict(tool, earlier, now, _differing(aside, near[1]))
+                if held is not None:
+                    return earlier, held
+        return None
 
     @staticmethod
     def _digest(fingerprint: str) -> bytes:
@@ -588,10 +680,19 @@ class ResendGuard:
     def _recall(self, fingerprint: str) -> list[Invocation]:
         return self._seen.get(self._digest(fingerprint), ("", []))[1]
 
-    def _remember(self, fingerprint: str, tool: str, kept: list[Invocation], now: float) -> None:
+    def _remember(
+        self,
+        fingerprint: str,
+        tool: str,
+        kept: list[Invocation],
+        now: float,
+        near: tuple[str, dict[str, str]] | None = None,
+    ) -> None:
         """*kept* are the invocations of this call that count from here on. Under the lock."""
         digest = self._digest(fingerprint)
         self._replace(digest, tool, kept)
+        if near is not None and kept:
+            self._same.setdefault(self._digest(near[0]), {})[digest] = near[1]
         if len(self._seen) >= self._sweep_at:
             # A call that is never repeated would otherwise be remembered for as long as we run.
             for other, (its_tool, calls) in list(self._seen.items()):
@@ -600,6 +701,11 @@ class ResendGuard:
                         other, its_tool, [c for c in calls if self._counts(its_tool, c, now)]
                     )
             self._sweep_at = max(SWEEP_FROM, 2 * len(self._seen))
+            same = {
+                does: {call: aside for call, aside in calls.items() if call in self._seen}
+                for does, calls in self._same.items()
+            }
+            self._same = {does: calls for does, calls in same.items() if calls}
 
     def _replace(self, digest: bytes, tool: str, kept: list[Invocation]) -> None:
         for gone in self._seen.pop(digest, (tool, []))[1]:
@@ -679,6 +785,7 @@ class ResendGuard:
         *,
         key: str | None = None,
         look: bool = True,
+        near: tuple[str, dict[str, str]] | None = None,
     ) -> tuple[Held, RecordedCall] | None:
         """
         The identical call another relay process let through, if one counts (and *look*). The
@@ -689,6 +796,8 @@ class ResendGuard:
             return None
         row: int | None = None
         found: RecordedCall | None = None
+        differs: tuple[str, ...] | None = None  # found by what it does: these fields may differ
+        does = None if near is None else near[0]
         declared, window = tool in self._ignore, self.window
         ignore: tuple[str, ...] = ()
         if not declared:
@@ -711,9 +820,25 @@ class ResendGuard:
                 ):
                     self.record.settle(fingerprint)
                     found = None
+                if look and found is None and near is not None:
+                    found = self.record.earlier(
+                        fingerprint,
+                        keyed=key is not None,
+                        window=max(window, LOOK_WINDOW) if self.look_settles_near(tool) else window,
+                        ignore=ignore or ("failed", "settled"),
+                        near=does,
+                    )
+                    differs = tuple(near[1])
+                    if (
+                        found is not None
+                        and key is None
+                        and self.looked(self._held_from(tool, found, window, invocation, differs))
+                    ):
+                        self.record.settle(fingerprint, does)
+                        found = None
                 if invocation is not None and (found is None or key is not None):
                     used = found.provider_key if found is not None else key
-                    row = self.record.add(fingerprint, tool, invocation.request_id, used)
+                    row = self.record.add(fingerprint, tool, invocation.request_id, used, does)
         except sqlite3.Error as exc:
             self._record_failed(exc)
             row = None  # what was read still counts
@@ -723,18 +848,33 @@ class ResendGuard:
             self.record.watch(row)
         if found is None:
             return None
-        return self._held_from(tool, found, window, invocation), found
+        return self._held_from(tool, found, window, invocation, differs), found
 
     def _held_from(
-        self, tool: str, call: RecordedCall, window: float, repeat: Invocation | None
+        self,
+        tool: str,
+        call: RecordedCall,
+        window: float,
+        repeat: Invocation | None,
+        differs: tuple[str, ...] | None = None,
     ) -> Held:
         names = repeat.names if repeat is not None else {}  # the same call: it names the same
         how, ago = call.state, call.ago
         if how == "running":
-            return Held(tool, call.request_id, how, None, self.window, True, names)
+            return Held(tool, call.request_id, how, None, self.window, True, names, differs=differs)
         if how in ("answered", "failed", "settled"):
-            return Held(tool, call.request_id, "answered", ago, self.window, True, names)
-        return Held(tool, call.request_id, how, ago, window, True, names)
+            how, window = "answered", self.window
+        return Held(
+            tool,
+            call.request_id,
+            how,
+            ago,
+            window,
+            True,
+            names,
+            differs=differs,
+            ended_at=self._clock() - ago,
+        )
 
     def _finished(self, invocation: Invocation) -> None:
         row = self._rows.pop(id(invocation), None)
@@ -757,20 +897,34 @@ class ResendGuard:
     def _record_failed(self, exc: Exception) -> None:
         self.on_record_error(exc)
 
-    def _verdict(self, tool: str, earlier: Invocation, now: float) -> Held | None:
-        """A ``Held`` while *earlier* may have run and is recent; None once it no longer counts."""
+    def _verdict(
+        self, tool: str, earlier: Invocation, now: float, differs: tuple[str, ...] | None = None
+    ) -> Held | None:
+        """
+        A ``Held`` while *earlier* may have run and is recent; None once it no longer counts.
+        *differs*: the call at hand is not identical to it, but does the same (``--hold-near``).
+        """
+        declared = tool in self._ignore and differs is None
         state, gone = earlier.state, self._given_up.get(id(earlier))
         if state in _RUNNING:
             if gone is None:
-                return Held(tool, earlier.request_id, "running", None, self.window)
+                return Held(tool, earlier.request_id, "running", None, self.window, differs=differs)
             ago = now - gone.at
             if ago < self.window:
-                return Held(tool, earlier.request_id, "cancelled", ago, self.window)
+                return Held(
+                    tool,
+                    earlier.request_id,
+                    "cancelled",
+                    ago,
+                    self.window,
+                    differs=differs,
+                    ended_at=gone.at,
+                )
             return None
         answered = state is ExecutionState.COMPLETED and not earlier.doubtful
         # Answered, but the client did not see it.
         late = gone is not None and gone.given_to is None and self._succeeded(earlier)
-        if answered and tool not in self._ignore and not late:
+        if answered and not declared and not late:
             return None  # only hinted: answered, so the client is not guessing
         if state not in _ENDED or earlier.finished_at is None:
             return None  # answered locally: it never ran
@@ -784,10 +938,19 @@ class ResendGuard:
         if late:
             kind, answer = "late", gone.answer if gone is not None else None
         held = Held(
-            tool, earlier.request_id, kind, ago, self.window, names=earlier.names, answer=answer
+            tool,
+            earlier.request_id,
+            kind,
+            ago,
+            self.window,
+            names=earlier.names,
+            answer=answer if differs is None else None,  # it is the answer to another call
+            differs=differs,
+            ended_at=earlier.finished_at,
         )
         # Only hinted, and the client has looked: it is not guessing. A keyed tool's first key
-        # stays the safe way to repeat it.
-        if tool not in self._ignore and not self.keyed(tool) and self.looked(held):
+        # stays the safe way to repeat it, unless this call is not quite that one.
+        keyed = self.keyed(tool) and differs is None
+        if not declared and not keyed and self.looked(held):
             return None
         return held

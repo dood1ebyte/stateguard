@@ -76,6 +76,17 @@ vendor's documentation. GitHub's, Notion's, Atlassian's and Razorpay's own are a
 `stateguard known` shows it. For many of their tools it also knows where to look, so the agent is
 told, say, to use `get_order` to see whether the refund was made.
 
+**A repeat in other words.** A program that recovers from an error may send the call again with a
+new request id, and a restarted agent may make up another one. To the service those are two refunds.
+StateGuard also counts a call as a repeat when it differs from an earlier one only in such an id, in
+its `reason`, or in how a value is written (`30`, `"30.00"`). That is a judgement, so it holds such a
+call only while nobody knows what the first one did, and the message says which fields differ. Two
+payments that are both meant go through once the first is answered. In our trials a restarted agent
+refunded twice, each time under a new id, in 18 of 30 without StateGuard and in none of 30 with it
+([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/near-repeats/README.md)).
+Another amount, recipient or text is another action, and an email that the agent words anew is not
+recognised. `--no-hold-near` switches it off.
+
 **When the agent itself is restarted.** A job that is stopped in the middle and started
 again does not know what it already did. In our trials that is where most double refunds came from:
 57 of 80 without StateGuard, none of 80 with it ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/restarted-job/README.md)). A guarded

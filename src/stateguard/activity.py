@@ -96,11 +96,16 @@ class Activity:
     def note(self, event: str, fields: Mapping[str, Any]) -> None:
         """An audit event of the relay, if it is one a person would want to know about."""
         if event == "resend_held":  # its invocation record follows, and says only "not sent"
-            self._stopped[repr(fields.get("id"))] = fields.get("earlier")
+            self._stopped[repr(fields.get("id"))] = (
+                fields.get("earlier"),
+                fields.get("differs") is not None,
+            )
         elif event == INVOCATION_EVENT and fields.get("tool") is not None:
-            how, first = str(fields.get("resolution")), self._stopped.pop(repr(fields["id"]), None)
+            how = str(fields.get("resolution"))
+            first, near = self._stopped.pop(repr(fields["id"]), (None, False))
             if first is not None:
-                self._write(tool=fields["tool"], how="repeat_stopped", first=first)
+                more = {"near": True} if near else {}
+                self._write(tool=fields["tool"], how="repeat_stopped", first=first, **more)
                 return
             faults = fields.get("faults") or []
             why = {"why": str(faults[0])} if faults else {}
@@ -184,8 +189,9 @@ def _told(line: Mapping[str, Any]) -> str | None:
         return changes.told(line)
     why = _WHY.get(str(line.get("why")), "no answer came")
     first = _FIRST.get(str(line.get("first")), "the first may have run")
+    repeat = "a repeat in other words" if line.get("near") else "an identical repeat"
     return {
-        "repeat_stopped": f"stopped an identical repeat, because {first}",
+        "repeat_stopped": f"stopped {repeat}, because {first}",
         "reply_lost": "its error left open whether it ran; told the agent that it may have run",
         "repeat_keyed": "sent a repeat on with the first call's key, so the provider runs it once",
         "outcome_unknown": f"{why}; told the agent that it may have run",
