@@ -509,6 +509,14 @@ def _on_record(server: Server) -> int:
     return 0 if known is None else len(known.kinds.keys() | known.keys.keys())
 
 
+def _older(server: Server) -> str | None:
+    """The version of StateGuard that the config starts, if it is older than this one."""
+    parts = split_guard(server.argv)
+    prefix = parts[0] if parts else []
+    moved = zip(prefix, _repinned(prefix), strict=True)
+    return next((old.removeprefix("sguard==") for old, new in moved if old != new), None)
+
+
 def _url_facts(server: Server) -> dict[str, Any]:
     problem = server.url_problem
     return {"url": True, "coverable": problem is None, "why": problem or "it may want a sign-in"}
@@ -524,6 +532,7 @@ def _describe(found: Scan, root: Path) -> dict[str, Any]:
                 "state": s.state,
                 **(_url_facts(s) if s.remote else {}),
                 **({"declared": _declared(s)} if s.state == "guarded" else {}),
+                **({"older_version": older} if (older := _older(s)) else {}),
                 **({"on_record": count} if (count := _on_record(s)) else {}),
                 **({"sign_in": s.sign_in} if s.sign_in else {}),
             }
@@ -643,7 +652,14 @@ def _print_report(report: dict[str, Any]) -> None:
             )
             if "sign_in" in s:
                 why += "  (signed in)" if s["sign_in"] == "stored" else "  (nobody signed in here)"
+        if "older_version" in s:
+            why += f"  (runs version {s['older_version']}: see below)"
         print(f"  {s['name']:24s} {words[s['state']]:30s} {s['file']}{why}")
+    if any("older_version" in s for s in report["servers"]):
+        print(
+            f"\nThis is StateGuard {stateguard.__version__}. Run 'install' again to move the older "
+            "ones to it; what you declared stays."
+        )
     for item in report["not_rewritten"]:
         print(f"  {item['file']}: left alone, {item['why']}")
     for c in report["in_code"]:

@@ -66,6 +66,10 @@ uvx --from sguard stateguard status      # what is guarded, and what is not
 uvx --from sguard stateguard uninstall   # put the configs back
 ```
 
+**To update**, run `uvx --from sguard@latest stateguard install`. Each config names the version that it
+starts, so nothing changes until you do; what you declared stays. Without `@latest`, `uvx` may use a
+version that it kept from before.
+
 `install` finds the project's MCP configs (Claude Code, Cursor, VS Code, Gemini CLI, Codex,
 Roo Code, Kiro and Amazon Q) and puts `stateguard guard --` in front of each server's own
 command, or its URL. It edits those files, comments and all, and starts nothing. `--dry-run` shows
@@ -218,7 +222,8 @@ every one of them to go through a layer that you can trust, whatever the agent, 
 - **Today:** repeats are held, also in other words, wrong calls and answers in a wrong form repaired,
   crashed servers started again, and changed tools paused until you have read them. A log on your machine shows how reliable each
   server and agent was.
-- **Next:** notice an answer that has the right form and still cannot be right.
+- **Next:** remember what was already done when a job starts again on another machine. Today the record
+  stays on one.
 - **Later:** show which agents, models and servers can be trusted with which jobs, from what they really
   did. We are also exploring limits that you set, such as "no refund above 100".
 
@@ -385,7 +390,7 @@ far only we have run them. If you do,
   runs, against 292 for a raw client at the same injected fault rates
   ([Phase 2 report](https://github.com/dood1ebyte/stateguard/blob/main/docs/runtime/PHASE2_COMPLETION_REPORT.md)).
 - **Overhead:** about 1 ms for a call that reads and 2 ms for one that changes something, and
-  28 MB of memory for each server. For a server at a URL, 1 ms more and the time to open a
+  28 MB of memory for each server, up to 46 MB after 30,000 calls in one session. For a server at a URL, 1 ms more and the time to open a
   connection. [benchmarks/overhead](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/overhead/README.md).
 
 ## Tell us what happened
