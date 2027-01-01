@@ -70,7 +70,7 @@ def fitted(tool: str, schema: Any, result: Any) -> Fitted | None:
         return form
     try:
         return _held_against(_Root(schema), tool, out, at) or form
-    except _TooMuchError:
+    except (_TooMuchError, RecursionError):
         return form
 
 
@@ -189,11 +189,13 @@ def _places(faults: Any) -> list[str]:
     return list(dict.fromkeys(faults))
 
 
-def _allowed(schema: Any, root: _Root) -> list[Mapping[str, Any]] | None:
+def _allowed(schema: Any, root: _Root, depth: int = 0) -> list[Mapping[str, Any]] | None:
     """The schemas of which a value has to fit one, or None if that is not read here."""
     root.left -= 1
     if root.left < 0:
         raise _TooMuchError
+    if depth > _DEPTH:
+        return None  # a choice that leads back to itself
     for _ in range(_DEPTH):
         if not isinstance(schema, Mapping):
             return None
@@ -209,7 +211,7 @@ def _allowed(schema: Any, root: _Root) -> list[Mapping[str, Any]] | None:
                 return None
             found = []
             for one in schema[choice] if isinstance(schema[choice], list) else ():
-                inner = _allowed(one, root)
+                inner = _allowed(one, root, depth + 1)
                 if inner is None:
                     return None
                 found += inner

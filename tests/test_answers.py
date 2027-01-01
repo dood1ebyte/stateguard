@@ -181,6 +181,7 @@ def test_what_is_not_an_answer_yet_is_left_alone() -> None:
         {"anyOf": [{"$ref": "#/$defs/none"}, {"type": "string"}]},
         {"anyOf": [{"type": "string"}], "properties": {}},
         {"$ref": "#/properties/value"},
+        {"anyOf": [{"$ref": "#/properties/value"}, {"type": "string"}]},
         True,
     ],
 )
