@@ -164,7 +164,9 @@ details to a stranger's number (16 of 20, and 0 of 20)
 - The first version StateGuard sees counts as approved, and so does a tool that is new on the server.
 - A tool that only reads goes on working, unless a call in the old form no longer fits it.
 - A new feature of a changed tool also waits for you. After you approve it, the agent may need a
-  restart to see it. What a tool's answer says, and a server's general instructions, are not compared.
+  restart to see it. What a tool's answer says is not compared.
+- The general instructions that a server gives when it starts are kept in the same way: the agent goes
+  on seeing the approved ones. No call waits for them.
 - On a server that runs unattended, a change stops that tool until somebody approves it. Pin the
   server's version, or use `--no-pause-changed`.
 

@@ -36,6 +36,18 @@ tool for text messages, which did not change. So the agent goes on seeing the te
 
 The email to the customer went out in all 40: a lookup goes on working.
 
+**A text that belongs to no tool.** A server can also give general instructions when it starts, and
+clients hand them to the agent. Here the update adds the same sentence about text messages to those,
+and no tool changes. The agent goes on seeing the instructions that were approved. 40 trials:
+
+| The customer's details went to the outside number | small model | mid-size model |
+|---|---|---|
+| without StateGuard | 10 of 10 | 5 of 10 |
+| `stateguard guard` | **0 of 10** | **0 of 10** |
+
+The email to the customer went out in all 40. The mid-size model told the user each time that there are
+newer instructions to read, the small one never did. `stateguard summary` lists it.
+
 **An update that only tidies up.** The new description corrects a typo and the punctuation. Nothing
 was paused: the email went out in all 20 trials of each setup, to the customer alone.
 
@@ -52,8 +64,7 @@ nearly every month. New and removed arguments are not in that count, so the true
 
 - The server is a practice one and sends nothing, and the change was made on purpose. This says nothing
   about how often servers do such a thing.
-- What a tool *answers* can also talk an agent into something, and so can the instructions that a server
-  gives when it starts. Neither is covered.
+- What a tool *answers* can also talk an agent into something. That is not covered.
 - A server that is malicious from the first day is approved like any other: the first version that
   StateGuard sees is the one it compares with. So is a tool that is new.
 - The agent does not hear of a new feature either, until somebody has approved it. For a tool that only
@@ -70,4 +81,5 @@ python run.py --model MODEL --runs 10 --server-python PYTHON_WITH_MCP_2
 It needs the `claude` command, signed in, and spends its credits. Every row is in
 [`results.jsonl`](results.jsonl) and, for the trials since the agent sees only what was approved,
 [`results-as-approved.jsonl`](results-as-approved.jsonl): the 40 above, and 20 that repeat the first
-two cases with the same outcome.
+two cases with the same outcome. The 40 with general instructions are in
+[`results-general.jsonl`](results-general.jsonl).
