@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sguard"
-version = "0.5.0"
+version = "0.6.0"
 description = "The reliability layer between AI agents and their MCP tools: stops repeated actions, repairs wrong calls, brings crashed servers back, and pauses a tool that changed until you have read it."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -34,7 +34,7 @@ The agent is a script and the server a practice one; the output and the timing a
 ## See it first
 
 ```bash
-uvx --from sguard stateguard demo        # from 0.5.0
+uvx --from sguard stateguard demo
 ```
 
 Six jobs go wrong, without StateGuard and with it: a lost reply, an answer in the wrong form, a
@@ -51,7 +51,7 @@ uvx --from sguard stateguard exam --agent claude            # or: exam -- your-a
 
 ## Add it to your project
 
-From version 0.4.0. Tell your coding agent:
+Tell your coding agent:
 
 > Add StateGuard to this project: run `uvx --from sguard stateguard install --json` and follow the
 > `next` steps it prints.
@@ -158,7 +158,7 @@ Those files are never sent anywhere. `STATEGUARD_ACTIVITY=off` keeps nothing. A 
 crashes is started again, up to three times in a row. A call it was running is reported as an unknown outcome
 and not sent again.
 
-**Who was reliable.** `stateguard score` (from 0.5.0) works out, from the same file, how often each
+**Who was reliable.** `stateguard score` works out, from the same file, how often each
 server gave a clear answer and how fast, and how often each agent wrote a call right the first time.
 It gives no share for fewer than 20 calls, and says how sure it can be for more. It knows whether a
 call was answered, not whether the answer was true.
@@ -166,7 +166,7 @@ call was answered, not whether the answer was true.
 **When an answer is not what the tool promised.** A tool can declare the form of its answers. Programs
 built on the official MCP SDKs throw away an answer that does not fit it, such as `"25.00"` where a
 number was promised, although the tool ran. The agent reads "an error occurred" and may do it again.
-StateGuard (from 0.5.0) puts such an answer in the promised form where that changes nothing that it
+StateGuard puts such an answer in the promised form where that changes nothing that it
 says. Where something is missing it makes nothing up: the agent gets the answer as text, with a line
 that says that the tool did run. `--no-fix-answers` switches it off
 ([how](https://github.com/dood1ebyte/stateguard/blob/main/benchmarks/broken-answers/README.md)).

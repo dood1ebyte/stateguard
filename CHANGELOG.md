@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-02
+
+Closes ways past the pause of 0.5.0, so please update. New: the same approved tools on every computer
+(`stateguard lock`), one memory for several computers, `guarded()` for agents built in code, and an exam
+for your own agent.
+
+**On upgrade:** a config that starts StateGuard with `uvx` names the version, so it stays on 0.5.0
+until you run `uvx --from sguard@latest stateguard install`. What you approved stays approved: with
+the tools of six published servers, 292 in all, no tool was paused by the upgrade alone. More counts
+as a change than before, so an update of a server can now pause a tool that 0.5.0 let pass.
+
 ### Added
 
 - **`stateguard exam`** gives your own agent seven small jobs in the practice shop, lets one thing go wrong
@@ -19,7 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   SDK's `StdioServerParameters` and its relatives, a list or a table of them, and returns the same kind. What
   it cannot guard it refuses. `docs/IN_CODE.md` has an example for eight kits, each tried with a lost answer,
   and for TypeScript. `install` now names it for the places in the code that it finds.
-
 - **One memory for several computers.** With the address of a Redis in `STATEGUARD_MEMORY`, or kept by
   `stateguard memory set`, a job that is stopped on one computer and started again on another is told what
   was already done, and two computers that send the same call at the same moment send it once. Nothing to
