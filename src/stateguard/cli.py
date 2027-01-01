@@ -713,6 +713,7 @@ def _build_parser() -> argparse.ArgumentParser:
     # -- install, status, tools, uninstall, guard, telemetry ------------------
     # Listed for --help; main() hands them to stateguard.install and stateguard.usage.
     sub.add_parser("install", help="Guard every MCP server this project uses.")
+    sub.add_parser("demo", help="Five things that go wrong, without StateGuard and with it.")
     sub.add_parser("status", help="Which MCP servers are guarded, and which are not.")
     sub.add_parser("tools", help="Which tools are writes, reads or undecided; declare them.")
     sub.add_parser("summary", help="What StateGuard did on this machine lately.")
@@ -1181,6 +1182,10 @@ def main(argv: list[str] | None = None) -> None:
         from stateguard import approvals  # noqa: PLC0415 -- only when asked
 
         sys.exit(approvals.main(raw[1:]))
+    if raw[:1] == ["demo"]:
+        from stateguard import demo  # noqa: PLC0415 -- only when asked
+
+        sys.exit(demo.main(raw[1:]))
     if raw[:1] == ["known"]:
         from stateguard import known  # noqa: PLC0415 -- only when asked
 

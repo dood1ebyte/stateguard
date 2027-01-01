@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`stateguard demo`** shows five things that go wrong between an agent and its tools, without
+  StateGuard and with it, in a few seconds: no account, no key, no model. What it prints is counted
+  from what its practice shop did; `--json` for programs.
 - **`--hold-near`** (`relay stdio`, with `--hold-resends`; on in `stateguard guard`): a call also
   counts as a repeat when it differs from an earlier one only in a field that belongs to the try (an
   idempotency key, a client token, a request id, the time of sending), in its `reason`, or in how a

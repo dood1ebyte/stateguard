@@ -172,6 +172,7 @@ class _Session:
             except queue.Empty:
                 return None
             if message is None:
+                self.lines.put(None)  # for the next request: nothing will answer that either
                 return None
             if message.get("id") == ident and "method" not in message:
                 return message

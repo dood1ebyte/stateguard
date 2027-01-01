@@ -30,6 +30,16 @@ These are controlled tests, with the faults put in on purpose. They do not say h
 The agent is a script and the server a practice one; the output and the timing are from a real run.
 [Run it yourself](https://github.com/dood1ebyte/stateguard/blob/main/examples/refund-twice/README.md).
 
+## See it first
+
+```bash
+uvx --from sguard stateguard demo        # from 0.5.0
+```
+
+Five jobs go wrong, without StateGuard and with it: a lost reply, a restarted job, a call that is
+written a little wrong, a crash, and a tool that an update changed. It takes a few seconds, uses a
+practice shop on your machine and a script as the agent, and needs no account or key.
+
 ## Add it to your project
 
 From version 0.4.0. Tell your coding agent:
